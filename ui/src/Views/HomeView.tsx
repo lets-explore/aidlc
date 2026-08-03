@@ -1,0 +1,389 @@
+import { FormEvent, useEffect, useState } from 'react';
+import AdaptMenuView from './AdaptMenuView';
+import BuildMenuView from './BuildMenuView';
+import ConstitutionMenuView from './ConstitutionMenuView';
+import ConfigureMenuView from './ConfigureMenuView';
+import HelpMenuView from './HelpMenuView';
+import HistoryMenuView from './HistoryMenuView';
+import KnowledgeGraphView from './KnowledgeGraphView';
+import MenuControlBar, { HomeMenu } from './MenuControlBar';
+import OnboardMenuView from './OnboardMenuView';
+import ReportingMenuView from './ReportingMenuView';
+import SecurityMenuView from './SecurityMenuView';
+import SettingsMenuView from './SettingsMenuView';
+import UsageMenuView from './UsageMenuView';
+
+type ThemeMode = 'dark' | 'light';
+
+type FeatureRecord = {
+  feature: string;
+  fileName: string;
+  path: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+type FlowState = {
+  label: string;
+  status: 'completed' | 'pending';
+};
+
+type OnboardStatusResponse = {
+  ok: boolean;
+  onboarding?: {
+    completedSteps: number;
+    totalSteps: number;
+  };
+};
+
+type HomeViewProps = {
+  baseUrl: string;
+  themeMode: ThemeMode;
+  storyNumber: string;
+  storyInputError: string;
+  activeStoryNumber: string;
+  currentUserName: string;
+  currentUserInitials: string;
+  currentUserKid: string;
+  currentDomainName: string;
+  currentCountryCode: string;
+  featuresLoading: boolean;
+  specError: string;
+  features: FeatureRecord[];
+  selectedFeature: FeatureRecord | null;
+  specLoading: boolean;
+  flowStates: FlowState[];
+  activeMenu: HomeMenu;
+  setBaseUrl: (value: string) => void;
+  setThemeMode: (theme: ThemeMode) => void;
+  setStoryNumber: (value: string) => void;
+  onStartStoryForDevelopment: (event: FormEvent) => void;
+  onRefreshFeatures: () => void;
+  onSelectFeature: (feature: FeatureRecord) => void;
+  onMenuChange: (menu: HomeMenu) => void;
+};
+
+export default function HomeView({
+  baseUrl,
+  themeMode,
+  storyNumber,
+  storyInputError,
+  activeStoryNumber,
+  currentUserName,
+  currentUserInitials,
+  currentUserKid,
+  currentDomainName,
+  currentCountryCode,
+  featuresLoading,
+  specError,
+  features,
+  selectedFeature,
+  specLoading,
+  flowStates,
+  activeMenu,
+  setBaseUrl,
+  setThemeMode,
+  setStoryNumber,
+  onStartStoryForDevelopment,
+  onRefreshFeatures,
+  onSelectFeature,
+  onMenuChange
+}: HomeViewProps) {
+  const [engineConnected, setEngineConnected] = useState(true);
+  const [onboardingCompletedSteps, setOnboardingCompletedSteps] = useState(0);
+  const [onboardingTotalSteps, setOnboardingTotalSteps] = useState(5);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const checkEngineHealth = async () => {
+      try {
+        const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
+        const response = await fetch(`${normalizedBaseUrl}/api/ping`, {
+          method: 'GET',
+          headers: {
+            'x-user-kid': currentUserKid || 'system-user'
+          },
+          signal: controller.signal
+        });
+
+        setEngineConnected(response.ok);
+      } catch {
+        if (!controller.signal.aborted) {
+          setEngineConnected(false);
+        }
+      }
+    };
+
+    void checkEngineHealth();
+
+    return () => {
+      controller.abort();
+    };
+  }, [baseUrl, currentUserKid]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadOnboardingStatus = async () => {
+      try {
+        const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
+        const response = await fetch(`${normalizedBaseUrl}/api/spadd/onboard/status`, {
+          method: 'GET',
+          headers: {
+            'x-user-kid': currentUserKid || 'system-user'
+          },
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          return;
+        }
+
+        const payload = (await response.json()) as OnboardStatusResponse;
+        if (payload.onboarding) {
+          setOnboardingCompletedSteps(payload.onboarding.completedSteps);
+          setOnboardingTotalSteps(payload.onboarding.totalSteps || 5);
+        }
+      } catch {
+        // Do not overwrite current KPI state on transient errors.
+      }
+    };
+
+    void loadOnboardingStatus();
+
+    return () => {
+      controller.abort();
+    };
+  }, [baseUrl, currentUserKid, activeMenu]);
+
+  const completedFlowSteps = flowStates.filter((step) => step.status === 'completed').length;
+  const activeStoryLabel = activeStoryNumber || selectedFeature?.feature || 'None';
+
+  const kpiCards: Array<{ value: string; label: string; delta: string; tone: 'indigo' | 'orange' | 'green' | 'red' }> = [
+    {
+      value: engineConnected ? 'Connected' : 'Not Connected',
+      label: 'Engine',
+      delta: engineConnected ? '+ Healthy' : '- Unhealthy',
+      tone: engineConnected ? 'green' : 'red'
+    },
+    {
+      value: `${onboardingCompletedSteps}/${onboardingTotalSteps}`,
+      label: 'Onboarding Status',
+      delta: onboardingCompletedSteps === onboardingTotalSteps ? '+ Onboarded' : 'Onboarding...',
+      tone: onboardingCompletedSteps === onboardingTotalSteps ? 'green' : 'red'
+    },
+    {
+      value: activeStoryLabel,
+      label: 'Active Story',
+      delta: activeStoryLabel === 'None' ? '+ Select Story' : '+ Live',
+      tone: 'red'
+    },
+    {
+      value: `${completedFlowSteps}/${flowStates.length}`,
+      label: 'Flow Steps',
+      delta: selectedFeature ? '+ Synced' : '+ Waiting',
+      tone: 'orange'
+    }
+  ];
+
+  function toInitials(name: string): string {
+    const cleanedName = name.trim();
+    if (!cleanedName) {
+      return 'SU';
+    }
+
+    const tokens = cleanedName.split(/\s+/).filter(Boolean);
+    if (tokens.length === 1) {
+      return tokens[0].slice(0, 2).toUpperCase();
+    }
+
+    return `${tokens[0][0] || ''}${tokens[tokens.length - 1][0] || ''}`.toUpperCase();
+  }
+
+  const userInitials = currentUserInitials || toInitials(currentUserName);
+
+  const normalizedCountryCode = currentCountryCode.trim().toUpperCase();
+  const countryFlagImageUrl = /^[A-Z]{2}$/.test(normalizedCountryCode)
+    ? `https://flagcdn.com/24x18/${normalizedCountryCode.toLowerCase()}.png`
+    : '';
+
+  function renderMenuView() {
+    if (activeMenu === 'adapt') {
+      return (
+        <AdaptMenuView
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
+        />
+      );
+    }
+
+    if (activeMenu === 'build') {
+      return (
+        <BuildMenuView
+          storyNumber={storyNumber}
+          storyInputError={storyInputError}
+          activeStoryNumber={activeStoryNumber}
+          selectedFeature={selectedFeature}
+          specLoading={specLoading}
+          flowStates={flowStates}
+          setStoryNumber={setStoryNumber}
+          onStartStoryForDevelopment={onStartStoryForDevelopment}
+        />
+      );
+    }
+
+    if (activeMenu === 'constitution') {
+      return (
+        <ConstitutionMenuView
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
+        />
+      );
+    }
+
+    if (activeMenu === 'usage') {
+      return (
+        <UsageMenuView
+          featuresLoading={featuresLoading}
+          specError={specError}
+          features={features}
+          selectedFeature={selectedFeature}
+          onRefreshFeatures={onRefreshFeatures}
+          onSelectFeature={onSelectFeature}
+        />
+      );
+    }
+
+    if (activeMenu === 'history') {
+      return <HistoryMenuView />;
+    }
+
+    if (activeMenu === 'knowledge-graph') {
+      return (
+        <KnowledgeGraphView
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
+        />
+      );
+    }
+
+    if (activeMenu === 'token-usage') {
+      return <ReportingMenuView reportType={activeMenu} />;
+    }
+
+    if (activeMenu === 'onboard') {
+      return (
+        <OnboardMenuView
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
+        />
+      );
+    }
+
+    if (activeMenu === 'configure') {
+      return (
+        <ConfigureMenuView
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
+        />
+      );
+    }
+
+    if (activeMenu === 'security') {
+      return (
+        <SecurityMenuView
+          systemDomain={currentDomainName}
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
+        />
+      );
+    }
+
+    if (activeMenu === 'settings') {
+      return (
+        <SettingsMenuView
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
+          setBaseUrl={setBaseUrl}
+          themeMode={themeMode}
+          setThemeMode={setThemeMode}
+        />
+      );
+    }
+
+    if (activeMenu === 'help') {
+      return <HelpMenuView />;
+    }
+
+    return (
+      <BuildMenuView
+        storyNumber={storyNumber}
+        storyInputError={storyInputError}
+        activeStoryNumber={activeStoryNumber}
+        selectedFeature={selectedFeature}
+        specLoading={specLoading}
+        flowStates={flowStates}
+        setStoryNumber={setStoryNumber}
+        onStartStoryForDevelopment={onStartStoryForDevelopment}
+      />
+    );
+  }
+
+  return (
+    <div className={`dashboard-scene theme-${themeMode}`}>
+      <aside className="dashboard-sidebar">
+        <MenuControlBar
+          activeMenu={activeMenu}
+          domainName={currentDomainName}
+          onSelectMenu={onMenuChange}
+        />
+
+        <div className="sidebar-hint-card">
+          <p className="sidebar-hint-label">SPADD Powered Development</p>
+          <p>Harness advanced LLM reasoning with enterprise-grade security on forward-deployed infrastructure, while enforcing adherence to existing process and architecture with complete end-to-end auditability.</p>
+        </div>
+      </aside>
+
+      <main className="dashboard-main">
+        <header className="dashboard-topbar">
+          <label className="dashboard-search" htmlFor="dashboard-search-input">
+            <span aria-hidden="true">Search</span>
+            <input id="dashboard-search-input" type="search" placeholder="Search feature, status, or flow" />
+          </label>
+
+          <div className="dashboard-actions" aria-label="Quick actions">
+            <div className="dashboard-country-flag" title={`Country: ${currentCountryCode}`} aria-label={`Country ${currentCountryCode}`}>
+              {countryFlagImageUrl ? (
+                <img
+                  className="dashboard-country-flag-image"
+                  src={countryFlagImageUrl}
+                  alt={`${normalizedCountryCode} flag`}
+                />
+              ) : (
+                <span className="dashboard-country-fallback" aria-hidden="true">🌐</span>
+              )}
+            </div>
+            <div className="dashboard-avatar" title={currentUserName} aria-label={`Logged in user ${currentUserName}`}>
+              {userInitials}
+            </div>
+          </div>
+        </header>
+
+        <section className="dashboard-kpi-row" aria-label="Overview cards">
+          {kpiCards.map((card) => (
+            <article key={card.label} className={`kpi-card kpi-${card.tone}`}>
+              <p className="kpi-value">{card.value}</p>
+              <div className="kpi-meta-row">
+                <p>{card.label}</p>
+                <span>{card.delta}</span>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section className="dashboard-content-wrap">{renderMenuView()}</section>
+      </main>
+    </div>
+  );
+}

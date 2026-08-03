@@ -1,0 +1,145 @@
+import express from 'express';
+import path from 'path';
+import dotenv from 'dotenv';
+
+import { MonitorController } from './controllers/monitor.controller';
+import { InitController } from './controllers/init.controller';
+import { SpaddApiController } from './controllers/spadd.controller';
+import { RepoController } from './controllers/repo.controller';
+import { JobController } from './controllers/job.controller';
+import { SecurityController } from './controllers/security.controller';
+import { SettingsController } from './controllers/settings.controller';
+import { ConfigureController } from './controllers/configure.controller';
+import { AdaptController } from './controllers/adapt.controller';
+import { PlatformStoreService } from './services/platform-store.service';
+import { WorkspaceService } from './services/workspace.service';
+import { CommandRunnerService } from './services/command-runner.service';
+import { RepoPlatformService } from './services/repo-platform.service';
+import { allowRoles, buildSecurityAuthPipeline } from './middleware/security-auth.middleware';
+
+dotenv.config();
+
+const app = express();
+const port = process.env.PORT || 3000;
+
+app.use((_req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-User-Id, X-User-Kid, X-Auth-User');
+  next();
+});
+
+app.options('*', (_req, res) => {
+  res.sendStatus(204);
+});
+
+app.use(express.json());
+app.use('/api', ...buildSecurityAuthPipeline());
+
+const monitorController = MonitorController.create();
+
+const spaddController = SpaddApiController.create();
+
+const platformStore = new PlatformStoreService();
+const workspaceService = new WorkspaceService();
+const commandRunner = new CommandRunnerService();
+const repoPlatformService = new RepoPlatformService(platformStore, workspaceService, commandRunner);
+const repoController = RepoController.create(repoPlatformService);
+const jobController = JobController.create(repoPlatformService);
+const securityController = SecurityController.create();
+const settingsController = SettingsController.create();
+const configureController = ConfigureController.create();
+const adaptController = AdaptController.create();
+const adminOnly = allowRoles('Product Admin');
+const engineerOrAdmin = allowRoles('Product Engineer', 'Product Admin');
+
+app.get('/api/ping', monitorController.ping);
+app.get('/api/current-user', monitorController.currentUser);
+
+app.get('/api/spadd/constitution', engineerOrAdmin, spaddController.getConstitution);
+app.get('/api/spadd/constitution/default', engineerOrAdmin, spaddController.getDefaultConstitution);
+app.post('/api/spadd/constitution', adminOnly, InitController.upsertConstitution);
+app.post('/api/spadd/integrations/repo/clone', adminOnly, InitController.upsertRepositoryConnection);
+app.get('/api/spadd/onboard/status', engineerOrAdmin, InitController.getOnboardStatus);
+app.post('/api/spadd/onboard/agentic-orchestrator-sdk', adminOnly, InitController.upsertOnboardAgenticOrchestratorSdk);
+app.post('/api/spadd/onboard/graphify', adminOnly, InitController.runOnboardGraphify);
+app.get('/api/spadd/onboard/graphify/graph.html', engineerOrAdmin, InitController.getOnboardGraphHtml);
+app.post('/api/spadd/onboard/graphify/chat', engineerOrAdmin, InitController.runOnboardGraphifyChat);
+app.post('/api/spadd/onboard/technology-platform', adminOnly, InitController.upsertOnboardTechnologyPlatform);
+app.post('/api/spadd/onboard/framework', adminOnly, InitController.upsertOnboardFramework);
+app.get('/api/spadd/integrations/azure-devops/config', engineerOrAdmin, spaddController.getAzureDevOpsConnection);
+app.post('/api/spadd/integrations/azure-devops/config', adminOnly, InitController.upsertAzureDevOpsConnection);
+app.get('/api/spadd/features', engineerOrAdmin, spaddController.listFeatures);
+app.get('/api/spadd/specs/:feature', engineerOrAdmin, spaddController.getSpecResult);
+app.post('/api/spadd/execute', engineerOrAdmin, spaddController.execute);
+
+app.post('/api/repos', engineerOrAdmin, repoController.register);
+app.get('/api/repos', engineerOrAdmin, repoController.list);
+app.get('/api/repos/:repoId', engineerOrAdmin, repoController.get);
+app.post('/api/repos/:repoId/clone', adminOnly, repoController.clone);
+app.post('/api/repos/:repoId/pull', adminOnly, repoController.pull);
+app.post('/api/repos/:repoId/speckit/init', engineerOrAdmin, repoController.initSpeckit);
+app.post('/api/repos/:repoId/spadd/:step', engineerOrAdmin, repoController.runSpaddStep);
+app.get('/api/repos/:repoId/jobs', engineerOrAdmin, repoController.listRepoJobs);
+
+app.get('/api/jobs/:jobId', engineerOrAdmin, jobController.get);
+app.get('/api/jobs/:jobId/logs', engineerOrAdmin, jobController.logs);
+
+app.get('/api/security', adminOnly, securityController.getSecurityState);
+app.get('/api/security/config-file', adminOnly, securityController.getConfigFile);
+
+app.get('/api/security/domain', adminOnly, securityController.getDomain);
+app.put('/api/security/domain', adminOnly, securityController.upsertDomain);
+
+app.get('/api/security/users', adminOnly, securityController.listUsers);
+app.post('/api/security/users', adminOnly, securityController.addUser);
+app.delete('/api/security/users/:userId', adminOnly, securityController.removeUser);
+
+app.get('/api/security/roles', adminOnly, securityController.listRoles);
+app.post('/api/security/roles', adminOnly, securityController.upsertRoleAssignment);
+app.delete('/api/security/roles/:userId', adminOnly, securityController.removeRoleAssignment);
+
+app.get('/api/settings', adminOnly, settingsController.getSettings);
+app.put('/api/settings', adminOnly, settingsController.upsertSettings);
+app.get('/api/settings/config-file', adminOnly, settingsController.getConfigFile);
+
+app.get('/api/configure', adminOnly, configureController.getConfigureState);
+app.put('/api/configure/token-limits', adminOnly, configureController.upsertTokenLimits);
+app.put('/api/configure/process-setup', adminOnly, configureController.upsertProcessSetup);
+app.put('/api/configure/agent-platform', adminOnly, configureController.upsertAgentPlatform);
+app.put('/api/configure/agent-prompts', adminOnly, configureController.upsertAgentPrompt);
+app.get('/api/configure/agent-prompts/repo', adminOnly, configureController.getRepoAgentPrompts);
+app.put('/api/configure/agent-prompts/repo', adminOnly, configureController.upsertRepoAgentPrompt);
+app.get('/api/configure/templates', adminOnly, configureController.getTemplateRegistry);
+app.get('/api/configure/config-file', adminOnly, configureController.getConfigFile);
+
+app.get('/api/adapt', engineerOrAdmin, adaptController.getAdaptState);
+app.post('/api/adapt/steps/:step/trigger', adminOnly, adaptController.triggerStep);
+app.post('/api/adapt/steps/respond', adminOnly, adaptController.respondStep);
+app.post('/api/adapt/reset', adminOnly, adaptController.resetAdaptation);
+app.post('/api/adapt/run-all', adminOnly, adaptController.runAllSteps);
+
+// ============================================
+// Serve static files (React frontend)
+// ============================================
+const publicPath = path.join(__dirname, '../public');
+app.use(express.static(publicPath));
+
+// SPA fallback: serve index.html for any non-API route
+// This allows React Router to handle client-side routing
+app.get('*', (_req, res) => {
+  res.sendFile(path.join(publicPath, 'index.html'), (err) => {
+    if (err) {
+      // If index.html doesn't exist, send 404
+      res.status(404).send('Frontend not built. Run: npm run build');
+    }
+  });
+});
+
+async function startServer() {
+  app.listen(port, () => {
+    console.log('Spadd Abstracted Proxy Server online on port ' + port);
+  });
+}
+
+startServer();

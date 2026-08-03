@@ -1,0 +1,80 @@
+import {
+  BrownfieldStepResponse,
+  AgentHarnessConstitutionSetupResponse,
+  AgentHarnessInitializeOptions,
+  IAgentHarnessService
+} from './IAgentHarnessService';
+import { CodexService } from './codexService';
+import { GithubCopilotService } from './githubCopilotService';
+
+export class AgentHarnessWrapper implements IAgentHarnessService {
+  private activeService: IAgentHarnessService | null = null;
+
+  public async initialize(options?: AgentHarnessInitializeOptions): Promise<string> {
+    const selectedSdk = String(options?.agentFrameworkSdk ?? '').trim();
+    this.activeService = this.resolveService(selectedSdk);
+    return this.activeService.initialize(options);
+  }
+
+  public async graphConversation(input: string): Promise<string> {
+    if (!this.activeService) {
+      throw new Error('AgentHarnessWrapper must be initialized before graphConversation is called.');
+    }
+
+    return this.activeService.graphConversation(input);
+  }
+
+  public async runbrownfieldStep(step: string, options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse> {
+    if (!this.activeService) {
+      throw new Error('AgentHarnessWrapper must be initialized before runbrownfieldStep is called.');
+    }
+
+    return this.activeService.runbrownfieldStep(step, options);
+  }
+
+  public async continueBrownfieldStep(
+    sessionId: string,
+    userAnswer: string,
+    options?: AgentHarnessInitializeOptions
+  ): Promise<BrownfieldStepResponse> {
+    if (!this.activeService) {
+      throw new Error('AgentHarnessWrapper must be initialized before continueBrownfieldStep is called.');
+    }
+
+    return this.activeService.continueBrownfieldStep(sessionId, userAnswer, options);
+  }
+
+  public async graphify(options?: AgentHarnessInitializeOptions, includedFolders: string[] = []): Promise<string> {
+    if (!this.activeService) {
+      throw new Error('AgentHarnessWrapper must be initialized before graphify is called.');
+    }
+
+    return this.activeService.graphify(options, includedFolders);
+  }
+
+  public async setupConstitution(
+    repoPath: string,
+    integration?: string,
+    _options?: AgentHarnessInitializeOptions
+  ): Promise<AgentHarnessConstitutionSetupResponse> {
+    if (!this.activeService) {
+      throw new Error('AgentHarnessWrapper must be initialized before setupConstitution is called.');
+    }
+
+    return this.activeService.setupConstitution(repoPath, integration, _options);
+  }
+
+  private resolveService(selectedSdk: string): IAgentHarnessService {
+    const normalized = selectedSdk.toLowerCase();
+
+    if (normalized === 'github copilot' || normalized === 'githubcopilot' || normalized === 'copilot') {
+      return new GithubCopilotService();
+    }
+
+    if (normalized === 'codex') {
+      return new CodexService();
+    }
+
+    throw new Error(`Unsupported agent framework sdk: ${selectedSdk || 'undefined'}`);
+  }
+}

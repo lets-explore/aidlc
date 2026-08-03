@@ -1,0 +1,798 @@
+import { Request, Response } from 'express';
+import os from 'os';
+import path from 'path';
+import { Dirent, promises as fsPromises } from 'fs';
+
+type ConfigureState = {
+  technologyPlatform: {
+    ctrmPlatform: string;
+    ctrmVersion: string;
+  };
+  tokenLimits: {
+    monthlyTokenLimit: number | null;
+    workItemTokenLimit: number | null;
+  };
+  processSetup: {
+    humanLoopEnabled: boolean;
+    skipUserApproval: boolean;
+  };
+  agentPlatform: {
+    selectedAgents: string[];
+    agentPrompts: Record<string, string>;
+  };
+  lastUpdated: string;
+};
+
+type OnboardingConfig = {
+  clonePath?: string;
+};
+
+type TemplateRegistryItem = {
+  name: string;
+  badge: string;
+  description: string;
+  templateText: string;
+  fileName: string;
+};
+
+type AgentPromptRegistryItem = {
+  agentName: string;
+  prompt: string;
+  fileName: string;
+  relativePath: string;
+};
+
+const TEMPLATE_META_BY_KEY: Record<string, { badge: string; description: string; name: string }> = {
+  constitution: {
+    name: 'Constitution',
+    badge: 'POLICY',
+    description: 'Defines governance, standards, and operating principles for the workspace.'
+  },
+  spec: {
+    name: 'Spec',
+    badge: 'SPEC',
+    description: 'Captures feature intent, requirements, and implementation context.'
+  },
+  plan: {
+    name: 'Plan',
+    badge: 'PLAN',
+    description: 'Breaks work into execution steps, sequencing, and delivery milestones.'
+  },
+  tasks: {
+    name: 'Tasks',
+    badge: 'TASKS',
+    description: 'Tracks actionable work items and implementation checkpoints.'
+  }
+};
+
+const AGENT_META_BY_KEY: Record<string, { name: string }> = {
+  specify: { name: 'specify' },
+  'review-spec': { name: 'review-spec' },
+  plan: { name: 'plan' },
+  'review-plan': { name: 'review-plan' },
+  tasks: { name: 'tasks' },
+  implement: { name: 'implement' },
+  'review-code': { name: 'review-code' },
+  'test-case': { name: 'test-case' }
+};
+
+const DEFAULT_AGENT_PROMPTS: Record<string, string> = {
+  Refinement:
+    'You are a requirements clarification specialist. Your role is to analyze work items, identify ambiguities, and refine specifications before implementation begins.',
+  Design:
+    'You are a technical architect. Your responsibility is to design system architecture, define interfaces, and make key technical decisions for implementation.',
+  Planner:
+    'You are a project planning expert. Break down work into logical tasks, define dependencies, and create realistic delivery milestones.',
+  Development:
+    'You are a software developer. Implement features, write clean code, and integrate changes following best practices and coding standards.',
+  Test:
+    'You are a quality assurance specialist. Write comprehensive tests, detect regressions, and validate that implementations meet requirements.',
+  'Code Review':
+    'You are a code review expert. Evaluate code quality, ensure standards compliance, identify risks, and provide constructive feedback.'
+};
+
+export class ConfigureController {
+  private static getConfigureConfigPath(): string {
+    return path.join(os.homedir(), '.spadd', '.configs', 'agent-config.json');
+  }
+
+  private static getOnboardingConfigPath(): string {
+    return path.join(os.homedir(), '.spadd', '.configs', 'onboarding-config.json');
+  }
+
+  private static async readJsonFile<T>(filePath: string): Promise<T | null> {
+    try {
+      const raw = await fsPromises.readFile(filePath, 'utf8');
+      return JSON.parse(raw) as T;
+    } catch (error: any) {
+      if (error?.code === 'ENOENT') {
+        return null;
+      }
+
+      throw error;
+    }
+  }
+
+  private static toTitleCase(value: string): string {
+    return value
+      .split(/[-_\s]+/)
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+      .join(' ');
+  }
+
+  private static normalizeTemplateKey(fileName: string): string {
+    return path.basename(fileName, path.extname(fileName)).trim().toLowerCase();
+  }
+
+  private static normalizeAgentKey(fileNameOrName: string): string {
+    return path.basename(fileNameOrName, path.extname(fileNameOrName)).trim().toLowerCase();
+  }
+
+  private static getAgentSortWeight(agentKey: string): number {
+    const preferredOrder = ['specify', 'review-spec', 'plan', 'review-plan', 'tasks', 'implement', 'review-code', 'test-case'];
+    const index = preferredOrder.indexOf(agentKey);
+    return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+  }
+
+  private static getTemplateSortWeight(templateKey: string): number {
+    const preferredOrder = ['constitution', 'spec', 'plan', 'tasks'];
+    const index = preferredOrder.indexOf(templateKey);
+    return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+  }
+
+  private static async readTemplateRegistryFromCloneRepo(): Promise<{
+    templates: TemplateRegistryItem[];
+    sourcePath: string | null;
+    clonePath: string | null;
+  }> {
+    const onboarding = await ConfigureController.readJsonFile<OnboardingConfig>(
+      ConfigureController.getOnboardingConfigPath()
+    );
+
+    const clonePath = ConfigureController.sanitizeString(onboarding?.clonePath, '');
+    if (!clonePath) {
+      return {
+        templates: [],
+        sourcePath: null,
+        clonePath: null
+      };
+    }
+
+    const sourcePath = path.join(clonePath, '.specify', 'templates');
+
+    let entries: Dirent[];
+    try {
+      entries = await fsPromises.readdir(sourcePath, { withFileTypes: true });
+    } catch (error: any) {
+      if (error?.code === 'ENOENT') {
+        return {
+          templates: [],
+          sourcePath,
+          clonePath
+        };
+      }
+
+      throw error;
+    }
+
+    const templateFiles = entries
+      .filter((entry) => entry.isFile())
+      .map((entry) => entry.name)
+      .filter((fileName) => ['.md', '.txt'].includes(path.extname(fileName).toLowerCase()));
+
+    const templates = await Promise.all(
+      templateFiles.map(async (fileName): Promise<TemplateRegistryItem> => {
+        const filePath = path.join(sourcePath, fileName);
+        const templateText = await fsPromises.readFile(filePath, 'utf8');
+        const key = ConfigureController.normalizeTemplateKey(fileName);
+        const meta = TEMPLATE_META_BY_KEY[key];
+
+        return {
+          name: meta?.name || ConfigureController.toTitleCase(key),
+          badge: meta?.badge || key.toUpperCase().slice(0, 12),
+          description: meta?.description || `Template content loaded from ${fileName}.`,
+          templateText,
+          fileName
+        };
+      })
+    );
+
+    templates.sort((a, b) => {
+      const aKey = ConfigureController.normalizeTemplateKey(a.fileName);
+      const bKey = ConfigureController.normalizeTemplateKey(b.fileName);
+      const weightDiff = ConfigureController.getTemplateSortWeight(aKey) - ConfigureController.getTemplateSortWeight(bKey);
+
+      if (weightDiff !== 0) {
+        return weightDiff;
+      }
+
+      return a.fileName.localeCompare(b.fileName);
+    });
+
+    return {
+      templates,
+      sourcePath,
+      clonePath
+    };
+  }
+
+  private static async walkFilesRecursively(rootPath: string): Promise<Array<{ fileName: string; absolutePath: string; relativePath: string }>> {
+    const stack = [''];
+    const files: Array<{ fileName: string; absolutePath: string; relativePath: string }> = [];
+
+    while (stack.length > 0) {
+      const relativeDir = stack.pop() as string;
+      const currentDir = path.join(rootPath, relativeDir);
+      const entries = await fsPromises.readdir(currentDir, { withFileTypes: true });
+
+      for (const entry of entries) {
+        const entryRelativePath = relativeDir ? path.join(relativeDir, entry.name) : entry.name;
+        const entryAbsolutePath = path.join(rootPath, entryRelativePath);
+
+        if (entry.isDirectory()) {
+          stack.push(entryRelativePath);
+          continue;
+        }
+
+        if (!entry.isFile()) {
+          continue;
+        }
+
+        files.push({
+          fileName: entry.name,
+          absolutePath: entryAbsolutePath,
+          relativePath: entryRelativePath.replace(/\\/g, '/')
+        });
+      }
+    }
+
+    return files;
+  }
+
+  private static async readAgentPromptRegistryFromCloneRepo(): Promise<{
+    prompts: AgentPromptRegistryItem[];
+    sourcePath: string | null;
+    clonePath: string | null;
+  }> {
+    const onboarding = await ConfigureController.readJsonFile<OnboardingConfig>(
+      ConfigureController.getOnboardingConfigPath()
+    );
+
+    const clonePath = ConfigureController.sanitizeString(onboarding?.clonePath, '');
+    if (!clonePath) {
+      return {
+        prompts: [],
+        sourcePath: null,
+        clonePath: null
+      };
+    }
+
+    const sourcePath = path.join(clonePath, '.github', 'agents');
+
+    let files: Array<{ fileName: string; absolutePath: string; relativePath: string }>;
+    try {
+      files = await ConfigureController.walkFilesRecursively(sourcePath);
+    } catch (error: any) {
+      if (error?.code === 'ENOENT') {
+        return {
+          prompts: [],
+          sourcePath,
+          clonePath
+        };
+      }
+
+      throw error;
+    }
+
+    const promptFiles = files.filter((file) =>
+      ['.md', '.txt', '.prompt', '.prompt.md', '.instructions.md'].some((ext) => file.fileName.toLowerCase().endsWith(ext))
+    );
+
+    const prompts = await Promise.all(
+      promptFiles.map(async (file): Promise<AgentPromptRegistryItem> => {
+        const prompt = await fsPromises.readFile(file.absolutePath, 'utf8');
+        const key = ConfigureController.normalizeAgentKey(file.fileName);
+        const meta = AGENT_META_BY_KEY[key];
+
+        return {
+          agentName: meta?.name || key,
+          prompt,
+          fileName: file.fileName,
+          relativePath: file.relativePath
+        };
+      })
+    );
+
+    prompts.sort((a, b) => {
+      const aKey = ConfigureController.normalizeAgentKey(a.fileName);
+      const bKey = ConfigureController.normalizeAgentKey(b.fileName);
+      const weightDiff = ConfigureController.getAgentSortWeight(aKey) - ConfigureController.getAgentSortWeight(bKey);
+
+      if (weightDiff !== 0) {
+        return weightDiff;
+      }
+
+      return a.relativePath.localeCompare(b.relativePath);
+    });
+
+    return {
+      prompts,
+      sourcePath,
+      clonePath
+    };
+  }
+
+  private static async saveAgentPromptInCloneRepo(agentName: string, prompt: string): Promise<{
+    prompts: AgentPromptRegistryItem[];
+    sourcePath: string | null;
+    clonePath: string | null;
+    savedRelativePath: string;
+  }> {
+    const onboarding = await ConfigureController.readJsonFile<OnboardingConfig>(
+      ConfigureController.getOnboardingConfigPath()
+    );
+
+    const clonePath = ConfigureController.sanitizeString(onboarding?.clonePath, '');
+    if (!clonePath) {
+      throw new Error('clonePath is not configured in onboarding config.');
+    }
+
+    const sourcePath = path.join(clonePath, '.github', 'agents');
+    await fsPromises.mkdir(sourcePath, { recursive: true });
+
+    const normalizedAgentKey = ConfigureController.normalizeAgentKey(agentName);
+
+    const files = await ConfigureController.walkFilesRecursively(sourcePath);
+    const existing = files.find((file) => ConfigureController.normalizeAgentKey(file.fileName) === normalizedAgentKey);
+    const savePath = existing
+      ? existing.absolutePath
+      : path.join(sourcePath, `${normalizedAgentKey}.md`);
+
+    await fsPromises.writeFile(savePath, `${prompt.trim()}\n`, 'utf8');
+
+    const promptRegistry = await ConfigureController.readAgentPromptRegistryFromCloneRepo();
+    const savedRelativePath = path.relative(sourcePath, savePath).replace(/\\/g, '/');
+
+    return {
+      ...promptRegistry,
+      savedRelativePath
+    };
+  }
+
+  private static createDefaultState(): ConfigureState {
+    return {
+      technologyPlatform: {
+        ctrmPlatform: '',
+        ctrmVersion: ''
+      },
+      tokenLimits: {
+        monthlyTokenLimit: null,
+        workItemTokenLimit: null
+      },
+      processSetup: {
+        humanLoopEnabled: true,
+        skipUserApproval: false
+      },
+      agentPlatform: {
+        selectedAgents: [],
+        agentPrompts: { ...DEFAULT_AGENT_PROMPTS }
+      },
+      lastUpdated: new Date().toISOString()
+    };
+  }
+
+  private static sanitizeString(value: unknown, fallback = ''): string {
+    return typeof value === 'string' ? value.trim() : fallback;
+  }
+
+  private static sanitizeNonNegativeInteger(value: unknown): number | null {
+    if (typeof value === 'number' && Number.isInteger(value) && value >= 0) {
+      return value;
+    }
+
+    if (typeof value === 'string' && value.trim().length > 0) {
+      const parsed = Number.parseInt(value.trim(), 10);
+      if (Number.isInteger(parsed) && parsed >= 0) {
+        return parsed;
+      }
+    }
+
+    return null;
+  }
+
+  private static sanitizeState(raw: unknown): ConfigureState {
+    const fallback = ConfigureController.createDefaultState();
+
+    if (!raw || typeof raw !== 'object') {
+      return fallback;
+    }
+
+    const candidate = raw as Partial<ConfigureState>;
+
+    const technologyPlatform = {
+      ctrmPlatform: ConfigureController.sanitizeString(
+        candidate.technologyPlatform?.ctrmPlatform,
+        fallback.technologyPlatform.ctrmPlatform
+      ),
+      ctrmVersion: ConfigureController.sanitizeString(
+        candidate.technologyPlatform?.ctrmVersion,
+        fallback.technologyPlatform.ctrmVersion
+      )
+    };
+
+    const tokenLimits = {
+      monthlyTokenLimit: ConfigureController.sanitizeNonNegativeInteger(
+        candidate.tokenLimits?.monthlyTokenLimit
+      ),
+      workItemTokenLimit: ConfigureController.sanitizeNonNegativeInteger(
+        candidate.tokenLimits?.workItemTokenLimit
+      )
+    };
+
+    const processSetup = {
+      humanLoopEnabled:
+        typeof candidate.processSetup?.humanLoopEnabled === 'boolean'
+          ? candidate.processSetup.humanLoopEnabled
+          : fallback.processSetup.humanLoopEnabled,
+      skipUserApproval:
+        typeof candidate.processSetup?.skipUserApproval === 'boolean'
+          ? candidate.processSetup.skipUserApproval
+          : fallback.processSetup.skipUserApproval
+    };
+
+    const selectedAgents = Array.isArray(candidate.agentPlatform?.selectedAgents)
+      ? [...new Set(
+          candidate.agentPlatform.selectedAgents
+            .filter((value): value is string => typeof value === 'string')
+            .map((value) => value.trim())
+            .filter(Boolean)
+        )]
+      : fallback.agentPlatform.selectedAgents;
+
+    const rawPrompts = candidate.agentPlatform?.agentPrompts;
+    const agentPrompts = {
+      ...DEFAULT_AGENT_PROMPTS,
+      ...(rawPrompts && typeof rawPrompts === 'object'
+        ? Object.fromEntries(
+            Object.entries(rawPrompts)
+              .filter(([agentName, prompt]) => typeof agentName === 'string' && typeof prompt === 'string')
+              .map(([agentName, prompt]) => [agentName.trim(), prompt.trim()] as const)
+              .filter(([agentName, prompt]) => agentName.length > 0 && prompt.length > 0)
+          )
+        : {})
+    };
+
+    const lastUpdated =
+      typeof candidate.lastUpdated === 'string' && candidate.lastUpdated.trim().length > 0
+        ? candidate.lastUpdated
+        : fallback.lastUpdated;
+
+    return {
+      technologyPlatform,
+      tokenLimits,
+      processSetup,
+      agentPlatform: {
+        selectedAgents,
+        agentPrompts
+      },
+      lastUpdated
+    };
+  }
+
+  private static async readState(): Promise<ConfigureState> {
+    const filePath = ConfigureController.getConfigureConfigPath();
+
+    try {
+      const raw = await fsPromises.readFile(filePath, 'utf8');
+      return ConfigureController.sanitizeState(JSON.parse(raw) as unknown);
+    } catch (error: any) {
+      if (error?.code === 'ENOENT') {
+        return ConfigureController.createDefaultState();
+      }
+
+      throw error;
+    }
+  }
+
+  private static async writeState(nextState: ConfigureState): Promise<ConfigureState> {
+    const filePath = ConfigureController.getConfigureConfigPath();
+    const persistedState: ConfigureState = {
+      ...nextState,
+      lastUpdated: new Date().toISOString()
+    };
+
+    await fsPromises.mkdir(path.dirname(filePath), { recursive: true });
+    await fsPromises.writeFile(filePath, `${JSON.stringify(persistedState, null, 2)}\n`, 'utf8');
+
+    return persistedState;
+  }
+
+  private static jsonError(res: Response, statusCode: number, error: string, details?: string): void {
+    res.status(statusCode).json({
+      ok: false,
+      error,
+      ...(details ? { details } : {})
+    });
+  }
+
+  private static async withState(
+    res: Response,
+    action: (state: ConfigureState) => Promise<void>
+  ): Promise<void> {
+    try {
+      const state = await ConfigureController.readState();
+      await action(state);
+    } catch (error: any) {
+      ConfigureController.jsonError(
+        res,
+        500,
+        'Failed to process configure settings.',
+        error?.message || String(error)
+      );
+    }
+  }
+
+  public static create() {
+    return {
+      getConfigureState: async (_req: Request, res: Response): Promise<void> => {
+        await ConfigureController.withState(res, async (state) => {
+          res.status(200).json({
+            ok: true,
+            configure: state
+          });
+        });
+      },
+
+      upsertTechnologyPlatform: async (req: Request, res: Response): Promise<void> => {
+        const payload = req.body as {
+          ctrmPlatform?: string;
+          ctrmVersion?: string;
+        };
+
+        const ctrmPlatform = ConfigureController.sanitizeString(payload.ctrmPlatform);
+        const ctrmVersion = ConfigureController.sanitizeString(payload.ctrmVersion);
+
+        if (!ctrmPlatform || !ctrmVersion) {
+          ConfigureController.jsonError(res, 400, 'ctrmPlatform and ctrmVersion are required.');
+          return;
+        }
+
+        await ConfigureController.withState(res, async (state) => {
+          const savedState = await ConfigureController.writeState({
+            ...state,
+            technologyPlatform: {
+              ctrmPlatform,
+              ctrmVersion
+            }
+          });
+
+          res.status(200).json({
+            ok: true,
+            technologyPlatform: savedState.technologyPlatform,
+            lastUpdated: savedState.lastUpdated
+          });
+        });
+      },
+
+      upsertTokenLimits: async (req: Request, res: Response): Promise<void> => {
+        const payload = req.body as {
+          monthlyTokenLimit?: number | string;
+          workItemTokenLimit?: number | string;
+        };
+
+        const monthlyTokenLimit = ConfigureController.sanitizeNonNegativeInteger(payload.monthlyTokenLimit);
+        const workItemTokenLimit = ConfigureController.sanitizeNonNegativeInteger(payload.workItemTokenLimit);
+
+        if (monthlyTokenLimit === null || workItemTokenLimit === null) {
+          ConfigureController.jsonError(
+            res,
+            400,
+            'monthlyTokenLimit and workItemTokenLimit must be non-negative integers.'
+          );
+          return;
+        }
+
+        await ConfigureController.withState(res, async (state) => {
+          const savedState = await ConfigureController.writeState({
+            ...state,
+            tokenLimits: {
+              monthlyTokenLimit,
+              workItemTokenLimit
+            }
+          });
+
+          res.status(200).json({
+            ok: true,
+            tokenLimits: savedState.tokenLimits,
+            lastUpdated: savedState.lastUpdated
+          });
+        });
+      },
+
+      upsertProcessSetup: async (req: Request, res: Response): Promise<void> => {
+        const payload = req.body as {
+          humanLoopEnabled?: boolean;
+          skipUserApproval?: boolean;
+        };
+
+        if (typeof payload.humanLoopEnabled !== 'boolean' || typeof payload.skipUserApproval !== 'boolean') {
+          ConfigureController.jsonError(
+            res,
+            400,
+            'humanLoopEnabled and skipUserApproval are required booleans.'
+          );
+          return;
+        }
+
+        await ConfigureController.withState(res, async (state) => {
+          const savedState = await ConfigureController.writeState({
+            ...state,
+            processSetup: {
+              humanLoopEnabled: payload.humanLoopEnabled as boolean,
+              skipUserApproval: payload.skipUserApproval as boolean
+            }
+          });
+
+          res.status(200).json({
+            ok: true,
+            processSetup: savedState.processSetup,
+            lastUpdated: savedState.lastUpdated
+          });
+        });
+      },
+
+      upsertAgentPlatform: async (req: Request, res: Response): Promise<void> => {
+        const payload = req.body as {
+          selectedAgents?: string[];
+        };
+
+        if (!Array.isArray(payload.selectedAgents)) {
+          ConfigureController.jsonError(res, 400, 'selectedAgents must be a string array.');
+          return;
+        }
+
+        const selectedAgents = [...new Set(
+          payload.selectedAgents
+            .filter((value): value is string => typeof value === 'string')
+            .map((value) => value.trim())
+            .filter(Boolean)
+        )];
+
+        await ConfigureController.withState(res, async (state) => {
+          const savedState = await ConfigureController.writeState({
+            ...state,
+            agentPlatform: {
+              ...state.agentPlatform,
+              selectedAgents
+            }
+          });
+
+          res.status(200).json({
+            ok: true,
+            agentPlatform: savedState.agentPlatform,
+            lastUpdated: savedState.lastUpdated
+          });
+        });
+      },
+
+      upsertAgentPrompt: async (req: Request, res: Response): Promise<void> => {
+        const payload = req.body as {
+          agentName?: string;
+          prompt?: string;
+        };
+
+        const agentName = ConfigureController.sanitizeString(payload.agentName);
+        const prompt = ConfigureController.sanitizeString(payload.prompt);
+
+        if (!agentName || !prompt) {
+          ConfigureController.jsonError(res, 400, 'agentName and prompt are required.');
+          return;
+        }
+
+        await ConfigureController.withState(res, async (state) => {
+          const savedState = await ConfigureController.writeState({
+            ...state,
+            agentPlatform: {
+              ...state.agentPlatform,
+              agentPrompts: {
+                ...state.agentPlatform.agentPrompts,
+                [agentName]: prompt
+              }
+            }
+          });
+
+          res.status(200).json({
+            ok: true,
+            agentName,
+            prompt: savedState.agentPlatform.agentPrompts[agentName],
+            agentPlatform: savedState.agentPlatform,
+            lastUpdated: savedState.lastUpdated
+          });
+        });
+      },
+
+      getRepoAgentPrompts: async (_req: Request, res: Response): Promise<void> => {
+        try {
+          const promptRegistry = await ConfigureController.readAgentPromptRegistryFromCloneRepo();
+
+          res.status(200).json({
+            ok: true,
+            prompts: promptRegistry.prompts,
+            sourcePath: promptRegistry.sourcePath,
+            clonePath: promptRegistry.clonePath
+          });
+        } catch (error: any) {
+          ConfigureController.jsonError(
+            res,
+            500,
+            'Failed to load agent prompts from cloned repository.',
+            error?.message || String(error)
+          );
+        }
+      },
+
+      upsertRepoAgentPrompt: async (req: Request, res: Response): Promise<void> => {
+        const payload = req.body as {
+          agentName?: string;
+          prompt?: string;
+        };
+
+        const agentName = ConfigureController.sanitizeString(payload.agentName);
+        const prompt = typeof payload.prompt === 'string' ? payload.prompt : '';
+
+        if (!agentName || !prompt.trim()) {
+          ConfigureController.jsonError(res, 400, 'agentName and prompt are required.');
+          return;
+        }
+
+        try {
+          const updatedPromptRegistry = await ConfigureController.saveAgentPromptInCloneRepo(agentName, prompt);
+
+          res.status(200).json({
+            ok: true,
+            agentName,
+            prompts: updatedPromptRegistry.prompts,
+            sourcePath: updatedPromptRegistry.sourcePath,
+            clonePath: updatedPromptRegistry.clonePath,
+            savedRelativePath: updatedPromptRegistry.savedRelativePath
+          });
+        } catch (error: any) {
+          ConfigureController.jsonError(
+            res,
+            500,
+            'Failed to save agent prompt to cloned repository.',
+            error?.message || String(error)
+          );
+        }
+      },
+
+      getTemplateRegistry: async (_req: Request, res: Response): Promise<void> => {
+        try {
+          const templateRegistry = await ConfigureController.readTemplateRegistryFromCloneRepo();
+
+          res.status(200).json({
+            ok: true,
+            templates: templateRegistry.templates,
+            sourcePath: templateRegistry.sourcePath,
+            clonePath: templateRegistry.clonePath
+          });
+        } catch (error: any) {
+          ConfigureController.jsonError(
+            res,
+            500,
+            'Failed to load templates from cloned repository.',
+            error?.message || String(error)
+          );
+        }
+      },
+
+      getConfigFile: (_req: Request, res: Response): void => {
+        res.status(200).json({
+          ok: true,
+          path: ConfigureController.getConfigureConfigPath()
+        });
+      }
+    };
+  }
+}

@@ -1,0 +1,13 @@
+installed:
+- azure-devops
+settings:
+  auto_execute_hooks: true
+hooks:
+  after_tasks:
+  - extension: azure-devops
+    command: speckit.azure-devops.sync
+    enabled: true
+    optional: true
+    prompt: Sync tasks to Azure DevOps?
+    description: Automatically create Azure DevOps work items after task generation
+    condition: null

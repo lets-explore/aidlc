@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "extensions": {
+    "azure-devops": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:c2835d6d7a037fa33a1224a3f460a83deeaa14aeea4c0090749b4acd78e27405",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {},
+      "registered_skills": [],
+      "installed_at": "2026-07-21T02:04:23.441907+00:00"
+    }
+  }
+}

@@ -1,0 +1,541 @@
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { spawn } from 'child_process';
+
+type SpeckitStep = 'check' | 'install' | 'init';
+
+export type SpeckitErrorCode =
+  | 'INVALID_REPO_PATH'
+  | 'UV_NOT_FOUND'
+  | 'SPECIFY_NOT_FOUND'
+  | 'INSTALL_FAILED'
+  | 'EXTENSION_INSTALL_FAILED'
+  | 'INIT_FAILED'
+  | 'COMMAND_FAILED'
+  | 'COMMAND_TIMEOUT';
+
+export type SpeckitError = {
+  step: SpeckitStep;
+  code: SpeckitErrorCode;
+  message: string;
+  command?: string;
+  commandArgs?: string[];
+  details?: string;
+  exitCode?: number | null;
+  stdout?: string;
+  stderr?: string;
+};
+
+export type SpeckitResult<T> =
+  | {
+      ok: true;
+      data: T;
+    }
+  | {
+      ok: false;
+      error: SpeckitError;
+    };
+
+type CommandOutcome = {
+  ok: boolean;
+  command: string;
+  args: string[];
+  cwd: string;
+  exitCode: number | null;
+  timedOut: boolean;
+  stdout: string;
+  stderr: string;
+  durationMs: number;
+  spawnError?: string;
+};
+
+type RunCommandOptions = {
+  stdinText?: string;
+};
+
+export type SpecifyCheckResult = {
+  exists: boolean;
+  version?: string;
+  command: Pick<CommandOutcome, 'command' | 'args' | 'exitCode' | 'stdout' | 'stderr' | 'durationMs'>;
+};
+
+export type SpecifyInstallResult = {
+  installed: boolean;
+  alreadyPresent: boolean;
+  version?: string;
+  extensions: SpecifyExtensionInstallResult[];
+};
+
+export type SpecifyExtensionInstallResult = {
+  name: string;
+  source?: string;
+  installed: boolean;
+  alreadyPresent: boolean;
+};
+
+export type SpecifyInitResult = {
+  repoPath: string;
+  integration: string;
+  initialized: boolean;
+};
+
+type SpecifyConstitutionResult = {
+  repoPath: string;
+  integration: string;
+  configured: boolean;
+};
+
+export type EnsureSpecifyAndInitResult = {
+  install: SpecifyInstallResult;
+  init: SpecifyInitResult;
+};
+
+type ParsedExtensionSpec = {
+  name: string;
+  source?: string;
+};
+
+const DEFAULT_SPECIFY_EXTENSIONS: string[] = [
+  'git',
+  'bug',
+  'azure-devops(https://github.com/pragya247/spec-kit-azure-devops/archive/refs/tags/v1.0.0.zip)',
+  'brownfield(https://github.com/Quratulain-bilal/spec-kit-brownfield/archive/refs/tags/v1.0.0.zip)',
+  'token-budget(https://github.com/tinesoft/spec-kit-token-budget/archive/refs/tags/v1.1.0.zip)',
+  'spec-kit-sync(https://github.com/bgervin/spec-kit-sync/archive/refs/tags/v0.1.0.zip)',
+  'spec-kit-repoindex(https://github.com/liuyiyu/spec-kit-repoindex/archive/refs/tags/v1.0.0.zip)'
+];
+
+export class SpeckitHelperService {
+  private readonly timeoutMs: number;
+  private readonly maxOutputChars: number;
+  private readonly extensionSpecs: ParsedExtensionSpec[];
+
+  constructor(options?: { timeoutMs?: number; maxOutputChars?: number; extensions?: string[] }) {
+    this.timeoutMs = options?.timeoutMs ?? 180000;
+    this.maxOutputChars = options?.maxOutputChars ?? 20000;
+    this.extensionSpecs = this.resolveExtensionSpecs(options?.extensions);
+  }
+
+  public async checkSpecifyExists(): Promise<SpeckitResult<SpecifyCheckResult>> {
+    const outcome = await this.runCommand('specify', ['--version']);
+    const exists = outcome.ok;
+    const version = exists ? (outcome.stdout || outcome.stderr).trim().split(/\r?\n/)[0] : undefined;
+
+    return {
+      ok: true,
+      data: {
+        exists,
+        version,
+        command: {
+          command: outcome.command,
+          args: outcome.args,
+          exitCode: outcome.exitCode,
+          stdout: outcome.stdout,
+          stderr: outcome.stderr,
+          durationMs: outcome.durationMs
+        }
+      }
+    };
+  }
+
+  public async installSpecifyIfMissing(repoPath?: string): Promise<SpeckitResult<SpecifyInstallResult>> {
+    const existing = await this.checkSpecifyExists();
+    if (!existing.ok) {
+      return existing;
+    }
+
+    if (existing.data.exists) {
+      return {
+        ok: true,
+        data: {
+          installed: false,
+          alreadyPresent: true,
+          version: existing.data.version,
+          extensions: []
+        }
+      };
+    }
+
+    const uvCheck = await this.runCommand('uv', ['--version']);
+    if (!uvCheck.ok) {
+      return {
+        ok: false,
+        error: {
+          step: 'install',
+          code: 'UV_NOT_FOUND',
+          message: 'uv is not installed or not available in PATH.',
+          command: uvCheck.command,
+          commandArgs: uvCheck.args,
+          details: uvCheck.spawnError || uvCheck.stderr || uvCheck.stdout,
+          exitCode: uvCheck.exitCode,
+          stdout: uvCheck.stdout,
+          stderr: uvCheck.stderr
+        }
+      };
+    }
+
+    const installOutcome = await this.runCommand('uv', [
+      'tool',
+      'install',
+      '--upgrade',
+      'specify-cli',
+      '--from',
+      'git+https://github.com/github/spec-kit.git'
+    ]);
+
+    if (!installOutcome.ok) {
+      return {
+        ok: false,
+        error: {
+          step: 'install',
+          code: installOutcome.timedOut ? 'COMMAND_TIMEOUT' : 'INSTALL_FAILED',
+          message: installOutcome.timedOut
+            ? 'Timed out while installing specify-cli via uv.'
+            : 'Failed to install specify-cli via uv.',
+          command: installOutcome.command,
+          commandArgs: installOutcome.args,
+          details: installOutcome.spawnError || installOutcome.stderr || installOutcome.stdout,
+          exitCode: installOutcome.exitCode,
+          stdout: installOutcome.stdout,
+          stderr: installOutcome.stderr
+        }
+      };
+    }
+
+    const finalCheck = await this.checkSpecifyExists();
+    if (!finalCheck.ok) {
+      return finalCheck;
+    }
+
+    if (!finalCheck.data.exists) {
+      return {
+        ok: false,
+        error: {
+          step: 'install',
+          code: 'SPECIFY_NOT_FOUND',
+          message: 'specify command is still unavailable after installation.',
+          details: 'Verify PATH for the service user session.'
+        }
+      };
+    }
+
+    return {
+      ok: true,
+      data: {
+        installed: true,
+        alreadyPresent: false,
+        version: finalCheck.data.version,
+        extensions: []
+      }
+    };
+  }
+
+  public async runSpeckitInit(repoPath: string, integration = 'copilot'): Promise<SpeckitResult<SpecifyInitResult>> {
+    const normalizedRepoPath = path.resolve(String(repoPath || '').trim());
+    const normalizedIntegration = String(integration || '').trim() || 'copilot';
+
+    if (!normalizedRepoPath) {
+      return {
+        ok: false,
+        error: {
+          step: 'init',
+          code: 'INVALID_REPO_PATH',
+          message: 'repoPath is required.'
+        }
+      };
+    }
+
+    if (!fs.existsSync(normalizedRepoPath)) {
+      return {
+        ok: false,
+        error: {
+          step: 'init',
+          code: 'INVALID_REPO_PATH',
+          message: 'repoPath does not exist.',
+          details: normalizedRepoPath
+        }
+      };
+    }
+
+    const stats = fs.statSync(normalizedRepoPath);
+    if (!stats.isDirectory()) {
+      return {
+        ok: false,
+        error: {
+          step: 'init',
+          code: 'INVALID_REPO_PATH',
+          message: 'repoPath must point to a directory.',
+          details: normalizedRepoPath
+        }
+      };
+    }
+
+    const outcome = await this.runCommand(
+      'specify',
+      ['init', '--here', '--integration', normalizedIntegration, '--script', 'ps', '--force','--integration-options',"--skills"],
+      normalizedRepoPath
+    );
+
+    if (!outcome.ok) {
+      return {
+        ok: false,
+        error: {
+          step: 'init',
+          code: outcome.timedOut ? 'COMMAND_TIMEOUT' : 'INIT_FAILED',
+          message: outcome.timedOut ? 'Speckit initialization timed out.' : 'Speckit initialization failed.',
+          command: outcome.command,
+          commandArgs: outcome.args,
+          details: outcome.spawnError || outcome.stderr || outcome.stdout,
+          exitCode: outcome.exitCode,
+          stdout: outcome.stdout,
+          stderr: outcome.stderr
+        }
+      };
+    }
+
+    return {
+      ok: true,
+      data: {
+        repoPath: normalizedRepoPath,
+        integration: normalizedIntegration,
+        initialized: true
+      }
+    };
+  }
+
+  public async ensureSpecifyAndInit(repoPath: string, integration = 'copilot'): Promise<SpeckitResult<EnsureSpecifyAndInitResult>> {
+    const install = await this.installSpecifyIfMissing(repoPath);
+    if (!install.ok) {
+      return install;
+    }
+
+    const init = await this.runSpeckitInit(repoPath, integration);
+    if (!init.ok) {
+      return init;
+    }
+
+    const extensionInstall = await this.installConfiguredExtensions(repoPath);
+    if (!extensionInstall.ok) {
+      return extensionInstall;
+    }
+
+    return {
+      ok: true,
+      data: {
+        install: {
+          ...install.data,
+          extensions: extensionInstall.data
+        },
+        init: init.data
+      }
+    };
+  }
+
+  public async installConfiguredExtensions(repoPath?: string): Promise<SpeckitResult<SpecifyExtensionInstallResult[]>> {
+    const cwd = this.resolveInstallCwd(repoPath);
+    const results: SpecifyExtensionInstallResult[] = [];
+
+    for (const extension of this.extensionSpecs) {
+      const commandArgs = extension.source
+        ? ['extension', 'add', extension.name, '--from', extension.source, '--force']
+        : ['extension', 'add', extension.name, '--force'];
+
+      const outcome = await this.runCommand(
+        'specify',
+        commandArgs,
+        cwd,
+        extension.source ? { stdinText: 'y\n' } : undefined
+      );
+      if (!outcome.ok) {
+        return {
+          ok: false,
+          error: {
+            step: 'install',
+            code: outcome.timedOut ? 'COMMAND_TIMEOUT' : 'EXTENSION_INSTALL_FAILED',
+            message: outcome.timedOut
+              ? `Timed out while installing Specify extension ${extension.name}.`
+              : `Failed to install Specify extension ${extension.name}.`,
+            command: outcome.command,
+            commandArgs: outcome.args,
+            details: outcome.spawnError || outcome.stderr || outcome.stdout,
+            exitCode: outcome.exitCode,
+            stdout: outcome.stdout,
+            stderr: outcome.stderr
+          }
+        };
+      }
+
+      const output = `${outcome.stdout}\n${outcome.stderr}`;
+      const alreadyPresent = /already\s+installed|already\s+exists|is\s+already/i.test(output);
+
+      results.push({
+        name: extension.name,
+        source: extension.source,
+        installed: !alreadyPresent,
+        alreadyPresent
+      });
+    }
+
+    return {
+      ok: true,
+      data: results
+    };
+  }
+
+  private resolveInstallCwd(repoPath?: string): string {
+    const candidate = String(repoPath || '').trim();
+    if (!candidate) {
+      return path.resolve(os.homedir(), '.spadd');
+    }
+
+    const normalized = path.resolve(candidate);
+    if (!fs.existsSync(normalized)) {
+      return path.resolve(os.homedir(), '.spadd');
+    }
+
+    const stats = fs.statSync(normalized);
+    return stats.isDirectory() ? normalized : path.resolve(os.homedir(), '.spadd');
+  }
+
+  private resolveExtensionSpecs(overrides?: string[]): ParsedExtensionSpec[] {
+    const rawSpecs = Array.isArray(overrides) && overrides.length > 0
+      ? overrides
+      : DEFAULT_SPECIFY_EXTENSIONS;
+
+    const parsedSpecs = rawSpecs
+      .map((spec) => this.parseExtensionSpec(spec))
+      .filter((spec): spec is ParsedExtensionSpec => spec !== null);
+
+    const deduped = new Map<string, ParsedExtensionSpec>();
+    for (const spec of parsedSpecs) {
+      deduped.set(spec.name.toLowerCase(), spec);
+    }
+
+    return [...deduped.values()];
+  }
+
+  private parseExtensionSpec(spec: string): ParsedExtensionSpec | null {
+    const normalized = String(spec || '').trim();
+    if (!normalized) {
+      return null;
+    }
+
+    const withoutCommentPrefix = normalized.replace(/^#\s*/, '');
+
+    const markdownMatch = withoutCommentPrefix.match(/^\[([^\]]+)\]\s*\((https?:\/\/[^)]+)\)$/i);
+    if (markdownMatch) {
+      return {
+        name: markdownMatch[1].trim(),
+        source: markdownMatch[2].trim()
+      };
+    }
+
+    const namedSourceMatch = withoutCommentPrefix.match(/^([^()]+?)\s*\((https?:\/\/[^)]+)\)$/i);
+    if (namedSourceMatch) {
+      return {
+        name: namedSourceMatch[1].trim(),
+        source: namedSourceMatch[2].trim()
+      };
+    }
+
+    return {
+      name: withoutCommentPrefix
+    };
+  }
+
+  private async runCommand(
+    command: string,
+    args: string[],
+    cwd = path.resolve(os.homedir(), '.spadd'),
+    options?: RunCommandOptions
+  ): Promise<CommandOutcome> {
+    const startedAt = Date.now();
+    const commandEnv = {
+      ...process.env,
+      PYTHONUTF8: process.env.PYTHONUTF8 || '1',
+      PYTHONIOENCODING: process.env.PYTHONIOENCODING || 'utf-8',
+      LANG: process.env.LANG || 'C.UTF-8',
+      LC_ALL: process.env.LC_ALL || 'C.UTF-8',
+      NO_COLOR: process.env.NO_COLOR || '1',
+      CLICOLOR: process.env.CLICOLOR || '0',
+      FORCE_COLOR: process.env.FORCE_COLOR || '0',
+      TERM: process.env.TERM || 'dumb'
+    };
+
+    return new Promise<CommandOutcome>((resolve) => {
+      const child = spawn(command, args, {
+        cwd,
+        shell: false,
+        env: commandEnv
+      });
+
+      if (options?.stdinText) {
+        child.stdin?.write(options.stdinText, 'utf8', () => {
+          child.stdin?.end();
+        });
+      }
+
+      let stdout = '';
+      let stderr = '';
+      let finished = false;
+      let timedOut = false;
+      let spawnError: string | undefined;
+
+      child.stdout?.setEncoding('utf8');
+      child.stderr?.setEncoding('utf8');
+
+      const appendOutput = (current: string, nextChunk: string): string => {
+        const combined = current + nextChunk;
+        if (combined.length <= this.maxOutputChars) {
+          return combined;
+        }
+
+        return combined.slice(combined.length - this.maxOutputChars);
+      };
+
+      const finish = (exitCode: number | null): void => {
+        if (finished) {
+          return;
+        }
+
+        finished = true;
+        clearTimeout(timeoutRef);
+
+        resolve({
+          ok: exitCode === 0 && !timedOut && !spawnError,
+          command,
+          args,
+          cwd,
+          exitCode,
+          timedOut,
+          stdout,
+          stderr,
+          durationMs: Date.now() - startedAt,
+          spawnError
+        });
+      };
+
+      child.stdout.on('data', (chunk: Buffer | string) => {
+        stdout = appendOutput(stdout, typeof chunk === 'string' ? chunk : chunk.toString('utf8'));
+      });
+
+      child.stderr.on('data', (chunk: Buffer | string) => {
+        stderr = appendOutput(stderr, typeof chunk === 'string' ? chunk : chunk.toString('utf8'));
+      });
+
+      child.on('error', (error) => {
+        spawnError = error.message;
+      });
+
+      child.on('close', (code) => {
+        finish(code);
+      });
+
+      const timeoutRef = setTimeout(() => {
+        timedOut = true;
+        child.kill();
+      }, this.timeoutMs);
+    });
+  }
+}

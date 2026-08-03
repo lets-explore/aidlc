@@ -1,0 +1,57 @@
+services:
+  spadd:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: spadd-etrm
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      # Add your custom environment variables here
+      # API_BASE_URL: http://localhost:3000
+      # DATABASE_URL: your_db_url
+    volumes:
+      # For development: mount source code to auto-reload (optional)
+      # - ./engine:/app/engine
+      # - ./ui:/app/ui
+      - /app/node_modules  # Prevent volume from overwriting node_modules
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/ping', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+# Uncomment below for separate container development setup
+# services:
+#   api:
+#     build:
+#       context: ./engine
+#       dockerfile: Dockerfile
+#     container_name: spadd-engine
+#     ports:
+#       - "3000:3000"
+#     environment:
+#       NODE_ENV: development
+#       PORT: 3000
+#     volumes:
+#       - ./engine/src:/app/src
+#       - /app/node_modules
+#     restart: unless-stopped
+
+#   frontend:
+#     build:
+#       context: ./ui
+#       dockerfile: Dockerfile.dev
+#     container_name: spadd-ui
+#     ports:
+#       - "5173:5173"
+#     environment:
+#       VITE_API_URL: http://localhost:3000
+#     volumes:
+#       - ./ui/src:/app/src
+#       - /app/node_modules
+#     restart: unless-stopped
