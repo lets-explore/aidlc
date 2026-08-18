@@ -130,7 +130,15 @@ export class GithubCopilotService implements IAgentHarnessService {
     }
 
     const stepPrompt = [
-      `/speckit.brownfield.${normalizedStep}`
+      `/speckit.brownfield.${normalizedStep}`,
+      ...(normalizedStep !== 'migrate'
+        ? [
+            '',
+            'File destination requirement:',
+            'All files generated or modified by this brownfield step MUST be saved inside `.specify/memory/`.',
+            'Do not create or modify generated artifacts in `.specify/templates/`, the repository root, or any other directory.'
+          ]
+        : [])
     ].join('\n');
 
     const client = new CopilotClient({
@@ -151,7 +159,7 @@ export class GithubCopilotService implements IAgentHarnessService {
         onPermissionRequest: approveAll
       });
 
-      const result = await userSession.sendAndWait(stepPrompt, 600000);
+      const result = await userSession.sendAndWait(stepPrompt, 1800000);
       const initialContent = this.extractContent(result);
 
       const escapedStep = normalizedStep.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

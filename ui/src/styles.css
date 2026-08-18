@@ -1899,6 +1899,102 @@ button:disabled {
   background: rgba(10, 20, 35, 0.9);
 }
 
+.adapt-response-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(2px);
+}
+
+.adapt-response-modal {
+  width: min(760px, 100%);
+  max-height: min(80vh, 720px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(155, 185, 255, 0.24);
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(20, 55, 86, 0.98), rgba(14, 44, 70, 0.98));
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  animation: modal-slide-up 0.3s ease;
+}
+
+.adapt-response-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem;
+  border-bottom: 1px solid rgba(98, 133, 171, 0.24);
+}
+
+.adapt-response-modal-header h3 {
+  margin: 0;
+  color: #d7daff;
+  font-size: 1rem;
+}
+
+.adapt-response-modal-content {
+  overflow: auto;
+  padding: 1.2rem;
+  color: #d7daff;
+  line-height: 1.65;
+}
+
+.adapt-response-markdown > :first-child {
+  margin-top: 0;
+}
+
+.adapt-response-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.adapt-response-markdown h1,
+.adapt-response-markdown h2,
+.adapt-response-markdown h3,
+.adapt-response-markdown h4 {
+  margin: 1.15rem 0 0.45rem;
+  color: #f6f7ff;
+}
+
+.adapt-response-markdown p,
+.adapt-response-markdown ul,
+.adapt-response-markdown pre {
+  margin: 0.7rem 0;
+}
+
+.adapt-response-markdown ul {
+  padding-left: 1.4rem;
+}
+
+.adapt-response-markdown a {
+  color: #8bc4ef;
+}
+
+.adapt-response-markdown code {
+  padding: 0.12rem 0.3rem;
+  border-radius: 3px;
+  background: rgba(8, 20, 35, 0.72);
+  color: #9ff3ca;
+}
+
+.adapt-response-markdown pre {
+  overflow: auto;
+  padding: 0.8rem;
+  border: 1px solid rgba(98, 133, 171, 0.24);
+  border-radius: 4px;
+  background: rgba(8, 20, 35, 0.72);
+}
+
+.adapt-response-markdown pre code {
+  padding: 0;
+  background: transparent;
+}
+
 .prompt-modal-actions {
   display: flex;
   gap: 0.6rem;

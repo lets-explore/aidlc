@@ -1,5 +1,111 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useToastService } from '../services/toast.service';
+
+function renderMarkdownInline(value: string): ReactNode[] {
+  const tokens = value.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g);
+
+  return tokens.filter(Boolean).map((token, index) => {
+    if (token.startsWith('**') && token.endsWith('**')) {
+      return <strong key={index}>{token.slice(2, -2)}</strong>;
+    }
+
+    if (token.startsWith('*') && token.endsWith('*')) {
+      return <em key={index}>{token.slice(1, -1)}</em>;
+    }
+
+    if (token.startsWith('`') && token.endsWith('`')) {
+      return <code key={index}>{token.slice(1, -1)}</code>;
+    }
+
+    const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (linkMatch) {
+      return (
+        <a key={index} href={linkMatch[2]} target="_blank" rel="noreferrer">
+          {linkMatch[1]}
+        </a>
+      );
+    }
+
+    return <span key={index}>{token}</span>;
+  });
+}
+
+function MarkdownResponse({ content }: { content: string }) {
+  const lines = content.split(/\r?\n/);
+  const blocks: ReactNode[] = [];
+  let paragraph: string[] = [];
+  let list: string[] = [];
+  let code: string[] = [];
+  let inCodeBlock = false;
+
+  const flushParagraph = () => {
+    if (paragraph.length > 0) {
+      blocks.push(<p key={`paragraph-${blocks.length}`}>{renderMarkdownInline(paragraph.join(' '))}</p>);
+      paragraph = [];
+    }
+  };
+
+  const flushList = () => {
+    if (list.length > 0) {
+      blocks.push(
+        <ul key={`list-${blocks.length}`}>
+          {list.map((item, index) => <li key={index}>{renderMarkdownInline(item)}</li>)}
+        </ul>
+      );
+      list = [];
+    }
+  };
+
+  lines.forEach((line) => {
+    if (line.trim().startsWith('```')) {
+      flushParagraph();
+      flushList();
+      inCodeBlock = !inCodeBlock;
+      if (!inCodeBlock) {
+        blocks.push(<pre key={`code-${blocks.length}`}><code>{code.join('\n')}</code></pre>);
+        code = [];
+      }
+      return;
+    }
+
+    if (inCodeBlock) {
+      code.push(line);
+      return;
+    }
+
+    const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
+    if (headingMatch) {
+      flushParagraph();
+      flushList();
+      const Heading = `h${headingMatch[1].length}` as 'h1' | 'h2' | 'h3' | 'h4';
+      blocks.push(<Heading key={`heading-${blocks.length}`}>{renderMarkdownInline(headingMatch[2])}</Heading>);
+      return;
+    }
+
+    const listMatch = line.match(/^\s*[-*]\s+(.+)$/);
+    if (listMatch) {
+      flushParagraph();
+      list.push(listMatch[1]);
+      return;
+    }
+
+    if (!line.trim()) {
+      flushParagraph();
+      flushList();
+      return;
+    }
+
+    paragraph.push(line.trim());
+  });
+
+  flushParagraph();
+  flushList();
+  if (inCodeBlock && code.length > 0) {
+    blocks.push(<pre key={`code-${blocks.length}`}><code>{code.join('\n')}</code></pre>);
+  }
+
+  return <div className="adapt-response-markdown">{blocks}</div>;
+}
 
 type AdaptStep = {
   key: 'scan' | 'bootstrap' | 'validate' | 'migrate';
@@ -64,6 +170,7 @@ export default function AdaptMenuView({ baseUrl, currentUserKid }: AdaptMenuView
   const [pendingAnswer, setPendingAnswer] = useState('');
   const [responding, setResponding] = useState(false);
   const [loadingState, setLoadingState] = useState(false);
+  const [successResponse, setSuccessResponse] = useState('');
   const { showErrorToast, showInfoToast, Toast } = useToastService({ durationMs: 5000, className: 'security-toast' });
 
   const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
@@ -176,7 +283,8 @@ export default function AdaptMenuView({ baseUrl, currentUserKid }: AdaptMenuView
         method: 'POST'
       });
 
-      applyAdaptState(result.adapt, true);
+      applyAdaptState(result.adapt);
+      setSuccessResponse(String(result.adapt.lastTriggered || '').trim());
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       setRunningStepKey(null);
@@ -223,12 +331,35 @@ export default function AdaptMenuView({ baseUrl, currentUserKid }: AdaptMenuView
         })
       });
 
-      applyAdaptState(result.adapt, true);
+      applyAdaptState(result.adapt);
+      setSuccessResponse(String(result.adapt.lastTriggered || '').trim());
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       showErrorToast(message);
     } finally {
       setResponding(false);
+    }
+  }
+
+  async function onResetAdaptation(): Promise<void> {
+    const confirmed = window.confirm('Reset adaptation and start again from the first step?');
+    if (!confirmed) {
+      return;
+    }
+
+    setLoadingState(true);
+    try {
+      const result = await request<AdaptResponse>('/api/adapt/reset', {
+        method: 'POST'
+      });
+
+      applyAdaptState(result.adapt, true);
+      showInfoToast('Adaptation reset. You can start from Scan again.');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      showErrorToast(message);
+    } finally {
+      setLoadingState(false);
     }
   }
 
@@ -281,6 +412,15 @@ export default function AdaptMenuView({ baseUrl, currentUserKid }: AdaptMenuView
               Progress: <strong>{completedCount}/{totalSteps}</strong>
             </p>
           </div>
+
+          <button
+            type="button"
+            className="adapt-reset-button"
+            onClick={() => void onResetAdaptation()}
+            disabled={loadingState || responding}
+          >
+            Reset to Scan
+          </button>
         </div>
 
         <div className="adapt-flow" role="list" aria-label="Adapt flow steps">
@@ -345,6 +485,38 @@ export default function AdaptMenuView({ baseUrl, currentUserKid }: AdaptMenuView
               >
                 {responding ? 'Submitting...' : 'Submit Response'}
               </button>
+            </div>
+          </div>
+        ) : null}
+
+        {successResponse ? (
+          <div className="adapt-response-modal-overlay" role="presentation" onClick={() => setSuccessResponse('')}>
+            <div
+              className="adapt-response-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="adapt-response-title"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="adapt-response-modal-header">
+                <h3 id="adapt-response-title">Adaptation Response</h3>
+                <button
+                  type="button"
+                  className="prompt-modal-close"
+                  aria-label="Close adaptation response"
+                  onClick={() => setSuccessResponse('')}
+                >
+                  ×
+                </button>
+              </div>
+              <div className="adapt-response-modal-content">
+                <MarkdownResponse content={successResponse} />
+              </div>
+              <div className="prompt-modal-actions">
+                <button type="button" className="prompt-modal-button" onClick={() => setSuccessResponse('')}>
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         ) : null}
