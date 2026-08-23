@@ -66,6 +66,9 @@ app.post('/api/spadd/onboard/graphify', adminOnly, InitController.runOnboardGrap
 app.get('/api/spadd/onboard/graphify/graph.html', engineerOrAdmin, InitController.getOnboardGraphHtml);
 app.post('/api/spadd/onboard/graphify/chat', engineerOrAdmin, InitController.runOnboardGraphifyChat);
 app.post('/api/spadd/onboard/technology-platform', adminOnly, InitController.upsertOnboardTechnologyPlatform);
+app.get('/api/spadd/onboard/endur/status', engineerOrAdmin, InitController.getEndurIntegrationStatus);
+app.post('/api/spadd/onboard/endur/db-schema', adminOnly, InitController.fetchEndurDbSchema);
+app.post('/api/spadd/onboard/endur/jvs-schema', adminOnly, InitController.fetchEndurJvsApiSchema);
 app.post('/api/spadd/onboard/framework', adminOnly, InitController.upsertOnboardFramework);
 app.get('/api/spadd/integrations/azure-devops/config', engineerOrAdmin, spaddController.getAzureDevOpsConnection);
 app.post('/api/spadd/integrations/azure-devops/config', adminOnly, InitController.upsertAzureDevOpsConnection);
