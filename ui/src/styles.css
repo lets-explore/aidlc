@@ -2713,6 +2713,15 @@ button:disabled {
   gap: 0.75rem;
 }
 
+.onboard-additional-skill-card {
+  display: grid;
+  width: 100%;
+  gap: 0.75rem;
+  margin-top: 0.2rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(174, 178, 255, 0.2);
+}
+
 .onboard-step-header {
   display: flex;
   align-items: center;
@@ -2775,6 +2784,22 @@ button:disabled {
 .onboard-input-grid select,
 .onboard-input-grid input {
   border-radius: 8px;
+}
+
+.onboard-skill-list-label {
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #b6c1d2;
+}
+
+.onboard-skill-list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  color: #d7e2f0;
+  font-size: 0.8rem;
 }
 
 .onboard-toggle-row {
@@ -3726,6 +3751,15 @@ button:disabled {
   display: grid;
   gap: 0.6rem;
   border: 1px solid rgba(255, 255, 255, 0.26);
+  appearance: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kpi-card:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
 
 .kpi-indigo {

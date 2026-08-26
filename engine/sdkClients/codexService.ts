@@ -6,11 +6,15 @@ import {
   AgentHarnessInitializeOptions,
   IAgentHarnessService
 } from './IAgentHarnessService';
+import fs from 'fs/promises';
+import path from 'path';
 
 export class CodexService implements IAgentHarnessService {
   private initialized = false;
+  private clonedRepoPath = '';
 
   public async initialize(_options?: AgentHarnessInitializeOptions): Promise<string> {
+    this.clonedRepoPath = String(_options?.clonedRepoPath ?? '').trim();
     this.initialized = true;
     return 'Codex service initialized';
   }
@@ -90,5 +94,26 @@ export class CodexService implements IAgentHarnessService {
       ok: true,
       data
     };
+  }
+
+  public async importExternalSkill(_platform: string, fileName: string, content: string, prompt: string): Promise<string> {
+    if (!this.initialized) {
+      throw new Error('CodexService must be initialized before importExternalSkill is called.');
+    }
+
+    if (!this.clonedRepoPath) {
+      throw new Error('A cloned repository path is required before importing an external skill.');
+    }
+
+    const safeSkillName = String(fileName || 'external-skill')
+      .replace(/\.[^.]+$/, '')
+      .replace(/[^a-z0-9_-]/gi, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .toLowerCase() || 'external-skill';
+    const skillPath = path.join(this.clonedRepoPath, '.github', 'skills', safeSkillName, `${safeSkillName}.md`);
+    await fs.mkdir(path.dirname(skillPath), { recursive: true });
+    await fs.writeFile(skillPath, `## Import instructions\n\n${prompt}\n\n${content}`, 'utf8');
+    return skillPath;
   }
 }

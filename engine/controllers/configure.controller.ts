@@ -128,6 +128,17 @@ export class ConfigureController {
     return path.basename(fileNameOrName, path.extname(fileNameOrName)).trim().toLowerCase();
   }
 
+  private static getSkillFileKey(file: { fileName: string; relativePath: string }): string {
+    if (file.fileName.toLowerCase() === 'skill.md') {
+      const parentFolder = path.basename(path.dirname(file.relativePath));
+      if (parentFolder && parentFolder !== '.') {
+        return parentFolder.trim().toLowerCase();
+      }
+    }
+
+    return ConfigureController.normalizeAgentKey(file.fileName);
+  }
+
   private static getAgentSortWeight(agentKey: string): number {
     const preferredOrder = ['specify', 'review-spec', 'plan', 'review-plan', 'tasks', 'implement', 'review-code', 'test-case'];
     const index = preferredOrder.indexOf(agentKey);
@@ -267,7 +278,7 @@ export class ConfigureController {
       };
     }
 
-    const sourcePath = path.join(clonePath, '.github', 'agents');
+    const sourcePath = path.join(clonePath, '.github', 'skills');
 
     let files: Array<{ fileName: string; absolutePath: string; relativePath: string }>;
     try {
@@ -291,7 +302,7 @@ export class ConfigureController {
     const prompts = await Promise.all(
       promptFiles.map(async (file): Promise<AgentPromptRegistryItem> => {
         const prompt = await fsPromises.readFile(file.absolutePath, 'utf8');
-        const key = ConfigureController.normalizeAgentKey(file.fileName);
+        const key = ConfigureController.getSkillFileKey(file);
         const meta = AGENT_META_BY_KEY[key];
 
         return {
@@ -304,8 +315,8 @@ export class ConfigureController {
     );
 
     prompts.sort((a, b) => {
-      const aKey = ConfigureController.normalizeAgentKey(a.fileName);
-      const bKey = ConfigureController.normalizeAgentKey(b.fileName);
+      const aKey = ConfigureController.getSkillFileKey(a);
+      const bKey = ConfigureController.getSkillFileKey(b);
       const weightDiff = ConfigureController.getAgentSortWeight(aKey) - ConfigureController.getAgentSortWeight(bKey);
 
       if (weightDiff !== 0) {
@@ -337,18 +348,20 @@ export class ConfigureController {
       throw new Error('clonePath is not configured in onboarding config.');
     }
 
-    const sourcePath = path.join(clonePath, '.github', 'agents');
+    const sourcePath = path.join(clonePath, '.github', 'skills');
     await fsPromises.mkdir(sourcePath, { recursive: true });
 
     const normalizedAgentKey = ConfigureController.normalizeAgentKey(agentName);
 
     const files = await ConfigureController.walkFilesRecursively(sourcePath);
-    const existing = files.find((file) => ConfigureController.normalizeAgentKey(file.fileName) === normalizedAgentKey);
+    const existing = files.find((file) => ConfigureController.getSkillFileKey(file) === normalizedAgentKey);
     const savePath = existing
       ? existing.absolutePath
-      : path.join(sourcePath, `${normalizedAgentKey}.md`);
+      : path.join(sourcePath, normalizedAgentKey, 'SKILL.md');
 
-    await fsPromises.writeFile(savePath, `${prompt.trim()}\n`, 'utf8');
+    await fsPromises.mkdir(path.dirname(savePath), { recursive: true });
+    await fsPromises.writeFile(savePath, `${prompt.trim()}
+`, 'utf8');
 
     const promptRegistry = await ConfigureController.readAgentPromptRegistryFromCloneRepo();
     const savedRelativePath = path.relative(sourcePath, savePath).replace(/\\/g, '/');

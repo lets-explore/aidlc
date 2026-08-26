@@ -66,4 +66,5 @@ export interface IAgentHarnessService {
   executeBugfixStep(step: string, workItemNumber: string, prompt: string, workflowId: string): Promise<BugfixStepResponse>;
   graphify(options?: AgentHarnessInitializeOptions, includedFolders?: string[]): Promise<string>;
   setupConstitution(repoPath: string, integration?: string, _options?: AgentHarnessInitializeOptions): Promise<AgentHarnessConstitutionSetupResponse>;
+  importExternalSkill(platform: string, fileName: string, content: string, prompt: string): Promise<string>;
 }

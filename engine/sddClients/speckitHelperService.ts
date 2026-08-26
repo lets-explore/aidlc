@@ -339,6 +339,13 @@ export class SpeckitHelperService {
     const results: SpecifyExtensionInstallResult[] = [];
 
     for (const extension of this.extensionSpecs) {
+      if (extension.name.toLowerCase() === 'markitdown') {
+        const markitdownResult = await this.ensureMarkitdownCli();
+        if (!markitdownResult.ok) {
+          return markitdownResult;
+        }
+      }
+
       const commandArgs = extension.source
         ? ['extension', 'add', extension.name, '--from', extension.source]
         : ['extension', 'add', extension.name];
@@ -383,6 +390,88 @@ export class SpeckitHelperService {
       ok: true,
       data: results
     };
+  }
+
+  private async ensureMarkitdownCli(): Promise<SpeckitResult<true>> {
+    const existing = await this.runCommand('markitdown', ['--version']);
+    if (existing.ok) {
+      return { ok: true, data: true };
+    }
+
+    const uvCheck = await this.runCommand('uv', ['--version']);
+    if (!uvCheck.ok) {
+      return {
+        ok: false,
+        error: {
+          step: 'install',
+          code: 'UV_NOT_FOUND',
+          message: 'uv is required to install the MarkItDown CLI.',
+          command: uvCheck.command,
+          commandArgs: uvCheck.args,
+          details: uvCheck.spawnError || uvCheck.stderr || uvCheck.stdout,
+          exitCode: uvCheck.exitCode,
+          stdout: uvCheck.stdout,
+          stderr: uvCheck.stderr
+        }
+      };
+    }
+
+    const installOutcome = await this.runCommand('uv', [
+      'tool',
+      'install',
+      '--upgrade',
+      'markitdown[all]'
+    ]);
+
+    if (!installOutcome.ok) {
+      return {
+        ok: false,
+        error: {
+          step: 'install',
+          code: installOutcome.timedOut ? 'COMMAND_TIMEOUT' : 'EXTENSION_INSTALL_FAILED',
+          message: installOutcome.timedOut
+            ? 'Timed out while installing the MarkItDown CLI via uv.'
+            : 'Failed to install the MarkItDown CLI via uv.',
+          command: installOutcome.command,
+          commandArgs: installOutcome.args,
+          details: installOutcome.spawnError || installOutcome.stderr || installOutcome.stdout,
+          exitCode: installOutcome.exitCode,
+          stdout: installOutcome.stdout,
+          stderr: installOutcome.stderr
+        }
+      };
+    }
+
+    const binDirectory = await this.runCommand('uv', ['tool', 'dir', '--bin']);
+    if (binDirectory.ok) {
+      const resolvedBinDirectory = (binDirectory.stdout || binDirectory.stderr).trim().split(/\r?\n/)[0];
+      if (resolvedBinDirectory) {
+        const pathEntries = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
+        if (!pathEntries.some((entry) => path.resolve(entry) === path.resolve(resolvedBinDirectory))) {
+          process.env.PATH = [resolvedBinDirectory, ...pathEntries].join(path.delimiter);
+        }
+      }
+    }
+
+    const finalCheck = await this.runCommand('markitdown', ['--version']);
+    if (!finalCheck.ok) {
+      return {
+        ok: false,
+        error: {
+          step: 'install',
+          code: 'EXTENSION_INSTALL_FAILED',
+          message: 'MarkItDown was installed but its CLI is not available in PATH.',
+          details: finalCheck.spawnError || finalCheck.stderr || finalCheck.stdout,
+          command: finalCheck.command,
+          commandArgs: finalCheck.args,
+          exitCode: finalCheck.exitCode,
+          stdout: finalCheck.stdout,
+          stderr: finalCheck.stderr
+        }
+      };
+    }
+
+    return { ok: true, data: true };
   }
 
   private resolveInstallCwd(repoPath?: string): string {

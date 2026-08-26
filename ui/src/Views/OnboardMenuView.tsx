@@ -42,6 +42,7 @@ type OnboardStatusResponse = {
       indexedFiles: number;
       graphifyIgnoredFolders: string[];
     };
+    externalSkills: string[];
     completedSteps: number;
     totalSteps: number;
   };
@@ -59,6 +60,14 @@ type OnboardGraphifyResponse = {
   graphifyResponse?: string;
   error?: string;
   details?: string;
+};
+
+type OnboardSkillImportResponse = {
+  ok: boolean;
+  fileName?: string;
+  importedPath?: string;
+  externalSkills?: string[];
+  error?: string;
 };
 
 export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenuViewProps) {
@@ -81,6 +90,10 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
   const [initializingFrameworkSetup, setInitializingFrameworkSetup] = useState(false);
   const [initializingTechnologyPlatform, setInitializingTechnologyPlatform] = useState(false);
   const [graphifyingCodebase, setGraphifyingCodebase] = useState(false);
+  const [importingSkill, setImportingSkill] = useState(false);
+  const [selectedSkillFile, setSelectedSkillFile] = useState<File | null>(null);
+  const [skillImportPrompt, setSkillImportPrompt] = useState('');
+  const [externalSkills, setExternalSkills] = useState<string[]>([]);
   const [graphifyIgnoredFolders, setGraphifyIgnoredFolders] = useState('');
   const [frameworkConfigured, setFrameworkConfigured] = useState(false);
   const [technologyPlatformConfigured, setTechnologyPlatformConfigured] = useState(false);
@@ -143,6 +156,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
         setFrameworkConfigured(onboarding.frameworkSetup.done);
         setTechnologyPlatformConfigured(onboarding.technologyPlatform.done);
         setGraphifyIgnoredFolders(onboarding.indexCodebase.graphifyIgnoredFolders.join(', '));
+        setExternalSkills(Array.isArray(onboarding.externalSkills) ? onboarding.externalSkills : []);
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -351,6 +365,50 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
     }
   }, [agenticFrameworkPat, codingAgent, graphifyIgnoredFolders, request, showErrorToast, showInfoToast]);
 
+  const importExternalSkill = useCallback(async (file: File): Promise<void> => {
+    const prompt = skillImportPrompt.trim();
+    if (!prompt) {
+      showErrorToast('Enter a prompt describing how the skill should be imported.');
+      return;
+    }
+
+    setImportingSkill(true);
+
+    try {
+      const contentBase64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result ?? '');
+          resolve(result.includes(',') ? result.slice(result.indexOf(',') + 1) : result);
+        };
+        reader.onerror = () => reject(new Error('Unable to read the selected skill file.'));
+        reader.readAsDataURL(file);
+      });
+
+      const response = await request<OnboardSkillImportResponse>('/api/spadd/onboard/skills/import', {
+        method: 'POST',
+        body: JSON.stringify({
+          fileName: file.name,
+          contentBase64,
+          prompt
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(response.error || 'Failed to import external skill.');
+      }
+
+      setExternalSkills(Array.isArray(response.externalSkills) ? response.externalSkills : []);
+      setSelectedSkillFile(null);
+      showInfoToast(`${file.name} imported successfully.`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      showErrorToast(message);
+    } finally {
+      setImportingSkill(false);
+    }
+  }, [request, showErrorToast, showInfoToast, skillImportPrompt]);
+
   const steps: OnboardStep[] = useMemo(
     () => [
       {
@@ -472,6 +530,8 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
             <div>
               <p className="onboard-caption">Onboarding Checklist</p>
               <h3>Get Ready In 5 Steps</h3>
+
+        
               <p className="onboard-progress-text">
                 <strong>{completedSteps}</strong> of {steps.length} complete
               </p>
@@ -637,6 +697,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 </button>
               </div>
             </div>
+
           </div>
 
           <div className="menu-view-card onboard-step-panel">
@@ -671,6 +732,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 </button>
               </div>
             </div>
+
           </div>
 
           <div className="menu-view-card onboard-step-panel">
@@ -722,6 +784,60 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 </button>
               </div>
             </div>
+
+            <div className="onboard-additional-skill-card">
+              <div className="onboard-step-header">
+                <h4>Additional Skill Import (Optional)</h4>
+              </div>
+              <div className="onboard-input-grid">
+                <label htmlFor="onboard-skill-import-prompt">User prompt for importing</label>
+                <textarea
+                  id="onboard-skill-import-prompt"
+                  value={skillImportPrompt}
+                  onChange={(event) => setSkillImportPrompt(event.target.value)}
+                  placeholder="Describe how this skill should be converted and incorporated."
+                  rows={4}
+                  disabled={importingSkill}
+                />
+                <label htmlFor="onboard-additional-skill">Import a skill file</label>
+                <input
+                  id="onboard-additional-skill"
+                  type="file"
+                  accept=".md,.txt,.prompt,.instructions.md"
+                  disabled={importingSkill}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (file) {
+                      setSelectedSkillFile(file);
+                    }
+                  }}
+                />
+                <div className="onboard-toggle-row">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (selectedSkillFile) {
+                        void importExternalSkill(selectedSkillFile);
+                      }
+                    }}
+                    disabled={!selectedSkillFile || !skillImportPrompt.trim() || importingSkill}
+                  >
+                    {importingSkill ? 'Importing...' : 'Import Skill'}
+                  </button>
+                  {selectedSkillFile ? <span className="onboard-check-detail">Selected: {selectedSkillFile.name}</span> : null}
+                </div>
+                {importingSkill ? <p className="onboard-check-detail">Importing skill...</p> : null}
+                <span className="onboard-skill-list-label">Already imported additional skills</span>
+                {externalSkills.length > 0 ? (
+                  <ul className="onboard-skill-list">
+                    {externalSkills.map((skillName) => <li key={skillName}>{skillName}.md</li>)}
+                  </ul>
+                ) : (
+                  <p className="onboard-check-detail">None imported yet.</p>
+                )}
+              </div>
+            </div>
           </div>
 
           <div className="menu-view-card onboard-step-panel">
@@ -755,6 +871,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
             </div>
           </div>
         </div>
+
       </div>
       {Toast}
     </section>

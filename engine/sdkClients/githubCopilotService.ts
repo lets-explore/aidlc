@@ -760,6 +760,63 @@ export class GithubCopilotService implements IAgentHarnessService {
     ].join('\n');
   }
 
+  public async importExternalSkill(_platform: string, fileName: string, content: string, prompt: string): Promise<string> {
+    if (!this.initialized) {
+      throw new Error('GithubCopilotService must be initialized before importExternalSkill is called.');
+    }
+
+    if (!this.clonedRepoPath) {
+      throw new Error('A cloned repository path is required before importing an external skill.');
+    }
+
+    const safeSkillName = String(fileName || 'external-skill')
+      .replace(/\.[^.]+$/, '')
+      .replace(/[^a-z0-9_-]/gi, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .toLowerCase() || 'external-skill';
+
+    const platformDirectory = path.join(this.clonedRepoPath, '.specify', 'memory', _platform);
+    const sourcePath = path.join(platformDirectory, fileName);
+    const skillPath = path.join(platformDirectory, `${safeSkillName}.md`);
+
+    fs.mkdirSync(platformDirectory, { recursive: true });
+    fs.writeFileSync(sourcePath, content, 'utf8');
+
+    const client = new CopilotClient({
+      gitHubToken: this.patToken,
+      useLoggedInUser: false
+    });
+
+    try {
+      await client.start();
+      const userSession = await client.createSession({
+        model: 'auto',
+        workingDirectory: this.clonedRepoPath,
+        gitHubToken: this.patToken,
+        enableConfigDiscovery: true,
+        onPermissionRequest: approveAll
+      });
+
+      const response = await userSession.sendAndWait(
+        [
+          `/speckit.markitdown.convert file=${sourcePath} output=${skillPath}`,
+          `User prompt: ${prompt}`
+        ].join('\n'),
+        600000
+      );
+
+      if (!fs.existsSync(skillPath)) {
+        throw new Error(`Skill conversion did not create ${safeSkillName}.`);
+      }
+
+    } finally {
+      await client.stop();
+    }
+
+    return skillPath;
+  }
+
   private getTopLevelFolders(clonedRepoPath: string): string[] {
     if (!clonedRepoPath) {
       return [];

@@ -42,6 +42,11 @@ type OnboardStatusResponse = {
   };
 };
 
+type RepoAgentPromptsResponse = {
+  ok: boolean;
+  prompts?: unknown[];
+};
+
 type HomeViewProps = {
   baseUrl: string;
   themeMode: ThemeMode;
@@ -102,6 +107,7 @@ export default function HomeView({
   const [engineConnected, setEngineConnected] = useState(true);
   const [onboardingCompletedSteps, setOnboardingCompletedSteps] = useState(0);
   const [onboardingTotalSteps, setOnboardingTotalSteps] = useState(5);
+  const [agentsConfiguredCount, setAgentsConfiguredCount] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -179,38 +185,79 @@ export default function HomeView({
     };
   }, [baseUrl, currentUserKid, activeMenu]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadAgentsConfiguredCount = async () => {
+      try {
+        const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
+        const response = await fetch(`${normalizedBaseUrl}/api/configure/agent-prompts/repo`, {
+          method: 'GET',
+          headers: {
+            'x-user-kid': currentUserKid || 'system-user'
+          },
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          return;
+        }
+
+        const payload = (await response.json()) as RepoAgentPromptsResponse;
+        setAgentsConfiguredCount(Array.isArray(payload.prompts) ? payload.prompts.length : 0);
+      } catch {
+        // Do not overwrite current KPI state on transient errors.
+      }
+    };
+
+    void loadAgentsConfiguredCount();
+
+    if (activeMenu !== 'onboard') {
+      return () => {
+        controller.abort();
+      };
+    }
+
+    const intervalId = window.setInterval(() => {
+      void loadAgentsConfiguredCount();
+    }, 5000);
+
+    return () => {
+      controller.abort();
+      window.clearInterval(intervalId);
+    };
+  }, [baseUrl, currentUserKid, activeMenu]);
+
   const activeStoryLabel = activeStoryNumber || selectedFeature?.feature || 'None';
 
-  const activeBugPrompt = activeBug?.prompt.trim() || '';
-  const activeBugPromptLabel = activeBugPrompt
-    ? (activeBugPrompt.length > 34 ? `${activeBugPrompt.slice(0, 34)}...` : activeBugPrompt)
-    : '+ Select Bug';
-
-  const kpiCards: Array<{ value: string; label: string; delta: string; tone: 'indigo' | 'orange' | 'green' | 'red'; details?: string }> = [
+  const kpiCards: Array<{ value: string; label: string; delta: string; tone: 'indigo' | 'orange' | 'green' | 'red'; target: HomeMenu; details?: string }> = [
     {
       value: engineConnected ? 'Connected' : 'Not Connected',
       label: 'Engine',
       delta: engineConnected ? '+ Healthy' : '- Unhealthy',
-      tone: engineConnected ? 'green' : 'red'
+      tone: engineConnected ? 'green' : 'red',
+      target: 'settings'
     },
     {
       value: `${onboardingCompletedSteps}/${onboardingTotalSteps}`,
       label: 'Onboarding Status',
       delta: onboardingCompletedSteps === onboardingTotalSteps ? '+ Onboarded' : 'Onboarding...',
-      tone: onboardingCompletedSteps === onboardingTotalSteps ? 'green' : 'red'
+      tone: onboardingCompletedSteps === onboardingTotalSteps ? 'green' : 'red',
+      target: 'onboard'
+    },
+    {
+      value: String(agentsConfiguredCount),
+      label: 'Agents Configured',
+      delta: agentsConfiguredCount > 0 ? '+ Active' : '+ None Configured',
+      tone: agentsConfiguredCount > 0 ? 'green' : 'indigo',
+      target: 'configure'
     },
     {
       value: activeStoryLabel,
       label: 'Active Story',
       delta: activeStoryLabel === 'None' ? '+ Select Story' : '+ Live',
-      tone: 'red'
-    },
-    {
-      value: activeBug?.workItemNumber.trim() || 'None',
-      label: 'Active Bug',
-      delta: activeBugPromptLabel,
-      tone: 'orange',
-      details: activeBugPrompt
+      tone: 'red',
+      target: 'build'
     }
   ];
 
@@ -410,13 +457,19 @@ export default function HomeView({
 
         <section className="dashboard-kpi-row" aria-label="Overview cards">
           {kpiCards.map((card) => (
-            <article key={card.label} className={`kpi-card kpi-${card.tone}`} title={card.details}>
+            <button
+              key={card.label}
+              type="button"
+              className={`kpi-card kpi-${card.tone}`}
+              title={card.details}
+              onClick={() => onMenuChange(card.target)}
+            >
               <p className="kpi-value">{card.value}</p>
               <div className="kpi-meta-row">
                 <p>{card.label}</p>
                 <span>{card.delta}</span>
               </div>
-            </article>
+            </button>
           ))}
         </section>
 

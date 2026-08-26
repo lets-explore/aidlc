@@ -34,7 +34,7 @@ app.options('*', (_req, res) => {
   res.sendStatus(204);
 });
 
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use('/api', ...buildSecurityAuthPipeline());
 
 const monitorController = MonitorController.create();
@@ -64,6 +64,7 @@ app.post('/api/spadd/integrations/repo/clone', adminOnly, InitController.upsertR
 app.get('/api/spadd/onboard/status', engineerOrAdmin, InitController.getOnboardStatus);
 app.post('/api/spadd/onboard/agentic-orchestrator-sdk', adminOnly, InitController.upsertOnboardAgenticOrchestratorSdk);
 app.post('/api/spadd/onboard/graphify', adminOnly, InitController.runOnboardGraphify);
+app.post('/api/spadd/onboard/skills/import', adminOnly, InitController.importExternalSkill);
 app.get('/api/spadd/onboard/graphify/graph.html', engineerOrAdmin, InitController.getOnboardGraphHtml);
 app.post('/api/spadd/onboard/graphify/chat', engineerOrAdmin, InitController.runOnboardGraphifyChat);
 app.post('/api/spadd/onboard/technology-platform', adminOnly, InitController.upsertOnboardTechnologyPlatform);

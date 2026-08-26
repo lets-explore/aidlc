@@ -73,6 +73,14 @@ export class AgentHarnessWrapper implements IAgentHarnessService {
     return this.activeService.setupConstitution(repoPath, integration, _options);
   }
 
+  public async importExternalSkill(platform: string, fileName: string, content: string, prompt: string): Promise<string> {
+    if (!this.activeService) {
+      throw new Error('AgentHarnessWrapper must be initialized before importExternalSkill is called.');
+    }
+
+    return this.activeService.importExternalSkill(platform, fileName, content, prompt);
+  }
+
   private resolveService(selectedSdk: string): IAgentHarnessService {
     const normalized = selectedSdk.toLowerCase();
 

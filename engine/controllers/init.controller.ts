@@ -18,6 +18,7 @@ type OnboardingConfig = {
   agenticFrameworkPat?: string;
   ctrmPlatform?: string;
   ctrmVersion?: string;
+  externalSkills?: string[];
   graphifyIgnoredFolders?: string[];
   indexedAt?: string;
   lastUpdated?: string;
@@ -257,6 +258,7 @@ export class InitController {
       graphifyIgnoredFolders: string[];
       ignoreFolders: string[];
     };
+    externalSkills: string[];
     completedSteps: number;
     totalSteps: number;
   }> {
@@ -287,6 +289,9 @@ export class InitController {
     const indexedAt = String(onboardingConfig.indexedAt ?? '').trim();
     const graphifyIgnoredFolders = Array.isArray(onboardingConfig.graphifyIgnoredFolders)
       ? onboardingConfig.graphifyIgnoredFolders.map((item) => String(item || '').trim()).filter(Boolean)
+      : [];
+    const externalSkills = Array.isArray(onboardingConfig.externalSkills)
+      ? onboardingConfig.externalSkills.map((item) => String(item || '').trim()).filter(Boolean)
       : [];
 
     const steps = [
@@ -324,6 +329,7 @@ export class InitController {
         graphifyIgnoredFolders,
         ignoreFolders: graphifyIgnoredFolders
       },
+      externalSkills,
       completedSteps: steps.filter(Boolean).length,
       totalSteps: 5
     };
@@ -574,6 +580,7 @@ export class InitController {
         ctrmVersion: undefined,
         framework: undefined,
         indexedAt: undefined,
+        externalSkills: undefined,
         lastUpdated: new Date().toISOString()
       };
 
@@ -848,6 +855,84 @@ export class InitController {
       res.status(500).json({
         ok: false,
         error: 'Failed to run graphify onboarding step.',
+        details: error?.message || String(error)
+      });
+    }
+  }
+
+  public static async importExternalSkill(req: Request, res: Response): Promise<void> {
+    const payload = req.body as {
+      fileName?: string;
+      contentBase64?: string;
+      prompt?: string;
+    };
+    const fileName = path.basename(String(payload.fileName ?? '').trim());
+    const contentBase64 = String(payload.contentBase64 ?? '').trim();
+    const prompt = String(payload.prompt ?? '').trim();
+
+    if (!fileName || !contentBase64 || !prompt) {
+      res.status(400).json({
+        ok: false,
+        error: 'fileName, contentBase64, and prompt are required.'
+      });
+      return;
+    }
+
+    try {
+      const configPath = InitController.getOnboardingConfigPath();
+      const currentConfig = (await InitController.readJsonFile<OnboardingConfig>(configPath)) || {};
+      const codingAgent = String(currentConfig.codingAgent ?? '').trim();
+      const agenticFrameworkPat = String(currentConfig.agenticFrameworkPat ?? '').trim();
+      const clonedRepoPath = String(currentConfig.clonePath ?? '').trim();
+      const platform = String(currentConfig.ctrmPlatform ?? '').trim();
+
+      if (!codingAgent || !agenticFrameworkPat || !clonedRepoPath || !platform) {
+        res.status(400).json({
+          ok: false,
+          error: 'Complete repository and agentic harness onboarding before importing a skill.'
+        });
+        return;
+      }
+
+      const content = Buffer.from(contentBase64, 'base64').toString('utf8');
+      if (!content.trim()) {
+        res.status(400).json({
+          ok: false,
+          error: 'The selected skill file is empty.'
+        });
+        return;
+      }
+
+      const agentHarnessWrapper = new AgentHarnessWrapper();
+      await agentHarnessWrapper.initialize({
+        agentFrameworkSdk: codingAgent,
+        patToken: agenticFrameworkPat,
+        clonedRepoPath
+      });
+      const importedPath = await agentHarnessWrapper.importExternalSkill(platform, fileName, content, prompt);
+      const importedSkillName = path.basename(importedPath, path.extname(importedPath));
+      const externalSkills = Array.isArray(currentConfig.externalSkills)
+        ? currentConfig.externalSkills.map((item) => String(item || '').trim()).filter(Boolean)
+        : [];
+      if (!externalSkills.includes(importedSkillName)) {
+        externalSkills.push(importedSkillName);
+      }
+      await InitController.writeJsonFile(configPath, {
+        ...currentConfig,
+        externalSkills,
+        lastUpdated: new Date().toISOString()
+      });
+
+      res.status(200).json({
+        ok: true,
+        fileName,
+        importedPath: path.relative(clonedRepoPath, importedPath).replace(/\\/g, '/'),
+        externalSkills
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        ok: false,
+        error: 'Failed to import external skill.',
         details: error?.message || String(error)
       });
     }
