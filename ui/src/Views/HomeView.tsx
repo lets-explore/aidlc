@@ -229,20 +229,32 @@ export default function HomeView({
   }, [baseUrl, currentUserKid, activeMenu]);
 
   const activeStoryLabel = activeStoryNumber || selectedFeature?.feature || 'None';
+  const onboardingProgress = onboardingTotalSteps > 0
+    ? onboardingCompletedSteps / onboardingTotalSteps
+    : 0;
+  const onboardingTone = onboardingProgress >= 1
+    ? 'green'
+    : onboardingProgress >= 0.75
+    ? 'lime'
+    : onboardingProgress >= 0.5
+    ? 'lightgreen'
+    : onboardingProgress > 0
+    ? 'orange'
+    : 'indigo';
 
-  const kpiCards: Array<{ value: string; label: string; delta: string; tone: 'indigo' | 'orange' | 'green' | 'red'; target: HomeMenu; details?: string }> = [
+  const kpiCards: Array<{ value: string; label: string; delta: string; tone: 'indigo' | 'orange' | 'yellow' | 'lime' | 'green' | 'red'; target: HomeMenu; details?: string }> = [
     {
       value: engineConnected ? 'Connected' : 'Not Connected',
       label: 'Engine',
       delta: engineConnected ? '+ Healthy' : '- Unhealthy',
-      tone: engineConnected ? 'green' : 'red',
+      tone: engineConnected ? 'green' : 'indigo',
       target: 'settings'
     },
     {
       value: `${onboardingCompletedSteps}/${onboardingTotalSteps}`,
       label: 'Onboarding Status',
       delta: onboardingCompletedSteps === onboardingTotalSteps ? '+ Onboarded' : 'Onboarding...',
-      tone: onboardingCompletedSteps === onboardingTotalSteps ? 'green' : 'red',
+      tone: onboardingTone,
       target: 'onboard'
     },
     {
@@ -256,7 +268,7 @@ export default function HomeView({
       value: activeStoryLabel,
       label: 'Active Story',
       delta: activeStoryLabel === 'None' ? '+ Select Story' : '+ Live',
-      tone: 'red',
+      tone: 'indigo',
       target: 'build'
     }
   ];

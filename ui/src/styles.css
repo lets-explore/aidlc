@@ -3770,6 +3770,14 @@ button:disabled {
   background: linear-gradient(140deg, #ff8e2a, #ec6a12);
 }
 
+.kpi-yellow {
+  background: linear-gradient(140deg, #f4c542, #d99a1d);
+}
+
+.kpi-lime {
+  background: linear-gradient(140deg, #9fcf42, #62b64f);
+}
+
 .kpi-green {
   background: linear-gradient(140deg, #41b87d, #23a58a);
 }
