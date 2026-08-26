@@ -4,7 +4,6 @@ import path from 'path';
 import fs from 'fs';
 import { promises as fsPromises } from 'fs';
 import { simpleGit } from 'simple-git';
-import sql from 'mssql';
 import { AgentHarnessWrapper } from '../sdkClients/agentHarnessWrapper';
 import { SpeckitHelperService } from '../sddClients/speckitHelperService';
 
@@ -22,10 +21,6 @@ type OnboardingConfig = {
   graphifyIgnoredFolders?: string[];
   indexedAt?: string;
   lastUpdated?: string;
-  endurDbSchemaFetchedAt?: string;
-  endurDbSchemaTableCount?: number;
-  endurJvsApiUrl?: string;
-  endurJvsSchemaFetchedAt?: string;
 };
 
 export class InitController {
@@ -60,19 +55,6 @@ export class InitController {
 
   private static getDefaultsDirectory(): string {
     return path.resolve(process.cwd(), 'defaults');
-  }
-
-  private static getEndurMemoryDirectory(): string {
-    const onboardingConfig = await InitController.readJsonFile<OnboardingConfig>(InitController.getOnboardingConfigPath());
-    const clonePath = String(onboardingConfig?.clonePath ?? '').trim();
-
-    if (!clonePath) {
-      const error = new Error('Onboarding config is missing clonePath.') as Error & { code?: string };
-      error.code = 'ENOENT';
-      throw error;
-    }
-
-    return path.join(clonePath, '.specify', 'memory');
   }
 
   private static sanitizePathSegment(value: string): string {
@@ -405,7 +387,6 @@ export class InitController {
         ...currentConfig,
         ctrmPlatform,
         ctrmVersion,
-        framework: undefined,
         speckitIntegration: undefined,
         indexedAt: undefined,
         lastUpdated: new Date().toISOString()
@@ -978,164 +959,4 @@ export class InitController {
     }
   }
 
-  public static async getEndurIntegrationStatus(_req: Request, res: Response): Promise<void> {
-    try {
-      const currentConfig = (await InitController.readJsonFile<OnboardingConfig>(InitController.getOnboardingConfigPath())) || {};
-
-      res.status(200).json({
-        ok: true,
-        dbSchema: {
-          done: Boolean(currentConfig.endurDbSchemaFetchedAt),
-          tableCount: currentConfig.endurDbSchemaTableCount ?? 0,
-          fetchedAt: currentConfig.endurDbSchemaFetchedAt ?? ''
-        },
-        jvsApiSchema: {
-          done: Boolean(currentConfig.endurJvsSchemaFetchedAt),
-          jvsApiUrl: currentConfig.endurJvsApiUrl ?? '',
-          fetchedAt: currentConfig.endurJvsSchemaFetchedAt ?? ''
-        }
-      });
-    } catch (error: any) {
-      res.status(500).json({
-        ok: false,
-        error: 'Failed to read Endur integration status.',
-        details: error?.message || String(error)
-      });
-    }
-  }
-
-  public static async fetchEndurDbSchema(req: Request, res: Response): Promise<void> {
-    const payload = req.body as {
-      connectionString?: string;
-    };
-
-    const connectionString = String(payload.connectionString ?? '').trim();
-
-    if (!connectionString) {
-      res.status(400).json({
-        ok: false,
-        error: 'connectionString is required.'
-      });
-      return;
-    }
-
-    let pool: sql.ConnectionPool | undefined;
-
-    try {
-      pool = await sql.connect(connectionString);
-
-      const columnsResult = await pool.request().query(`
-        SELECT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, DATA_TYPE, IS_NULLABLE, CHARACTER_MAXIMUM_LENGTH
-        FROM INFORMATION_SCHEMA.COLUMNS
-        ORDER BY TABLE_SCHEMA, TABLE_NAME, ORDINAL_POSITION
-      `);
-
-      const tables = new Map<string, { schema: string; name: string; columns: unknown[] }>();
-
-      for (const row of columnsResult.recordset) {
-        const tableKey = `${row.TABLE_SCHEMA}.${row.TABLE_NAME}`;
-        if (!tables.has(tableKey)) {
-          tables.set(tableKey, { schema: row.TABLE_SCHEMA, name: row.TABLE_NAME, columns: [] });
-        }
-
-        tables.get(tableKey)!.columns.push({
-          name: row.COLUMN_NAME,
-          dataType: row.DATA_TYPE,
-          nullable: row.IS_NULLABLE === 'YES',
-          maxLength: row.CHARACTER_MAXIMUM_LENGTH
-        });
-      }
-
-      const schema = Array.from(tables.values());
-      const fetchedAt = new Date().toISOString();
-      const schemaPath = path.join(InitController.getEndurMemoryDirectory(), 'db-schema.json');
-
-      await InitController.writeJsonFile(schemaPath, { fetchedAt, tableCount: schema.length, tables: schema });
-
-      const configPath = InitController.getOnboardingConfigPath();
-      const currentConfig = (await InitController.readJsonFile<OnboardingConfig>(configPath)) || {};
-      await InitController.writeJsonFile(configPath, {
-        ...currentConfig,
-        endurDbSchemaFetchedAt: fetchedAt,
-        endurDbSchemaTableCount: schema.length,
-        lastUpdated: fetchedAt
-      });
-
-      res.status(200).json({
-        ok: true,
-        tableCount: schema.length,
-        fetchedAt,
-        path: schemaPath
-      });
-    } catch (error: any) {
-      res.status(500).json({
-        ok: false,
-        error: 'Failed to fetch Endur database schema.',
-        details: error?.message || String(error)
-      });
-    } finally {
-      await pool?.close();
-    }
-  }
-
-  public static async fetchEndurJvsApiSchema(req: Request, res: Response): Promise<void> {
-    const payload = req.body as {
-      jvsApiUrl?: string;
-    };
-
-    const jvsApiUrl = String(payload.jvsApiUrl ?? '').trim();
-
-    if (!jvsApiUrl) {
-      res.status(400).json({
-        ok: false,
-        error: 'jvsApiUrl is required.'
-      });
-      return;
-    }
-
-    try {
-      const response = await fetch(jvsApiUrl);
-
-      if (!response.ok) {
-        throw new Error(`JVS API request failed with status ${response.status}`);
-      }
-
-      const rawContent = await response.text();
-      // Lightweight extraction of headings and links from the help page, without a full HTML parser dependency.
-      const headings = Array.from(rawContent.matchAll(/<h[1-4][^>]*>(.*?)<\/h[1-4]>/gis)).map((match) =>
-        match[1].replace(/<[^>]+>/g, '').trim()
-      );
-      const links = Array.from(rawContent.matchAll(/<a[^>]+href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gis)).map((match) => ({
-        href: match[1],
-        label: match[2].replace(/<[^>]+>/g, '').trim()
-      }));
-
-      const fetchedAt = new Date().toISOString();
-      const schemaPath = path.join(InitController.getEndurMemoryDirectory(), 'jvs-api-schema.json');
-
-      await InitController.writeJsonFile(schemaPath, { fetchedAt, jvsApiUrl, headings, links, rawContent });
-
-      const configPath = InitController.getOnboardingConfigPath();
-      const currentConfig = (await InitController.readJsonFile<OnboardingConfig>(configPath)) || {};
-      await InitController.writeJsonFile(configPath, {
-        ...currentConfig,
-        endurJvsApiUrl: jvsApiUrl,
-        endurJvsSchemaFetchedAt: fetchedAt,
-        lastUpdated: fetchedAt
-      });
-
-      res.status(200).json({
-        ok: true,
-        endpointCount: links.length,
-        fetchedAt,
-        path: schemaPath
-      });
-    } catch (error: any) {
-      res.status(500).json({
-        ok: false,
-        error: 'Failed to fetch Endur JVS API schema.',
-        details: error?.message || String(error)
-      });
-    }
-  }
 }

@@ -17,7 +17,6 @@ type ConfigureState = {
     skipUserApproval: boolean;
   };
   agentPlatform: {
-    selectedAgents: string[];
     agentPrompts: Record<string, string>;
   };
   lastUpdated: string;
@@ -375,7 +374,6 @@ export class ConfigureController {
         skipUserApproval: false
       },
       agentPlatform: {
-        selectedAgents: [],
         agentPrompts: { ...DEFAULT_AGENT_PROMPTS }
       },
       lastUpdated: new Date().toISOString()
@@ -441,15 +439,6 @@ export class ConfigureController {
           : fallback.processSetup.skipUserApproval
     };
 
-    const selectedAgents = Array.isArray(candidate.agentPlatform?.selectedAgents)
-      ? [...new Set(
-          candidate.agentPlatform.selectedAgents
-            .filter((value): value is string => typeof value === 'string')
-            .map((value) => value.trim())
-            .filter(Boolean)
-        )]
-      : fallback.agentPlatform.selectedAgents;
-
     const rawPrompts = candidate.agentPlatform?.agentPrompts;
     const agentPrompts = {
       ...DEFAULT_AGENT_PROMPTS,
@@ -473,7 +462,6 @@ export class ConfigureController {
       tokenLimits,
       processSetup,
       agentPlatform: {
-        selectedAgents,
         agentPrompts
       },
       lastUpdated
@@ -637,40 +625,6 @@ export class ConfigureController {
           res.status(200).json({
             ok: true,
             processSetup: savedState.processSetup,
-            lastUpdated: savedState.lastUpdated
-          });
-        });
-      },
-
-      upsertAgentPlatform: async (req: Request, res: Response): Promise<void> => {
-        const payload = req.body as {
-          selectedAgents?: string[];
-        };
-
-        if (!Array.isArray(payload.selectedAgents)) {
-          ConfigureController.jsonError(res, 400, 'selectedAgents must be a string array.');
-          return;
-        }
-
-        const selectedAgents = [...new Set(
-          payload.selectedAgents
-            .filter((value): value is string => typeof value === 'string')
-            .map((value) => value.trim())
-            .filter(Boolean)
-        )];
-
-        await ConfigureController.withState(res, async (state) => {
-          const savedState = await ConfigureController.writeState({
-            ...state,
-            agentPlatform: {
-              ...state.agentPlatform,
-              selectedAgents
-            }
-          });
-
-          res.status(200).json({
-            ok: true,
-            agentPlatform: savedState.agentPlatform,
             lastUpdated: savedState.lastUpdated
           });
         });

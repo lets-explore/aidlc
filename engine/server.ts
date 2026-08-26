@@ -11,6 +11,7 @@ import { SecurityController } from './controllers/security.controller';
 import { SettingsController } from './controllers/settings.controller';
 import { ConfigureController } from './controllers/configure.controller';
 import { AdaptController } from './controllers/adapt.controller';
+import { BugFixController } from './controllers/bug-fix.controller';
 import { PlatformStoreService } from './services/platform-store.service';
 import { WorkspaceService } from './services/workspace.service';
 import { CommandRunnerService } from './services/command-runner.service';
@@ -66,15 +67,13 @@ app.post('/api/spadd/onboard/graphify', adminOnly, InitController.runOnboardGrap
 app.get('/api/spadd/onboard/graphify/graph.html', engineerOrAdmin, InitController.getOnboardGraphHtml);
 app.post('/api/spadd/onboard/graphify/chat', engineerOrAdmin, InitController.runOnboardGraphifyChat);
 app.post('/api/spadd/onboard/technology-platform', adminOnly, InitController.upsertOnboardTechnologyPlatform);
-app.get('/api/spadd/onboard/endur/status', engineerOrAdmin, InitController.getEndurIntegrationStatus);
-app.post('/api/spadd/onboard/endur/db-schema', adminOnly, InitController.fetchEndurDbSchema);
-app.post('/api/spadd/onboard/endur/jvs-schema', adminOnly, InitController.fetchEndurJvsApiSchema);
 app.post('/api/spadd/onboard/framework', adminOnly, InitController.upsertOnboardFramework);
 app.get('/api/spadd/integrations/azure-devops/config', engineerOrAdmin, spaddController.getAzureDevOpsConnection);
 app.post('/api/spadd/integrations/azure-devops/config', adminOnly, InitController.upsertAzureDevOpsConnection);
 app.get('/api/spadd/features', engineerOrAdmin, spaddController.listFeatures);
 app.get('/api/spadd/specs/:feature', engineerOrAdmin, spaddController.getSpecResult);
 app.post('/api/spadd/execute', engineerOrAdmin, spaddController.execute);
+app.post('/api/bug-fix/:step/execute', engineerOrAdmin, BugFixController.execute);
 
 app.post('/api/repos', engineerOrAdmin, repoController.register);
 app.get('/api/repos', engineerOrAdmin, repoController.list);
@@ -109,7 +108,6 @@ app.get('/api/settings/config-file', adminOnly, settingsController.getConfigFile
 app.get('/api/configure', adminOnly, configureController.getConfigureState);
 app.put('/api/configure/token-limits', adminOnly, configureController.upsertTokenLimits);
 app.put('/api/configure/process-setup', adminOnly, configureController.upsertProcessSetup);
-app.put('/api/configure/agent-platform', adminOnly, configureController.upsertAgentPlatform);
 app.put('/api/configure/agent-prompts', adminOnly, configureController.upsertAgentPrompt);
 app.get('/api/configure/agent-prompts/repo', adminOnly, configureController.getRepoAgentPrompts);
 app.put('/api/configure/agent-prompts/repo', adminOnly, configureController.upsertRepoAgentPrompt);

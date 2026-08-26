@@ -2,6 +2,7 @@ import {
   AgentHarnessConstitutionSetupResult,
   AgentHarnessConstitutionSetupResponse,
   BrownfieldStepResponse,
+  BugfixStepResponse,
   AgentHarnessInitializeOptions,
   IAgentHarnessService
 } from './IAgentHarnessService';
@@ -45,6 +46,19 @@ export class CodexService implements IAgentHarnessService {
     return {
       status: 'completed',
       message: String(userAnswer || '').trim()
+    };
+  }
+
+  public async executeBugfixStep(step: string, workItemNumber: string, prompt: string, workflowId: string): Promise<BugfixStepResponse> {
+    if (!this.initialized) {
+      throw new Error('CodexService must be initialized before executeBugfixStep is called.');
+    }
+
+    return {
+      workflowId: String(workflowId || '').trim(),
+      step: String(step || '').trim(),
+      workItemNumber: String(workItemNumber || '').trim(),
+      message: `Codex bug-fix step ${String(step || '').trim()} received prompt: ${String(prompt || '').trim()}`
     };
   }
 

@@ -1,4 +1,4 @@
-export type HomeMenu = 'adapt' | 'build' | 'constitution' | 'knowledge-graph' | 'usage' | 'history' | 'token-usage' | 'onboard' | 'configure' | 'security' | 'settings' | 'help';
+export type HomeMenu = 'adapt' | 'bug-fix' | 'build' | 'constitution' | 'knowledge-graph' | 'usage' | 'history' | 'token-usage' | 'onboard' | 'configure' | 'security' | 'settings' | 'help';
 
 type MenuControlBarProps = {
   activeMenu: HomeMenu;
@@ -108,6 +108,18 @@ function MenuLogo({ menuKey }: MenuLogoProps) {
     );
   }
 
+  if (menuKey === 'bug-fix') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M8.5 8.5 6 6m9.5 2.5L18 6M6 12H3m18 0h-3M7 16l-2 2m12-2 2 2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M9 9.5h6v5a3 3 0 0 1-6 0v-5Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M10 7.5a2 2 0 0 1 4 0v2H10v-2Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M12 11.5v2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="12" cy="16.5" r="0.8" fill="currentColor" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -118,10 +130,14 @@ function MenuLogo({ menuKey }: MenuLogoProps) {
 }
 
 export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }: MenuControlBarProps) {
+  const workflowItems: Array<{ key: HomeMenu; label: string }> = [
+    { key: 'bug-fix', label: 'Bug Fix' },
+    { key: 'build', label: 'Implementation' }
+  ];
+
   const primaryItems: Array<{ key: HomeMenu; label: string }> = [
-    { key: 'adapt', label: 'Brownfield Adaptation' },
-    { key: 'build', label: 'Implementation' },
     { key: 'constitution', label: 'Constitution' },
+    { key: 'adapt', label: 'Brownfield Adaptation' },
     { key: 'knowledge-graph', label: 'Knowledge Graph' }
   ];
 
@@ -146,7 +162,24 @@ export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }:
       </div>
 
       <div className="menu-group">
-        <p className="menu-group-label">Workspace</p>
+        <p className="menu-group-label">Workflow</p>
+        {workflowItems.map((menuItem) => (
+          <button
+            key={menuItem.key}
+            type="button"
+            className={`menu-tab ${activeMenu === menuItem.key ? 'menu-tab-active' : ''}`}
+            onClick={() => onSelectMenu(menuItem.key)}
+          >
+            <span className={`menu-logo-wrap menu-logo-${menuItem.key}`}>
+              <MenuLogo menuKey={menuItem.key} />
+            </span>
+            <span className="menu-tab-label">{menuItem.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="menu-group">
+        <p className="menu-group-label">Training</p>
         {primaryItems.map((menuItem) => (
           <button
             key={menuItem.key}

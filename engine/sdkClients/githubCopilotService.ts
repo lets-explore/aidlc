@@ -1,6 +1,7 @@
 import {
   AgentHarnessConstitutionSetupResponse,
   BrownfieldStepResponse,
+  BugfixStepResponse,
   AgentHarnessInitializeOptions,
   IAgentHarnessService
 } from './IAgentHarnessService';
@@ -17,6 +18,14 @@ type BrownfieldSessionRecord = {
   timeoutHandle: NodeJS.Timeout;
 };
 
+type BugfixSessionRecord = {
+  client: CopilotClient;
+  userSession: CopilotSession;
+  workItemNumber: string;
+  prompt: string;
+  timeoutHandle: NodeJS.Timeout;
+};
+
 type BrownfieldPromptDetails = {
   requiresInput: boolean;
   promptQuestion?: string;
@@ -26,6 +35,8 @@ type BrownfieldPromptDetails = {
 export class GithubCopilotService implements IAgentHarnessService {
   private static readonly BROWNFIELD_SESSION_TTL_MS = 10 * 60 * 1000;
   private static readonly brownfieldSessions = new Map<string, BrownfieldSessionRecord>();
+  private static readonly BUGFIX_SESSION_TTL_MS = 30 * 60 * 1000;
+  private static readonly bugfixSessions = new Map<string, BugfixSessionRecord>();
 
   private initialized = false;
   private patToken = '';
@@ -113,6 +124,86 @@ export class GithubCopilotService implements IAgentHarnessService {
       return this.extractContent(result);
     } finally {
       await client.stop();
+    }
+  }
+
+  public async executeBugfixStep(step: string, workItemNumber: string, prompt: string, workflowId: string): Promise<BugfixStepResponse> {
+    if (!this.initialized) {
+      throw new Error('GithubCopilotService must be initialized before executeBugfixStep is called.');
+    }
+
+    const normalizedStep = String(step || '').trim().toLowerCase();
+    const normalizedWorkItemNumber = String(workItemNumber || '').trim();
+    const normalizedPrompt = String(prompt || '').trim();
+    const normalizedWorkflowId = String(workflowId || '').trim();
+    if (!normalizedStep || (!normalizedWorkItemNumber && !normalizedPrompt)) {
+      throw new Error('step, and either workItemNumber or prompt are required for executeBugfixStep.');
+    }
+
+    const stepInstructions: Record<string, string> = {
+      assess: 'Assess the reported bug, identify likely root causes, and list the files or components that should be inspected. Do not modify files.',
+      fix: 'Design and implement the smallest appropriate fix for the reported bug. Summarize the files changed and decisions made.',
+      test: 'Validate the reported bug fix with focused tests or checks. Summarize the commands run and their results.'
+    };
+    const instruction = stepInstructions[normalizedStep] || `Execute the ${normalizedStep} bug-fix step.`;
+    const bugFixPrompt = [
+      instruction,
+      `/speckit.bug.${normalizedStep}`,
+      `Work item: ${normalizedWorkItemNumber}`,
+      `User Prompt: ${normalizedPrompt}`
+    ].join('\n');
+
+    let sessionRecord = GithubCopilotService.bugfixSessions.get(normalizedWorkflowId);
+    if (sessionRecord && (sessionRecord.workItemNumber !== normalizedWorkItemNumber || sessionRecord.prompt !== normalizedPrompt)) {
+      throw new Error('workflowId is already associated with a different bug-fix request.');
+    }
+
+    try {
+      if (!sessionRecord) {
+        const client = new CopilotClient({
+          gitHubToken: this.patToken,
+          useLoggedInUser: false
+        });
+        await client.start();
+        const userSession = await client.createSession({
+          model: 'auto',
+          workingDirectory: this.clonedRepoPath,
+          gitHubToken: this.patToken,
+          enableConfigDiscovery: true,
+          onPermissionRequest: approveAll
+        });
+        sessionRecord = {
+          client,
+          userSession,
+          workItemNumber: normalizedWorkItemNumber,
+          prompt: normalizedPrompt,
+          timeoutHandle: setTimeout(() => {
+            void GithubCopilotService.disposeBugfixSession(normalizedWorkflowId);
+          }, GithubCopilotService.BUGFIX_SESSION_TTL_MS)
+        };
+        GithubCopilotService.bugfixSessions.set(normalizedWorkflowId, sessionRecord);
+      } else {
+        clearTimeout(sessionRecord.timeoutHandle);
+        sessionRecord.timeoutHandle = setTimeout(() => {
+          void GithubCopilotService.disposeBugfixSession(normalizedWorkflowId);
+        }, GithubCopilotService.BUGFIX_SESSION_TTL_MS);
+      }
+
+      const result = await sessionRecord.userSession.sendAndWait(bugFixPrompt, 1800000);
+
+      return {
+        workflowId: normalizedWorkflowId,
+        step: normalizedStep,
+        workItemNumber: normalizedWorkItemNumber,
+        message: this.extractContent(result)
+      };
+    } catch (error) {
+      await GithubCopilotService.disposeBugfixSession(normalizedWorkflowId);
+      throw error;
+    } finally {
+      if (normalizedStep === 'test') {
+        await GithubCopilotService.disposeBugfixSession(normalizedWorkflowId);
+      }
     }
   }
 
@@ -383,6 +474,22 @@ export class GithubCopilotService implements IAgentHarnessService {
       await record.client.stop();
     } catch {
       // Swallow shutdown errors to avoid leaking session state.
+    }
+  }
+
+  private static async disposeBugfixSession(workflowId: string): Promise<void> {
+    const record = GithubCopilotService.bugfixSessions.get(workflowId);
+    if (!record) {
+      return;
+    }
+
+    clearTimeout(record.timeoutHandle);
+    GithubCopilotService.bugfixSessions.delete(workflowId);
+
+    try {
+      await record.client.stop();
+    } catch {
+      // Keep cleanup failures from masking the step result.
     }
   }
 

@@ -2458,6 +2458,237 @@ button:disabled {
   grid-template-columns: 1fr;
 }
 
+.bug-fix-view-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.bug-fix-view-stack .panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.bug-fix-panel-heading,
+.bug-fix-input-actions,
+.bug-fix-console-state-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.bug-fix-kicker {
+  margin-bottom: 0.3rem;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.bug-fix-panel-heading h2 {
+  font-size: 1.05rem;
+}
+
+.bug-fix-status-chip,
+.bug-fix-progress-label,
+.bug-fix-console-live {
+  color: #9cc4e8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bug-fix-status-chip {
+  border: 1px solid rgba(83, 230, 176, 0.5);
+  border-radius: 999px;
+  padding: 0.25rem 0.55rem;
+  color: var(--accent);
+}
+
+.bug-fix-input-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: minmax(180px, 0.35fr) minmax(0, 1fr);
+}
+
+.bug-fix-input-grid label {
+  display: grid;
+  gap: 0.45rem;
+  color: var(--sub);
+  font-size: 0.8rem;
+}
+
+.bug-fix-input-grid textarea {
+  height: 92px;
+}
+
+.bug-fix-input-grid input {
+  height: 92px;
+}
+
+.bug-fix-hint {
+  color: var(--sub);
+  font-size: 0.72rem;
+}
+
+.bug-fix-input-actions button,
+.bug-fix-flow-step button {
+  padding: 0.42rem 0.65rem;
+  font-size: 0.72rem;
+}
+
+.bug-fix-flow-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.bug-fix-flow-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.7rem;
+  border: 1px solid rgba(174, 178, 255, 0.22);
+  border-radius: 10px;
+  background: rgba(11, 13, 32, 0.68);
+}
+
+.bug-fix-flow-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -1.25rem;
+  width: 1.25rem;
+  border-top: 1px solid rgba(126, 169, 255, 0.35);
+}
+
+.bug-fix-flow-step button {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.bug-fix-flow-completed {
+  border-color: rgba(83, 230, 176, 0.65);
+}
+
+.bug-fix-flow-node {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(174, 178, 255, 0.35);
+  border-radius: 999px;
+  color: #d4d6ff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.bug-fix-flow-completed .bug-fix-flow-node {
+  border-color: var(--accent);
+  color: #043828;
+  background: var(--accent);
+}
+
+.bug-fix-flow-copy h3 {
+  font-size: 0.88rem;
+}
+
+.bug-fix-flow-copy p {
+  margin-top: 0.15rem;
+  color: var(--sub);
+  font-size: 0.75rem;
+}
+
+.bug-fix-console {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
+  font-family: 'Space Mono', monospace;
+}
+
+.bug-fix-console-state {
+  display: grid;
+  gap: 0.35rem;
+  min-height: 112px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.8rem;
+  border: 1px solid rgba(83, 230, 176, 0.2);
+  border-radius: 8px;
+  background: rgba(3, 12, 20, 0.85);
+}
+
+.bug-fix-console-state:last-child {
+  padding-bottom: 0.8rem;
+}
+
+.bug-fix-console-state-heading {
+  min-width: 0;
+  flex-wrap: wrap;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.bug-fix-console-state-heading span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #718ba4;
+  font-size: 0.64rem;
+  font-weight: 400;
+}
+
+.bug-fix-console-state p {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+  color: #b5c8d9;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.bug-fix-console-state .bug-fix-console-muted {
+  color: #61788e;
+}
+
+@media (max-width: 700px) {
+  .bug-fix-input-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bug-fix-flow-list {
+    grid-template-columns: 1fr;
+  }
+
+  .bug-fix-console {
+    grid-template-columns: 1fr;
+  }
+
+  .bug-fix-flow-step:not(:last-child)::after {
+    top: auto;
+    right: auto;
+    bottom: -1.25rem;
+    left: 50%;
+    width: 0;
+    height: 1.25rem;
+    border-top: 0;
+    border-left: 1px solid rgba(126, 169, 255, 0.35);
+  }
+
+  .bug-fix-panel-heading,
+  .bug-fix-input-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .onboard-checklist-card {
   gap: 0.85rem;
 }

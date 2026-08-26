@@ -16,7 +16,6 @@ type ConfigurePayload = {
     skipUserApproval: boolean;
   };
   agentPlatform: {
-    selectedAgents: string[];
     agentPrompts: Record<string, string>;
   };
   lastUpdated: string;
@@ -25,12 +24,6 @@ type ConfigurePayload = {
 type ConfigureResponse = {
   ok: boolean;
   configure: ConfigurePayload;
-  error?: string;
-};
-
-type AgentPlatformResponse = {
-  ok: boolean;
-  agentPlatform: ConfigurePayload['agentPlatform'];
   error?: string;
 };
 
@@ -69,8 +62,6 @@ type TemplateRegistryResponse = {
 export default function ConfigureMenuView({ baseUrl, currentUserKid }: ConfigureMenuViewProps) {
   const [monthlyTokenLimit, setMonthlyTokenLimit] = useState('');
   const [workItemTokenLimit, setWorkItemTokenLimit] = useState('');
-  const [selectedAgents, setSelectedAgents] = useState<string[]>([]);
-  const [agentSaved, setAgentSaved] = useState(false);
   const [resourceLimitsSaved, setResourceLimitsSaved] = useState(false);
   const [processSetupSaved, setProcessSetupSaved] = useState(false);
   const [humanLoopEnabled, setHumanLoopEnabled] = useState(true);
@@ -88,39 +79,6 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
   const { showErrorToast, Toast } = useToastService({ durationMs: 5000, className: 'security-toast' });
 
   const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
-
-  const agentSuite: Array<{ name: string; logo: string; description: string }> = [
-    {
-      name: 'specify',
-      logo: 'SP',
-      description: 'Specifies requirements and clarifies ambiguities before implementation.'
-    },
-    {
-      name: 'plan',
-      logo: 'PL',
-      description: 'Defines technical plan on how to build the specification requirements.'
-    },
-    {
-      name: 'tasks',
-      logo: 'TA',
-      description: 'Reviews tasks for clarity, dependencies, and alignment with the plan.'
-    },
-    {
-      name: 'implement',
-      logo: 'IM',
-      description: 'Implements features and integrates code changes into workflows.'
-    },
-    {
-      name: 'review-code',
-      logo: 'CR',
-      description: 'Reviews code quality, standards compliance, and risk areas.'
-    },
-    {
-      name: 'test-case',
-      logo: 'TC',
-      description: 'Creates and manages test cases for validating system behavior.'
-    }
-  ];
 
   const [templateRegistry, setTemplateRegistry] = useState<TemplateRegistryItem[]>([]);
 
@@ -171,11 +129,9 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
           ? ''
           : String(result.configure.tokenLimits.workItemTokenLimit)
       );
-      setSelectedAgents(result.configure.agentPlatform.selectedAgents || []);
       setHumanLoopEnabled(result.configure.processSetup.humanLoopEnabled);
       setSkipUserApproval(result.configure.processSetup.skipUserApproval);
 
-      setAgentSaved(false);
       setResourceLimitsSaved(false);
       setProcessSetupSaved(false);
     } catch (error) {
@@ -229,46 +185,6 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
     void loadRepoAgentPrompts();
     void loadTemplateRegistry();
   }, [loadConfigure, loadRepoAgentPrompts, loadTemplateRegistry]);
-
-  function toggleAgent(agentName: string): void {
-    setSelectedAgents((current) => {
-      if (current.includes(agentName)) {
-        return current.filter((agent) => agent !== agentName);
-      }
-
-      return [...current, agentName];
-    });
-  }
-
-  function selectAllAgents(): void {
-    setSelectedAgents(agentSuite.map((agent) => agent.name));
-  }
-
-  function clearAllAgents(): void {
-    setSelectedAgents([]);
-    setAgentSaved(false);
-  }
-
-  async function saveAgentPlatform(): Promise<void> {
-    setSavingConfigure(true);
-
-    try {
-      const result = await request<AgentPlatformResponse>('/api/configure/agent-platform', {
-        method: 'PUT',
-        body: JSON.stringify({
-          selectedAgents
-        })
-      });
-      setSelectedAgents(result.agentPlatform.selectedAgents || []);
-      setAgentSaved(true);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showErrorToast(message);
-      setAgentSaved(false);
-    } finally {
-      setSavingConfigure(false);
-    }
-  }
 
   async function saveResourceLimits(): Promise<void> {
     const monthlyValue = Number.parseInt(monthlyTokenLimit, 10);
@@ -523,78 +439,16 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
         <div className="configure-right-stack">
           <div className="menu-view-card configure-section-card">
             <div className="configure-section-header">
-              <h3>Agent Platform</h3>
-              <span className="configure-chip configure-chip-muted">Required</span>
-            </div>
-
-            <div className="configure-input-grid">
-              <div className="configure-agent-toolbar">
-                <div>
-                  <label>Agent Platform Setup: Select Agent Suite</label>
-                  <p className="configure-agent-helper">Click tiles to toggle agents for this platform.</p>
-                </div>
-                <span className="configure-agent-count">{selectedAgents.length} selected</span>
-              </div>
-
-              <div className="configure-agent-actions">
-                <button type="button" onClick={selectAllAgents}>Select All</button>
-                <button type="button" onClick={clearAllAgents} disabled={selectedAgents.length === 0}>Clear</button>
-              </div>
-
-              <div className="configure-agent-grid" role="group" aria-label="Agent suite selection">
-                {agentSuite.map((agent) => (
-                  <button
-                    key={agent.name}
-                    type="button"
-                    className={`configure-agent-tile ${selectedAgents.includes(agent.name) ? 'configure-agent-tile-selected' : ''}`}
-                    onClick={() => {
-                      toggleAgent(agent.name);
-                      setAgentSaved(false);
-                    }}
-                    aria-pressed={selectedAgents.includes(agent.name)}
-                  >
-                    <div className="configure-agent-tile-head">
-                      <span className="configure-agent-logo" aria-hidden="true">{agent.logo}</span>
-                      <p className="configure-agent-title">{agent.name}</p>
-                      <span className="configure-agent-pick-state" aria-hidden="true">
-                        {selectedAgents.includes(agent.name) ? 'Selected' : 'Select'}
-                      </span>
-                    </div>
-                    <p className="configure-agent-description">{agent.description}</p>
-                  </button>
-                ))}
-              </div>
-              <p className="empty-text">
-                Selected: {selectedAgents.length > 0 ? selectedAgents.join(', ') : 'None'}
-              </p>
-
-              <div className="configure-save-row">
-                <button
-                  type="button"
-                  onClick={() => {
-                    void saveAgentPlatform();
-                  }}
-                  disabled={selectedAgents.length === 0 || savingConfigure || loadingConfigure}
-                >
-                  Save Agent Platform
-                </button>
-                {agentSaved ? <span className="configure-save-note">Saved</span> : null}
-              </div>
-            </div>
-          </div>
-
-          <div className="menu-view-card configure-section-card">
-            <div className="configure-section-header">
               <h3>Agent Skill Registry</h3>
               <span className="configure-chip configure-chip-muted">Optional</span>
             </div>
 
             <div className="configure-input-grid">
-              {selectedAgents.length === 0 ? (
-                <p className="configure-no-agents">Select agents to configure their prompts.</p>
+              {Object.keys(agentPrompts).length === 0 ? (
+                <p className="configure-no-agents">No agents found in the cloned repository to configure prompts for.</p>
               ) : (
                 <div className="configure-prompt-list">
-                  {selectedAgents.map((agentName) => (
+                  {Object.keys(agentPrompts).map((agentName) => (
                     <div key={agentName} className="configure-prompt-row">
                       <span className="configure-prompt-agent-name">{agentName}</span>
                       <button

@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import HomeView from './Views/HomeView';
+import type { ActiveBugDetails } from './Views/HomeView';
 import type { HomeMenu } from './Views/MenuControlBar';
 
 type ThemeMode = 'dark' | 'light';
@@ -138,6 +139,7 @@ function App() {
   const [specError, setSpecError] = useState('');
   const [storyNumber, setStoryNumber] = useState('');
   const [activeStoryNumber, setActiveStoryNumber] = useState('');
+  const [activeBug, setActiveBug] = useState<ActiveBugDetails | null>(null);
   const [storyInputError, setStoryInputError] = useState('');
   const [currentUserName, setCurrentUserName] = useState('System User');
   const [currentUserInitials, setCurrentUserInitials] = useState('SU');
@@ -332,6 +334,7 @@ function App() {
       storyNumber={storyNumber}
       storyInputError={storyInputError}
       activeStoryNumber={activeStoryNumber}
+      activeBug={activeBug}
       currentUserName={currentUserName}
       currentUserInitials={currentUserInitials}
       currentUserKid={currentUserKid}
@@ -348,6 +351,7 @@ function App() {
       setThemeMode={setThemeMode}
       setStoryNumber={setStoryNumber}
       onStartStoryForDevelopment={onStartStoryForDevelopment}
+      onActiveBugChange={setActiveBug}
       onRefreshFeatures={() => {
         void loadFeatures();
       }}

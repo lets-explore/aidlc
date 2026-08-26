@@ -97,13 +97,15 @@ type ParsedExtensionSpec = {
 };
 
 const DEFAULT_SPECIFY_EXTENSIONS: string[] = [
-  'git',
-  'bug',
   'azure-devops(https://github.com/pragya247/spec-kit-azure-devops/archive/refs/tags/v1.0.0.zip)',
   'brownfield(https://github.com/Quratulain-bilal/spec-kit-brownfield/archive/refs/tags/v1.0.0.zip)',
   'token-budget(https://github.com/tinesoft/spec-kit-token-budget/archive/refs/tags/v1.1.0.zip)',
   'spec-kit-sync(https://github.com/bgervin/spec-kit-sync/archive/refs/tags/v0.1.0.zip)',
-  'spec-kit-repoindex(https://github.com/liuyiyu/spec-kit-repoindex/archive/refs/tags/v1.0.0.zip)'
+  'spec-kit-repoindex(https://github.com/liuyiyu/spec-kit-repoindex/archive/refs/tags/v1.0.0.zip)',
+  'markitdown(https://github.com/BenBtg/spec-kit-markitdown/archive/refs/tags/v1.0.0.zip)',
+  'diagram(https://github.com/Quratulain-bilal/spec-kit-diagram-/archive/refs/tags/v1.0.0.zip)',
+  'loop(https://github.com/formin/spec-kit-loop/archive/refs/tags/v1.0.0.zip)',
+  'agent-assign(https://github.com/xymelon/spec-kit-agent-assign/archive/refs/tags/v1.0.0.zip)'
 ];
 
 export class SpeckitHelperService {
@@ -338,8 +340,8 @@ export class SpeckitHelperService {
 
     for (const extension of this.extensionSpecs) {
       const commandArgs = extension.source
-        ? ['extension', 'add', extension.name, '--from', extension.source, '--force']
-        : ['extension', 'add', extension.name, '--force'];
+        ? ['extension', 'add', extension.name, '--from', extension.source]
+        : ['extension', 'add', extension.name];
 
       const outcome = await this.runCommand(
         'specify',

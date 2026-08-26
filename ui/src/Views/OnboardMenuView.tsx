@@ -61,33 +61,6 @@ type OnboardGraphifyResponse = {
   details?: string;
 };
 
-type EndurIntegrationStatusResponse = {
-  ok: boolean;
-  dbSchema?: {
-    done: boolean;
-    tableCount: number;
-    fetchedAt: string;
-  };
-  jvsApiSchema?: {
-    done: boolean;
-    jvsApiUrl: string;
-    fetchedAt: string;
-  };
-  error?: string;
-};
-
-type EndurDbSchemaResponse = {
-  ok: boolean;
-  tableCount?: number;
-  error?: string;
-};
-
-type EndurJvsSchemaResponse = {
-  ok: boolean;
-  endpointCount?: number;
-  error?: string;
-};
-
 export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenuViewProps) {
   const [repoProvider, setRepoProvider] = useState('');
   const [repoUrl, setRepoUrl] = useState('');
@@ -111,13 +84,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
   const [graphifyIgnoredFolders, setGraphifyIgnoredFolders] = useState('');
   const [frameworkConfigured, setFrameworkConfigured] = useState(false);
   const [technologyPlatformConfigured, setTechnologyPlatformConfigured] = useState(false);
-  const [endurDbConnectionString, setEndurDbConnectionString] = useState('');
-  const [endurDbSchemaFetched, setEndurDbSchemaFetched] = useState(false);
-  const [endurDbSchemaTableCount, setEndurDbSchemaTableCount] = useState(0);
-  const [fetchingEndurDbSchema, setFetchingEndurDbSchema] = useState(false);
-  const [endurJvsApiUrl, setEndurJvsApiUrl] = useState('');
-  const [endurJvsSchemaFetched, setEndurJvsSchemaFetched] = useState(false);
-  const [fetchingEndurJvsSchema, setFetchingEndurJvsSchema] = useState(false);
   const { showErrorToast, showInfoToast, Toast } = useToastService({ durationMs: 5000, className: 'security-toast' });
 
   const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
@@ -188,79 +154,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
     void loadOnboardingStatus();
   }, [loadOnboardingStatus]);
 
-  const loadEndurIntegrationStatus = useCallback(async (): Promise<void> => {
-    try {
-      const response = await request<EndurIntegrationStatusResponse>('/api/spadd/onboard/endur/status');
-
-      setEndurDbSchemaFetched(Boolean(response.dbSchema?.done));
-      setEndurDbSchemaTableCount(response.dbSchema?.tableCount ?? 0);
-      setEndurJvsSchemaFetched(Boolean(response.jvsApiSchema?.done));
-      setEndurJvsApiUrl((current) => current || response.jvsApiSchema?.jvsApiUrl || '');
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showErrorToast(message);
-    }
-  }, [request, showErrorToast]);
-
-  useEffect(() => {
-    if (ctrmPlatform === 'Endur') {
-      void loadEndurIntegrationStatus();
-    }
-  }, [ctrmPlatform, loadEndurIntegrationStatus]);
-
-  const fetchEndurDbSchema = useCallback(async (): Promise<void> => {
-    const nextConnectionString = endurDbConnectionString.trim();
-
-    if (!nextConnectionString) {
-      return;
-    }
-
-    setFetchingEndurDbSchema(true);
-
-    try {
-      const response = await request<EndurDbSchemaResponse>('/api/spadd/onboard/endur/db-schema', {
-        method: 'POST',
-        body: JSON.stringify({ connectionString: nextConnectionString })
-      });
-
-      setEndurDbSchemaFetched(true);
-      setEndurDbSchemaTableCount(response.tableCount ?? 0);
-      showInfoToast(`Fetched schema for ${response.tableCount ?? 0} table(s).`);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showErrorToast(message);
-      setEndurDbSchemaFetched(false);
-    } finally {
-      setFetchingEndurDbSchema(false);
-    }
-  }, [endurDbConnectionString, request, showErrorToast, showInfoToast]);
-
-  const fetchEndurJvsApiSchema = useCallback(async (): Promise<void> => {
-    const nextJvsApiUrl = endurJvsApiUrl.trim();
-
-    if (!nextJvsApiUrl) {
-      return;
-    }
-
-    setFetchingEndurJvsSchema(true);
-
-    try {
-      const response = await request<EndurJvsSchemaResponse>('/api/spadd/onboard/endur/jvs-schema', {
-        method: 'POST',
-        body: JSON.stringify({ jvsApiUrl: nextJvsApiUrl })
-      });
-
-      setEndurJvsSchemaFetched(true);
-      showInfoToast(`Fetched JVS API schema (${response.endpointCount ?? 0} endpoint reference(s) found).`);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showErrorToast(message);
-      setEndurJvsSchemaFetched(false);
-    } finally {
-      setFetchingEndurJvsSchema(false);
-    }
-  }, [endurJvsApiUrl, request, showErrorToast, showInfoToast]);
-
   const resetSubsequentSteps = useCallback((stepNumber: number): void => {
     if (stepNumber <= 1) {
       setOrchestratorConfigured(false);
@@ -278,11 +171,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       setTechnologyPlatformConfigured(false);
       setCtrmPlatform('');
       setCtrmVersion('');
-      setEndurDbConnectionString('');
-      setEndurDbSchemaFetched(false);
-      setEndurDbSchemaTableCount(0);
-      setEndurJvsApiUrl('');
-      setEndurJvsSchemaFetched(false);
     }
 
     if (stepNumber <= 4) {
@@ -491,7 +379,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       },
       {
         id: 2,
-        title: 'Setup Agentic Orchestrator SDK',
+        title: 'Setup Agentic Harness SDK',
         detail: codingAgent
           ? agenticFrameworkPatConfigured
             ? `${codingAgent} · PAT configured`
@@ -706,7 +594,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
           </div>
           <div className="menu-view-card onboard-step-panel">
             <div className="onboard-step-header">
-              <h4>Step 2: Setup Agentic Orchestrator SDK</h4>
+              <h4>Step 2: Setup Agentic Harness SDK</h4>
               <span className={`onboard-step-status ${step(2).done ? 'onboard-step-status-done' : ''}`}>
                 {step(2).done ? 'DONE' : 'Pending'}
               </span>
@@ -770,7 +658,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 }}
               >
                 <option value="">Select framework</option>
-                <option value="GitHub Speckit">GitHub Speckit (SPADD Preferred)</option>
+                <option value="GitHub Speckit">GitHub Speckit</option>
               </select>
 
               <div className="onboard-toggle-row">
@@ -835,68 +723,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
               </div>
             </div>
           </div>
-
-          {ctrmPlatform === 'Endur' ? (
-            <div className="menu-view-card onboard-step-panel">
-              <div className="onboard-step-header">
-                <h4>Endur Integration Setup</h4>
-              </div>
-
-              <div className="onboard-input-grid">
-                <label htmlFor="onboard-endur-db-connection-string">Database Connection String</label>
-                <input
-                  id="onboard-endur-db-connection-string"
-                  type="password"
-                  value={endurDbConnectionString}
-                  onChange={(event) => {
-                    setEndurDbConnectionString(event.target.value);
-                    setEndurDbSchemaFetched(false);
-                  }}
-                  placeholder="Server=host;Database=name;User Id=user;Password=***;"
-                />
-
-                <div className="onboard-toggle-row">
-                  <span className={`onboard-step-status ${endurDbSchemaFetched ? 'onboard-step-status-done' : ''}`}>
-                    {endurDbSchemaFetched ? `DONE · ${endurDbSchemaTableCount} table(s)` : 'Pending'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => { void fetchEndurDbSchema(); }}
-                    disabled={!endurDbConnectionString.trim() || fetchingEndurDbSchema}
-                  >
-                    {fetchingEndurDbSchema ? 'Fetching...' : endurDbSchemaFetched ? 'Fetched DB Schema' : 'Fetch DB Schema'}
-                  </button>
-                </div>
-              </div>
-
-              <div className="onboard-input-grid">
-                <label htmlFor="onboard-endur-jvs-api-url">JVS API URL</label>
-                <input
-                  id="onboard-endur-jvs-api-url"
-                  type="text"
-                  value={endurJvsApiUrl}
-                  onChange={(event) => {
-                    setEndurJvsApiUrl(event.target.value);
-                    setEndurJvsSchemaFetched(false);
-                  }}
-                  placeholder="https://host/jvs/help"
-                />
-
-                <div className="onboard-toggle-row">
-                  <span className={`onboard-step-status ${endurJvsSchemaFetched ? 'onboard-step-status-done' : ''}`}>
-                    {endurJvsSchemaFetched ? 'DONE' : 'Pending'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => { void fetchEndurJvsApiSchema(); }}
-                    disabled={!endurJvsApiUrl.trim() || fetchingEndurJvsSchema}
-                  >
-                    {fetchingEndurJvsSchema ? 'Fetching...' : endurJvsSchemaFetched ? 'Fetched JVS API Schema' : 'Fetch JVS API Schema'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : null}
 
           <div className="menu-view-card onboard-step-panel">
             <div className="onboard-step-header">

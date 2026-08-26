@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import AdaptMenuView from './AdaptMenuView';
+import BugFixMenuView from './BugFixMenuView';
 import BuildMenuView from './BuildMenuView';
 import ConstitutionMenuView from './ConstitutionMenuView';
 import ConfigureMenuView from './ConfigureMenuView';
@@ -12,6 +13,11 @@ import ReportingMenuView from './ReportingMenuView';
 import SecurityMenuView from './SecurityMenuView';
 import SettingsMenuView from './SettingsMenuView';
 import UsageMenuView from './UsageMenuView';
+
+export type ActiveBugDetails = {
+  workItemNumber: string;
+  prompt: string;
+};
 
 type ThemeMode = 'dark' | 'light';
 
@@ -42,6 +48,7 @@ type HomeViewProps = {
   storyNumber: string;
   storyInputError: string;
   activeStoryNumber: string;
+  activeBug: ActiveBugDetails | null;
   currentUserName: string;
   currentUserInitials: string;
   currentUserKid: string;
@@ -58,6 +65,7 @@ type HomeViewProps = {
   setThemeMode: (theme: ThemeMode) => void;
   setStoryNumber: (value: string) => void;
   onStartStoryForDevelopment: (event: FormEvent) => void;
+  onActiveBugChange: (details: ActiveBugDetails | null) => void;
   onRefreshFeatures: () => void;
   onSelectFeature: (feature: FeatureRecord) => void;
   onMenuChange: (menu: HomeMenu) => void;
@@ -69,6 +77,7 @@ export default function HomeView({
   storyNumber,
   storyInputError,
   activeStoryNumber,
+  activeBug,
   currentUserName,
   currentUserInitials,
   currentUserKid,
@@ -85,6 +94,7 @@ export default function HomeView({
   setThemeMode,
   setStoryNumber,
   onStartStoryForDevelopment,
+  onActiveBugChange,
   onRefreshFeatures,
   onSelectFeature,
   onMenuChange
@@ -152,15 +162,31 @@ export default function HomeView({
 
     void loadOnboardingStatus();
 
+    // Poll only while the user is on the onboarding view; otherwise refresh on mount/menu change only.
+    if (activeMenu !== 'onboard') {
+      return () => {
+        controller.abort();
+      };
+    }
+
+    const intervalId = window.setInterval(() => {
+      void loadOnboardingStatus();
+    }, 5000);
+
     return () => {
       controller.abort();
+      window.clearInterval(intervalId);
     };
   }, [baseUrl, currentUserKid, activeMenu]);
 
-  const completedFlowSteps = flowStates.filter((step) => step.status === 'completed').length;
   const activeStoryLabel = activeStoryNumber || selectedFeature?.feature || 'None';
 
-  const kpiCards: Array<{ value: string; label: string; delta: string; tone: 'indigo' | 'orange' | 'green' | 'red' }> = [
+  const activeBugPrompt = activeBug?.prompt.trim() || '';
+  const activeBugPromptLabel = activeBugPrompt
+    ? (activeBugPrompt.length > 34 ? `${activeBugPrompt.slice(0, 34)}...` : activeBugPrompt)
+    : '+ Select Bug';
+
+  const kpiCards: Array<{ value: string; label: string; delta: string; tone: 'indigo' | 'orange' | 'green' | 'red'; details?: string }> = [
     {
       value: engineConnected ? 'Connected' : 'Not Connected',
       label: 'Engine',
@@ -180,10 +206,11 @@ export default function HomeView({
       tone: 'red'
     },
     {
-      value: `${completedFlowSteps}/${flowStates.length}`,
-      label: 'Flow Steps',
-      delta: selectedFeature ? '+ Synced' : '+ Waiting',
-      tone: 'orange'
+      value: activeBug?.workItemNumber.trim() || 'None',
+      label: 'Active Bug',
+      delta: activeBugPromptLabel,
+      tone: 'orange',
+      details: activeBugPrompt
     }
   ];
 
@@ -229,6 +256,17 @@ export default function HomeView({
           flowStates={flowStates}
           setStoryNumber={setStoryNumber}
           onStartStoryForDevelopment={onStartStoryForDevelopment}
+        />
+      );
+    }
+
+    if (activeMenu === 'bug-fix') {
+      return (
+        <BugFixMenuView
+          activeBug={activeBug}
+          onActiveBugChange={onActiveBugChange}
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
         />
       );
     }
@@ -372,7 +410,7 @@ export default function HomeView({
 
         <section className="dashboard-kpi-row" aria-label="Overview cards">
           {kpiCards.map((card) => (
-            <article key={card.label} className={`kpi-card kpi-${card.tone}`}>
+            <article key={card.label} className={`kpi-card kpi-${card.tone}`} title={card.details}>
               <p className="kpi-value">{card.value}</p>
               <div className="kpi-meta-row">
                 <p>{card.label}</p>
