@@ -1,9 +1,14 @@
+# Code Security Scan
+# - Excludes dependabot/** pushes so runs triggered by untrusted integrations don't try to upload SARIF.
+# - Keeps pull_request so PRs (including Dependabot PRs) run the scan in a context that is allowed to upload.
+# - Upload step only runs when a SARIF file is produced.
 name: Code Security Scan
-
 on:
   push:
     branches:
       - main
+    branches-ignore:
+      - 'dependabot/**'
     paths:
       - '*'
   pull_request:
@@ -16,7 +21,7 @@ permissions:
   security-events: write
 
 jobs:
-  build:
+  ms_scan:
     name: MS Scan
     runs-on: ubuntu-latest
     defaults:
@@ -24,13 +29,14 @@ jobs:
         working-directory: ./
 
     steps:
-    - uses: actions/checkout@v4
-    
-    - name: Run Microsoft Security DevOps
-      uses: microsoft/security-devops-action@latest
-      id: msdo   
-      
-    - name: Upload results to Security tab
-      uses: github/codeql-action/upload-sarif@v3
-      with:
-        sarif_file: ${{ steps.msdo.outputs.sarifFile }}
+      - uses: actions/checkout@v4
+
+      - name: Run Microsoft Security DevOps
+        uses: microsoft/security-devops-action@latest
+        id: msdo
+
+      - name: Upload results to Security tab
+        if: ${{ steps.msdo.outputs.sarifFile != '' }}
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ${{ steps.msdo.outputs.sarifFile }}
