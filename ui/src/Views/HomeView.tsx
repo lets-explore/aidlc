@@ -237,8 +237,6 @@ export default function HomeView({
     : onboardingProgress >= 0.75
     ? 'lime'
     : onboardingProgress >= 0.5
-    ? 'lightgreen'
-    : onboardingProgress > 0
     ? 'orange'
     : 'indigo';
 
