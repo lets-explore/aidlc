@@ -5,10 +5,10 @@ on:
     branches:
       - main
     paths:
-      - '/'
+      - '*'
   pull_request:
     paths:
-      - '/'
+      - '*'
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: /
+        working-directory: ./
 
     steps:
     - uses: actions/checkout@v4
