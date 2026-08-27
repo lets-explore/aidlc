@@ -25,11 +25,11 @@
     "@github/copilot-sdk": "^1.0.7",
     "codex-sdk": "^0.2.9",
     "dotenv": "^16.5.0",
-    "express": "^4.21.2",
+    "express": "^5.2.1",
     "simple-git": "^3.36.0"
   },
   "devDependencies": {
-    "@types/express": "^4.17.23",
+    "@types/express": "^5.0.6",
     "@types/node": "^26.2.0",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.8.3"
