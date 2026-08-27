@@ -7,8 +7,6 @@ name: Code Security Scan
 
 on:
   push:
-    branches:
-      - main
     branches-ignore:
       - 'dependabot/**'
     paths:
