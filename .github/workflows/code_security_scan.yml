@@ -1,8 +1,10 @@
+name: Code Security Scan
+
 # Code Security Scan
 # - Excludes dependabot/** pushes so runs triggered by untrusted integrations don't try to upload SARIF.
 # - Keeps pull_request so PRs (including Dependabot PRs) run the scan in a context that is allowed to upload.
 # - Upload step only runs when a SARIF file is produced.
-name: Code Security Scan
+
 on:
   push:
     branches:
