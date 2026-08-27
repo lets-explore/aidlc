@@ -1,4 +1,4 @@
-name: Node.js CI — engine-only
+name: Node.js CI — UI-only
 
 on:
   push:
