@@ -30,7 +30,7 @@ app.use((_req, res, next) => {
   next();
 });
 
-app.options('*', (_req, res) => {
+app.options('/{*splat}', (_req, res) => {
   res.sendStatus(204);
 });
 
@@ -129,7 +129,7 @@ app.use(express.static(publicPath));
 
 // SPA fallback: serve index.html for any non-API route
 // This allows React Router to handle client-side routing
-app.get('*', (_req, res) => {
+app.get('/{*splat}', (_req, res) => {
   res.sendFile(path.join(publicPath, 'index.html'), (err) => {
     if (err) {
       // If index.html doesn't exist, send 404

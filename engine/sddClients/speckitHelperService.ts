@@ -97,6 +97,8 @@ type ParsedExtensionSpec = {
 };
 
 const DEFAULT_SPECIFY_EXTENSIONS: string[] = [
+  'git',
+  'bug',
   'azure-devops(https://github.com/pragya247/spec-kit-azure-devops/archive/refs/tags/v1.0.0.zip)',
   'brownfield(https://github.com/Quratulain-bilal/spec-kit-brownfield/archive/refs/tags/v1.0.0.zip)',
   'token-budget(https://github.com/tinesoft/spec-kit-token-budget/archive/refs/tags/v1.1.0.zip)',
