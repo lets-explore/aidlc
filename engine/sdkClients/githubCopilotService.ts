@@ -5,11 +5,12 @@ import {
   AgentHarnessInitializeOptions,
   IAgentHarnessService
 } from './IAgentHarnessService';
-import { CopilotClient, CopilotSession, approveAll } from "@github/copilot-sdk";
+import { CopilotClient, CopilotSession } from "@github/copilot-sdk";
 import { randomUUID } from 'crypto';
 import { spawnSync } from 'child_process';
 import * as fs from 'fs';
 import path from 'path';
+import { GithubCopilotSessionService } from '../services/github-copilot-session.service';
 
 type BrownfieldSessionRecord = {
   client: CopilotClient;
@@ -41,49 +42,30 @@ export class GithubCopilotService implements IAgentHarnessService {
   private initialized = false;
   private patToken = '';
   private clonedRepoPath = '';
+  private readonly sessionService = new GithubCopilotSessionService();
 
   public async initialize(_options?: AgentHarnessInitializeOptions): Promise<string> {
     this.patToken = String(_options?.patToken ?? '').trim();
     this.clonedRepoPath = String(_options?.clonedRepoPath ?? '').trim();
 
-    // 1. Pass a token directly to the client instance
-    const client = new CopilotClient({
-      gitHubToken: this.patToken,
-        useLoggedInUser: false // Disables looking for local machine CLI credentials
-    });
-
-    await client.start();
-
-    // 2. Alternatively, pass unique tokens per-session (ideal for multi-user web apps)
-    const userSession = await client.createSession({
-        model: "auto",
+    let response = '';
+    if (_options?.runCopilotInitializationPrompt === true) {
+      const { client, session: userSession } = await this.sessionService.createSession({
+        gitHubToken: this.patToken,
         workingDirectory: this.clonedRepoPath,
-        gitHubToken: this.patToken,  // Unique to the calling user
-        enableConfigDiscovery: true,            // Automatically discovers local workspace workspace configuration    
-        onPermissionRequest: approveAll
-    });
-
-    // 5. Use the session (Example: verifying the workspace context)
-    // The SDK automatically extracts the branch, repo name, and git details
-    const response = await userSession
-      .sendAndWait("Act as a techno-functional solution architect. Summarize this repository's architectural design and business value. Describe the high-level system components, the primary workflows, and the core business problems solved. Keep the response under 100 words.")
-      .then((result: unknown) => {
-        if (result && typeof result === 'object') {
-          const messageEnvelope = result as {
-            data?: {
-              content?: unknown;
-            };
-          };
-
-          if (typeof messageEnvelope.data?.content === 'string') {
-            return messageEnvelope.data.content;
-          }
+        metadata: {
+          module: 'onboarding',
+          activity: 'setupCopilot',
+          step: 'initialize'
         }
-
-        return '';
       });
-    
-    await client.stop();
+
+      try {
+        response = this.extractContent(await userSession.sendAndWait("Act as a techno-functional solution architect. Summarize this repository's architectural design and business value. Describe the high-level system components, the primary workflows, and the core business problems solved. Keep the response under 100 words."));
+      } finally {
+        await client.stop();
+      }
+    }
     
     this.initialized = true;
 
@@ -91,30 +73,25 @@ export class GithubCopilotService implements IAgentHarnessService {
   }
 
   public async graphConversation(input: string): Promise<string> {
-    if (!this.initialized) {
-      throw new Error('GithubCopilotService must be initialized before graphConversation is called.');
-    }
-
     const prompt = String(input || '').trim();
     if (!prompt) {
       return '';
     }
 
-    const client = new CopilotClient({
-      gitHubToken: this.patToken,
-      useLoggedInUser: false
-    });
+    let client: CopilotClient | undefined;
 
     try {
-      await client.start();
-
-      const userSession = await client.createSession({
-        model: 'auto',
-        workingDirectory: this.clonedRepoPath,
+      const createdSession = await this.sessionService.createSession({
         gitHubToken: this.patToken,
-        enableConfigDiscovery: true,
-        onPermissionRequest: approveAll
+        workingDirectory: this.clonedRepoPath,
+        metadata: {
+          module: 'graph',
+          activity: 'graphConversation',
+          step: 'query'
+        }
       });
+      client = createdSession.client;
+      const userSession = createdSession.session;
 
       const graphQueryPrompt = [
         `/graphify query ${prompt}`
@@ -123,15 +100,11 @@ export class GithubCopilotService implements IAgentHarnessService {
       const result = await userSession.sendAndWait(graphQueryPrompt, 60000);
       return this.extractContent(result);
     } finally {
-      await client.stop();
+      await client?.stop();
     }
   }
 
   public async executeBugfixStep(step: string, workItemNumber: string, prompt: string, workflowId: string): Promise<BugfixStepResponse> {
-    if (!this.initialized) {
-      throw new Error('GithubCopilotService must be initialized before executeBugfixStep is called.');
-    }
-
     const normalizedStep = String(step || '').trim().toLowerCase();
     const normalizedWorkItemNumber = String(workItemNumber || '').trim();
     const normalizedPrompt = String(prompt || '').trim();
@@ -160,17 +133,14 @@ export class GithubCopilotService implements IAgentHarnessService {
 
     try {
       if (!sessionRecord) {
-        const client = new CopilotClient({
+        const { client, session: userSession } = await this.sessionService.createSession({
           gitHubToken: this.patToken,
-          useLoggedInUser: false
-        });
-        await client.start();
-        const userSession = await client.createSession({
-          model: 'auto',
           workingDirectory: this.clonedRepoPath,
-          gitHubToken: this.patToken,
-          enableConfigDiscovery: true,
-          onPermissionRequest: approveAll
+          metadata: {
+            module: 'bugfix',
+            activity: normalizedStep,
+            step: `${normalizedWorkItemNumber}-${normalizedStep}`
+          }
         });
         sessionRecord = {
           client,
@@ -208,10 +178,6 @@ export class GithubCopilotService implements IAgentHarnessService {
   }
 
   public async runbrownfieldStep(step: string, _options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse> {
-    if (!this.initialized) {
-      throw new Error('GithubCopilotService must be initialized before runbrownfieldStep is called.');
-    }
-
     const normalizedStep = String(step || '').trim();
     if (!normalizedStep) {
       return {
@@ -232,23 +198,22 @@ export class GithubCopilotService implements IAgentHarnessService {
         : [])
     ].join('\n');
 
-    const client = new CopilotClient({
-      gitHubToken: this.patToken,
-      useLoggedInUser: false
-    });
+    let client: CopilotClient | undefined;
 
     let sessionId: string | null = null;
 
     try {
-      await client.start();
-
-      const userSession = await client.createSession({
-        model: 'auto',
-        workingDirectory: this.clonedRepoPath,
+      const createdSession = await this.sessionService.createSession({
         gitHubToken: this.patToken,
-        enableConfigDiscovery: true,
-        onPermissionRequest: approveAll
+        workingDirectory: this.clonedRepoPath,
+        metadata: {
+          module: 'onboarding',
+          activity: 'brownfield',
+          step: normalizedStep
+        }
       });
+      client = createdSession.client;
+      const userSession = createdSession.session;
 
       const result = await userSession.sendAndWait(stepPrompt, 1800000);
       const initialContent = this.extractContent(result);
@@ -287,7 +252,7 @@ export class GithubCopilotService implements IAgentHarnessService {
       };
     } finally {
       if (!sessionId) {
-        await client.stop();
+        await client?.stop();
       }
     }
   }
@@ -297,10 +262,6 @@ export class GithubCopilotService implements IAgentHarnessService {
     userAnswer: string,
     _options?: AgentHarnessInitializeOptions
   ): Promise<BrownfieldStepResponse> {
-    if (!this.initialized) {
-      throw new Error('GithubCopilotService must be initialized before continueBrownfieldStep is called.');
-    }
-
     const normalizedSessionId = String(sessionId || '').trim();
     if (!normalizedSessionId) {
       throw new Error('sessionId is required for continueBrownfieldStep.');
@@ -351,25 +312,15 @@ export class GithubCopilotService implements IAgentHarnessService {
   }
 
   public async graphify(_options?: AgentHarnessInitializeOptions, includedFolders: string[] = []): Promise<string> {
-    if (!this.initialized) {
-      throw new Error('GithubCopilotService must be initialized before graphify is called.');
-    }
-    
     // 1. Pass a token directly to the client instance
-    const client = new CopilotClient({
-        gitHubToken: _options?.patToken ?? "",
-        useLoggedInUser: false // Disables looking for local machine CLI credentials
-    });
-
-    await client.start();
-
-    // 2. Alternatively, pass unique tokens per-session (ideal for multi-user web apps)
-    const userSession = await client.createSession({
-        model: "auto",
-        workingDirectory: _options?.clonedRepoPath ?? "",
-        gitHubToken: _options?.patToken ?? "",  // Unique to the calling user
-        enableConfigDiscovery: true,            // Automatically discovers local workspace workspace configuration    
-        onPermissionRequest: approveAll,
+    const { client, session: userSession } = await this.sessionService.createSession({
+      gitHubToken: _options?.patToken ?? "",
+      workingDirectory: _options?.clonedRepoPath ?? "",
+      metadata: {
+        module: 'onboarding',
+        activity: 'setupGraphify',
+        step: 'graphify'
+      }
     });
 
     if (!this.isGraphifyInstalled()) {
@@ -389,25 +340,15 @@ export class GithubCopilotService implements IAgentHarnessService {
     integration = 'copilot',
     _options?: AgentHarnessInitializeOptions
   ): Promise<AgentHarnessConstitutionSetupResponse> {
-    if (!this.initialized) {
-      throw new Error('GithubCopilotService must be initialized before setupConstitution is called.');
-    }   
-    
     // 1. Pass a token directly to the client instance
-    const client = new CopilotClient({
-        gitHubToken: _options?.patToken ?? "",
-        useLoggedInUser: false // Disables looking for local machine CLI credentials
-    });
-
-    await client.start();
-
-    // 2. Alternatively, pass unique tokens per-session (ideal for multi-user web apps)
-    const userSession = await client.createSession({
-        model: "auto",
-        workingDirectory: _options?.clonedRepoPath ?? "",
-        gitHubToken: _options?.patToken ?? "",  // Unique to the calling user
-        enableConfigDiscovery: true,            // Automatically discovers local workspace workspace configuration    
-        onPermissionRequest: approveAll,
+    const { client, session: userSession } = await this.sessionService.createSession({
+      gitHubToken: _options?.patToken ?? "",
+      workingDirectory: _options?.clonedRepoPath ?? "",
+      metadata: {
+        module: 'onboarding',
+        activity: 'setupConstitution',
+        step: 'constitution'
+      }
     });
     const constitutionPrompt = "Enrich consititution by looking at architecture guidelines and patterns of the repository.";
     const graphQueryPrompt = [
@@ -511,21 +452,20 @@ export class GithubCopilotService implements IAgentHarnessService {
       };
     }
 
-    const client = new CopilotClient({
-      gitHubToken: this.patToken,
-      useLoggedInUser: false
-    });
+    let client: CopilotClient | undefined;
 
     try {
-      await client.start();
-
-      const session = await client.createSession({
-        model: 'auto',
-        workingDirectory: this.clonedRepoPath,
+      const createdSession = await this.sessionService.createSession({
         gitHubToken: this.patToken,
-        enableConfigDiscovery: true,
-        onPermissionRequest: approveAll
+        workingDirectory: this.clonedRepoPath,
+        metadata: {
+          module: 'onboarding',
+          activity: 'brownfield',
+          step: 'classify'
+        }
       });
+      client = createdSession.client;
+      const session = createdSession.session;
 
       const classifierPrompt = [
         'You are a strict classifier for brownfield workflow messages.',
@@ -548,7 +488,7 @@ export class GithubCopilotService implements IAgentHarnessService {
     } catch {
       return null;
     } finally {
-      await client.stop();
+      await client?.stop();
     }
   }
 
@@ -761,10 +701,6 @@ export class GithubCopilotService implements IAgentHarnessService {
   }
 
   public async importExternalSkill(_platform: string, fileName: string, content: string, prompt: string): Promise<string> {
-    if (!this.initialized) {
-      throw new Error('GithubCopilotService must be initialized before importExternalSkill is called.');
-    }
-
     if (!this.clonedRepoPath) {
       throw new Error('A cloned repository path is required before importing an external skill.');
     }
@@ -783,20 +719,20 @@ export class GithubCopilotService implements IAgentHarnessService {
     fs.mkdirSync(platformDirectory, { recursive: true });
     fs.writeFileSync(sourcePath, content, 'utf8');
 
-    const client = new CopilotClient({
-      gitHubToken: this.patToken,
-      useLoggedInUser: false
-    });
+    let client: CopilotClient | undefined;
 
     try {
-      await client.start();
-      const userSession = await client.createSession({
-        model: 'auto',
-        workingDirectory: this.clonedRepoPath,
+      const createdSession = await this.sessionService.createSession({
         gitHubToken: this.patToken,
-        enableConfigDiscovery: true,
-        onPermissionRequest: approveAll
+        workingDirectory: this.clonedRepoPath,
+        metadata: {
+          module: 'onboarding',
+          activity: 'setupPlatform',
+          step: 'importExternalSkill'
+        }
       });
+      client = createdSession.client;
+      const userSession = createdSession.session;
 
       const response = await userSession.sendAndWait(
         [
@@ -811,7 +747,7 @@ export class GithubCopilotService implements IAgentHarnessService {
       }
 
     } finally {
-      await client.stop();
+      await client?.stop();
     }
 
     return skillPath;

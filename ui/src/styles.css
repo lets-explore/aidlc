@@ -936,6 +936,254 @@ button:disabled {
   gap: 0.8rem;
 }
 
+.usage-panel {
+  gap: 1.1rem;
+}
+
+.usage-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.usage-stat,
+.usage-section {
+  border: 1px solid rgba(174, 178, 255, 0.2);
+  border-radius: 14px;
+  background: rgba(11, 13, 32, 0.65);
+}
+
+.usage-stat {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.8rem;
+}
+
+.usage-stat span,
+.usage-muted,
+.usage-module-row span,
+.usage-record-row span {
+  color: var(--sub);
+  font-size: 0.76rem;
+}
+
+.usage-stat strong {
+  font-size: 1.05rem;
+}
+
+.usage-content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 0.8rem;
+}
+
+.usage-section {
+  min-width: 0;
+  padding: 0.8rem;
+}
+
+.usage-content-grid .usage-timeline-section {
+  order: 3;
+}
+
+.usage-content-grid .usage-section:nth-child(2) {
+  order: 1;
+}
+
+.usage-content-grid .usage-section:nth-child(3) {
+  order: 2;
+}
+
+.usage-content-grid .usage-section:nth-child(4) {
+  order: 4;
+}
+
+.usage-section .panel-title-row {
+  margin-bottom: 0.65rem;
+}
+
+.usage-content-grid .usage-section:nth-child(4) {
+  max-height: 320px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.usage-section h3 {
+  font-size: 0.95rem;
+}
+
+.usage-module-list,
+.usage-model-list,
+.usage-record-list {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.usage-content-grid .usage-section:nth-child(4) .usage-record-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.usage-pie-layout {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.usage-pie-chart {
+  width: min(100%, 190px);
+  aspect-ratio: 1;
+  justify-self: center;
+  border-radius: 50%;
+  border: 1px solid rgba(246, 247, 255, 0.3);
+  box-shadow: 0 0 0 10px rgba(8, 9, 24, 0.22);
+}
+
+.usage-module-row strong,
+.usage-model-row strong {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.usage-legend-dot {
+  width: 0.62rem;
+  height: 0.62rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(246, 247, 255, 0.35);
+}
+
+.usage-module-row,
+.usage-model-row,
+.usage-record-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.6rem;
+  border-radius: 10px;
+  background: rgba(8, 9, 24, 0.55);
+}
+
+.usage-module-row > div,
+.usage-model-row > div,
+.usage-record-row > div {
+  display: grid;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.usage-module-row > div:last-child,
+.usage-model-row > div:last-child,
+.usage-record-row > div:last-child {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.usage-record-row strong,
+.usage-record-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usage-timeline-section {
+  width: 100%;
+}
+
+.usage-timeline-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.usage-timeline-controls label {
+  color: var(--sub);
+  font-size: 0.76rem;
+}
+
+.usage-timeline-controls select {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.78rem;
+}
+
+.usage-chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.usage-timeline-chart {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  min-height: 220px;
+}
+
+.usage-chart-grid-line {
+  stroke: rgba(174, 178, 255, 0.18);
+  stroke-dasharray: 4 6;
+}
+
+.usage-chart-axis {
+  stroke: rgba(246, 247, 255, 0.6);
+  stroke-width: 1.2;
+}
+
+.usage-chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.usage-chart-point {
+  fill: var(--accent);
+  stroke: #07111d;
+  stroke-width: 2;
+}
+
+.usage-chart-axis-label,
+.usage-chart-tick,
+.usage-chart-date {
+  fill: var(--sub);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+}
+
+.usage-chart-axis-label {
+  fill: var(--ink);
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .usage-summary-grid,
+  .usage-content-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .usage-content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .usage-pie-layout {
+    grid-template-columns: minmax(110px, 0.55fr) minmax(0, 1.45fr);
+  }
+}
+
+@media (max-width: 460px) {
+  .usage-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .menu-view-card {
   border: 1px solid rgba(174, 178, 255, 0.2);
   border-radius: 14px;

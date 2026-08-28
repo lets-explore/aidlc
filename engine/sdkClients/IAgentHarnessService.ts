@@ -3,6 +3,7 @@ export type AgentHarnessInitializeOptions = {
   patToken?: string;
   clonedRepoPath?: string;
   model?: string;
+  runCopilotInitializationPrompt?: boolean;
   [key: string]: unknown;
 };
 

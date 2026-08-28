@@ -16,6 +16,7 @@ import { PlatformStoreService } from './services/platform-store.service';
 import { WorkspaceService } from './services/workspace.service';
 import { CommandRunnerService } from './services/command-runner.service';
 import { RepoPlatformService } from './services/repo-platform.service';
+import { GithubCopilotSessionService } from './services/github-copilot-session.service';
 import { allowRoles, buildSecurityAuthPipeline } from './middleware/security-auth.middleware';
 
 dotenv.config();
@@ -45,6 +46,7 @@ const platformStore = new PlatformStoreService();
 const workspaceService = new WorkspaceService();
 const commandRunner = new CommandRunnerService();
 const repoPlatformService = new RepoPlatformService(platformStore, workspaceService, commandRunner);
+const githubCopilotSessionService = new GithubCopilotSessionService();
 const repoController = RepoController.create(repoPlatformService);
 const jobController = JobController.create(repoPlatformService);
 const securityController = SecurityController.create();
@@ -56,6 +58,9 @@ const engineerOrAdmin = allowRoles('Product Engineer', 'Product Admin');
 
 app.get('/api/ping', monitorController.ping);
 app.get('/api/current-user', monitorController.currentUser);
+app.get('/api/usage/copilot-tokens', adminOnly, (_req, res) => {
+  res.status(200).json(githubCopilotSessionService.getAggregatedTokenUsage());
+});
 
 app.get('/api/spadd/constitution', engineerOrAdmin, spaddController.getConstitution);
 app.get('/api/spadd/constitution/default', engineerOrAdmin, spaddController.getDefaultConstitution);

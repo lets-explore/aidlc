@@ -738,7 +738,8 @@ export class InitController {
       const initializeResponse = await agentHarnessWrapper.initialize({
         agentFrameworkSdk: codingAgent,
         patToken: agenticFrameworkPat,
-        clonedRepoPath: String(currentConfig.clonePath ?? '').trim()
+        clonedRepoPath: String(currentConfig.clonePath ?? '').trim(),
+        runCopilotInitializationPrompt: true
       });
 
       const config = {

@@ -9,7 +9,6 @@ import HistoryMenuView from './HistoryMenuView';
 import KnowledgeGraphView from './KnowledgeGraphView';
 import MenuControlBar, { HomeMenu } from './MenuControlBar';
 import OnboardMenuView from './OnboardMenuView';
-import ReportingMenuView from './ReportingMenuView';
 import SecurityMenuView from './SecurityMenuView';
 import SettingsMenuView from './SettingsMenuView';
 import UsageMenuView from './UsageMenuView';
@@ -59,9 +58,6 @@ type HomeViewProps = {
   currentUserKid: string;
   currentDomainName: string;
   currentCountryCode: string;
-  featuresLoading: boolean;
-  specError: string;
-  features: FeatureRecord[];
   selectedFeature: FeatureRecord | null;
   specLoading: boolean;
   flowStates: FlowState[];
@@ -71,8 +67,6 @@ type HomeViewProps = {
   setStoryNumber: (value: string) => void;
   onStartStoryForDevelopment: (event: FormEvent) => void;
   onActiveBugChange: (details: ActiveBugDetails | null) => void;
-  onRefreshFeatures: () => void;
-  onSelectFeature: (feature: FeatureRecord) => void;
   onMenuChange: (menu: HomeMenu) => void;
 };
 
@@ -88,9 +82,6 @@ export default function HomeView({
   currentUserKid,
   currentDomainName,
   currentCountryCode,
-  featuresLoading,
-  specError,
-  features,
   selectedFeature,
   specLoading,
   flowStates,
@@ -100,8 +91,6 @@ export default function HomeView({
   setStoryNumber,
   onStartStoryForDevelopment,
   onActiveBugChange,
-  onRefreshFeatures,
-  onSelectFeature,
   onMenuChange
 }: HomeViewProps) {
   const [engineConnected, setEngineConnected] = useState(true);
@@ -340,12 +329,8 @@ export default function HomeView({
     if (activeMenu === 'usage') {
       return (
         <UsageMenuView
-          featuresLoading={featuresLoading}
-          specError={specError}
-          features={features}
-          selectedFeature={selectedFeature}
-          onRefreshFeatures={onRefreshFeatures}
-          onSelectFeature={onSelectFeature}
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
         />
       );
     }
@@ -364,7 +349,12 @@ export default function HomeView({
     }
 
     if (activeMenu === 'token-usage') {
-      return <ReportingMenuView reportType={activeMenu} />;
+      return (
+        <UsageMenuView
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
+        />
+      );
     }
 
     if (activeMenu === 'onboard') {

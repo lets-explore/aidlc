@@ -7,11 +7,6 @@ type ThemeMode = 'dark' | 'light';
 const THEME_STORAGE_KEY = 'etrm-theme-mode';
 const USER_KID_STORAGE_KEY = 'etrm-user-kid';
 
-type JsonResponse<T> = {
-  ok: boolean;
-  error?: string;
-} & T;
-
 type FeatureRecord = {
   feature: string;
   fileName: string;
@@ -131,12 +126,10 @@ function App() {
     return storedTheme === 'light' ? 'light' : 'dark';
   });
 
-  const [features, setFeatures] = useState<FeatureRecord[]>([]);
-  const [featuresLoading, setFeaturesLoading] = useState(false);
-  const [selectedFeature, setSelectedFeature] = useState<FeatureRecord | null>(null);
+  const [selectedFeature] = useState<FeatureRecord | null>(null);
   const [selectedSpecMarkdown, setSelectedSpecMarkdown] = useState('');
   const [specLoading, setSpecLoading] = useState(false);
-  const [specError, setSpecError] = useState('');
+  const [, setSpecError] = useState('');
   const [storyNumber, setStoryNumber] = useState('');
   const [activeStoryNumber, setActiveStoryNumber] = useState('');
   const [activeBug, setActiveBug] = useState<ActiveBugDetails | null>(null);
@@ -206,27 +199,6 @@ function App() {
     }
   }
 
-  async function loadFeatures(): Promise<void> {
-    setFeaturesLoading(true);
-    setSpecError('');
-    try {
-      const result = await getJson<JsonResponse<{ features: FeatureRecord[] }>>('/api/spadd/features');
-      setFeatures(result.features || []);
-
-      if (!selectedFeature && result.features?.length) {
-        setSelectedFeature(result.features[result.features.length - 1]);
-      }
-    } catch (loadError) {
-      const message = loadError instanceof Error ? loadError.message : String(loadError);
-      setSpecError(message);
-      setFeatures([]);
-      setSelectedFeature(null);
-      setSelectedSpecMarkdown('');
-    } finally {
-      setFeaturesLoading(false);
-    }
-  }
-
   async function loadSpec(featureName: string): Promise<void> {
     setSpecLoading(true);
     setSpecError('');
@@ -255,14 +227,6 @@ function App() {
 
     void initializeUserKid();
   }, [normalizedBaseUrl]);
-
-  useEffect(() => {
-    if (!userKidReady) {
-      return;
-    }
-
-    void loadFeatures();
-  }, [normalizedBaseUrl, userKidReady, currentUserKid]);
 
   useEffect(() => {
     setCurrentCountryCode(detectCountryCode());
@@ -340,9 +304,6 @@ function App() {
       currentUserKid={currentUserKid}
       currentDomainName={currentDomainName}
       currentCountryCode={currentCountryCode}
-      featuresLoading={featuresLoading}
-      specError={specError}
-      features={features}
       selectedFeature={selectedFeature}
       specLoading={specLoading}
       flowStates={flowStates}
@@ -352,10 +313,6 @@ function App() {
       setStoryNumber={setStoryNumber}
       onStartStoryForDevelopment={onStartStoryForDevelopment}
       onActiveBugChange={setActiveBug}
-      onRefreshFeatures={() => {
-        void loadFeatures();
-      }}
-      onSelectFeature={setSelectedFeature}
       onMenuChange={setActiveHomeMenu}
     />
   );
