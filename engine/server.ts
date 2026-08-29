@@ -17,6 +17,7 @@ import { WorkspaceService } from './services/workspace.service';
 import { CommandRunnerService } from './services/command-runner.service';
 import { RepoPlatformService } from './services/repo-platform.service';
 import { GithubCopilotSessionService } from './services/github-copilot-session.service';
+import { NotificationService } from './services/notification.service';
 import { allowRoles, buildSecurityAuthPipeline } from './middleware/security-auth.middleware';
 
 dotenv.config();
@@ -60,6 +61,23 @@ app.get('/api/ping', monitorController.ping);
 app.get('/api/current-user', monitorController.currentUser);
 app.get('/api/usage/copilot-tokens', adminOnly, (_req, res) => {
   res.status(200).json(githubCopilotSessionService.getAggregatedTokenUsage());
+});
+app.get('/api/notifications', engineerOrAdmin, (_req, res) => {
+  res.status(200).json({ ok: true, notifications: NotificationService.getOpenNotifications() });
+});
+app.post('/api/notifications/close', engineerOrAdmin, (req, res) => {
+  const capturedOn = String((req.body as { capturedOn?: unknown }).capturedOn ?? '').trim();
+  if (!capturedOn) {
+    res.status(400).json({ ok: false, error: 'capturedOn is required.' });
+    return;
+  }
+
+  const notifications = NotificationService.closeNotification(capturedOn, res.locals.authUserId || 'system-user');
+  res.status(200).json({ ok: true, notifications });
+});
+app.post('/api/notifications/clear-all', engineerOrAdmin, (_req, res) => {
+  const notifications = NotificationService.closeAllNotifications(res.locals.authUserId || 'system-user');
+  res.status(200).json({ ok: true, notifications });
 });
 
 app.get('/api/spadd/constitution', engineerOrAdmin, spaddController.getConstitution);

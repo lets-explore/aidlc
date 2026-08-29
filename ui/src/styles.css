@@ -3961,6 +3961,130 @@ button:disabled {
   box-shadow: 0 2px 8px rgba(3, 18, 35, 0.38);
 }
 
+.dashboard-notifications {
+  position: relative;
+}
+
+.dashboard-avatar-button {
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+}
+
+.dashboard-notification-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  background: #e12d4f;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  font-size: 0.58rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.dashboard-notification-popup {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 320px;
+  max-height: 360px;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border-radius: 14px;
+  background: rgba(11, 13, 32, 0.96);
+  border: 1px solid rgba(174, 178, 255, 0.24);
+  box-shadow: 0 12px 32px rgba(3, 8, 20, 0.5);
+  z-index: 30;
+}
+
+.dashboard-notification-empty {
+  margin: 0;
+  color: var(--sub);
+  font-size: 0.84rem;
+}
+
+.dashboard-notification-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(174, 178, 255, 0.16);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.dashboard-notification-clear-all {
+  padding: 0.24rem 0.55rem;
+  font-size: 0.7rem;
+  border-radius: 999px;
+}
+
+.dashboard-notification-clear-all:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dashboard-notification-item {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.55rem 1.8rem 0.55rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(8, 9, 24, 0.6);
+}
+
+.dashboard-notification-close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  line-height: 1;
+  color: var(--sub);
+}
+
+.dashboard-notification-close:hover {
+  color: var(--ink);
+  border-color: rgba(255, 143, 156, 0.6);
+}
+
+.dashboard-notification-message {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.dashboard-notification-time {
+  font-size: 0.72rem;
+  color: var(--sub);
+}
+
+.theme-light .dashboard-notification-popup {
+  background: #ffffff;
+  border-color: rgba(16, 61, 103, 0.18);
+}
+
+.theme-light .dashboard-notification-item {
+  background: rgba(16, 61, 103, 0.06);
+}
+
 .dashboard-country-flag {
   width: 34px;
   height: 34px;

@@ -138,7 +138,7 @@ export class GithubCopilotService implements IAgentHarnessService {
           workingDirectory: this.clonedRepoPath,
           metadata: {
             module: 'bugfix',
-            activity: normalizedStep,
+            activity: normalizedWorkItemNumber || normalizedPrompt,
             step: `${normalizedWorkItemNumber}-${normalizedStep}`
           }
         });

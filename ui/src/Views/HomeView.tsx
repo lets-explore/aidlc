@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import AdaptMenuView from './AdaptMenuView';
 import BugFixMenuView from './BugFixMenuView';
 import BuildMenuView from './BuildMenuView';
@@ -44,6 +44,16 @@ type OnboardStatusResponse = {
 type RepoAgentPromptsResponse = {
   ok: boolean;
   prompts?: unknown[];
+};
+
+type NotificationRecord = {
+  message: string;
+  captured_on: string;
+};
+
+type NotificationsResponse = {
+  ok: boolean;
+  notifications?: NotificationRecord[];
 };
 
 type HomeViewProps = {
@@ -97,6 +107,9 @@ export default function HomeView({
   const [onboardingCompletedSteps, setOnboardingCompletedSteps] = useState(0);
   const [onboardingTotalSteps, setOnboardingTotalSteps] = useState(5);
   const [agentsConfiguredCount, setAgentsConfiguredCount] = useState(0);
+  const [notifications, setNotifications] = useState<NotificationRecord[]>([]);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notificationsPanelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -216,6 +229,104 @@ export default function HomeView({
       window.clearInterval(intervalId);
     };
   }, [baseUrl, currentUserKid, activeMenu]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadNotifications = async () => {
+      try {
+        const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
+        const response = await fetch(`${normalizedBaseUrl}/api/notifications`, {
+          method: 'GET',
+          headers: {
+            'x-user-kid': currentUserKid || 'system-user'
+          },
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          return;
+        }
+
+        const payload = (await response.json()) as NotificationsResponse;
+        setNotifications(Array.isArray(payload.notifications) ? payload.notifications : []);
+      } catch {
+        // Do not overwrite current notifications on transient errors.
+      }
+    };
+
+    void loadNotifications();
+
+    const intervalId = window.setInterval(() => {
+      void loadNotifications();
+    }, 10000);
+
+    return () => {
+      controller.abort();
+      window.clearInterval(intervalId);
+    };
+  }, [baseUrl, currentUserKid]);
+
+  useEffect(() => {
+    if (!notificationsOpen) {
+      return;
+    }
+
+    function handleOutsideClick(event: MouseEvent): void {
+      if (notificationsPanelRef.current && !notificationsPanelRef.current.contains(event.target as Node)) {
+        setNotificationsOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, [notificationsOpen]);
+
+  async function closeNotification(capturedOn: string): Promise<void> {
+    try {
+      const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
+      const response = await fetch(`${normalizedBaseUrl}/api/notifications/close`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-kid': currentUserKid || 'system-user'
+        },
+        body: JSON.stringify({ capturedOn })
+      });
+
+      if (!response.ok) {
+        return;
+      }
+
+      const payload = (await response.json()) as NotificationsResponse;
+      setNotifications(Array.isArray(payload.notifications) ? payload.notifications : []);
+    } catch {
+      // Leave current notifications state untouched on transient errors.
+    }
+  }
+
+  async function clearAllNotifications(): Promise<void> {
+    try {
+      const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
+      const response = await fetch(`${normalizedBaseUrl}/api/notifications/clear-all`, {
+        method: 'POST',
+        headers: {
+          'x-user-kid': currentUserKid || 'system-user'
+        }
+      });
+
+      if (!response.ok) {
+        return;
+      }
+
+      const payload = (await response.json()) as NotificationsResponse;
+      setNotifications(Array.isArray(payload.notifications) ? payload.notifications : []);
+    } catch {
+      // Leave current notifications state untouched on transient errors.
+    }
+  }
 
   const activeStoryLabel = activeStoryNumber || selectedFeature?.feature || 'None';
   const onboardingProgress = onboardingTotalSteps > 0
@@ -449,8 +560,53 @@ export default function HomeView({
                 <span className="dashboard-country-fallback" aria-hidden="true">🌐</span>
               )}
             </div>
-            <div className="dashboard-avatar" title={currentUserName} aria-label={`Logged in user ${currentUserName}`}>
-              {userInitials}
+            <div className="dashboard-notifications" ref={notificationsPanelRef}>
+              <button
+                type="button"
+                className="dashboard-avatar dashboard-avatar-button"
+                title={currentUserName}
+                aria-label={`Logged in user ${currentUserName}, ${notifications.length} notifications`}
+                onClick={() => setNotificationsOpen((current) => !current)}
+              >
+                {userInitials}
+                {notifications.length > 0 ? (
+                  <span className="dashboard-notification-badge">{notifications.length}</span>
+                ) : null}
+              </button>
+
+              {notificationsOpen ? (
+                <div className="dashboard-notification-popup" role="menu" aria-label="Notifications">
+                  <div className="dashboard-notification-header">
+                    <span>Notifications</span>
+                    <button
+                      type="button"
+                      className="dashboard-notification-clear-all"
+                      onClick={() => { void clearAllNotifications(); }}
+                      disabled={notifications.length === 0}
+                    >
+                      Clear All
+                    </button>
+                  </div>
+                  {notifications.length === 0 ? (
+                    <p className="dashboard-notification-empty">No open notifications.</p>
+                  ) : (
+                    notifications.map((notification, index) => (
+                      <div className="dashboard-notification-item" key={`${notification.captured_on}-${index}`}>
+                        <button
+                          type="button"
+                          className="dashboard-notification-close"
+                          aria-label="Dismiss notification"
+                          onClick={() => { void closeNotification(notification.captured_on); }}
+                        >
+                          ×
+                        </button>
+                        <p className="dashboard-notification-message">{notification.message}</p>
+                        <span className="dashboard-notification-time">{new Date(notification.captured_on).toLocaleString()}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              ) : null}
             </div>
           </div>
         </header>

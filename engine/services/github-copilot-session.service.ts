@@ -2,6 +2,7 @@ import { CopilotClient, CopilotSession, approveAll } from '@github/copilot-sdk';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { NotificationService } from './notification.service';
 
 export const TOKEN_LIMIT_EXCEEDED_CODE = 'TOKEN_LIMIT_EXCEEDED' as const;
 
@@ -150,11 +151,15 @@ export class GithubCopilotSessionService {
         totalNanoAiu: 0,
         requestCount: 0
       };
-      const sessionTokenLimit = GithubCopilotSessionService.readSessionTokenLimit();
+      const { sessionTokenLimit, workItemTokenLimit } = GithubCopilotSessionService.readTokenLimits();
+      let activityTokenUsage = workItemTokenLimit !== null
+        ? GithubCopilotSessionService.getActivityTokenUsage(options.metadata.module, options.metadata.activity)
+        : 0;
 
       // Event listener throws are never seen by callers awaiting sendAndWait, so surface
       // the limit breach by rejecting a promise raced against every sendAndWait call instead.
       let limitExceededError: Error | null = null;
+      let limitEnforced = false;
       let rejectOnLimitExceeded: ((error: Error) => void) | null = null;
       const limitExceededPromise = new Promise<never>((_, reject) => {
         rejectOnLimitExceeded = reject;
@@ -162,6 +167,10 @@ export class GithubCopilotSessionService {
       limitExceededPromise.catch(() => undefined);
 
       session.on('assistant.usage', (event) => {
+        if (limitEnforced) {
+          return;
+        }
+
         const tokenUsage: GithubCopilotTokenUsageEvent = {
           model: event.data.model,
           inputTokens: event.data.inputTokens ?? 0,
@@ -172,18 +181,28 @@ export class GithubCopilotSessionService {
           totalNanoAiu: event.data.copilotUsage?.totalNanoAiu ?? 0
         };
 
-        const nextTokenUsage = usage.inputTokens + usage.outputTokens + tokenUsage.inputTokens + tokenUsage.outputTokens;
-        if (sessionTokenLimit !== null && nextTokenUsage > sessionTokenLimit) {
-          if (!limitExceededError) {
-            limitExceededError = new GithubCopilotTokenLimitExceededError(
-              `Copilot session token limit exceeded: ${nextTokenUsage} tokens used of ${sessionTokenLimit} allowed.`
-            );
-            rejectOnLimitExceeded?.(limitExceededError);
-            void client.stop();
-          }
+        const nextSessionTokenUsage = usage.inputTokens + usage.outputTokens + tokenUsage.inputTokens + tokenUsage.outputTokens;
+        const nextActivityTokenUsage = activityTokenUsage + tokenUsage.inputTokens + tokenUsage.outputTokens;
+
+        if (sessionTokenLimit !== null && nextSessionTokenUsage > sessionTokenLimit) {
+          limitExceededError = new GithubCopilotTokenLimitExceededError(
+            `Copilot session token limit exceeded, ${sessionTokenLimit} limit exceeded for session "${session.sessionId}".`
+          );
+        } else if (workItemTokenLimit !== null && nextActivityTokenUsage > workItemTokenLimit) {
+          limitExceededError = new GithubCopilotTokenLimitExceededError(
+            `Copilot work item token limit exceeded. ${workItemTokenLimit} limit exceeded for activity "${options.metadata.activity}".`
+          );
+        }
+
+        if (limitExceededError) {
+          limitEnforced = true;
+          NotificationService.addNotification(limitExceededError.message);
+          rejectOnLimitExceeded?.(limitExceededError);
+          void client.stop();
           return;
         }
 
+        activityTokenUsage = nextActivityTokenUsage;
         usage.inputTokens += tokenUsage.inputTokens;
         usage.outputTokens += tokenUsage.outputTokens;
         usage.reasoningTokens += tokenUsage.reasoningTokens;
@@ -244,31 +263,48 @@ export class GithubCopilotSessionService {
     return path.join(GithubCopilotSessionService.tokenUsageDirectory, `${safeModuleName}-token-usage.json`);
   }
 
-  private static readSessionTokenLimit(): number | null {
+  private static readTokenLimits(): { sessionTokenLimit: number | null; workItemTokenLimit: number | null } {
     try {
       const raw = fs.readFileSync(GithubCopilotSessionService.agentConfigPath, 'utf8');
       const parsed = JSON.parse(raw) as {
         tokenLimits?: {
           sessionTokenLimit?: unknown;
+          workItemTokenLimit?: unknown;
         };
       };
-      const value = parsed.tokenLimits?.sessionTokenLimit;
 
-      if (typeof value === 'number' && Number.isInteger(value) && value >= 0) {
-        return value;
-      }
-
-      if (typeof value === 'string' && value.trim().length > 0) {
-        const parsedValue = Number.parseInt(value.trim(), 10);
-        if (Number.isInteger(parsedValue) && parsedValue >= 0) {
-          return parsedValue;
-        }
-      }
+      return {
+        sessionTokenLimit: GithubCopilotSessionService.sanitizeTokenLimit(parsed.tokenLimits?.sessionTokenLimit),
+        workItemTokenLimit: GithubCopilotSessionService.sanitizeTokenLimit(parsed.tokenLimits?.workItemTokenLimit)
+      };
     } catch {
-      return null;
+      return { sessionTokenLimit: null, workItemTokenLimit: null };
+    }
+  }
+
+  private static sanitizeTokenLimit(value: unknown): number | null {
+    if (typeof value === 'number' && Number.isInteger(value) && value >= 0) {
+      return value;
+    }
+
+    if (typeof value === 'string' && value.trim().length > 0) {
+      const parsedValue = Number.parseInt(value.trim(), 10);
+      if (Number.isInteger(parsedValue) && parsedValue >= 0) {
+        return parsedValue;
+      }
     }
 
     return null;
+  }
+
+  private static getActivityTokenUsage(moduleName: string, activity: string): number {
+    const usageFile = GithubCopilotSessionService.readTokenUsageFile(
+      GithubCopilotSessionService.getTokenUsagePath(moduleName)
+    );
+
+    return usageFile.records
+      .filter((record) => record.activity === activity)
+      .reduce((total, record) => total + record.inputTokens + record.outputTokens, 0);
   }
 
 
