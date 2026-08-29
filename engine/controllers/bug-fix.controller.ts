@@ -4,6 +4,7 @@ import { AgentHarnessInitializeOptions } from '../sdkClients/IAgentHarnessServic
 import { promises as fsPromises } from 'fs';
 import os from 'os';
 import path from 'path';
+import { isTokenLimitExceededError, respondWithAgentError } from '../utils/agent-error.util';
 
 type BugFixStep = 'assess' | 'fix' | 'test';
 
@@ -54,6 +55,11 @@ export class BugFixController {
         executedAt: new Date().toISOString()
       });
     } catch (error: any) {
+      if (isTokenLimitExceededError(error)) {
+        respondWithAgentError(res, error, 'Failed to execute bug-fix step.');
+        return;
+      }
+
       const statusCode = error?.code === 'ENOENT' ? 400 : 500;
       res.status(statusCode).json({
         ok: false,

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useToastService } from '../services/toast.service';
 
 type BugFixState = 'pending' | 'running' | 'completed';
 
@@ -38,6 +39,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
   const [consoleEntries, setConsoleEntries] = useState<Record<string, ConsoleEntry[]>>({});
   const [executingStep, setExecutingStep] = useState<number | null>(null);
   const [workflowId] = useState(createWorkflowId);
+  const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });
 
   const firstPendingStep = stepStates.findIndex((state) => state === 'pending');
   const canExecute = workItemNumber.trim().length > 0 || prompt.trim().length > 0;
@@ -90,14 +92,16 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
       }));
     } catch (error) {
       const timestamp = formatTimestamp();
+      const message = error instanceof Error ? error.message : String(error);
       setStepStates((currentStates) => currentStates.map((state, index) => index === stepIndex ? 'pending' : state));
       setConsoleEntries((currentEntries) => ({
         ...currentEntries,
         [stepName]: [
           ...(currentEntries[stepName] || []),
-          { message: `[${timestamp}] ${error instanceof Error ? error.message : String(error)}`, timestamp }
+          { message: `[${timestamp}] ${message}`, timestamp }
         ]
       }));
+      showErrorToast(message);
     } finally {
       setExecutingStep(null);
     }
@@ -105,6 +109,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
 
   return (
     <div className="bug-fix-view-stack">
+      {Toast}
       <section className="panel bug-fix-input-panel">
         <div className="bug-fix-panel-heading">
           <div>

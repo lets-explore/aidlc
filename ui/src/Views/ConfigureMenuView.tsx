@@ -8,7 +8,7 @@ type ConfigureMenuViewProps = {
 
 type ConfigurePayload = {
   tokenLimits: {
-    monthlyTokenLimit: number | null;
+    sessionTokenLimit: number | null;
     workItemTokenLimit: number | null;
   };
   processSetup: {
@@ -60,7 +60,7 @@ type TemplateRegistryResponse = {
 };
 
 export default function ConfigureMenuView({ baseUrl, currentUserKid }: ConfigureMenuViewProps) {
-  const [monthlyTokenLimit, setMonthlyTokenLimit] = useState('');
+  const [sessionTokenLimit, setSessionTokenLimit] = useState('');
   const [workItemTokenLimit, setWorkItemTokenLimit] = useState('');
   const [resourceLimitsSaved, setResourceLimitsSaved] = useState(false);
   const [processSetupSaved, setProcessSetupSaved] = useState(false);
@@ -119,10 +119,10 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
 
     try {
       const result = await request<ConfigureResponse>('/api/configure');
-      setMonthlyTokenLimit(
-        result.configure.tokenLimits.monthlyTokenLimit === null
+      setSessionTokenLimit(
+        result.configure.tokenLimits.sessionTokenLimit === null
           ? ''
-          : String(result.configure.tokenLimits.monthlyTokenLimit)
+          : String(result.configure.tokenLimits.sessionTokenLimit)
       );
       setWorkItemTokenLimit(
         result.configure.tokenLimits.workItemTokenLimit === null
@@ -187,10 +187,10 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
   }, [loadConfigure, loadRepoAgentPrompts, loadTemplateRegistry]);
 
   async function saveResourceLimits(): Promise<void> {
-    const monthlyValue = Number.parseInt(monthlyTokenLimit, 10);
+    const sessionValue = Number.parseInt(sessionTokenLimit, 10);
     const workItemValue = Number.parseInt(workItemTokenLimit, 10);
 
-    if (!Number.isInteger(monthlyValue) || monthlyValue < 0 || !Number.isInteger(workItemValue) || workItemValue < 0) {
+    if (!Number.isInteger(sessionValue) || sessionValue < 0 || !Number.isInteger(workItemValue) || workItemValue < 0) {
       showErrorToast('Token limits must be non-negative whole numbers.');
       return;
     }
@@ -201,7 +201,7 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
       await request('/api/configure/token-limits', {
         method: 'PUT',
         body: JSON.stringify({
-          monthlyTokenLimit: monthlyValue,
+          sessionTokenLimit: sessionValue,
           workItemTokenLimit: workItemValue
         })
       });
@@ -356,14 +356,14 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
             </div>
 
             <div className="configure-input-grid">
-              <label htmlFor="configure-monthly-limit">Token Limit per Month</label>
+              <label htmlFor="configure-session-limit">Token Limit per Session</label>
               <input
-                id="configure-monthly-limit"
+                id="configure-session-limit"
                 type="number"
                 min="0"
-                value={monthlyTokenLimit}
+                value={sessionTokenLimit}
                 onChange={(event) => {
-                  setMonthlyTokenLimit(event.target.value);
+                  setSessionTokenLimit(event.target.value);
                   setResourceLimitsSaved(false);
                 }}
                 placeholder="1000000"
@@ -388,7 +388,7 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
                   onClick={() => {
                     void saveResourceLimits();
                   }}
-                  disabled={!monthlyTokenLimit.trim() || !workItemTokenLimit.trim() || savingConfigure || loadingConfigure}
+                  disabled={!sessionTokenLimit.trim() || !workItemTokenLimit.trim() || savingConfigure || loadingConfigure}
                 >
                   Save Resource Limits
                 </button>

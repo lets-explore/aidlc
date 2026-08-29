@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { useToastService } from '../services/toast.service';
 
 type KnowledgeGraphViewProps = {
   baseUrl: string;
@@ -24,6 +25,7 @@ export default function KnowledgeGraphView({ baseUrl, currentUserKid }: Knowledg
   const [graphFrameKey, setGraphFrameKey] = useState(0);
   const [graphReady, setGraphReady] = useState(false);
   const [graphChecking, setGraphChecking] = useState(true);
+  const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });
 
   const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
   const graphHtmlUrl = `${normalizedBaseUrl}/api/spadd/onboard/graphify/graph.html`;
@@ -97,6 +99,7 @@ export default function KnowledgeGraphView({ baseUrl, currentUserKid }: Knowledg
         ...previous,
         { role: 'assistant', content: `I could not query the knowledge graph: ${messageText}` }
       ]);
+      showErrorToast(messageText);
     } finally {
       setSending(false);
     }
@@ -104,6 +107,7 @@ export default function KnowledgeGraphView({ baseUrl, currentUserKid }: Knowledg
 
   return (
     <section className="knowledge-graph-layout menu-panel">
+      {Toast}
       <article className="knowledge-graph-panel">
         <div className="panel-title-row knowledge-graph-header">
           <h3>Knowledge Graph</h3>

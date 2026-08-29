@@ -4,6 +4,7 @@ import path from 'path';
 import { promises as fsPromises } from 'fs';
 import { AgentHarnessWrapper } from '../sdkClients/agentHarnessWrapper';
 import { BrownfieldStepResponse } from '../sdkClients/IAgentHarnessService';
+import { isTokenLimitExceededError } from '../utils/agent-error.util';
 
 type OnboardingConfig = {
   codingAgent?: string;
@@ -234,6 +235,11 @@ export class AdaptController {
       const state = await AdaptController.readState();
       await action(state);
     } catch (error: any) {
+      if (isTokenLimitExceededError(error)) {
+        AdaptController.jsonError(res, 429, error.message);
+        return;
+      }
+
       AdaptController.jsonError(
         res,
         500,

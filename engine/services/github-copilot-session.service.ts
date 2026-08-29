@@ -3,6 +3,18 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
+export const TOKEN_LIMIT_EXCEEDED_CODE = 'TOKEN_LIMIT_EXCEEDED' as const;
+
+// Distinguishable from generic errors so controllers can surface the exact message to the UI instead of masking it.
+export class GithubCopilotTokenLimitExceededError extends Error {
+  public readonly code = TOKEN_LIMIT_EXCEEDED_CODE;
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'GithubCopilotTokenLimitExceededError';
+  }
+}
+
 export type GithubCopilotTokenUsageMetadata = {
   module: string;
   activity: string;
@@ -67,6 +79,7 @@ export type GithubCopilotSession = {
 
 export class GithubCopilotSessionService {
   private static readonly tokenUsageDirectory = path.join(os.homedir(), '.spadd', '.tokens');
+  private static readonly agentConfigPath = path.join(os.homedir(), '.spadd', '.configs', 'agent-config.json');
 
   public getAggregatedTokenUsage(): GithubCopilotTokenUsageAggregate {
     const aggregate: GithubCopilotTokenUsageAggregate = {
@@ -137,6 +150,16 @@ export class GithubCopilotSessionService {
         totalNanoAiu: 0,
         requestCount: 0
       };
+      const sessionTokenLimit = GithubCopilotSessionService.readSessionTokenLimit();
+
+      // Event listener throws are never seen by callers awaiting sendAndWait, so surface
+      // the limit breach by rejecting a promise raced against every sendAndWait call instead.
+      let limitExceededError: Error | null = null;
+      let rejectOnLimitExceeded: ((error: Error) => void) | null = null;
+      const limitExceededPromise = new Promise<never>((_, reject) => {
+        rejectOnLimitExceeded = reject;
+      });
+      limitExceededPromise.catch(() => undefined);
 
       session.on('assistant.usage', (event) => {
         const tokenUsage: GithubCopilotTokenUsageEvent = {
@@ -149,6 +172,18 @@ export class GithubCopilotSessionService {
           totalNanoAiu: event.data.copilotUsage?.totalNanoAiu ?? 0
         };
 
+        const nextTokenUsage = usage.inputTokens + usage.outputTokens + tokenUsage.inputTokens + tokenUsage.outputTokens;
+        if (sessionTokenLimit !== null && nextTokenUsage > sessionTokenLimit) {
+          if (!limitExceededError) {
+            limitExceededError = new GithubCopilotTokenLimitExceededError(
+              `Copilot session token limit exceeded: ${nextTokenUsage} tokens used of ${sessionTokenLimit} allowed.`
+            );
+            rejectOnLimitExceeded?.(limitExceededError);
+            void client.stop();
+          }
+          return;
+        }
+
         usage.inputTokens += tokenUsage.inputTokens;
         usage.outputTokens += tokenUsage.outputTokens;
         usage.reasoningTokens += tokenUsage.reasoningTokens;
@@ -159,6 +194,11 @@ export class GithubCopilotSessionService {
         GithubCopilotSessionService.persistTokenUsage(session.sessionId, options.metadata, tokenUsage);
         options.onTokenUsage?.(usage, tokenUsage);
       });
+
+      const originalSendAndWait = session.sendAndWait.bind(session);
+      session.sendAndWait = ((...args: Parameters<typeof session.sendAndWait>) =>
+        Promise.race([originalSendAndWait(...args), limitExceededPromise])
+      ) as typeof session.sendAndWait;
 
       return { client, session, usage };
     } catch (error) {
@@ -203,6 +243,34 @@ export class GithubCopilotSessionService {
 
     return path.join(GithubCopilotSessionService.tokenUsageDirectory, `${safeModuleName}-token-usage.json`);
   }
+
+  private static readSessionTokenLimit(): number | null {
+    try {
+      const raw = fs.readFileSync(GithubCopilotSessionService.agentConfigPath, 'utf8');
+      const parsed = JSON.parse(raw) as {
+        tokenLimits?: {
+          sessionTokenLimit?: unknown;
+        };
+      };
+      const value = parsed.tokenLimits?.sessionTokenLimit;
+
+      if (typeof value === 'number' && Number.isInteger(value) && value >= 0) {
+        return value;
+      }
+
+      if (typeof value === 'string' && value.trim().length > 0) {
+        const parsedValue = Number.parseInt(value.trim(), 10);
+        if (Number.isInteger(parsedValue) && parsedValue >= 0) {
+          return parsedValue;
+        }
+      }
+    } catch {
+      return null;
+    }
+
+    return null;
+  }
+
 
   private static readTokenUsageFile(usagePath: string): GithubCopilotTokenUsageFile {
     try {

@@ -47,11 +47,27 @@ const emptyUsage: TokenUsage = {
 };
 
 function formatNumber(value: number): string {
-  return new Intl.NumberFormat().format(value);
+  const absoluteValue = Math.abs(value);
+  const suffix = absoluteValue >= 1_000_000_000
+    ? 'B'
+    : absoluteValue >= 1_000_000
+      ? 'M'
+      : absoluteValue >= 1_000
+        ? 'K'
+        : '';
+  const divisor = suffix === 'B'
+    ? 1_000_000_000
+    : suffix === 'M'
+      ? 1_000_000
+      : suffix === 'K'
+        ? 1_000
+        : 1;
+
+  return `${(value / divisor).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${suffix}`;
 }
 
 function formatCost(value: number): string {
-  return `${(value / 1_000_000_000).toLocaleString(undefined, { maximumFractionDigits: 2 })} AIC`;
+  return `${formatNumber(value / 1_000_000_000)} AIC`;
 }
 
 function formatTimelineLabel(dateKey: string, granularity: TimelineGranularity): string {
@@ -203,8 +219,7 @@ export default function UsageMenuView({ baseUrl, currentUserKid }: UsageMenuView
     <section className="panel usage-panel menu-panel">
       <div className="panel-title-row">
         <div>
-          <p className="eyebrow">Copilot telemetry</p>
-          <h2>Token Usage</h2>
+          <p className="eyebrow">Spadd telemetry (Token Usage)</p>
         </div>
         <button type="button" onClick={() => void loadUsage()} disabled={loading}>
           {loading ? 'Loading...' : 'Refresh'}
@@ -250,7 +265,7 @@ export default function UsageMenuView({ baseUrl, currentUserKid }: UsageMenuView
                   return (
                     <g key={ratio}>
                       <line className="usage-chart-grid-line" x1={chartPadding.left} x2={chartPadding.left + chartInnerWidth} y1={y} y2={y} />
-                      <text className="usage-chart-tick" x={chartPadding.left - 8} y={y + 4} textAnchor="end">{timelineMetric === 'credits' ? (timelineMax * ratio).toLocaleString(undefined, { maximumFractionDigits: 2 }) : formatNumber(Math.round(timelineMax * ratio))}</text>
+                      <text className="usage-chart-tick" x={chartPadding.left - 8} y={y + 4} textAnchor="end">{formatNumber(timelineMax * ratio)}</text>
                     </g>
                   );
                 })}
@@ -260,7 +275,7 @@ export default function UsageMenuView({ baseUrl, currentUserKid }: UsageMenuView
                 {timelinePoints.map((point) => (
                   <g key={point.date}>
                     <circle className="usage-chart-point" cx={point.x} cy={point.y} r="5">
-                      <title>{`${point.date}: ${timelineMetric === 'credits' ? point.tokens.toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' AIC' : formatNumber(point.tokens) + ' tokens'}`}</title>
+                      <title>{`${point.date}: ${formatNumber(point.tokens)} ${timelineMetric === 'credits' ? 'AIC' : 'tokens'}`}</title>
                     </circle>
                     <text className="usage-chart-date" x={point.x} y={chartPadding.top + chartInnerHeight + 24} textAnchor="middle">{formatTimelineLabel(point.date, timelineGranularity)}</text>
                   </g>

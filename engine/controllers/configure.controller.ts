@@ -9,7 +9,7 @@ type ConfigureState = {
     ctrmVersion: string;
   };
   tokenLimits: {
-    monthlyTokenLimit: number | null;
+    sessionTokenLimit: number | null;
     workItemTokenLimit: number | null;
   };
   processSetup: {
@@ -379,7 +379,7 @@ export class ConfigureController {
         ctrmVersion: ''
       },
       tokenLimits: {
-        monthlyTokenLimit: null,
+        sessionTokenLimit: null,
         workItemTokenLimit: null
       },
       processSetup: {
@@ -419,7 +419,9 @@ export class ConfigureController {
       return fallback;
     }
 
-    const candidate = raw as Partial<ConfigureState>;
+    const candidate = raw as Partial<ConfigureState> & {
+      tokenLimits?: Partial<ConfigureState['tokenLimits']> & { monthlyTokenLimit?: unknown };
+    };
 
     const technologyPlatform = {
       ctrmPlatform: ConfigureController.sanitizeString(
@@ -433,8 +435,8 @@ export class ConfigureController {
     };
 
     const tokenLimits = {
-      monthlyTokenLimit: ConfigureController.sanitizeNonNegativeInteger(
-        candidate.tokenLimits?.monthlyTokenLimit
+      sessionTokenLimit: ConfigureController.sanitizeNonNegativeInteger(
+        candidate.tokenLimits?.sessionTokenLimit ?? candidate.tokenLimits?.monthlyTokenLimit
       ),
       workItemTokenLimit: ConfigureController.sanitizeNonNegativeInteger(
         candidate.tokenLimits?.workItemTokenLimit
@@ -578,18 +580,18 @@ export class ConfigureController {
 
       upsertTokenLimits: async (req: Request, res: Response): Promise<void> => {
         const payload = req.body as {
-          monthlyTokenLimit?: number | string;
+          sessionTokenLimit?: number | string;
           workItemTokenLimit?: number | string;
         };
 
-        const monthlyTokenLimit = ConfigureController.sanitizeNonNegativeInteger(payload.monthlyTokenLimit);
+        const sessionTokenLimit = ConfigureController.sanitizeNonNegativeInteger(payload.sessionTokenLimit);
         const workItemTokenLimit = ConfigureController.sanitizeNonNegativeInteger(payload.workItemTokenLimit);
 
-        if (monthlyTokenLimit === null || workItemTokenLimit === null) {
+        if (sessionTokenLimit === null || workItemTokenLimit === null) {
           ConfigureController.jsonError(
             res,
             400,
-            'monthlyTokenLimit and workItemTokenLimit must be non-negative integers.'
+            'sessionTokenLimit and workItemTokenLimit must be non-negative integers.'
           );
           return;
         }
@@ -598,7 +600,7 @@ export class ConfigureController {
           const savedState = await ConfigureController.writeState({
             ...state,
             tokenLimits: {
-              monthlyTokenLimit,
+              sessionTokenLimit,
               workItemTokenLimit
             }
           });

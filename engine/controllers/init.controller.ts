@@ -6,6 +6,7 @@ import { promises as fsPromises } from 'fs';
 import { simpleGit } from 'simple-git';
 import { AgentHarnessWrapper } from '../sdkClients/agentHarnessWrapper';
 import { SpeckitHelperService } from '../sddClients/speckitHelperService';
+import { respondWithAgentError } from '../utils/agent-error.util';
 
 type OnboardingConfig = {
   provider?: string;
@@ -416,11 +417,7 @@ export class InitController {
         }
       });
     } catch (error: any) {
-      res.status(500).json({
-        ok: false,
-        error: 'Failed to save onboarding technology platform config.',
-        details: error?.message || String(error)
-      });
+      respondWithAgentError(res, error, 'Failed to save onboarding technology platform config.');
     }
   }
 
@@ -769,11 +766,7 @@ export class InitController {
         }
       });
     } catch (error: any) {
-      res.status(500).json({
-        ok: false,
-        error: 'Failed to save agentic orchestrator SDK config.',
-        details: error?.message || String(error)
-      });
+      respondWithAgentError(res, error, 'Failed to save agentic orchestrator SDK config.');
     }
   }
 
@@ -853,11 +846,7 @@ export class InitController {
         }
       });
     } catch (error: any) {
-      res.status(500).json({
-        ok: false,
-        error: 'Failed to run graphify onboarding step.',
-        details: error?.message || String(error)
-      });
+      respondWithAgentError(res, error, 'Failed to run graphify onboarding step.');
     }
   }
 
@@ -931,11 +920,7 @@ export class InitController {
         externalSkills
       });
     } catch (error: any) {
-      res.status(500).json({
-        ok: false,
-        error: 'Failed to import external skill.',
-        details: error?.message || String(error)
-      });
+      respondWithAgentError(res, error, 'Failed to import external skill.');
     }
   }
 
@@ -1037,11 +1022,7 @@ export class InitController {
         response
       });
     } catch (error: any) {
-      res.status(500).json({
-        ok: false,
-        error: 'Failed to query graph conversation.',
-        details: error?.message || String(error)
-      });
+      respondWithAgentError(res, error, 'Failed to query graph conversation.');
     }
   }
 
