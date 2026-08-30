@@ -20,7 +20,7 @@ type OnboardingConfig = {
   ctrmPlatform?: string;
   ctrmVersion?: string;
   externalSkills?: string[];
-  graphifyIgnoredFolders?: string[];
+  graphifyIncludedFolders?: string[];
   indexedAt?: string;
   lastUpdated?: string;
 };
@@ -256,8 +256,8 @@ export class InitController {
     indexCodebase: {
       done: boolean;
       indexedFiles: number;
-      graphifyIgnoredFolders: string[];
-      ignoreFolders: string[];
+      graphifyIncludedFolders: string[];
+      includeFolders: string[];
     };
     externalSkills: string[];
     completedSteps: number;
@@ -288,8 +288,8 @@ export class InitController {
     const ctrmPlatform = String(onboardingConfig.ctrmPlatform ?? '').trim();
     const ctrmVersion = String(onboardingConfig.ctrmVersion ?? '').trim();
     const indexedAt = String(onboardingConfig.indexedAt ?? '').trim();
-    const graphifyIgnoredFolders = Array.isArray(onboardingConfig.graphifyIgnoredFolders)
-      ? onboardingConfig.graphifyIgnoredFolders.map((item) => String(item || '').trim()).filter(Boolean)
+    const graphifyIncludedFolders = Array.isArray(onboardingConfig.graphifyIncludedFolders)
+      ? onboardingConfig.graphifyIncludedFolders.map((item) => String(item || '').trim()).filter(Boolean)
       : [];
     const externalSkills = Array.isArray(onboardingConfig.externalSkills)
       ? onboardingConfig.externalSkills.map((item) => String(item || '').trim()).filter(Boolean)
@@ -327,8 +327,8 @@ export class InitController {
       indexCodebase: {
         done: Boolean(indexedAt),
         indexedFiles,
-        graphifyIgnoredFolders,
-        ignoreFolders: graphifyIgnoredFolders
+        graphifyIncludedFolders,
+        includeFolders: graphifyIncludedFolders
       },
       externalSkills,
       completedSteps: steps.filter(Boolean).length,
@@ -774,15 +774,15 @@ export class InitController {
     const payload = req.body as {
       codingAgent?: string;
       agenticFrameworkPat?: string;
-      ignoredFolders?: string | string[];
+      includedFolders?: string | string[];
     };
 
     const codingAgent = String(payload.codingAgent ?? '').trim();
     const requestedAgenticFrameworkPat = String(payload.agenticFrameworkPat ?? '').trim();
-    const ignoredFoldersRaw = payload.ignoredFolders;
-    const ignoredFolders = Array.isArray(ignoredFoldersRaw)
-      ? ignoredFoldersRaw.map((item) => String(item || '').trim()).filter(Boolean)
-      : String(ignoredFoldersRaw ?? '')
+    const includedFoldersRaw = payload.includedFolders;
+    const includedFolders = Array.isArray(includedFoldersRaw)
+      ? includedFoldersRaw.map((item) => String(item || '').trim()).filter(Boolean)
+      : String(includedFoldersRaw ?? '')
           .split(/[\n,;]+/)
           .map((item) => item.trim())
           .filter(Boolean);
@@ -820,11 +820,11 @@ export class InitController {
         agentFrameworkSdk: codingAgent,
         patToken: resolvedAgenticFrameworkPat,
         clonedRepoPath: String(currentConfig.clonePath ?? '').trim()
-      }, ignoredFolders);
+      }, includedFolders);
 
       const savedConfig = {
         ...currentConfig,
-        graphifyIgnoredFolders: ignoredFolders,
+        graphifyIncludedFolders: includedFolders,
         indexedAt: new Date().toISOString(),
         lastUpdated: new Date().toISOString()
       };
@@ -836,11 +836,11 @@ export class InitController {
         action: 'updated',
         path: configPath,
         graphifyResponse,
-        ignoreFolders: savedConfig.graphifyIgnoredFolders,
+        includeFolders: savedConfig.graphifyIncludedFolders,
         config: {
           ...responseConfig,
-          graphifyIgnoredFolders: savedConfig.graphifyIgnoredFolders,
-          ignoreFolders: savedConfig.graphifyIgnoredFolders,
+          graphifyIncludedFolders: savedConfig.graphifyIncludedFolders,
+          includeFolders: savedConfig.graphifyIncludedFolders,
           indexedAt: savedConfig.indexedAt,
           lastUpdated: savedConfig.lastUpdated
         }
@@ -949,7 +949,17 @@ export class InitController {
         return;
       }
 
-      res.sendFile(graphHtmlPath);
+      const absoluteGraphHtmlPath = path.resolve(graphHtmlPath);
+
+      res.sendFile(absoluteGraphHtmlPath, { dotfiles: 'allow' }, (err) => {
+        if (err && !res.headersSent) {
+          res.status(500).json({
+            ok: false,
+            error: 'Failed to load graph.html from graphify output.',
+            details: err.message
+          });
+        }
+      });
     } catch (error: any) {
       res.status(500).json({
         ok: false,

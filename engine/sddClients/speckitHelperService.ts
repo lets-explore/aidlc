@@ -1,7 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { spawn } from 'child_process';
+import { CommandHelperService, CommandOutcome, RunCommandOptions } from '../services/command-helper.service';
 
 type SpeckitStep = 'check' | 'install' | 'init';
 
@@ -37,22 +37,7 @@ export type SpeckitResult<T> =
       error: SpeckitError;
     };
 
-type CommandOutcome = {
-  ok: boolean;
-  command: string;
-  args: string[];
-  cwd: string;
-  exitCode: number | null;
-  timedOut: boolean;
-  stdout: string;
-  stderr: string;
-  durationMs: number;
-  spawnError?: string;
-};
-
-type RunCommandOptions = {
-  stdinText?: string;
-};
+export { CommandOutcome, RunCommandOptions };
 
 export type SpecifyCheckResult = {
   exists: boolean;
@@ -114,11 +99,16 @@ export class SpeckitHelperService {
   private readonly timeoutMs: number;
   private readonly maxOutputChars: number;
   private readonly extensionSpecs: ParsedExtensionSpec[];
+  private readonly commandHelperService: CommandHelperService;
 
-  constructor(options?: { timeoutMs?: number; maxOutputChars?: number; extensions?: string[] }) {
+  constructor(options?: { timeoutMs?: number; maxOutputChars?: number; extensions?: string[]; commandHelperService?: CommandHelperService }) {
     this.timeoutMs = options?.timeoutMs ?? 180000;
     this.maxOutputChars = options?.maxOutputChars ?? 20000;
     this.extensionSpecs = this.resolveExtensionSpecs(options?.extensions);
+    this.commandHelperService = options?.commandHelperService ?? new CommandHelperService({
+      timeoutMs: this.timeoutMs,
+      maxOutputChars: this.maxOutputChars
+    });
   }
 
   public async checkSpecifyExists(): Promise<SpeckitResult<SpecifyCheckResult>> {
@@ -543,92 +533,6 @@ export class SpeckitHelperService {
     cwd = path.resolve(os.homedir(), '.spadd'),
     options?: RunCommandOptions
   ): Promise<CommandOutcome> {
-    const startedAt = Date.now();
-    const commandEnv = {
-      ...process.env,
-      PYTHONUTF8: process.env.PYTHONUTF8 || '1',
-      PYTHONIOENCODING: process.env.PYTHONIOENCODING || 'utf-8',
-      LANG: process.env.LANG || 'C.UTF-8',
-      LC_ALL: process.env.LC_ALL || 'C.UTF-8',
-      NO_COLOR: process.env.NO_COLOR || '1',
-      CLICOLOR: process.env.CLICOLOR || '0',
-      FORCE_COLOR: process.env.FORCE_COLOR || '0',
-      TERM: process.env.TERM || 'dumb'
-    };
-
-    return new Promise<CommandOutcome>((resolve) => {
-      const child = spawn(command, args, {
-        cwd,
-        shell: false,
-        env: commandEnv
-      });
-
-      if (options?.stdinText) {
-        child.stdin?.write(options.stdinText, 'utf8', () => {
-          child.stdin?.end();
-        });
-      }
-
-      let stdout = '';
-      let stderr = '';
-      let finished = false;
-      let timedOut = false;
-      let spawnError: string | undefined;
-
-      child.stdout?.setEncoding('utf8');
-      child.stderr?.setEncoding('utf8');
-
-      const appendOutput = (current: string, nextChunk: string): string => {
-        const combined = current + nextChunk;
-        if (combined.length <= this.maxOutputChars) {
-          return combined;
-        }
-
-        return combined.slice(combined.length - this.maxOutputChars);
-      };
-
-      const finish = (exitCode: number | null): void => {
-        if (finished) {
-          return;
-        }
-
-        finished = true;
-        clearTimeout(timeoutRef);
-
-        resolve({
-          ok: exitCode === 0 && !timedOut && !spawnError,
-          command,
-          args,
-          cwd,
-          exitCode,
-          timedOut,
-          stdout,
-          stderr,
-          durationMs: Date.now() - startedAt,
-          spawnError
-        });
-      };
-
-      child.stdout.on('data', (chunk: Buffer | string) => {
-        stdout = appendOutput(stdout, typeof chunk === 'string' ? chunk : chunk.toString('utf8'));
-      });
-
-      child.stderr.on('data', (chunk: Buffer | string) => {
-        stderr = appendOutput(stderr, typeof chunk === 'string' ? chunk : chunk.toString('utf8'));
-      });
-
-      child.on('error', (error) => {
-        spawnError = error.message;
-      });
-
-      child.on('close', (code) => {
-        finish(code);
-      });
-
-      const timeoutRef = setTimeout(() => {
-        timedOut = true;
-        child.kill();
-      }, this.timeoutMs);
-    });
+    return this.commandHelperService.runCommand(command, args, cwd, options);
   }
 }

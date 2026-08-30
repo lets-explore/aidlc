@@ -10,7 +10,9 @@ import { randomUUID } from 'crypto';
 import { spawnSync } from 'child_process';
 import * as fs from 'fs';
 import path from 'path';
+import os from 'os';
 import { GithubCopilotSessionService } from '../services/github-copilot-session.service';
+import { CommandHelperService, CommandOutcome } from '../services/command-helper.service';
 
 type BrownfieldSessionRecord = {
   client: CopilotClient;
@@ -43,6 +45,7 @@ export class GithubCopilotService implements IAgentHarnessService {
   private patToken = '';
   private clonedRepoPath = '';
   private readonly sessionService = new GithubCopilotSessionService();
+  private readonly commandHelperService = new CommandHelperService();
 
   public async initialize(_options?: AgentHarnessInitializeOptions): Promise<string> {
     this.patToken = String(_options?.patToken ?? '').trim();
@@ -325,10 +328,11 @@ export class GithubCopilotService implements IAgentHarnessService {
 
     if (!this.isGraphifyInstalled()) {
       await this.installGraphify(userSession, _options);
-      await this.installGraphifyAddOns(userSession, _options);
+      await this.installGraphifyAddOns(userSession, _options);      
     }
     
     var response = await this.runGraphify(userSession, _options, includedFolders);
+    await this.configureCopilotToUseGraphify(userSession, _options);
 
     await client.stop();
 
@@ -621,53 +625,63 @@ export class GithubCopilotService implements IAgentHarnessService {
     };
   }
 
-  private async installGraphify(userSession: CopilotSession, _options?: AgentHarnessInitializeOptions): Promise<string> {    
-    // 1. Use the session (Example: verifying the workspace context)
-    // The SDK automatically extracts the branch, repo name, and git details
-    const response = await userSession
-      .sendAndWait("`graphify install --project --platform copilot`", 1800000)
-      .then((result: unknown) => {
-        if (result && typeof result === 'object') {
-          const messageEnvelope = result as {
-            data?: {
-              content?: unknown;
-            };
-          };
+  private async ensurePathForTools(cwd: string): Promise<void> {
+    const uvBin = await this.commandHelperService.runCommand('uv', ['tool', 'dir', '--bin'], cwd);
+    if (uvBin.ok) {
+      const dir = (uvBin.stdout || uvBin.stderr).trim().split(/\r?\n/)[0];
+      if (dir && fs.existsSync(dir)) {
+        this.addPathToEnv(dir);
+      }
+    }
 
-          if (typeof messageEnvelope.data?.content === 'string') {
-            return messageEnvelope.data.content;
-          }
+    for (const pyCmd of ['python', 'py']) {
+      const sysConfig = await this.commandHelperService.runCommand(pyCmd, ['-c', "import sysconfig; print(sysconfig.get_path('scripts'))"], cwd);
+      if (sysConfig.ok) {
+        const dir = (sysConfig.stdout || sysConfig.stderr).trim().split(/\r?\n/)[0];
+        if (dir && fs.existsSync(dir)) {
+          this.addPathToEnv(dir);
         }
-
-        return '';
-      });
-
-    return response;
+      }
+    }
   }
 
-  
-  private async installGraphifyAddOns(userSession: CopilotSession, _options?: AgentHarnessInitializeOptions): Promise<string> {    
-    // 1. Use the session (Example: verifying the workspace context)
-    // The SDK automatically extracts the branch, repo name, and git details
-    const response = await userSession
-      .sendAndWait("`graphifyy[all]`", 1800000)
-      .then((result: unknown) => {
-        if (result && typeof result === 'object') {
-          const messageEnvelope = result as {
-            data?: {
-              content?: unknown;
-            };
-          };
+  private addPathToEnv(dirPath: string): void {
+    const resolved = path.resolve(dirPath);
+    const pathEntries = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
+    if (!pathEntries.some((entry) => path.resolve(entry) === resolved)) {
+      process.env.PATH = [resolved, ...pathEntries].join(path.delimiter);
+    }
+  }
 
-          if (typeof messageEnvelope.data?.content === 'string') {
-            return messageEnvelope.data.content;
-          }
-        }
+  private async installGraphify(_userSession: CopilotSession, _options?: AgentHarnessInitializeOptions): Promise<string> {    
+    const cwd = String(_options?.clonedRepoPath ?? this.clonedRepoPath ?? '').trim() || path.resolve(os.homedir(), '.spadd');
 
-        return '';
-      });
+    const pkgResult = await this.commandHelperService.runCommand('uv', ['tool','install','graphifyy'], cwd);
+    const projectResult = await this.commandHelperService.runCommand('graphify', ['install', '--platform', 'copilot'], cwd);
 
-    return response;
+    return [
+      pkgResult.stdout || pkgResult.stderr,
+      projectResult.stdout || projectResult.stderr
+    ].filter(Boolean).join('\n');
+  }
+
+  private async installGraphifyAddOns(_userSession: CopilotSession, _options?: AgentHarnessInitializeOptions): Promise<string> {    
+    const cwd = String(_options?.clonedRepoPath ?? this.clonedRepoPath ?? '').trim() || path.resolve(os.homedir(), '.spadd');
+
+    const result = await this.commandHelperService.runCommand('graphify', ['install', '--all'], cwd);
+
+    return result.stdout || result.stderr || '';
+  }
+
+  private async configureCopilotToUseGraphify(_userSession: CopilotSession, _options?: AgentHarnessInitializeOptions): Promise<string> {    
+    const cwd = String(_options?.clonedRepoPath ?? this.clonedRepoPath ?? '').trim() || path.resolve(os.homedir(), '.spadd');
+
+    const result = await this.commandHelperService.runCommand('graphify', [
+      'copilot',
+      'install'
+    ], cwd);
+
+    return result.stdout || result.stderr || '';
   }
 
   private async runGraphify(
@@ -684,7 +698,7 @@ export class GithubCopilotService implements IAgentHarnessService {
     const folderResults = await Promise.all(
       (foldersToProcess.length > 0 ? foldersToProcess : ['.']).map(async (folder) => {
         const targetPath = folder === '.' ? '.' : `./${folder}`;
-        const graphifyResult = await userSession.sendAndWait(`/graphify ${targetPath} --update`, 1800000);
+        const graphifyResult = await userSession.sendAndWait(`/graphify ${targetPath}`, 1800000);
         return {
           folder,
           response: this.extractContent(graphifyResult)

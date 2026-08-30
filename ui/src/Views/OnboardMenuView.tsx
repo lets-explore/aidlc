@@ -40,7 +40,7 @@ type OnboardStatusResponse = {
     indexCodebase: {
       done: boolean;
       indexedFiles: number;
-      graphifyIgnoredFolders: string[];
+      graphifyIncludedFolders: string[];
     };
     externalSkills: string[];
     completedSteps: number;
@@ -94,7 +94,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
   const [selectedSkillFile, setSelectedSkillFile] = useState<File | null>(null);
   const [skillImportPrompt, setSkillImportPrompt] = useState('');
   const [externalSkills, setExternalSkills] = useState<string[]>([]);
-  const [graphifyIgnoredFolders, setGraphifyIgnoredFolders] = useState('');
+  const [graphifyIncludedFolders, setGraphifyIncludedFolders] = useState('');
   const [frameworkConfigured, setFrameworkConfigured] = useState(false);
   const [technologyPlatformConfigured, setTechnologyPlatformConfigured] = useState(false);
   const { showErrorToast, showInfoToast, Toast } = useToastService({ durationMs: 5000, className: 'security-toast' });
@@ -155,7 +155,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
         setCodingAgent(onboarding.agenticOrchestratorSdk.codingAgent);
         setFrameworkConfigured(onboarding.frameworkSetup.done);
         setTechnologyPlatformConfigured(onboarding.technologyPlatform.done);
-        setGraphifyIgnoredFolders(onboarding.indexCodebase.graphifyIgnoredFolders.join(', '));
+        setGraphifyIncludedFolders(onboarding.indexCodebase.graphifyIncludedFolders.join(', '));
         setExternalSkills(Array.isArray(onboarding.externalSkills) ? onboarding.externalSkills : []);
       }
     } catch (error) {
@@ -348,7 +348,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
         body: JSON.stringify({
           codingAgent: nextCodingAgent,
           agenticFrameworkPat: nextAgenticFrameworkPat,
-          ignoredFolders: graphifyIgnoredFolders
+          includedFolders: graphifyIncludedFolders
         })
       });
 
@@ -363,7 +363,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
     } finally {
       setGraphifyingCodebase(false);
     }
-  }, [agenticFrameworkPat, codingAgent, graphifyIgnoredFolders, request, showErrorToast, showInfoToast]);
+  }, [agenticFrameworkPat, codingAgent, graphifyIncludedFolders, request, showErrorToast, showInfoToast]);
 
   const importExternalSkill = useCallback(async (file: File): Promise<void> => {
     const prompt = skillImportPrompt.trim();
@@ -848,16 +848,16 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
               </span>
             </div>
             <div className="onboard-input-grid">
-              <label htmlFor="onboard-graphify-ignored-folders">Folders To Graphify</label>
+              <label htmlFor="onboard-graphify-included-folders">Folders To Graphify</label>
               <input
-                id="onboard-graphify-ignored-folders"
+                id="onboard-graphify-included-folders"
                 type="text"
-                value={graphifyIgnoredFolders}
+                value={graphifyIncludedFolders}
                 onChange={(event) => {
-                  setGraphifyIgnoredFolders(event.target.value);
+                  setGraphifyIncludedFolders(event.target.value);
                   setRepoIndexed(false);
                 }}
-                placeholder="Ex: docs, tmp, generated"
+                placeholder="Ex: src, .(use dot for graphifying the entire code base)"
               />
             </div>
             <div className="onboard-toggle-row">
