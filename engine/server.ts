@@ -62,6 +62,9 @@ app.get('/api/current-user', monitorController.currentUser);
 app.get('/api/usage/copilot-tokens', adminOnly, (_req, res) => {
   res.status(200).json(githubCopilotSessionService.getAggregatedTokenUsage());
 });
+app.get('/api/telemetry/otlp', adminOnly, (_req, res) => {
+  res.status(200).json(githubCopilotSessionService.getTelemetryTraces());
+});
 app.get('/api/notifications', engineerOrAdmin, (_req, res) => {
   res.status(200).json({ ok: true, notifications: NotificationService.getOpenNotifications() });
 });

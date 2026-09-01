@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useAvailableHeight } from '../hooks/useAvailableHeight';
 
 type HistoryEvent = {
   id: string;
@@ -137,6 +138,8 @@ const getStatusClass = (status: HistoryEvent['status']): string => {
 export default function HistoryMenuView() {
   const events = useMemo(() => generateHistoryEvents(), []);
   const [searchWorkItem, setSearchWorkItem] = useState<string>('');
+  const viewRef = useRef<HTMLElement | null>(null);
+  const availableHeight = useAvailableHeight(viewRef, 16);
   
   const completedCount = events.filter((e) => e.status === 'completed').length;
   const failedCount = events.filter((e) => e.status === 'failed').length;
@@ -150,13 +153,11 @@ export default function HistoryMenuView() {
   const stateFlowHistory = searchedWorkItemId ? generateStateFlowHistory(searchedWorkItemId) : [];
 
   return (
-    <section className="panel menu-panel">
-      <div className="menu-view-card history-header-panel">
-        <div className="history-header-text">
-          <h3>Execution History</h3>
-          <p className="menu-subtitle">Review run history, execution events, and workflow traces for recent development cycles.</p>
-        </div>
-      </div>
+    <section
+      ref={viewRef}
+      className="panel menu-panel history-view"
+      style={availableHeight !== undefined ? { height: `${availableHeight}px` } : undefined}
+    >
 
       <div className="menu-view-grid history-grid">
         <article className="menu-view-card history-stats-card">
@@ -204,10 +205,10 @@ export default function HistoryMenuView() {
       </div>
 
       {searchWorkItem.trim() && stateFlowHistory.length > 0 ? (
-        <div className="history-activities-grid">
+        <div className="history-activities-grid history-activities-grid-fill">
           <div className="menu-view-card history-events-card">
             <h4>Recent Activity</h4>
-            <div className="history-timeline" role="list" aria-label="Recent execution events">
+            <div className="history-timeline history-timeline-scroll" role="list" aria-label="Recent execution events">
               {filteredEvents.map((event, index) => (
                 <div
                   key={event.id}
@@ -245,7 +246,7 @@ export default function HistoryMenuView() {
           <div className="menu-view-card history-state-flow-card">
             <h4>State Flow: {searchedWorkItemId}</h4>
             <p className="menu-subtitle">Feature lifecycle and state transitions.</p>
-            <div className="history-state-flow-timeline" role="list" aria-label="Feature state flow history">
+            <div className="history-state-flow-timeline history-timeline-scroll" role="list" aria-label="Feature state flow history">
               {stateFlowHistory.map((flow, index) => (
                 <div key={flow.id} className="history-state-flow-item" role="listitem">
                   <div className="history-state-flow-marker" aria-hidden="true">
@@ -266,9 +267,9 @@ export default function HistoryMenuView() {
           </div>
         </div>
       ) : (
-        <div className="menu-view-card history-events-card">
+        <div className="menu-view-card history-events-card history-events-card-fill">
           <h4>Recent Activity</h4>
-          <div className="history-timeline" role="list" aria-label="Recent execution events">
+          <div className="history-timeline history-timeline-scroll" role="list" aria-label="Recent execution events">
             {filteredEvents.map((event, index) => (
               <div
                 key={event.id}

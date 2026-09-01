@@ -1,6 +1,6 @@
 import { APP_NAME } from '../constants/branding';
 
-export type HomeMenu = 'adapt' | 'bug-fix' | 'build' | 'constitution' | 'knowledge-graph' | 'usage' | 'history' | 'token-usage' | 'onboard' | 'configure' | 'security' | 'settings' | 'help';
+export type HomeMenu = 'adapt' | 'bug-fix' | 'build' | 'constitution' | 'knowledge-graph' | 'usage' | 'history' | 'token-usage' | 'otlp-telemetry' | 'onboard' | 'configure' | 'security' | 'settings' | 'help';
 
 type MenuControlBarProps = {
   activeMenu: HomeMenu;
@@ -101,6 +101,15 @@ function MenuLogo({ menuKey }: MenuLogoProps) {
     );
   }
 
+  if (menuKey === 'otlp-telemetry') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M12 6v6l4 2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
   if (menuKey === 'constitution') {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -153,7 +162,8 @@ export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }:
 
   const reportingItems: Array<{ key: HomeMenu; label: string }> = [
     { key: 'history', label: 'History' },
-    { key: 'token-usage', label: 'Token Usage' }
+    { key: 'token-usage', label: 'Token Usage' },
+    { key: 'otlp-telemetry', label: 'OTLP Telemetry' }
   ];
 
   return (

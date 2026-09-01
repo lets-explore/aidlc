@@ -10,6 +10,7 @@ import HistoryMenuView from './HistoryMenuView';
 import KnowledgeGraphView from './KnowledgeGraphView';
 import MenuControlBar, { HomeMenu } from './MenuControlBar';
 import OnboardMenuView from './OnboardMenuView';
+import OtlpTelemetryView from './OtlpTelemetryView';
 import SecurityMenuView from './SecurityMenuView';
 import SettingsMenuView from './SettingsMenuView';
 import UsageMenuView from './UsageMenuView';
@@ -463,6 +464,15 @@ export default function HomeView({
     if (activeMenu === 'token-usage') {
       return (
         <UsageMenuView
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
+        />
+      );
+    }
+
+    if (activeMenu === 'otlp-telemetry') {
+      return (
+        <OtlpTelemetryView
           baseUrl={baseUrl}
           currentUserKid={currentUserKid}
         />

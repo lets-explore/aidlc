@@ -11,8 +11,9 @@ type OnboardStep = {
   icon: JSX.Element;
 };
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToastService } from '../services/toast.service';
+import { useAvailableHeight } from '../hooks/useAvailableHeight';
 
 type OnboardStatusResponse = {
   ok: boolean;
@@ -98,6 +99,8 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
   const [frameworkConfigured, setFrameworkConfigured] = useState(false);
   const [technologyPlatformConfigured, setTechnologyPlatformConfigured] = useState(false);
   const { showErrorToast, showInfoToast, Toast } = useToastService({ durationMs: 5000, className: 'security-toast' });
+  const viewRef = useRef<HTMLElement | null>(null);
+  const availableHeight = useAvailableHeight(viewRef, 16);
 
   const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
 
@@ -523,7 +526,11 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
   const donutOffset = donutCircumference * (1 - completedSteps / steps.length);
 
   return (
-    <section className="panel menu-panel">
+    <section
+      ref={viewRef}
+      className="panel menu-panel onboard-view"
+      style={availableHeight !== undefined ? { height: `${availableHeight}px` } : undefined}
+    >
       <div className="menu-view-grid onboard-layout-grid">
         <div className="menu-view-card onboard-checklist-card">
           <div className="onboard-checklist-header">

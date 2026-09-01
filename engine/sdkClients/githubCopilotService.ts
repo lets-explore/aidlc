@@ -315,6 +315,11 @@ export class GithubCopilotService implements IAgentHarnessService {
   }
 
   public async graphify(_options?: AgentHarnessInitializeOptions, includedFolders: string[] = []): Promise<string> {
+    const cwd = String(_options?.clonedRepoPath ?? this.clonedRepoPath ?? '').trim() || path.resolve(os.homedir(), '.spadd');
+
+    // The copilot CLI child process snapshots PATH at spawn time, so python/uv must be resolved before createSession.
+    await this.ensurePathForTools(cwd);
+
     // 1. Pass a token directly to the client instance
     const { client, session: userSession } = await this.sessionService.createSession({
       gitHubToken: _options?.patToken ?? "",

@@ -3,6 +3,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { NotificationService } from './notification.service';
+import { propagation, context } from "@opentelemetry/api";
 
 export const TOKEN_LIMIT_EXCEEDED_CODE = 'TOKEN_LIMIT_EXCEEDED' as const;
 
@@ -78,9 +79,18 @@ export type GithubCopilotSession = {
   usage: GithubCopilotTokenUsage;
 };
 
+export type GithubCopilotTelemetryTraces = {
+  path: string;
+  exists: boolean;
+  generatedAt: string;
+  rawLines: string[];
+};
+
 export class GithubCopilotSessionService {
   private static readonly tokenUsageDirectory = path.join(os.homedir(), '.spadd', '.tokens');
   private static readonly agentConfigPath = path.join(os.homedir(), '.spadd', '.configs', 'agent-config.json');
+  private static readonly telemetryFilePath = process.env.TELEMETRY_FILE_PATH
+    || path.join(os.homedir(), '.spadd', '.traces', 'traces.json');
 
   public getAggregatedTokenUsage(): GithubCopilotTokenUsageAggregate {
     const aggregate: GithubCopilotTokenUsageAggregate = {
@@ -126,10 +136,92 @@ export class GithubCopilotSessionService {
     return aggregate;
   }
 
+  public getTelemetryTraces(): GithubCopilotTelemetryTraces {
+    const telemetryPath = GithubCopilotSessionService.telemetryFilePath;
+
+    if (!fs.existsSync(telemetryPath)) {
+      return {
+        path: telemetryPath,
+        exists: false,
+        generatedAt: new Date().toISOString(),
+        rawLines: []
+      };
+    }
+
+    const fileContent = fs.readFileSync(telemetryPath, 'utf8');
+    const rawLines = GithubCopilotSessionService.splitTopLevelJsonObjects(fileContent);
+
+    return {
+      path: telemetryPath,
+      exists: true,
+      generatedAt: new Date().toISOString(),
+      rawLines
+    };
+  }
+
+  // The file exporter appends pretty-printed (multi-line) JSON objects back-to-back rather than
+  // one compact object per line, so entries must be split by brace depth instead of by newline.
+  private static splitTopLevelJsonObjects(content: string): string[] {
+    const objects: string[] = [];
+    let depth = 0;
+    let objectStart = -1;
+    let insideString = false;
+    let isEscaped = false;
+
+    for (let index = 0; index < content.length; index += 1) {
+      const char = content[index];
+
+      if (insideString) {
+        if (isEscaped) {
+          isEscaped = false;
+        } else if (char === '\\') {
+          isEscaped = true;
+        } else if (char === '"') {
+          insideString = false;
+        }
+        continue;
+      }
+
+      if (char === '"') {
+        insideString = true;
+        continue;
+      }
+
+      if (char === '{') {
+        if (depth === 0) {
+          objectStart = index;
+        }
+        depth += 1;
+        continue;
+      }
+
+      if (char === '}') {
+        depth -= 1;
+        if (depth === 0 && objectStart !== -1) {
+          objects.push(content.slice(objectStart, index + 1));
+          objectStart = -1;
+        }
+      }
+    }
+
+    return objects;
+  }
+
   public async createSession(options: GithubCopilotSessionOptions): Promise<GithubCopilotSession> {
+    fs.mkdirSync(path.dirname(GithubCopilotSessionService.telemetryFilePath), { recursive: true });
+
     const client = new CopilotClient({
       gitHubToken: options.gitHubToken,
-      useLoggedInUser: false
+      useLoggedInUser: false,
+      telemetry: {
+        exporterType: 'file',
+        filePath: GithubCopilotSessionService.telemetryFilePath,
+      },
+      onGetTraceContext: () => {
+        const carrier: Record<string, string> = {};
+        propagation.inject(context.active(), carrier);
+        return carrier; // { traceparent: "00-...", tracestate: "..." }
+      },
     });
 
     try {

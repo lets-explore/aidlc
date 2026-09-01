@@ -1,5 +1,6 @@
-import { ChangeEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToastService } from '../services/toast.service';
+import { useAvailableHeight } from '../hooks/useAvailableHeight';
 
 type ConstitutionMenuViewProps = {
   baseUrl: string;
@@ -21,6 +22,8 @@ export default function ConstitutionMenuView({ baseUrl, currentUserKid }: Consti
   const [loadingConstitution, setLoadingConstitution] = useState(false);
   const [savingConstitution, setSavingConstitution] = useState(false);
   const { showErrorToast, Toast } = useToastService({ durationMs: 5000, className: 'security-toast' });
+  const viewRef = useRef<HTMLElement | null>(null);
+  const availableHeight = useAvailableHeight(viewRef, 16);
 
   const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
 
@@ -137,7 +140,11 @@ export default function ConstitutionMenuView({ baseUrl, currentUserKid }: Consti
   };
 
   return (
-    <section className="panel menu-panel">
+    <section
+      ref={viewRef}
+      className="panel menu-panel constitution-view"
+      style={availableHeight !== undefined ? { height: `${availableHeight}px` } : undefined}
+    >
       <div className="menu-view-card constitution-header-card">
         <div className="constitution-header">
           <div className="constitution-header-text">

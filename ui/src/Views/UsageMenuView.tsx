@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { APP_NAME_TITLE_CASE } from '../constants/branding';
+import { useAvailableHeight } from '../hooks/useAvailableHeight';
 
 type TokenUsage = {
   inputTokens: number;
@@ -108,6 +109,8 @@ export default function UsageMenuView({ baseUrl, currentUserKid }: UsageMenuView
   const [error, setError] = useState('');
   const [timelineGranularity, setTimelineGranularity] = useState<TimelineGranularity>('days');
   const [timelineMetric, setTimelineMetric] = useState<TimelineMetric>('tokens');
+  const viewRef = useRef<HTMLElement | null>(null);
+  const availableHeight = useAvailableHeight(viewRef, 16);
 
   const loadUsage = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
@@ -217,7 +220,11 @@ export default function UsageMenuView({ baseUrl, currentUserKid }: UsageMenuView
   const timelinePolyline = timelinePoints.map((point) => `${point.x},${point.y}`).join(' ');
 
   return (
-    <section className="panel usage-panel menu-panel">
+    <section
+      ref={viewRef}
+      className="panel usage-panel menu-panel usage-view"
+      style={availableHeight !== undefined ? { height: `${availableHeight}px` } : undefined}
+    >
       <div className="panel-title-row">
         <div>
           <p className="eyebrow">{APP_NAME_TITLE_CASE} telemetry (Token Usage)</p>

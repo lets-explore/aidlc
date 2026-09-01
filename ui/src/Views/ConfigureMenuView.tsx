@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToastService } from '../services/toast.service';
+import { useAvailableHeight } from '../hooks/useAvailableHeight';
 
 type ConfigureMenuViewProps = {
   baseUrl: string;
@@ -66,6 +67,8 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
   const [processSetupSaved, setProcessSetupSaved] = useState(false);
   const [humanLoopEnabled, setHumanLoopEnabled] = useState(true);
   const [skipUserApproval, setSkipUserApproval] = useState(false);
+  const viewRef = useRef<HTMLElement | null>(null);
+  const availableHeight = useAvailableHeight(viewRef, 16);
 
   const [editingAgentName, setEditingAgentName] = useState<string | null>(null);
   const [agentPrompts, setAgentPrompts] = useState<Record<string, string>>({});
@@ -346,41 +349,49 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
   }
 
   return (
-    <section className="panel menu-panel">
+    <section
+      ref={viewRef}
+      className="panel menu-panel configure-view"
+      style={availableHeight !== undefined ? { height: `${availableHeight}px` } : undefined}
+    >
       <div className="menu-view-grid configure-layout-grid">
         <div className="configure-left-stack">
           <div className="menu-view-card configure-section-card">
             <div className="configure-section-header">
               <h3>Token Limits</h3>
-              <span className="configure-chip configure-chip-muted">Required</span>
+              <span className="configure-chip configure-chip-muted">Optional</span>
             </div>
 
             <div className="configure-input-grid">
-              <label htmlFor="configure-session-limit">Token Limit per Session</label>
-              <input
-                id="configure-session-limit"
-                type="number"
-                min="0"
-                value={sessionTokenLimit}
-                onChange={(event) => {
-                  setSessionTokenLimit(event.target.value);
-                  setResourceLimitsSaved(false);
-                }}
-                placeholder="1000000"
-              />
+              <div className="configure-token-limit-row">
+                <label htmlFor="configure-session-limit">Token Limit per Session</label>
+                <input
+                  id="configure-session-limit"
+                  type="number"
+                  min="0"
+                  value={sessionTokenLimit}
+                  onChange={(event) => {
+                    setSessionTokenLimit(event.target.value);
+                    setResourceLimitsSaved(false);
+                  }}
+                  placeholder="1000000"
+                />
+              </div>
 
-              <label htmlFor="configure-work-item-limit">Token Limit per Work Item</label>
-              <input
-                id="configure-work-item-limit"
-                type="number"
-                min="0"
-                value={workItemTokenLimit}
-                onChange={(event) => {
-                  setWorkItemTokenLimit(event.target.value);
-                  setResourceLimitsSaved(false);
-                }}
-                placeholder="20000"
-              />
+              <div className="configure-token-limit-row">
+                <label htmlFor="configure-work-item-limit">Token Limit per Work Item</label>
+                <input
+                  id="configure-work-item-limit"
+                  type="number"
+                  min="0"
+                  value={workItemTokenLimit}
+                  onChange={(event) => {
+                    setWorkItemTokenLimit(event.target.value);
+                    setResourceLimitsSaved(false);
+                  }}
+                  placeholder="20000"
+                />
+              </div>
 
               <div className="configure-save-row">
                 <button
@@ -434,37 +445,6 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
               </div>
             </div>
           </div>
-        </div>
-
-        <div className="configure-right-stack">
-          <div className="menu-view-card configure-section-card">
-            <div className="configure-section-header">
-              <h3>Agent Skill Registry</h3>
-              <span className="configure-chip configure-chip-muted">Optional</span>
-            </div>
-
-            <div className="configure-input-grid">
-              {Object.keys(agentPrompts).length === 0 ? (
-                <p className="configure-no-agents">No agents found in the cloned repository to configure prompts for.</p>
-              ) : (
-                <div className="configure-prompt-list">
-                  {Object.keys(agentPrompts).map((agentName) => (
-                    <div key={agentName} className="configure-prompt-row">
-                      <span className="configure-prompt-agent-name">{agentName}</span>
-                      <button
-                        type="button"
-                        className="configure-prompt-edit-link"
-                        onClick={() => handleOpenPromptEditor(agentName)}
-                        aria-label={`Edit prompt for ${agentName}`}
-                      >
-                        Edit
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
 
           <div className="menu-view-card configure-section-card">
             <div className="configure-section-header">
@@ -504,6 +484,37 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
                   ))
                 )}
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="configure-right-stack">
+          <div className="menu-view-card configure-section-card">
+            <div className="configure-section-header">
+              <h3>Agent Skill Registry</h3>
+              <span className="configure-chip configure-chip-muted">Optional</span>
+            </div>
+
+            <div className="configure-input-grid">
+              {Object.keys(agentPrompts).length === 0 ? (
+                <p className="configure-no-agents">No agents found in the cloned repository to configure prompts for.</p>
+              ) : (
+                <div className="configure-prompt-list">
+                  {Object.keys(agentPrompts).map((agentName) => (
+                    <div key={agentName} className="configure-prompt-row">
+                      <span className="configure-prompt-agent-name">{agentName}</span>
+                      <button
+                        type="button"
+                        className="configure-prompt-edit-link"
+                        onClick={() => handleOpenPromptEditor(agentName)}
+                        aria-label={`Edit prompt for ${agentName}`}
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

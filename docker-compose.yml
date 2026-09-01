@@ -9,6 +9,7 @@ services:
     environment:
       NODE_ENV: development
       PORT: 3000
+      # TELEMETRY_FILE_PATH: /root/.spadd/.traces/traces.json
       # Add your custom environment variables here
       # API_BASE_URL: http://localhost:3000
       # DATABASE_URL: your_db_url

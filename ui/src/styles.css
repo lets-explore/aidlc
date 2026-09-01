@@ -16,6 +16,39 @@
   box-sizing: border-box;
 }
 
+/* Modern themed scrollbars, applied globally so every internal scroll region (Firefox + WebKit) matches the app's palette. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(83, 230, 176, 0.45) rgba(8, 20, 35, 0.35);
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(8, 20, 35, 0.35);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(126, 169, 255, 0.5);
+  background-image: linear-gradient(180deg, rgba(126, 169, 255, 0.6), rgba(83, 230, 176, 0.55));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-image: linear-gradient(180deg, rgba(126, 169, 255, 0.8), rgba(83, 230, 176, 0.75));
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -971,14 +1004,27 @@ button:disabled {
   font-size: 1.05rem;
 }
 
+.usage-view {
+  display: flex;
+  flex-direction: column;
+  /* JS (useAvailableHeight) sets an exact inline height; this is only a fallback before that effect runs. */
+  height: calc(100vh - 12rem);
+  min-height: 0;
+  overflow: hidden;
+}
+
 .usage-content-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.8rem;
+  flex: 1;
+  min-height: 0;
 }
 
 .usage-section {
   min-width: 0;
+  min-height: 0;
   padding: 0.8rem;
 }
 
@@ -1003,7 +1049,8 @@ button:disabled {
 }
 
 .usage-content-grid .usage-section:nth-child(4) {
-  max-height: 320px;
+  /* Stretch to match the timeline section's height (same grid row) instead of a fixed cap that could mismatch it. */
+  min-height: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1148,6 +1195,62 @@ button:disabled {
   fill: var(--accent);
   stroke: #07111d;
   stroke-width: 2;
+}
+
+.usage-chart-point-selected {
+  fill: var(--accent2);
+  stroke: #f6f7ff;
+}
+
+.otlp-telemetry-view {
+  display: flex;
+  flex-direction: column;
+  /* JS (useAvailableHeight) sets an exact inline height; this is only a fallback before that effect runs. */
+  height: calc(100vh - 12rem);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.otlp-panels-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.8rem;
+  min-height: 0;
+}
+
+.otlp-panel-left,
+.otlp-json-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.otlp-chart-wrap-fill {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.otlp-chart-wrap-fill .usage-timeline-chart {
+  height: 100%;
+}
+
+.otlp-json-panel {
+  min-height: 0;
+}
+
+.otlp-json-scroll {
+  flex: 1;
+  max-height: none;
+  overflow-y: auto;
+}
+
+@media (max-width: 960px) {
+  .otlp-panels-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .usage-chart-axis-label,
@@ -1783,6 +1886,40 @@ button:disabled {
   min-height: 400px;
 }
 
+.history-view {
+  display: flex;
+  flex-direction: column;
+  /* JS (useAvailableHeight) sets an exact inline height; this is only a fallback before that effect runs. */
+  height: calc(100vh - 12rem);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.history-activities-grid-fill {
+  flex: 1;
+  min-height: 0;
+}
+
+.history-activities-grid-fill .history-events-card,
+.history-activities-grid-fill .history-state-flow-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.history-events-card-fill {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.history-timeline-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .history-activities-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2294,6 +2431,16 @@ button:disabled {
 }
 
 /* Constitution Menu Styles */
+.constitution-view {
+  display: flex;
+  flex-direction: column;
+  /* JS (useAvailableHeight) sets an exact inline height; this is only a fallback before that effect runs. */
+  height: calc(100vh - 12rem);
+  min-height: 0;
+  overflow: hidden;
+  gap: 0.8rem;
+}
+
 .constitution-header-card {
   background: linear-gradient(135deg, rgba(20, 55, 86, 0.8), rgba(14, 44, 70, 0.85));
   border: 1px solid rgba(155, 185, 255, 0.24);
@@ -2339,7 +2486,9 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
-  min-height: 500px;
+  /* Fill remaining space in the flex column instead of only a fixed floor, so the textarea can grow. */
+  flex: 1;
+  min-height: 0;
 }
 
 .constitution-editor-header {
@@ -2356,6 +2505,7 @@ button:disabled {
 
 .constitution-textarea {
   flex: 1;
+  min-height: 0;
   padding: 1rem;
   font-family: 'Space Mono', monospace;
   font-size: 0.85rem;
@@ -2366,6 +2516,7 @@ button:disabled {
   resize: none;
   transition: all 0.2s ease;
   line-height: 1.6;
+  overflow-y: auto;
 }
 
 .constitution-textarea::placeholder {
@@ -2948,13 +3099,37 @@ button:disabled {
   gap: 1rem;
 }
 
+.onboard-view {
+  display: flex;
+  flex-direction: column;
+  /* JS (useAvailableHeight) sets an exact inline height; this is only a fallback before that effect runs. */
+  height: calc(100vh - 12rem);
+  min-height: 0;
+  overflow: hidden;
+}
+
 .onboard-layout-grid {
-  align-items: start;
+  align-items: stretch;
+  /* Force grid rows to respect the flex-allotted height instead of growing to content (which was clipping the checklist card and preventing the step panel's own scrollbar from ever triggering). */
+  grid-template-rows: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.onboard-checklist-card {
+  min-height: 0;
+  overflow-y: auto;
+  /* Don't stretch to match the taller step-panel column; size to its own content and stay top-aligned instead of leaving blank space below. */
+  align-self: start;
 }
 
 .onboard-control-stack {
   display: grid;
   gap: 0.8rem;
+  /* Single scroll container for all step panels combined, instead of each panel scrolling independently. */
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .onboard-step-panel {
@@ -3150,20 +3325,40 @@ button:disabled {
   color: #afbbcb;
 }
 
+.configure-view {
+  display: flex;
+  flex-direction: column;
+  /* JS (useAvailableHeight) sets an exact inline height; this is only a fallback before that effect runs. */
+  height: calc(100vh - 12rem);
+  min-height: 0;
+  overflow: hidden;
+}
+
 .configure-layout-grid {
-  align-items: start;
+  align-items: stretch;
+  /* Force grid rows to respect the flex-allotted height instead of growing to content. */
+  grid-template-rows: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
 }
 
 .configure-left-stack {
   display: grid;
   gap: 1rem;
   align-content: start;
+  /* Don't stretch to match the taller right stack; size to its own content and stay top-aligned. */
+  align-self: start;
+  min-height: 0;
 }
 
 .configure-right-stack {
   display: grid;
   gap: 1rem;
   align-content: start;
+  /* Single scroll container for all right-side cards combined, instead of each one scrolling independently. */
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .configure-section-card {
@@ -3208,9 +3403,28 @@ button:disabled {
   padding: 0.62rem;
 }
 
+.configure-token-limit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.configure-token-limit-row label {
+  flex: 1;
+  min-width: 0;
+}
+
+.configure-token-limit-row input {
+  flex: 0 0 auto;
+  width: 140px;
+}
+
 .configure-template-list {
   display: grid;
   gap: 0.55rem;
+  max-height: 320px;
+  overflow-y: auto;
 }
 
 .configure-template-row {
@@ -3815,42 +4029,6 @@ button:disabled {
   align-content: start;
   max-height: calc(100vh - 3.6rem);
   overflow-y: auto;
-}
-
-.dashboard-main::-webkit-scrollbar {
-  width: 8px;
-}
-
-.dashboard-main::-webkit-scrollbar-track {
-  background: rgba(10, 30, 49, 0.3);
-  border-radius: 4px;
-}
-
-.dashboard-main::-webkit-scrollbar-thumb {
-  background: rgba(98, 133, 171, 0.4);
-  border-radius: 4px;
-}
-
-.dashboard-main::-webkit-scrollbar-thumb:hover {
-  background: rgba(98, 133, 171, 0.6);
-}
-
-.dashboard-sidebar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.dashboard-sidebar::-webkit-scrollbar-track {
-  background: rgba(10, 30, 49, 0.3);
-  border-radius: 3px;
-}
-
-.dashboard-sidebar::-webkit-scrollbar-thumb {
-  background: rgba(98, 133, 171, 0.4);
-  border-radius: 3px;
-}
-
-.dashboard-sidebar::-webkit-scrollbar-thumb:hover {
-  background: rgba(98, 133, 171, 0.6);
 }
 
 .dashboard-topbar {
