@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
+import { APP_NAME } from '../constants/branding';
 
 type FlowState = {
   label: string;
@@ -39,12 +40,12 @@ const AGENT_RESPONSES: AgentResponse[] = [
 ];
 
 const AGENT_APPROVAL_PROMPTS: Record<string, string> = {
-  Spec: 'Enable SPADD Agent to clarify and finalize the feature specifications?',
-  Plan: 'Enable SPADD Agent to generate a sequenced implementation plan for this feature?',
-  Tasks: 'Enable SPADD Agent to break down the feature into actionable tasks?',
-  Implement: 'Enable SPADD Agent to implement the feature based on the approved plan?',
-  Test: 'Enable SPADD Agent to generate and execute a test suite for this feature?',
-  'Code Review': 'Enable SPADD Agent to perform a code review on the implemented changes?'
+  Spec: `Enable ${APP_NAME} Agent to clarify and finalize the feature specifications?`,
+  Plan: `Enable ${APP_NAME} Agent to generate a sequenced implementation plan for this feature?`,
+  Tasks: `Enable ${APP_NAME} Agent to break down the feature into actionable tasks?`,
+  Implement: `Enable ${APP_NAME} Agent to implement the feature based on the approved plan?`,
+  Test: `Enable ${APP_NAME} Agent to generate and execute a test suite for this feature?`,
+  'Code Review': `Enable ${APP_NAME} Agent to perform a code review on the implemented changes?`
 };
 
 type BuildMenuViewProps = {
@@ -219,7 +220,7 @@ export default function BuildMenuView({
 
               <div className="agent-approval-buttons">
                 <p className="agent-approval-prompt">
-                  {AGENT_APPROVAL_PROMPTS[currentAgentResponse.step] ?? 'Enable SPADD Agent to proceed with this step?'}
+                  {AGENT_APPROVAL_PROMPTS[currentAgentResponse.step] ?? `Enable ${APP_NAME} Agent to proceed with this step?`}
                 </p>
                 <button
                   type="button"

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useToastService } from '../services/toast.service';
+import { APP_NAME_TITLE_CASE } from '../constants/branding';
 
 type ThemeMode = 'dark' | 'light';
 
@@ -154,7 +155,7 @@ export default function SettingsMenuView({ baseUrl, currentUserKid, setBaseUrl, 
       <div className="menu-view-grid settings-layout-grid">
         <div className="menu-view-card settings-card">
           <div className="settings-form-row">
-            <label htmlFor="base-url-home">Spadd Engine URL</label>
+            <label htmlFor="base-url-home">{APP_NAME_TITLE_CASE} Engine URL</label>
             <input
               id="base-url-home"
               value={draftBaseUrl}

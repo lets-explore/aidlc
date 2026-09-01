@@ -1,3 +1,5 @@
+import { APP_NAME } from '../constants/branding';
+
 export type HomeMenu = 'adapt' | 'bug-fix' | 'build' | 'constitution' | 'knowledge-graph' | 'usage' | 'history' | 'token-usage' | 'onboard' | 'configure' | 'security' | 'settings' | 'help';
 
 type MenuControlBarProps = {
@@ -142,7 +144,7 @@ export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }:
   ];
 
   const utilityItems: Array<{ key: HomeMenu; label: string }> = [
-    { key: 'onboard', label: 'SPADD Onboarding' },
+    { key: 'onboard', label: `${APP_NAME} Onboarding` },
     { key: 'configure', label: 'Agent Configuration' },
     { key: 'security', label: 'Security' },
     { key: 'settings', label: 'App Settings' },
@@ -157,8 +159,8 @@ export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }:
   return (
     <nav className="home-menu-bar" aria-label="Home menu control bar">
       <div className="menu-brand-block">
-        <img className="menu-brand-logo-image" src="/spadd-logo.png" alt={`SPADD logo for ${domainName}`} />
-        <span className="menu-brand-domain">{domainName}</span>
+        <img className="menu-brand-logo-image" src="/woce-logo.png" alt={`${APP_NAME} logo for ${domainName}`} />
+        {/* <span className="menu-brand-domain">{domainName}</span> */}
       </div>
 
       <div className="menu-group">

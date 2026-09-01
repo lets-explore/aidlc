@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { APP_NAME, APP_NAME_TITLE_CASE, APP_URL } from '../constants/branding';
 
 export default function HelpMenuView() {
   const [faqExpanded, setFaqExpanded] = useState(false);
@@ -15,7 +16,7 @@ export default function HelpMenuView() {
     },
     {
       question: 'What is the difference between Settings and Configure?',
-      answer: 'Settings manages environment-level items like the Spadd Engine URL, theme, and repository re-indexing. Configure manages delivery and platform behavior.'
+      answer: `Settings manages environment-level items like the ${APP_NAME_TITLE_CASE} Engine URL, theme, and repository re-indexing. Configure manages delivery and platform behavior.`
     }
   ];
 
@@ -47,7 +48,7 @@ export default function HelpMenuView() {
           onClick={() => setArchitectureExpanded((current) => !current)}
           aria-expanded={architectureExpanded}
         >
-          <span>SPADD CTRM - Architecture</span>
+          <span>{APP_NAME} CTRM - Architecture</span>
           <span aria-hidden="true">{architectureExpanded ? '−' : '+'}</span>
         </button>
         {architectureExpanded ? (
@@ -56,7 +57,7 @@ export default function HelpMenuView() {
               <p className="menu-help-architecture-kicker">Architecture Overview</p>
               <p className="menu-help-faq-answer">The platform flows from user interaction through orchestration, knowledge, delivery framework, CLI execution, and model reasoning.</p>
             </div>
-            <div className="menu-help-architecture-grid" aria-label="SPADD CTRM architecture diagram">
+            <div className="menu-help-architecture-grid" aria-label={`${APP_NAME} CTRM architecture diagram`}>
               <div className="menu-help-architecture-boundary">
                 <div className="menu-help-architecture-boundary-head">
                   <span className="menu-help-architecture-boundary-badge">Forward Deployed</span>
@@ -67,7 +68,7 @@ export default function HelpMenuView() {
                     <span className="menu-help-architecture-badge">Experience Layer</span>
                     <div className="menu-help-architecture-head">
                       <span className="menu-help-architecture-logo menu-help-architecture-logo-primary" aria-hidden="true">CC</span>
-                      <p className="menu-help-architecture-title">SPADD Command Center</p>
+                      <p className="menu-help-architecture-title">{APP_NAME} Command Center</p>
                     </div>
                     <p className="menu-help-architecture-copy">Onboard, Configure, Build, Usage, Settings, Help.</p>
                   </div>
@@ -76,7 +77,7 @@ export default function HelpMenuView() {
                     <span className="menu-help-architecture-badge">Application Layer</span>
                     <div className="menu-help-architecture-head">
                       <span className="menu-help-architecture-logo menu-help-architecture-logo-secondary" aria-hidden="true">SE</span>
-                      <p className="menu-help-architecture-title">SPADD Engine</p>
+                      <p className="menu-help-architecture-title">{APP_NAME} Engine</p>
                     </div>
                     <p className="menu-help-architecture-copy">Serves feature metadata, current user, specs, and runtime actions.</p>
                   </div>
@@ -121,7 +122,7 @@ export default function HelpMenuView() {
             </div>
           </div>
         ) : null}
-        <a className="menu-help-link" href="https://spadd.ai" target="_blank" rel="noreferrer">About SPADD</a>
+        <a className="menu-help-link" href={APP_URL} target="_blank" rel="noreferrer">About {APP_NAME}</a>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useToastService } from '../services/toast.service';
+import { APP_NAME } from '../constants/branding';
 
 function renderMarkdownInline(value: string): ReactNode[] {
   const tokens = value.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g);
@@ -387,7 +388,7 @@ export default function AdaptMenuView({ baseUrl, currentUserKid }: AdaptMenuView
     <section className="panel menu-panel">
       <div className="menu-view-card">
         <h3>Adaptation Workflow</h3>
-        <p className="menu-subtitle">Let SPADD learn from your existing implementation.</p>
+        <p className="menu-subtitle">Let {APP_NAME} learn from your existing implementation.</p>
 
         <div className="adapt-progress-row" aria-label="Adapt progress">
           <div className="adapt-progress-visual">

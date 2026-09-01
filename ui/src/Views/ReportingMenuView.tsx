@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { APP_NAME } from '../constants/branding';
 
 type TrendFrequency = 'days' | 'weeks' | 'months';
 
@@ -93,7 +94,7 @@ export default function ReportingMenuView({ reportType }: ReportingMenuViewProps
         <div className="menu-view-card reporting-header-panel">
           <div className="reporting-header-text">
             <h3>{title}</h3>
-            <p className="menu-subtitle">AI tokens used by features implemented using SPADD.</p>
+            <p className="menu-subtitle">AI tokens used by features implemented using {APP_NAME}.</p>
           </div>
           <div className="reporting-header-kpi" aria-label="Total tokens used till date">
             <p className="reporting-total-kicker">Total Tokens Used Till Date</p>

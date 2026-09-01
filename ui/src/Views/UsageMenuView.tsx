@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { APP_NAME_TITLE_CASE } from '../constants/branding';
 
 type TokenUsage = {
   inputTokens: number;
@@ -219,7 +220,7 @@ export default function UsageMenuView({ baseUrl, currentUserKid }: UsageMenuView
     <section className="panel usage-panel menu-panel">
       <div className="panel-title-row">
         <div>
-          <p className="eyebrow">Spadd telemetry (Token Usage)</p>
+          <p className="eyebrow">{APP_NAME_TITLE_CASE} telemetry (Token Usage)</p>
         </div>
         <button type="button" onClick={() => void loadUsage()} disabled={loading}>
           {loading ? 'Loading...' : 'Refresh'}

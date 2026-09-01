@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
+import { APP_NAME } from '../constants/branding';
 import AdaptMenuView from './AdaptMenuView';
 import BugFixMenuView from './BugFixMenuView';
 import BuildMenuView from './BuildMenuView';
@@ -536,7 +537,7 @@ export default function HomeView({
         />
 
         <div className="sidebar-hint-card">
-          <p className="sidebar-hint-label">SPADD Powered Development</p>
+          <p className="sidebar-hint-label">{APP_NAME} Powered Development</p>
           <p>Harness advanced LLM reasoning with enterprise-grade security on forward-deployed infrastructure, while enforcing adherence to existing process and architecture with complete end-to-end auditability.</p>
         </div>
       </aside>
