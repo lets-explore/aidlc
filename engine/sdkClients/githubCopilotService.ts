@@ -11,7 +11,7 @@ import { spawnSync } from 'child_process';
 import * as fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { GithubCopilotSessionService } from '../services/github-copilot-session.service';
+import { GithubCopilotSessionService, GithubCopilotTelemetryTraces, GithubCopilotTokenUsageAggregate } from '../services/github-copilot-session.service';
 import { CommandHelperService, CommandOutcome } from '../services/command-helper.service';
 
 type BrownfieldSessionRecord = {
@@ -770,6 +770,14 @@ export class GithubCopilotService implements IAgentHarnessService {
     }
 
     return skillPath;
+  }
+
+  public getAggregatedTokenUsage(): GithubCopilotTokenUsageAggregate {
+    return this.sessionService.getAggregatedTokenUsage();
+  }
+
+  public getTelemetryTraces(): GithubCopilotTelemetryTraces {
+    return this.sessionService.getTelemetryTraces();
   }
 
   private getTopLevelFolders(clonedRepoPath: string): string[] {

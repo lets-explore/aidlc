@@ -1,5 +1,7 @@
 import express from 'express';
 import path from 'path';
+import os from 'os';
+import { promises as fsPromises } from 'fs';
 import dotenv from 'dotenv';
 
 import { MonitorController } from './controllers/monitor.controller';
@@ -16,9 +18,9 @@ import { PlatformStoreService } from './services/platform-store.service';
 import { WorkspaceService } from './services/workspace.service';
 import { CommandRunnerService } from './services/command-runner.service';
 import { RepoPlatformService } from './services/repo-platform.service';
-import { GithubCopilotSessionService } from './services/github-copilot-session.service';
 import { NotificationService } from './services/notification.service';
 import { allowRoles, buildSecurityAuthPipeline } from './middleware/security-auth.middleware';
+import { AgentHarnessWrapper } from './sdkClients/agentHarnessWrapper';
 
 dotenv.config();
 
@@ -47,7 +49,6 @@ const platformStore = new PlatformStoreService();
 const workspaceService = new WorkspaceService();
 const commandRunner = new CommandRunnerService();
 const repoPlatformService = new RepoPlatformService(platformStore, workspaceService, commandRunner);
-const githubCopilotSessionService = new GithubCopilotSessionService();
 const repoController = RepoController.create(repoPlatformService);
 const jobController = JobController.create(repoPlatformService);
 const securityController = SecurityController.create();
@@ -57,13 +58,29 @@ const adaptController = AdaptController.create();
 const adminOnly = allowRoles('Product Admin');
 const engineerOrAdmin = allowRoles('Product Engineer', 'Product Admin');
 
+async function resolveCodingAgent(): Promise<string> {
+  const onboardingConfigPath = path.join(os.homedir(), '.spadd', '.configs', 'onboarding-config.json');
+
+  try {
+    const raw = await fsPromises.readFile(onboardingConfigPath, 'utf8');
+    const config = JSON.parse(raw) as { codingAgent?: string };
+    return String(config.codingAgent ?? '').trim() || 'copilot';
+  } catch {
+    return 'copilot';
+  }
+}
+
 app.get('/api/ping', monitorController.ping);
 app.get('/api/current-user', monitorController.currentUser);
-app.get('/api/usage/copilot-tokens', adminOnly, (_req, res) => {
-  res.status(200).json(githubCopilotSessionService.getAggregatedTokenUsage());
+app.get('/api/usage/copilot-tokens', adminOnly, async (_req, res) => {
+  const agentHarnessWrapper = new AgentHarnessWrapper();
+  await agentHarnessWrapper.initialize({ agentFrameworkSdk: await resolveCodingAgent() });
+  res.status(200).json(agentHarnessWrapper.getAggregatedTokenUsage());
 });
-app.get('/api/telemetry/otlp', adminOnly, (_req, res) => {
-  res.status(200).json(githubCopilotSessionService.getTelemetryTraces());
+app.get('/api/telemetry/otlp', adminOnly, async (_req, res) => {
+  const agentHarnessWrapper = new AgentHarnessWrapper();
+  await agentHarnessWrapper.initialize({ agentFrameworkSdk: await resolveCodingAgent() });
+  res.status(200).json(agentHarnessWrapper.getTelemetryTraces());
 });
 app.get('/api/notifications', engineerOrAdmin, (_req, res) => {
   res.status(200).json({ ok: true, notifications: NotificationService.getOpenNotifications() });

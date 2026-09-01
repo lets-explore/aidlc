@@ -1,3 +1,5 @@
+import { GithubCopilotTelemetryTraces, GithubCopilotTokenUsageAggregate } from '../services/github-copilot-session.service';
+
 export type AgentHarnessInitializeOptions = {
   agentFrameworkSdk?: string;
   patToken?: string;
@@ -68,4 +70,6 @@ export interface IAgentHarnessService {
   graphify(options?: AgentHarnessInitializeOptions, includedFolders?: string[]): Promise<string>;
   setupConstitution(repoPath: string, integration?: string, _options?: AgentHarnessInitializeOptions): Promise<AgentHarnessConstitutionSetupResponse>;
   importExternalSkill(platform: string, fileName: string, content: string, prompt: string): Promise<string>;
+  getAggregatedTokenUsage(): GithubCopilotTokenUsageAggregate;
+  getTelemetryTraces(): GithubCopilotTelemetryTraces;
 }

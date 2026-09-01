@@ -7,6 +7,7 @@ import {
 } from './IAgentHarnessService';
 import { CodexService } from './codexService';
 import { GithubCopilotService } from './githubCopilotService';
+import { GithubCopilotTelemetryTraces, GithubCopilotTokenUsageAggregate } from '../services/github-copilot-session.service';
 
 export class AgentHarnessWrapper implements IAgentHarnessService {
   private activeService: IAgentHarnessService | null = null;
@@ -15,6 +16,22 @@ export class AgentHarnessWrapper implements IAgentHarnessService {
     const selectedSdk = String(options?.agentFrameworkSdk ?? '').trim();
     this.activeService = this.resolveService(selectedSdk);
     return this.activeService.initialize(options);
+  }
+
+  public getAggregatedTokenUsage(): GithubCopilotTokenUsageAggregate {
+    if (!this.activeService) {
+      throw new Error('AgentHarnessWrapper must be initialized before getAggregatedTokenUsage is called.');
+    }
+
+    return this.activeService.getAggregatedTokenUsage();
+  }
+
+  public getTelemetryTraces(): GithubCopilotTelemetryTraces {
+    if (!this.activeService) {
+      throw new Error('AgentHarnessWrapper must be initialized before getTelemetryTraces is called.');
+    }
+
+    return this.activeService.getTelemetryTraces();
   }
 
   public async graphConversation(input: string): Promise<string> {

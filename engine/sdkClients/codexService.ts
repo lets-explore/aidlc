@@ -8,10 +8,16 @@ import {
 } from './IAgentHarnessService';
 import fs from 'fs/promises';
 import path from 'path';
+import {
+  GithubCopilotSessionService,
+  GithubCopilotTelemetryTraces,
+  GithubCopilotTokenUsageAggregate
+} from '../services/github-copilot-session.service';
 
 export class CodexService implements IAgentHarnessService {
   private initialized = false;
   private clonedRepoPath = '';
+  private readonly sessionService = new GithubCopilotSessionService();
 
   public async initialize(_options?: AgentHarnessInitializeOptions): Promise<string> {
     this.clonedRepoPath = String(_options?.clonedRepoPath ?? '').trim();
@@ -115,5 +121,13 @@ export class CodexService implements IAgentHarnessService {
     await fs.mkdir(path.dirname(skillPath), { recursive: true });
     await fs.writeFile(skillPath, `## Import instructions\n\n${prompt}\n\n${content}`, 'utf8');
     return skillPath;
+  }
+
+  public getAggregatedTokenUsage(): GithubCopilotTokenUsageAggregate {
+    return this.sessionService.getAggregatedTokenUsage();
+  }
+
+  public getTelemetryTraces(): GithubCopilotTelemetryTraces {
+    return this.sessionService.getTelemetryTraces();
   }
 }
