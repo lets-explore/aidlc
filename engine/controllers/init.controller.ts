@@ -26,8 +26,11 @@ type OnboardingConfig = {
 };
 
 export class InitController {
-  private static getAzureDevOpsConfigPath(): string {
-    return path.join(os.homedir(), '.spadd', 'ado-config.json');
+  private static async getAzureDevOpsConfigPath(): Promise<string> {
+    const onboardingConfig = await InitController.readJsonFile<OnboardingConfig>(InitController.getOnboardingConfigPath());
+    const clonePath = String(onboardingConfig?.clonePath ?? '').trim();
+
+    return path.join(clonePath, '.speckit', 'ado-config.json');
   }
 
   private static getOnboardingConfigPath(): string {
@@ -233,6 +236,12 @@ export class InitController {
   }
 
   private static async getOnboardingStatus(): Promise<{
+    azureDevOps: {
+      done: boolean;
+      organization: string;
+      project: string;
+      areaPath: string;
+    };
     cloneRepo: {
       done: boolean;
       provider: string;
@@ -264,6 +273,13 @@ export class InitController {
     totalSteps: number;
   }> {
     const onboardingConfig = (await InitController.readJsonFile<OnboardingConfig>(InitController.getOnboardingConfigPath())) || {};
+    const azureDevOpsConfig = await InitController.readJsonFile<{ Organization?: string; Project?: string; AreaPath?: string }>(
+      await InitController.getAzureDevOpsConfigPath()
+    );
+
+    const azureDevOpsOrganization = String(azureDevOpsConfig?.Organization ?? '').trim();
+    const azureDevOpsProject = String(azureDevOpsConfig?.Project ?? '').trim();
+    const azureDevOpsAreaPath = String(azureDevOpsConfig?.AreaPath ?? '').trim();
 
     const clonePath = String(onboardingConfig.clonePath ?? '').trim();
     const repositoryUrl = String(onboardingConfig.repositoryUrl ?? '').trim();
@@ -296,6 +312,7 @@ export class InitController {
       : [];
 
     const steps = [
+      Boolean(azureDevOpsOrganization) && Boolean(azureDevOpsProject) && Boolean(azureDevOpsAreaPath),
       cloneRepoDone,
       Boolean(codingAgent) && Boolean(agenticFrameworkPat),
       Boolean(ctrmPlatform),
@@ -304,6 +321,12 @@ export class InitController {
     ];
 
     return {
+      azureDevOps: {
+        done: Boolean(azureDevOpsOrganization) && Boolean(azureDevOpsProject) && Boolean(azureDevOpsAreaPath),
+        organization: azureDevOpsOrganization,
+        project: azureDevOpsProject,
+        areaPath: azureDevOpsAreaPath
+      },
       cloneRepo: {
         done: repositoryAccessDone && cloneRepoDone,
         provider,
@@ -332,7 +355,7 @@ export class InitController {
       },
       externalSkills,
       completedSteps: steps.filter(Boolean).length,
-      totalSteps: 5
+      totalSteps: 6
     };
   }
 
@@ -488,15 +511,15 @@ export class InitController {
     const project = String(payload.project ?? payload.Project ?? '').trim();
     const areaPath = String(payload.areaPath ?? payload.AreaPath ?? '').trim();
 
-    if (!organization || !project || !areaPath) {
+    if (!organization || !project) {
       res.status(400).json({
         ok: false,
-        error: 'organization, project, and areaPath are required.'
+        error: 'organization and project are required.'
       });
       return;
     }
 
-    const configPath = InitController.getAzureDevOpsConfigPath();
+    const configPath = await InitController.getAzureDevOpsConfigPath();
     const config = {
       Organization: organization,
       Project: project,

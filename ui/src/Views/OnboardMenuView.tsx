@@ -18,6 +18,12 @@ import { useAvailableHeight } from '../hooks/useAvailableHeight';
 type OnboardStatusResponse = {
   ok: boolean;
   onboarding?: {
+    azureDevOps: {
+      done: boolean;
+      organization: string;
+      project: string;
+      areaPath: string;
+    };
     cloneRepo: {
       done: boolean;
       provider: string;
@@ -72,6 +78,11 @@ type OnboardSkillImportResponse = {
 };
 
 export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenuViewProps) {
+  const [azureDevOpsOrganization, setAzureDevOpsOrganization] = useState('');
+  const [azureDevOpsProject, setAzureDevOpsProject] = useState('');
+  const [azureDevOpsAreaPath, setAzureDevOpsAreaPath] = useState('');
+  const [azureDevOpsConnected, setAzureDevOpsConnected] = useState(false);
+  const [connectingAzureDevOps, setConnectingAzureDevOps] = useState(false);
   const [repoProvider, setRepoProvider] = useState('');
   const [repoUrl, setRepoUrl] = useState('');
   const [repoBranch, setRepoBranch] = useState('main');
@@ -139,6 +150,10 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       const onboarding = response.onboarding;
 
       if (onboarding) {
+        setAzureDevOpsOrganization(onboarding.azureDevOps.organization);
+        setAzureDevOpsProject(onboarding.azureDevOps.project);
+        setAzureDevOpsAreaPath(onboarding.azureDevOps.areaPath);
+        setAzureDevOpsConnected(onboarding.azureDevOps.done);
         setRepoProvider(onboarding.cloneRepo.provider);
         setRepoUrl(onboarding.cloneRepo.repositoryUrl);
         try {
@@ -172,28 +187,59 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
   }, [loadOnboardingStatus]);
 
   const resetSubsequentSteps = useCallback((stepNumber: number): void => {
-    if (stepNumber <= 1) {
+    if (stepNumber <= 2) {
       setOrchestratorConfigured(false);
       setAgenticFrameworkPatConfigured(false);
       setCodingAgent('');
       setAgenticFrameworkPat('');
     }
 
-    if (stepNumber <= 2) {
+    if (stepNumber <= 3) {
       setFrameworkConfigured(false);
       setFramework('');
     }
 
-    if (stepNumber <= 3) {
+    if (stepNumber <= 4) {
       setTechnologyPlatformConfigured(false);
       setCtrmPlatform('');
       setCtrmVersion('');
     }
 
-    if (stepNumber <= 4) {
+    if (stepNumber <= 5) {
       setRepoIndexed(false);
     }
   }, []);
+
+  const connectAzureDevOps = useCallback(async (): Promise<void> => {
+    const nextOrganization = azureDevOpsOrganization.trim();
+    const nextProject = azureDevOpsProject.trim();
+    const nextAreaPath = azureDevOpsAreaPath.trim();
+
+    if (!nextOrganization || !nextProject) {
+      return;
+    }
+
+    setConnectingAzureDevOps(true);
+
+    try {
+      await request('/api/spadd/integrations/azure-devops/config', {
+        method: 'POST',
+        body: JSON.stringify({
+          organization: nextOrganization,
+          project: nextProject,
+          areaPath: nextAreaPath
+        })
+      });
+
+      setAzureDevOpsConnected(true);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      showErrorToast(message);
+      setAzureDevOpsConnected(false);
+    } finally {
+      setConnectingAzureDevOps(false);
+    }
+  }, [azureDevOpsAreaPath, azureDevOpsOrganization, azureDevOpsProject, request, showErrorToast]);
 
   const connectRepository = useCallback(async (): Promise<void> => {
     const nextRepoUrl = repoUrl.trim();
@@ -337,7 +383,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
     const nextAgenticFrameworkPat = agenticFrameworkPat.trim();
 
     if (!nextCodingAgent) {
-      showErrorToast('Configure Step 2 with coding Agent before running Graphify.');
+      showErrorToast('Configure Step 3 with coding Agent before running Graphify.');
       return;
     }
 
@@ -440,6 +486,23 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       },
       {
         id: 2,
+        title: 'Connect to Azure DevOps',
+        detail: azureDevOpsConnected
+          ? `${azureDevOpsOrganization}/${azureDevOpsProject} · Connected`
+          : azureDevOpsOrganization.trim() && azureDevOpsProject.trim() && azureDevOpsAreaPath.trim()
+          ? 'Ready to connect'
+          : 'Enter organization, project, and area path.',
+        done: azureDevOpsConnected,
+        icon: (
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+            <path d="M2.5 6.5h11" />
+            <path d="M5 9h3M5 11h2" />
+          </svg>
+        )
+      },
+      {
+        id: 3,
         title: 'Setup Agentic Harness SDK',
         detail: codingAgent
           ? agenticFrameworkPatConfigured
@@ -457,7 +520,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
         )
       },
       {
-        id: 3,
+        id: 4,
         title: 'SDD Framework Setup',
         detail: framework ? framework : 'Speckit, Kiro, Superpowers or OpenSpec.',
         done: frameworkConfigured,
@@ -470,7 +533,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
         )
       },
       {
-        id: 4,
+        id: 5,
         title: 'Technology Platform',
         detail: ctrmPlatform
           ? ctrmVersion
@@ -486,7 +549,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
         )
       },
       {
-        id: 5,
+        id: 6,
         title: 'Index Code Repository',
         detail: 'Build code index for efficient and faster code evaluation.',
         done: repoIndexed,
@@ -501,6 +564,10 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
     ],
     [
       agenticFrameworkPatConfigured,
+      azureDevOpsAreaPath,
+      azureDevOpsConnected,
+      azureDevOpsOrganization,
+      azureDevOpsProject,
       codingAgent,
       ctrmPlatform,
       ctrmVersion,
@@ -536,7 +603,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
           <div className="onboard-checklist-header">
             <div>
               <p className="onboard-caption">Onboarding Checklist</p>
-              <h3>Get Ready In 5 Steps</h3>
+              <h3>Get Ready In 6 Steps</h3>
 
         
               <p className="onboard-progress-text">
@@ -659,11 +726,69 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
               </div>
             </div>
           </div>
+
           <div className="menu-view-card onboard-step-panel">
             <div className="onboard-step-header">
-              <h4>Step 2: Setup Agentic Harness SDK</h4>
+              <h4>Step 2: Connect to Azure DevOps</h4>
               <span className={`onboard-step-status ${step(2).done ? 'onboard-step-status-done' : ''}`}>
                 {step(2).done ? 'DONE' : 'Pending'}
+              </span>
+            </div>
+            <div className="onboard-input-grid">
+              <label htmlFor="onboard-ado-organization">Organization</label>
+              <input
+                id="onboard-ado-organization"
+                type="text"
+                value={azureDevOpsOrganization}
+                onChange={(event) => {
+                  setAzureDevOpsOrganization(event.target.value);
+                  setAzureDevOpsConnected(false);
+                }}
+                placeholder="Ex: contoso"
+              />
+
+              <label htmlFor="onboard-ado-project">Project</label>
+              <input
+                id="onboard-ado-project"
+                type="text"
+                value={azureDevOpsProject}
+                onChange={(event) => {
+                  setAzureDevOpsProject(event.target.value);
+                  setAzureDevOpsConnected(false);
+                }}
+                placeholder="Ex: ProductPlatform"
+              />
+
+              <label htmlFor="onboard-ado-area-path">Area Path (optional)</label>
+              <input
+                id="onboard-ado-area-path"
+                type="text"
+                value={azureDevOpsAreaPath}
+                onChange={(event) => {
+                  setAzureDevOpsAreaPath(event.target.value);
+                  setAzureDevOpsConnected(false);
+                }}
+                placeholder="Ex: ProductPlatform\\Team"
+              />
+
+              <div className="onboard-toggle-row">
+                <button
+                  type="button"
+                  disabled={!azureDevOpsOrganization.trim() || !azureDevOpsProject.trim() || connectingAzureDevOps}
+                  onClick={() => {
+                    void connectAzureDevOps();
+                  }}
+                >
+                  {connectingAzureDevOps ? 'Connecting...' : azureDevOpsConnected ? 'Connected' : 'Connect'}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div className="menu-view-card onboard-step-panel">
+            <div className="onboard-step-header">
+              <h4>Step 3: Setup Agentic Harness SDK</h4>
+              <span className={`onboard-step-status ${step(3).done ? 'onboard-step-status-done' : ''}`}>
+                {step(3).done ? 'DONE' : 'Pending'}
               </span>
             </div>
             <div className="onboard-input-grid">
@@ -675,7 +800,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                   setCodingAgent(event.target.value);
                   setOrchestratorConfigured(false);
                   setAgenticFrameworkPatConfigured(false);
-                  resetSubsequentSteps(2);
+                  resetSubsequentSteps(3);
                 }}
               >
                 <option value="">Select SDK</option>
@@ -693,7 +818,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                   setAgenticFrameworkPat(event.target.value);
                   setOrchestratorConfigured(false);
                   setAgenticFrameworkPatConfigured(false);
-                  resetSubsequentSteps(2);
+                  resetSubsequentSteps(3);
                 }}
                 placeholder="Enter personal access token"
               />
@@ -709,9 +834,9 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
 
           <div className="menu-view-card onboard-step-panel">
             <div className="onboard-step-header">
-              <h4>Step 3: Setup Spec Driven Development Framework</h4>
-              <span className={`onboard-step-status ${step(3).done ? 'onboard-step-status-done' : ''}`}>
-                {step(3).done ? 'DONE' : 'Pending'}
+              <h4>Step 4: Setup Spec Driven Development Framework</h4>
+              <span className={`onboard-step-status ${step(4).done ? 'onboard-step-status-done' : ''}`}>
+                {step(4).done ? 'DONE' : 'Pending'}
               </span>
             </div>
             <div className="onboard-input-grid">
@@ -722,7 +847,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 onChange={(event) => {
                   setFramework(event.target.value);
                   setFrameworkConfigured(false);
-                  resetSubsequentSteps(3);
+                  resetSubsequentSteps(4);
                 }}
               >
                 <option value="">Select framework</option>
@@ -744,9 +869,9 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
 
           <div className="menu-view-card onboard-step-panel">
             <div className="onboard-step-header">
-              <h4>Step 4: Setup Technology Platform</h4>
-              <span className={`onboard-step-status ${step(4).done ? 'onboard-step-status-done' : ''}`}>
-                {step(4).done ? 'DONE' : 'Pending'}
+              <h4>Step 5: Setup Technology Platform</h4>
+              <span className={`onboard-step-status ${step(5).done ? 'onboard-step-status-done' : ''}`}>
+                {step(5).done ? 'DONE' : 'Pending'}
               </span>
             </div>
             <div className="onboard-input-grid">
@@ -757,7 +882,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 onChange={(event) => {
                   setCtrmPlatform(event.target.value);
                   setTechnologyPlatformConfigured(false);
-                  resetSubsequentSteps(4);
+                  resetSubsequentSteps(5);
                 }}
               >
                 <option value="">Select platform</option>
@@ -776,7 +901,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 onChange={(event) => {
                   setCtrmVersion(event.target.value);
                   setTechnologyPlatformConfigured(false);
-                  resetSubsequentSteps(4);
+                  resetSubsequentSteps(5);
                 }}
                 placeholder="Ex: v16.2 or 2024.1"
               />
@@ -849,9 +974,9 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
 
           <div className="menu-view-card onboard-step-panel">
             <div className="onboard-step-header">
-              <h4>Step 5: Graphify Code Repository</h4>
-              <span className={`onboard-step-status ${step(5).done ? 'onboard-step-status-done' : ''}`}>
-                {step(5).done ? 'DONE' : 'Pending'}
+              <h4>Step 6: Graphify Code Repository</h4>
+              <span className={`onboard-step-status ${step(6).done ? 'onboard-step-status-done' : ''}`}>
+                {step(6).done ? 'DONE' : 'Pending'}
               </span>
             </div>
             <div className="onboard-input-grid">
