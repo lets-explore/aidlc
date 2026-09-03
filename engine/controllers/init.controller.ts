@@ -312,7 +312,7 @@ export class InitController {
       : [];
 
     const steps = [
-      Boolean(azureDevOpsOrganization) && Boolean(azureDevOpsProject) && Boolean(azureDevOpsAreaPath),
+      Boolean(azureDevOpsOrganization) && Boolean(azureDevOpsProject),
       cloneRepoDone,
       Boolean(codingAgent) && Boolean(agenticFrameworkPat),
       Boolean(ctrmPlatform),
@@ -322,7 +322,7 @@ export class InitController {
 
     return {
       azureDevOps: {
-        done: Boolean(azureDevOpsOrganization) && Boolean(azureDevOpsProject) && Boolean(azureDevOpsAreaPath),
+        done: Boolean(azureDevOpsOrganization) && Boolean(azureDevOpsProject),
         organization: azureDevOpsOrganization,
         project: azureDevOpsProject,
         areaPath: azureDevOpsAreaPath
@@ -520,6 +520,15 @@ export class InitController {
     }
 
     const configPath = await InitController.getAzureDevOpsConfigPath();
+
+    if (!path.isAbsolute(configPath)) {
+      res.status(409).json({
+        ok: false,
+        error: 'Clone the repository first. Azure DevOps config is stored inside the cloned repo.'
+      });
+      return;
+    }
+
     const config = {
       Organization: organization,
       Project: project,
