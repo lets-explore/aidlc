@@ -52,6 +52,9 @@ COPY --from=server-build /app/engine/dist ./dist
 COPY --from=server-build /app/engine/node_modules ./node_modules
 COPY --from=server-build /app/engine/package.json ./package.json
 
+# keys/ ships the license public key needed for offline verification at runtime
+COPY --from=server-build /app/engine/keys ./keys
+
 # if your server starts from dist/index.js
 EXPOSE 3000
 CMD ["node", "dist/index.js"]

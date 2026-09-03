@@ -20,6 +20,7 @@ import { CommandRunnerService } from './services/command-runner.service';
 import { RepoPlatformService } from './services/repo-platform.service';
 import { NotificationService } from './services/notification.service';
 import { allowRoles, buildSecurityAuthPipeline } from './middleware/security-auth.middleware';
+import { buildLicenseCheckPipeline, getLicenseStatus } from './middleware/license-check.middleware';
 import { AgentHarnessWrapper } from './sdkClients/agentHarnessWrapper';
 
 dotenv.config();
@@ -39,6 +40,7 @@ app.options('/{*splat}', (_req, res) => {
 });
 
 app.use(express.json({ limit: '10mb' }));
+app.use('/api', ...buildLicenseCheckPipeline());
 app.use('/api', ...buildSecurityAuthPipeline());
 
 const monitorController = MonitorController.create();
@@ -72,6 +74,24 @@ async function resolveCodingAgent(): Promise<string> {
 
 app.get('/api/ping', monitorController.ping);
 app.get('/api/current-user', monitorController.currentUser);
+app.get('/api/license', (_req, res) => {
+  const status = getLicenseStatus();
+
+  if (!status.valid) {
+    res.status(200).json({ ok: true, valid: false, error: status.reason });
+    return;
+  }
+
+  res.status(200).json({
+    ok: true,
+    valid: true,
+    licenseId: status.payload.licenseId,
+    licensedTo: status.payload.licensedTo,
+    edition: status.payload.edition ?? 'standard',
+    issuedAt: status.payload.issuedAt,
+    expiresAt: status.payload.expiresAt
+  });
+});
 app.get('/api/usage/copilot-tokens', adminOnly, async (_req, res) => {
   const agentHarnessWrapper = new AgentHarnessWrapper();
   await agentHarnessWrapper.initialize({ agentFrameworkSdk: await resolveCodingAgent() });

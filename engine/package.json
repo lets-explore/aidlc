@@ -12,6 +12,8 @@
     "dev": "ts-node-dev --respawn --transpile-only server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
+    "license:keygen": "node scripts/generate-license-keys.js",
+    "license:sign": "node scripts/sign-license.js",
     "docker:build": "docker build -t spadd-etrm:latest .",
     "docker:run": "docker run -p 3000:3000 spadd-etrm:latest",
     "docker:build-dev": "docker build -t spadd-etrm:dev --target build-engine .",

@@ -1,3 +1,7 @@
+# License signing material (private keys must never be committed)
+.license-keys/
+*-private-key.pem
+
 # Logs
 logs
 *.log

@@ -30,6 +30,10 @@ ui/dist
 .env.local
 .env.*.local
 
+# License signing material (private keys must never reach an image)
+*-private-key.pem
+.license-keys
+
 # OS
 Thumbs.db
 
