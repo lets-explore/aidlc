@@ -21,14 +21,6 @@ type BrownfieldSessionRecord = {
   timeoutHandle: NodeJS.Timeout;
 };
 
-type BugfixSessionRecord = {
-  client: CopilotClient;
-  userSession: CopilotSession;
-  workItemNumber: string;
-  prompt: string;
-  timeoutHandle: NodeJS.Timeout;
-};
-
 type BrownfieldPromptDetails = {
   requiresInput: boolean;
   promptQuestion?: string;
@@ -38,8 +30,6 @@ type BrownfieldPromptDetails = {
 export class GithubCopilotService implements IAgentHarnessService {
   private static readonly BROWNFIELD_SESSION_TTL_MS = 10 * 60 * 1000;
   private static readonly brownfieldSessions = new Map<string, BrownfieldSessionRecord>();
-  private static readonly BUGFIX_SESSION_TTL_MS = 30 * 60 * 1000;
-  private static readonly bugfixSessions = new Map<string, BugfixSessionRecord>();
 
   private initialized = false;
   private patToken = '';
@@ -107,77 +97,86 @@ export class GithubCopilotService implements IAgentHarnessService {
     }
   }
 
-  public async executeBugfixStep(step: string, workItemNumber: string, prompt: string, workflowId: string): Promise<BugfixStepResponse> {
-    const normalizedStep = String(step || '').trim().toLowerCase();
+  public async startBugFlow(workItemNumber: string, prompt: string): Promise<BugfixStepResponse> {
     const normalizedWorkItemNumber = String(workItemNumber || '').trim();
     const normalizedPrompt = String(prompt || '').trim();
-    const normalizedWorkflowId = String(workflowId || '').trim();
-    if (!normalizedStep || (!normalizedWorkItemNumber && !normalizedPrompt)) {
-      throw new Error('step, and either workItemNumber or prompt are required for executeBugfixStep.');
+    if (!normalizedWorkItemNumber && !normalizedPrompt) throw new Error('Either workItemNumber or prompt are required for startBugFlow.');
+
+    const resolvedWorkflowId = randomUUID();
+    const normalizedStep = 'assess';
+    const workflowArgs = this.buildBugWorkflowRunCommand(normalizedWorkItemNumber, normalizedPrompt);
+    const commandResult = await this.commandHelperService.runCommand(
+      'specify',
+      workflowArgs,
+      this.clonedRepoPath,
+      {
+        timeoutMs: 1800000,
+        env: {
+          COPILOT_GITHUB_TOKEN: this.patToken,
+          GH_TOKEN: this.patToken,
+          GITHUB_TOKEN: this.patToken
+        }
+      }
+    );
+
+    if (!commandResult.ok) {
+      throw new Error(
+        commandResult.stderr.trim() ||
+        commandResult.stdout.trim() ||
+        commandResult.spawnError ||
+        `Spec Kit workflow command failed with exit code ${commandResult.exitCode}.`
+      );
     }
 
-    const stepInstructions: Record<string, string> = {
-      assess: 'Assess the reported bug, identify likely root causes, and list the files or components that should be inspected. Do not modify files.',
-      fix: 'Design and implement the smallest appropriate fix for the reported bug. Summarize the files changed and decisions made.',
-      test: 'Validate the reported bug fix with focused tests or checks. Summarize the commands run and their results.'
+    const workflowResult = this.parseWorkflowResult(commandResult.stdout);
+
+    return {
+      workflowId: resolvedWorkflowId,
+      step: normalizedStep,
+      workItemNumber: normalizedWorkItemNumber,
+      message: JSON.stringify(workflowResult)
     };
-    const instruction = stepInstructions[normalizedStep] || `Execute the ${normalizedStep} bug-fix step.`;
-    const bugFixPrompt = [
-      instruction,
-      `/speckit.bug.${normalizedStep}`,
-      `Work item: ${normalizedWorkItemNumber}`,
-      `User Prompt: ${normalizedPrompt}`
-    ].join('\n');
+  }
 
-    let sessionRecord = GithubCopilotService.bugfixSessions.get(normalizedWorkflowId);
-    if (sessionRecord && (sessionRecord.workItemNumber !== normalizedWorkItemNumber || sessionRecord.prompt !== normalizedPrompt)) {
-      throw new Error('workflowId is already associated with a different bug-fix request.');
+  private buildBugWorkflowRunCommand(workItemNumber: string, prompt: string): string[] {
+    const spec = [`Work item: ${workItemNumber || 'not provided'}`, `Bug report: ${prompt || 'not provided'}`].join(' | ');
+
+    return ['workflow', 'run', 'bug', '--json', '-i', `spec="${spec}"`];
+  }
+
+  private parseWorkflowResult(raw: string): { runId?: string; workflowId?: string; status: string; currentStepId?: string; currentStepIndex?: number; error?: string } {
+    const text = String(raw || '').trim();
+    const startIndex = text.indexOf('{');
+    const endIndex = text.lastIndexOf('}');
+    if (startIndex < 0 || endIndex <= startIndex) {
+      throw new Error('Workflow command did not return a JSON result.');
     }
 
-    try {
-      if (!sessionRecord) {
-        const { client, session: userSession } = await this.sessionService.createSession({
-          gitHubToken: this.patToken,
-          workingDirectory: this.clonedRepoPath,
-          metadata: {
-            module: 'bugfix',
-            activity: normalizedWorkItemNumber || normalizedPrompt,
-            step: `${normalizedWorkItemNumber}-${normalizedStep}`
-          }
-        });
-        sessionRecord = {
-          client,
-          userSession,
-          workItemNumber: normalizedWorkItemNumber,
-          prompt: normalizedPrompt,
-          timeoutHandle: setTimeout(() => {
-            void GithubCopilotService.disposeBugfixSession(normalizedWorkflowId);
-          }, GithubCopilotService.BUGFIX_SESSION_TTL_MS)
-        };
-        GithubCopilotService.bugfixSessions.set(normalizedWorkflowId, sessionRecord);
-      } else {
-        clearTimeout(sessionRecord.timeoutHandle);
-        sessionRecord.timeoutHandle = setTimeout(() => {
-          void GithubCopilotService.disposeBugfixSession(normalizedWorkflowId);
-        }, GithubCopilotService.BUGFIX_SESSION_TTL_MS);
-      }
+    const parsed = JSON.parse(text.slice(startIndex, endIndex + 1)) as {
+      run_id?: unknown;
+      workflow_id?: unknown;
+      status?: unknown;
+      current_step_id?: unknown;
+      current_step_index?: unknown;
+      error?: unknown;
+    };
 
-      const result = await sessionRecord.userSession.sendAndWait(bugFixPrompt, 1800000);
-
-      return {
-        workflowId: normalizedWorkflowId,
-        step: normalizedStep,
-        workItemNumber: normalizedWorkItemNumber,
-        message: this.extractContent(result)
-      };
-    } catch (error) {
-      await GithubCopilotService.disposeBugfixSession(normalizedWorkflowId);
-      throw error;
-    } finally {
-      if (normalizedStep === 'test') {
-        await GithubCopilotService.disposeBugfixSession(normalizedWorkflowId);
-      }
+    const status = String(parsed.status ?? '').trim();
+    if (!status) {
+      throw new Error('Workflow command returned an invalid status.');
     }
+
+    if (status === 'failed' || status === 'aborted') {
+      throw new Error(String(parsed.error || `Bug workflow ${status}.`));
+    }
+
+    return {
+      runId: String(parsed.run_id ?? '').trim() || undefined,
+      workflowId: String(parsed.workflow_id ?? '').trim() || undefined,
+      status,
+      currentStepId: String(parsed.current_step_id ?? '').trim() || undefined,
+      currentStepIndex: typeof parsed.current_step_index === 'number' ? parsed.current_step_index : undefined
+    };
   }
 
   public async runbrownfieldStep(step: string, _options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse> {
@@ -424,22 +423,6 @@ export class GithubCopilotService implements IAgentHarnessService {
       await record.client.stop();
     } catch {
       // Swallow shutdown errors to avoid leaking session state.
-    }
-  }
-
-  private static async disposeBugfixSession(workflowId: string): Promise<void> {
-    const record = GithubCopilotService.bugfixSessions.get(workflowId);
-    if (!record) {
-      return;
-    }
-
-    clearTimeout(record.timeoutHandle);
-    GithubCopilotService.bugfixSessions.delete(workflowId);
-
-    try {
-      await record.client.stop();
-    } catch {
-      // Keep cleanup failures from masking the step result.
     }
   }
 

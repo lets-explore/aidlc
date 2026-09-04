@@ -59,16 +59,16 @@ export class CodexService implements IAgentHarnessService {
     };
   }
 
-  public async executeBugfixStep(step: string, workItemNumber: string, prompt: string, workflowId: string): Promise<BugfixStepResponse> {
+  public async startBugFlow(workItemNumber: string, prompt: string): Promise<BugfixStepResponse> {
     if (!this.initialized) {
-      throw new Error('CodexService must be initialized before executeBugfixStep is called.');
+      throw new Error('CodexService must be initialized before startBugFlow is called.');
     }
 
     return {
-      workflowId: String(workflowId || '').trim(),
-      step: String(step || '').trim(),
+      workflowId: '',
+      step: 'assess',
       workItemNumber: String(workItemNumber || '').trim(),
-      message: `Codex bug-fix step ${String(step || '').trim()} received prompt: ${String(prompt || '').trim()}`
+      message: `Codex bug flow received prompt: ${String(prompt || '').trim()}`
     };
   }
 

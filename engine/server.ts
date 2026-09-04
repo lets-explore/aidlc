@@ -14,6 +14,7 @@ import { SettingsController } from './controllers/settings.controller';
 import { ConfigureController } from './controllers/configure.controller';
 import { AdaptController } from './controllers/adapt.controller';
 import { BugFixController } from './controllers/bug-fix.controller';
+import { WorkflowHistoryController } from './controllers/workflow-history.controller';
 import { PlatformStoreService } from './services/platform-store.service';
 import { WorkspaceService } from './services/workspace.service';
 import { CommandRunnerService } from './services/command-runner.service';
@@ -137,7 +138,10 @@ app.post('/api/spadd/integrations/azure-devops/config', adminOnly, InitControlle
 app.get('/api/spadd/features', engineerOrAdmin, spaddController.listFeatures);
 app.get('/api/spadd/specs/:feature', engineerOrAdmin, spaddController.getSpecResult);
 app.post('/api/spadd/execute', engineerOrAdmin, spaddController.execute);
-app.post('/api/bug-fix/:step/execute', engineerOrAdmin, BugFixController.execute);
+app.post('/api/bug-fix/start', engineerOrAdmin, BugFixController.start);
+app.get('/api/workflows/history/count', engineerOrAdmin, WorkflowHistoryController.fetchWorkflowHistoryCount);
+app.get('/api/workflows/history/recent', engineerOrAdmin, WorkflowHistoryController.fetchRecentWorkflowHistory);
+app.get('/api/workflows/history/:runId', engineerOrAdmin, WorkflowHistoryController.fetchSpecificWorkflowHistory);
 
 app.post('/api/repos', engineerOrAdmin, repoController.register);
 app.get('/api/repos', engineerOrAdmin, repoController.list);

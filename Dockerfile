@@ -51,6 +51,7 @@ ENV NODE_ENV=production
 COPY --from=server-build /app/engine/dist ./dist
 COPY --from=server-build /app/engine/node_modules ./node_modules
 COPY --from=server-build /app/engine/package.json ./package.json
+COPY --from=server-build /app/engine/overlays ./overlays
 
 # keys/ ships the license public key needed for offline verification at runtime
 COPY --from=server-build /app/engine/keys ./keys

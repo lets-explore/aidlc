@@ -21,6 +21,7 @@ export type RunCommandOptions = {
   timeoutMs?: number;
   maxOutputChars?: number;
   shell?: boolean | string;
+  env?: NodeJS.ProcessEnv;
 };
 
 export class CommandHelperService {
@@ -51,7 +52,8 @@ export class CommandHelperService {
       NO_COLOR: process.env.NO_COLOR || '1',
       CLICOLOR: process.env.CLICOLOR || '0',
       FORCE_COLOR: process.env.FORCE_COLOR || '0',
-      TERM: process.env.TERM || 'dumb'
+      TERM: process.env.TERM || 'dumb',
+      ...options?.env
     };
 
     return new Promise<CommandOutcome>((resolve) => {

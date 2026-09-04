@@ -1,0 +1,222 @@
+import { Request, Response } from 'express';
+import { promises as fsPromises } from 'fs';
+import os from 'os';
+import path from 'path';
+
+type WorkflowState = {
+  run_id?: unknown;
+  workflow_id?: unknown;
+  status?: unknown;
+  current_step_id?: unknown;
+  error?: unknown;
+  created_at?: unknown;
+  updated_at?: unknown;
+};
+
+type WorkflowInputs = {
+  spec?: unknown;
+  inputs?: {
+    spec?: unknown;
+  };
+};
+
+type RecentWorkflowRun = {
+  runId: string;
+  status: string;
+  workflowId: string;
+  startDate: string | null;
+  lastUpdatedOn: string | null;
+  inputs: { spec: string | null };
+};
+
+type WorkflowRunSummary = {
+  runId: string;
+  status: string;
+  workflowId: string;
+  currentStepId: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  error: string | null;
+};
+
+export class WorkflowHistoryController {
+  private static getOnboardingConfigPath(): string {
+    return path.join(os.homedir(), '.spadd', '.configs', 'onboarding-config.json');
+  }
+
+  private static async getRunsPath(): Promise<string> {
+    const raw = await fsPromises.readFile(WorkflowHistoryController.getOnboardingConfigPath(), 'utf8');
+    const config = JSON.parse(raw) as { clonePath?: unknown; clonedRepoPath?: unknown };
+    const clonePath = String(config.clonedRepoPath ?? config.clonePath ?? '').trim();
+
+    if (!clonePath) {
+      const error = new Error('Cloned repository path is not configured.') as Error & { code?: string };
+      error.code = 'ENOENT';
+      throw error;
+    }
+
+    return path.join(clonePath, '.specify', 'workflows', 'runs');
+  }
+
+  private static normalizeState(raw: unknown): WorkflowState {
+    return raw && typeof raw === 'object' ? raw as WorkflowState : {};
+  }
+
+  private static readJsonIfPresent<T>(filePath: string): Promise<T | null> {
+    return fsPromises.readFile(filePath, 'utf8')
+      .then((raw) => JSON.parse(raw) as T)
+      .catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') {
+          return null;
+        }
+
+        throw error;
+      });
+  }
+
+  private static toStringOrNull(value: unknown): string | null {
+    const normalized = String(value ?? '').trim();
+    return normalized || null;
+  }
+
+  private static async readRunSummary(runsPath: string, runId: string): Promise<{ summary: WorkflowRunSummary; spec: string | null }> {
+    const runPath = path.join(runsPath, runId);
+    const state = WorkflowHistoryController.normalizeState(
+      await WorkflowHistoryController.readJsonIfPresent<WorkflowState>(path.join(runPath, 'state.json'))
+    );
+
+    if (!state.status && !state.run_id) {
+      const error = new Error('Workflow run state was not found.') as Error & { code?: string };
+      error.code = 'ENOENT';
+      throw error;
+    }
+
+    const inputs = await WorkflowHistoryController.readJsonIfPresent<WorkflowInputs>(path.join(runPath, 'inputs.json'));
+    const summary: WorkflowRunSummary = {
+      runId: WorkflowHistoryController.toStringOrNull(state.run_id) || runId,
+      status: WorkflowHistoryController.toStringOrNull(state.status) || 'unknown',
+      workflowId: WorkflowHistoryController.toStringOrNull(state.workflow_id) || 'unknown',
+      currentStepId: WorkflowHistoryController.toStringOrNull(state.current_step_id),
+      createdAt: WorkflowHistoryController.toStringOrNull(state.created_at),
+      updatedAt: WorkflowHistoryController.toStringOrNull(state.updated_at),
+      error: WorkflowHistoryController.toStringOrNull(state.error)
+    };
+
+    return {
+      summary,
+      spec: WorkflowHistoryController.toStringOrNull(inputs?.inputs?.spec ?? inputs?.spec)
+    };
+  }
+
+  public static async fetchWorkflowHistoryCount(_req: Request, res: Response): Promise<void> {
+    try {
+      const runsPath = await WorkflowHistoryController.getRunsPath();
+      const entries = await fsPromises.readdir(runsPath, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') {
+          return [];
+        }
+
+        throw error;
+      });
+      const runDirectories = entries.filter((entry) => entry.isDirectory());
+      const statusCounts: Record<string, number> = {};
+
+      await Promise.all(runDirectories.map(async (entry) => {
+        try {
+          const state = WorkflowHistoryController.normalizeState(
+            await WorkflowHistoryController.readJsonIfPresent<WorkflowState>(path.join(runsPath, entry.name, 'state.json'))
+          );
+          const status = WorkflowHistoryController.toStringOrNull(state.status) || 'unknown';
+          statusCounts[status] = (statusCounts[status] || 0) + 1;
+        } catch {
+          statusCounts.unknown = (statusCounts.unknown || 0) + 1;
+        }
+      }));
+
+      res.status(200).json({
+        ok: true,
+        totalCount: runDirectories.length,
+        statusCounts
+      });
+    } catch (error: any) {
+      const statusCode = error?.code === 'ENOENT' ? 400 : 500;
+      res.status(statusCode).json({ ok: false, error: error?.message || 'Failed to read workflow history.' });
+    }
+  }
+
+  public static async fetchRecentWorkflowHistory(req: Request, res: Response): Promise<void> {
+    const requestedLimit = Number.parseInt(String(req.query.limit ?? '20'), 10);
+    const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 100) : 20;
+
+    try {
+      const runsPath = await WorkflowHistoryController.getRunsPath();
+      const entries = await fsPromises.readdir(runsPath, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') {
+          return [];
+        }
+
+        throw error;
+      });
+
+      const sortedDirectories = (await Promise.all(
+        entries
+          .filter((entry) => entry.isDirectory() && /^[A-Za-z0-9_-]+$/.test(entry.name))
+          .map(async (entry) => ({
+            entry,
+            stats: await fsPromises.stat(path.join(runsPath, entry.name))
+          }))
+      )).sort((left, right) => right.stats.mtimeMs - left.stats.mtimeMs);
+
+      const runs: RecentWorkflowRun[] = [];
+      for (const item of sortedDirectories.slice(0, limit)) {
+        try {
+          const { summary, spec } = await WorkflowHistoryController.readRunSummary(runsPath, item.entry.name);
+          runs.push({
+            runId: summary.runId,
+            status: summary.status,
+            workflowId: summary.workflowId,
+            startDate: summary.createdAt,
+            lastUpdatedOn: summary.updatedAt,
+            inputs: { spec }
+          });
+        } catch {
+          // Ignore incomplete run folders that do not have readable state.
+        }
+      }
+
+      res.status(200).json({ ok: true, limit, runs });
+    } catch (error: any) {
+      const statusCode = error?.code === 'ENOENT' ? 400 : 500;
+      res.status(statusCode).json({ ok: false, error: error?.message || 'Failed to read recent workflow history.' });
+    }
+  }
+
+  public static async fetchSpecificWorkflowHistory(req: Request, res: Response): Promise<void> {
+    const runId = String(req.params.runId ?? '').trim();
+
+    if (!/^[A-Za-z0-9_-]+$/.test(runId)) {
+      res.status(400).json({ ok: false, error: 'Invalid workflow run ID.' });
+      return;
+    }
+
+    try {
+      const runsPath = await WorkflowHistoryController.getRunsPath();
+      const { summary, spec } = await WorkflowHistoryController.readRunSummary(runsPath, runId);
+
+      res.status(200).json({
+        ok: true,
+        runId: summary.runId,
+        workflowId: summary.workflowId,
+        status: summary.status,
+        inputs: { spec },
+        startDate: summary.createdAt,
+        lastUpdatedOn: summary.updatedAt,
+        currentStepId: summary.currentStepId,
+        error: summary.error
+      });
+    } catch (error: any) {
+      const statusCode = error?.code === 'ENOENT' ? 404 : 500;
+      res.status(statusCode).json({ ok: false, error: error?.message || 'Failed to read workflow run history.' });
+    }
+  }
+}

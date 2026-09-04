@@ -1,52 +1,12 @@
-import { FormEvent, useEffect, useState } from 'react';
-import { APP_NAME } from '../constants/branding';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
-type FlowState = {
-  label: string;
-  status: 'completed' | 'pending';
-};
-
-type FeatureRecord = {
-  feature: string;
-  fileName: string;
-  path: string;
-  createdAt: string;
-  updatedAt: string;
-};
-
-type AgentResponse = {
-  step: string;
-  agent: string;
-  response: string;
-  timestamp: string;
-};
-
-const BUILD_FLOW_STATES: FlowState[] = [
-  { label: 'Spec', status: 'pending' },
-  { label: 'Plan', status: 'pending' },
-  { label: 'Tasks', status: 'pending' },
-  { label: 'Implement', status: 'pending' },
-  { label: 'Test', status: 'pending' },
-  { label: 'Code Review', status: 'pending' }
-];
-
-const AGENT_RESPONSES: AgentResponse[] = [
-  { step: 'Spec', agent: 'Specification Agent', response: 'Clarified ambiguities in authentication flow. Defined exact OAuth2 provider list (Google, GitHub, Microsoft). Specified token expiration policy (1 hour access, 7 day refresh). Added requirement for HTTPS enforcement.', timestamp: '14:25:17' },
-  { step: 'Plan', agent: 'Design Agent', response: 'Proposed microservice architecture: Auth Service handles OAuth flow, Token Service manages JWT tokens, User Service maintains profiles. Using PostgreSQL for persistence, Redis for token cache. API endpoints: /auth/login, /auth/callback, /auth/refresh.', timestamp: '14:28:05' },
-  { step: 'Tasks', agent: 'Planner Agent', response: 'Sequenced implementation into 5 phases: (1) Setup OAuth clients (2h), (2) Implement token handlers (4h), (3) User service integration (3h), (4) Testing suite (2h), (5) Deployment (1h). Critical path: OAuth setup → token handling → integration.', timestamp: '14:30:22' },
-  { step: 'Implement', agent: 'Development Agent', response: 'Completed OAuth flow implementation. Added Google and GitHub providers. Implemented JWT token generation with HS256 algorithm. Created token refresh mechanism with sliding window. All endpoints secured with middleware. Code committed with 12 new files, 2,847 lines added.', timestamp: '14:32:18' },
-  { step: 'Test', agent: 'Test Agent', response: 'Executed comprehensive test suite: 34 unit tests (100% pass), 8 integration tests (100% pass), 5 security tests (100% pass). Coverage: 87%. Verified token expiration, refresh flow, provider failover, and HTTPS enforcement. No regressions detected.', timestamp: '14:36:44' },
-  { step: 'Code Review', agent: 'Code Review Agent', response: 'Code review complete. Quality: High. Security: No vulnerabilities found. Performance: Token caching reduces latency by 60%. Standards: Follows project conventions. Recommendations: Consider rate limiting on token refresh endpoint. Minor: Add JSDoc comments to token utility functions.', timestamp: '14:40:33' },
-];
-
-const AGENT_APPROVAL_PROMPTS: Record<string, string> = {
-  Spec: `Enable ${APP_NAME} Agent to clarify and finalize the feature specifications?`,
-  Plan: `Enable ${APP_NAME} Agent to generate a sequenced implementation plan for this feature?`,
-  Tasks: `Enable ${APP_NAME} Agent to break down the feature into actionable tasks?`,
-  Implement: `Enable ${APP_NAME} Agent to implement the feature based on the approved plan?`,
-  Test: `Enable ${APP_NAME} Agent to generate and execute a test suite for this feature?`,
-  'Code Review': `Enable ${APP_NAME} Agent to perform a code review on the implemented changes?`
-};
+type FlowState = { label: string; status: 'completed' | 'pending' };
+type FeatureRecord = { feature: string; fileName: string; path: string; createdAt: string; updatedAt: string };
+type CommandStep = { id: string; type: 'command'; title: string; command: string; detail: string };
+type GateStep = { id: string; type: 'gate'; title: string; message: string; detail: string; options: readonly ['approve', 'reject']; onReject: 'abort' };
+type WorkflowStep = CommandStep | GateStep;
+type RunStatus = 'idle' | 'running' | 'paused' | 'completed' | 'aborted';
+type EventEntry = { id: string; label: string; message: string; time: string };
 
 type BuildMenuViewProps = {
   storyNumber: string;
@@ -59,211 +19,103 @@ type BuildMenuViewProps = {
   onStartStoryForDevelopment: (event: FormEvent) => void;
 };
 
-export default function BuildMenuView({
-  storyNumber,
-  storyInputError,
-  activeStoryNumber,
-  selectedFeature,
-  flowStates,
-  setStoryNumber,
-  onStartStoryForDevelopment
-}: BuildMenuViewProps) {
-  const [approvalStates, setApprovalStates] = useState<Record<string, 'approved' | 'rejected' | null>>({});
-  const [triggeredSteps, setTriggeredSteps] = useState<Record<string, boolean>>({});
-  const [completedSteps, setCompletedSteps] = useState<string[]>([]);
-  const [conversationHistory, setConversationHistory] = useState<Array<{ id: string; step: string; text: string; timestamp: string }>>([]);
-  const [currentTriggeredStep, setCurrentTriggeredStep] = useState<string | null>(null);
+const WORKFLOW: readonly WorkflowStep[] = [
+  { id: 'specify', type: 'command', title: 'Specify', command: 'speckit.specify', detail: 'Turn the feature intent into a tested specification.' },
+  { id: 'review-spec', type: 'gate', title: 'Review specification', message: 'Review the generated spec before planning.', detail: 'Human checkpoint', options: ['approve', 'reject'], onReject: 'abort' },
+  { id: 'plan', type: 'command', title: 'Plan', command: 'speckit.plan', detail: 'Create the technical implementation plan.' },
+  { id: 'review-plan', type: 'gate', title: 'Review plan', message: 'Review the plan before generating tasks.', detail: 'Human checkpoint', options: ['approve', 'reject'], onReject: 'abort' },
+  { id: 'tasks', type: 'command', title: 'Tasks', command: 'speckit.tasks', detail: 'Break the plan into executable work items.' },
+  { id: 'implement', type: 'command', title: 'Implement', command: 'speckit.implement', detail: 'Apply the approved tasks to the codebase.' }
+];
 
-  const featureStarted = Boolean(activeStoryNumber);
+const timeNow = () => new Date().toTimeString().slice(0, 8);
+
+export default function BuildMenuView({ storyNumber, storyInputError, activeStoryNumber, selectedFeature, specLoading, flowStates, setStoryNumber, onStartStoryForDevelopment }: BuildMenuViewProps) {
+  const [runStatus, setRunStatus] = useState<RunStatus>('idle');
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [completedStepIds, setCompletedStepIds] = useState<string[]>([]);
+  const [gateDecisions, setGateDecisions] = useState<Record<string, 'approve' | 'reject'>>({});
+  const [specInput, setSpecInput] = useState('');
+  const [events, setEvents] = useState<EventEntry[]>([]);
+  const consoleEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (activeStoryNumber) {
-      const timestamp = new Date().toTimeString().slice(0, 8);
-      setConversationHistory([{
-        id: 'feature-started',
-        step: 'Intent',
-        text: `Feature ${activeStoryNumber} details has been extracted from Azure DevOps and Feature intent has been drafted.`,
-        timestamp
-      }]);
-      setCurrentTriggeredStep(null);
-      setTriggeredSteps({});
-      setApprovalStates({});
-      setCompletedSteps([]);
-    } else {
-      setConversationHistory([]);
-      setCurrentTriggeredStep(null);
-      setTriggeredSteps({});
-      setApprovalStates({});
-      setCompletedSteps([]);
+    if (!activeStoryNumber) {
+      setRunStatus('idle'); setCurrentStepIndex(0); setCompletedStepIds([]); setGateDecisions({}); setEvents([]);
+      return;
     }
+    setSpecInput(activeStoryNumber); setRunStatus('running'); setCurrentStepIndex(0); setCompletedStepIds([]); setGateDecisions({});
+    setEvents([{ id: 'created', label: 'Run created', message: `Workflow ready for ${activeStoryNumber}.`, time: timeNow() }]);
   }, [activeStoryNumber]);
 
-  function handleTrigger(stepLabel: string): void {
-    const timestamp = new Date().toTimeString().slice(0, 8);
-    const agentResponse = AGENT_RESPONSES.find((r) => r.step === stepLabel);
-    setTriggeredSteps((prev) => ({ ...prev, [stepLabel]: true }));
-    setCurrentTriggeredStep(stepLabel);
-    if (agentResponse) {
-      setConversationHistory((prev) => [
-        ...prev,
-        { id: `${stepLabel}-${timestamp}`, step: stepLabel, text: agentResponse.response, timestamp }
-      ]);
-    }
+  useEffect(() => {
+    consoleEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [events]);
+
+  const currentStep = WORKFLOW[currentStepIndex];
+  const completedCount = completedStepIds.length;
+  const persistedSteps = useMemo(() => new Set(flowStates.filter((state) => state.status === 'completed').map((state) => state.label.toLowerCase())), [flowStates]);
+  const addEvent = (label: string, message: string) => setEvents((previous) => [...previous, { id: `${label}-${Date.now()}`, label, message, time: timeNow() }]);
+
+  function runCommand(step: CommandStep): void {
+    if (runStatus !== 'running' || step.id !== currentStep?.id) return;
+    setCompletedStepIds((previous) => [...previous, step.id]); addEvent(step.title, `${step.command} completed for ${specInput || activeStoryNumber}.`);
+    if (currentStepIndex === WORKFLOW.length - 1) setRunStatus('completed'); else setCurrentStepIndex((previous) => previous + 1);
   }
 
-  const currentAgentResponse = currentTriggeredStep
-    ? (AGENT_RESPONSES.find((r) => r.step === currentTriggeredStep) ?? null)
-    : null;
-  const currentApprovalState = currentTriggeredStep ? (approvalStates[currentTriggeredStep] ?? null) : null;
+  function decideGate(decision: 'approve' | 'reject'): void {
+    if (runStatus !== 'running' || currentStep?.type !== 'gate') return;
+    setGateDecisions((previous) => ({ ...previous, [currentStep.id]: decision }));
+    addEvent(currentStep.title, decision === 'approve' ? 'Approved. Workflow continues.' : 'Rejected. Workflow aborted by gate policy.');
+    if (decision === 'reject') setRunStatus('aborted');
+    else { setCompletedStepIds((previous) => [...previous, currentStep.id]); setCurrentStepIndex((previous) => previous + 1); }
+  }
 
-  const handleApprove = () => {
-    if (!currentTriggeredStep) return;
-    setApprovalStates((prev) => ({ ...prev, [currentTriggeredStep]: 'approved' }));
-    setCompletedSteps((prev) => [...prev, currentTriggeredStep]);
-    setCurrentTriggeredStep(null);
-  };
-
-  const handleReject = () => {
-    if (!currentTriggeredStep) return;
-    setApprovalStates((prev) => ({ ...prev, [currentTriggeredStep]: 'rejected' }));
-  };
+  function togglePause(): void {
+    if (runStatus !== 'running' && runStatus !== 'paused') return;
+    const nextStatus = runStatus === 'running' ? 'paused' : 'running'; setRunStatus(nextStatus);
+    addEvent(nextStatus === 'paused' ? 'Run paused' : 'Run resumed', nextStatus === 'paused' ? 'Execution is held at the current step.' : 'Execution resumed from the current step.');
+  }
 
   return (
-    <div className="menu-view-grid">
-      <div className="build-left-stack">
-        <section className="panel new-story-panel">
-          <div className="menu-view-card">
-            <form className="story-form" onSubmit={onStartStoryForDevelopment}>
-              <label htmlFor="story-number">Feature Number</label>
-              <input
-                id="story-number"
-                value={storyNumber}
-                onChange={(event) => setStoryNumber(event.target.value)}
-                placeholder="Ex: FEATURE-204"
-              />
-              <button type="submit">Start Feature Development</button>
-            </form>
-            {storyInputError ? <p className="error-text">{storyInputError}</p> : null}
-            {activeStoryNumber ? (
-              <p className="story-active-text">
-                Active new feature: <strong>{activeStoryNumber}</strong>
-              </p>
-            ) : (
-              <p className="empty-text">No feature selected yet.</p>
-            )}
+    <main className="workflow-console">
+      <header className="workflow-console-header">
+        <div className="workflow-run-meta"><span className={`workflow-status-pill workflow-status-${runStatus}`}>{runStatus}</span><span className="workflow-run-id">{activeStoryNumber ? `run · ${activeStoryNumber}` : 'no active run'}</span>{activeStoryNumber && runStatus !== 'completed' && runStatus !== 'aborted' ? <button type="button" className="workflow-pause-button" onClick={togglePause}>{runStatus === 'paused' ? 'Resume run' : 'Pause run'}</button> : null}</div>
+      </header>
+
+      {storyInputError ? <p className="error-text workflow-error">{storyInputError}</p> : null}
+      <div className="workflow-workspace">
+        <section className="workflow-left-panel">
+          <section className="workflow-input-strip" aria-label="Workflow inputs">
+            <form onSubmit={onStartStoryForDevelopment} className="workflow-start-form">
+                <input id="workflow-feature-number" value={storyNumber} onChange={(event) => setStoryNumber(event.target.value)} placeholder="FEATURE-204" />
+                <input value={specInput} onChange={(event) => setSpecInput(event.target.value)} placeholder="Describe what you want to build (optional)" disabled={runStatus !== 'idle'} />
+                <button type="submit">Start</button></form>            
+          </section>
+          {selectedFeature || specLoading ? <p className="workflow-context-note workflow-context-note-inline">{selectedFeature ? `Selected spec · ${selectedFeature.feature}` : 'Loading project context...'}</p> : null}
+          <div className="workflow-left-lower">
+            <section className="workflow-steps-panel"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Execution Flow</span><h2>Run sequence</h2></div><span className="workflow-progress-count">{completedCount} / {WORKFLOW.length} steps</span></div><div className="workflow-step-list">
+              {WORKFLOW.map((step, index) => { const completed = completedStepIds.includes(step.id) || (step.type === 'command' && persistedSteps.has(step.title.toLowerCase())); const active = index === currentStepIndex && runStatus !== 'completed' && runStatus !== 'aborted'; const decision = gateDecisions[step.id]; return <div key={step.id} className={`workflow-step-row ${completed ? 'is-complete' : ''} ${active ? 'is-active' : ''} ${decision === 'reject' ? 'is-aborted' : ''}`}><div className="workflow-step-marker">{completed ? '✓' : String(index + 1).padStart(2, '0')}</div><div className="workflow-step-copy"><div className="workflow-step-topline"><span className="workflow-step-kind">{step.type === 'gate' ? 'GATE' : 'COMMAND'}</span><span className="workflow-step-id">{step.id}</span></div><h3>{step.title}</h3><p>{step.type === 'gate' ? step.message : step.detail}</p></div><div className="workflow-step-state">{decision || (completed ? 'done' : active ? runStatus : 'queued')}</div>{active && runStatus === 'running' && step.type === 'command' ? <button type="button" className="workflow-step-action" onClick={() => runCommand(step)}>Run</button> : null}{active && runStatus === 'paused' ? <span className="workflow-held-label">held</span> : null}</div>; })}
+            </div></section>
+            <aside className="workflow-inspector"><section className="workflow-inspector-card workflow-decision-card"><span className="workflow-section-kicker">Current step</span>{currentStep && runStatus !== 'completed' && runStatus !== 'aborted' ? <><h2>{currentStep.title}</h2><p className="workflow-inspector-command">{currentStep.type === 'gate' ? currentStep.message : currentStep.command}</p>{currentStep.type === 'gate' ? <div className="workflow-decision-actions"><button type="button" className="workflow-approve-button" onClick={() => decideGate('approve')} disabled={runStatus !== 'running'}>Approve</button><button type="button" className="workflow-reject-button" onClick={() => decideGate('reject')} disabled={runStatus !== 'running'}>Reject and abort</button></div> : <p className="workflow-inspector-help">Run this command to advance the workflow. Its output becomes available to downstream steps.</p>}</> : <><h2>{completedCount === WORKFLOW.length ? 'Run complete' : 'Run aborted'}</h2><p className="workflow-inspector-help">{completedCount === WORKFLOW.length ? 'All declared workflow steps completed successfully.' : 'This run stopped at a rejected human checkpoint.'}</p></>}</section>
+              <section className="workflow-inspector-card"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Activity</span><h2>Run events</h2></div><span className="workflow-event-count">{events.length}</span></div><div className="workflow-event-list">{events.length ? [...events].reverse().map((event) => <div className="workflow-event" key={event.id}><span className="workflow-event-dot" /><div><div className="workflow-event-meta"><strong>{event.label}</strong><time>{event.time}</time></div><p>{event.message}</p></div></div>) : <p className="workflow-empty">Start a workflow to see execution events.</p>}</div></section>
+            </aside>
           </div>
         </section>
 
-        <section className="panel flow-panel">
-          <div className="menu-view-card">
-            <h3>Implementation Flow</h3>
-            {selectedFeature && (
-              <p className="flow-caption">
-                Selected Spec: <strong>{selectedFeature.feature}</strong>
-              </p>
-            )}
-            
-            <div className="flow-list">
-              {(() => {
-                let firstPendingFound = false;
-                return BUILD_FLOW_STATES.map((state, index) => {
-                  const completedState = flowStates.find((fs) => fs.label === state.label);
-                  const status = (completedState?.status === 'completed' || completedSteps.includes(state.label)) ? 'completed' : state.status;
-                  const isFirstPending = !firstPendingFound && status === 'pending';
-                  if (isFirstPending) firstPendingFound = true;
-                  const isTriggered = triggeredSteps[state.label] || false;
-                  return (
-                    <div key={state.label} className={`flow-state flow-${status}`}>
-                      <div className="flow-node">{index + 1}</div>
-                      <div>
-                        <h3>{state.label}</h3>
-                        <p>{status === 'completed' ? 'Executed' : 'Pending'}</p>
-                      </div>
-                      {isFirstPending && featureStarted && (
-                        <button
-                          type="button"
-                          className={`flow-trigger-btn${isTriggered ? ' flow-trigger-btn-active' : ''}`}
-                          onClick={() => handleTrigger(state.label)}
-                          title={isTriggered ? 'Triggered' : `Trigger ${state.label}`}
-                        >
-                          {isTriggered ? '▶ Running' : '▶ Trigger'}
-                        </button>
-                      )}
-                    </div>
-                  );
-                });
-              })()}
+        <section className="workflow-right-panel">
+          <section className="workflow-live-console" aria-label="Live workflow console">
+            <div className="workflow-console-toolbar">
+              <div><span className="workflow-section-kicker">Live output</span><h2>Workflow console</h2></div>
+              <div className="workflow-console-stream-state"><span className={`workflow-console-pulse ${runStatus === 'running' ? 'is-streaming' : ''}`} />{runStatus === 'running' ? 'streaming' : runStatus === 'paused' ? 'held' : 'standby'}<span className="workflow-console-separator" />{events.length} events</div>
             </div>
-          </div>
+            <div className="workflow-console-screen" role="log" aria-live="polite">
+              {events.length ? events.map((event) => <div className="workflow-log-line" key={event.id}><span className="workflow-log-time">{event.time}</span><span className="workflow-log-prefix">{event.label === 'Run paused' || event.label === 'Run resumed' ? 'CTRL' : event.label === 'Run created' ? 'INIT' : 'STEP'}</span><span className="workflow-log-message">{event.message}</span></div>) : <div className="workflow-console-placeholder">Console output will appear when a workflow run starts.</div>}
+              <div ref={consoleEndRef} />
+            </div>
+          </section>
         </section>
       </div>
-
-      <div className="agent-response-panel">
-        <section className="panel menu-view-card">
-          <h3>Agent Approval</h3>
-          {currentAgentResponse ? (
-            <>
-              <div className="agent-response-header">
-                <span className="agent-step-label">{currentAgentResponse.step}</span>
-                <span className="agent-timestamp">{currentAgentResponse.timestamp}</span>
-              </div>
-
-              <div className="agent-approval-status">
-                {currentApprovalState ? (
-                  <span className={`agent-approval-badge agent-approval-${currentApprovalState}`}>
-                    {currentApprovalState === 'approved' ? '✓ Approved' : '✗ Rejected'}
-                  </span>
-                ) : (
-                  <span className="agent-approval-badge agent-approval-pending">Pending Approval</span>
-                )}
-              </div>
-
-              <div className="agent-approval-buttons">
-                <p className="agent-approval-prompt">
-                  {AGENT_APPROVAL_PROMPTS[currentAgentResponse.step] ?? `Enable ${APP_NAME} Agent to proceed with this step?`}
-                </p>
-                <button
-                  type="button"
-                  onClick={handleApprove}
-                  className={`agent-approval-button agent-approve-btn ${currentApprovalState === 'approved' ? 'agent-approval-active' : ''}`}
-                >
-                  ✓ Approve
-                </button>
-                <button
-                  type="button"
-                  onClick={handleReject}
-                  className={`agent-approval-button agent-reject-btn ${currentApprovalState === 'rejected' ? 'agent-approval-active' : ''}`}
-                >
-                  ✗ Reject
-                </button>
-              </div>
-            </>
-          ) : (
-            <p className="empty-text">
-              {featureStarted ? 'Trigger a step to review and approve.' : 'Start a feature to begin the workflow.'}
-            </p>
-          )}
-        </section>
-
-        <section className="panel menu-view-card">
-          <h3>Conversation History</h3>
-          {conversationHistory.length > 0 ? (
-            <div className="agent-history-list">
-              {[...conversationHistory].reverse().map((entry) => (
-                <div key={entry.id} className="agent-history-entry">
-                  <div className="agent-history-meta">
-                    <span className="agent-step-label">{entry.step}</span>
-                    <span className="agent-timestamp">{entry.timestamp}</span>
-                  </div>
-                  <p className="agent-history-text">{entry.text}</p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="empty-text">No conversation history yet.</p>
-          )}
-        </section>
-      </div>
-    </div>
+    </main>
   );
 }

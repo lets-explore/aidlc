@@ -1,201 +1,144 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToastService } from '../services/toast.service';
 
-type BugFixState = 'pending' | 'running' | 'completed';
-
-type ConsoleEntry = {
-  message: string;
-  timestamp: string;
-};
+type BugState = 'pending' | 'running' | 'completed';
+type RunStatus = 'idle' | 'created' | 'running' | 'paused' | 'completed' | 'failed' | 'aborted';
+type ConsoleEntry = { id: string; step: string; message: string; timestamp: string; level: 'info' | 'error' };
 
 type BugFixMenuViewProps = {
   baseUrl: string;
   currentUserKid: string;
-  activeBug: {
-    workItemNumber: string;
-    prompt: string;
-  } | null;
+  activeBug: { workItemNumber: string; prompt: string } | null;
   onActiveBugChange: (details: { workItemNumber: string; prompt: string } | null) => void;
 };
 
-const BUG_FIX_STEPS = ['Assess', 'Fix', 'Test'] as const;
+const BUG_WORKFLOW = [
+  { id: 'assess', title: 'Assess', detail: 'Triage the report, locate the cause, and propose remediation.' },
+  { id: 'fix', title: 'Fix', detail: 'Apply the assessed remediation and record the changes.' },
+  { id: 'test', title: 'Test', detail: 'Reproduce the issue and verify the fix.' }
+] as const;
 
-function formatTimestamp(): string {
-  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const timeNow = () => new Date().toTimeString().slice(0, 8);
+
+function getWorkflowStatus(message: string): RunStatus | null {
+  try {
+    const result = JSON.parse(message) as { status?: unknown };
+    const status = String(result.status ?? '').trim().toLowerCase();
+    return ['created', 'running', 'paused', 'completed', 'failed', 'aborted'].includes(status)
+      ? status as RunStatus
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 function createWorkflowId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
   return `bugfix-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onActiveBugChange }: BugFixMenuViewProps) {
   const [workItemNumber, setWorkItemNumber] = useState(activeBug?.workItemNumber || '');
   const [prompt, setPrompt] = useState(activeBug?.prompt || '');
-  const [stepStates, setStepStates] = useState<BugFixState[]>(['pending', 'pending', 'pending']);
-  const [consoleEntries, setConsoleEntries] = useState<Record<string, ConsoleEntry[]>>({});
-  const [executingStep, setExecutingStep] = useState<number | null>(null);
+  const [stepStates, setStepStates] = useState<BugState[]>(['pending', 'pending', 'pending']);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [runStatus, setRunStatus] = useState<RunStatus>('idle');
+  const [entries, setEntries] = useState<ConsoleEntry[]>([]);
   const [workflowId] = useState(createWorkflowId);
+  const consoleEndRef = useRef<HTMLDivElement | null>(null);
   const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });
 
-  const firstPendingStep = stepStates.findIndex((state) => state === 'pending');
-  const canExecute = workItemNumber.trim().length > 0 || prompt.trim().length > 0;
+  const canExecute = Boolean(workItemNumber.trim() || prompt.trim());
+  const completedCount = stepStates.filter((state) => state === 'completed').length;
+  const currentStep = BUG_WORKFLOW[currentStepIndex];
+  const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
 
-  function updateWorkItemNumber(value: string): void {
-    setWorkItemNumber(value);
-    onActiveBugChange({ workItemNumber: value, prompt });
-  }
-
-  function updatePrompt(value: string): void {
-    setPrompt(value);
-    onActiveBugChange({ workItemNumber, prompt: value });
-  }
-
-  async function executeStep(stepIndex: number): Promise<void> {
-    if (!canExecute || stepIndex !== firstPendingStep) {
-      return;
+  useEffect(() => {
+    if (activeBug) {
+      setWorkItemNumber(activeBug.workItemNumber);
+      setPrompt(activeBug.prompt);
     }
+  }, [activeBug]);
 
-    const stepName = BUG_FIX_STEPS[stepIndex];
-    setExecutingStep(stepIndex);
-    setStepStates((currentStates) => currentStates.map((state, index) => index === stepIndex ? 'running' : state));
+  useEffect(() => {
+    consoleEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [entries]);
+
+  function updateBug(nextWorkItemNumber: string, nextPrompt: string): void {
+    setWorkItemNumber(nextWorkItemNumber);
+    setPrompt(nextPrompt);
+    onActiveBugChange({ workItemNumber: nextWorkItemNumber, prompt: nextPrompt });
+  }
+
+  function addEntry(step: string, message: string, level: 'info' | 'error' = 'info'): void {
+    setEntries((previous) => [...previous, { id: `${step}-${Date.now()}`, step, message, timestamp: timeNow(), level }]);
+  }
+
+  async function executeStep(stepIndex: number, allowStarting = false): Promise<void> {
+    if (!canExecute || (runStatus !== 'running' && !(allowStarting && runStatus === 'idle')) || stepIndex !== currentStepIndex || !currentStep) return;
+    const step = BUG_WORKFLOW[stepIndex];
+    setStepStates((previous) => previous.map((state, index) => index === stepIndex ? 'running' : state));
+    addEntry(step.title, `Starting speckit.bug.${step.id}.`);
 
     try {
-      const response = await fetch(`${baseUrl.replace(/\/$/, '')}/api/bug-fix/${stepName.toLowerCase()}/execute`, {
+      const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/start`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-user-kid': currentUserKid || 'system-user'
-        },
-        body: JSON.stringify({
-          workItemNumber: workItemNumber.trim(),
-          prompt: prompt.trim(),
-          workflowId
-        })
+        headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
+        body: JSON.stringify({ workItemNumber: workItemNumber.trim(), prompt: prompt.trim(), workflowId })
       });
-      const result = (await response.json()) as { ok: boolean; message?: string; error?: string };
-      if (!response.ok || !result.ok) {
-        throw new Error(result.error || `Request failed with status ${response.status}`);
+      const result = (await response.json()) as { ok: boolean; message?: string; error?: string; details?: string };
+      if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
+      setStepStates((previous) => previous.map((state, index) => index === stepIndex ? 'completed' : state));
+      addEntry(step.title, result.message || `speckit.bug.${step.id} completed.`);
+      const returnedStatus = getWorkflowStatus(result.message || '');
+      setRunStatus(returnedStatus || (stepIndex === BUG_WORKFLOW.length - 1 ? 'completed' : 'running'));
+      if (!returnedStatus && stepIndex < BUG_WORKFLOW.length - 1) {
+        setCurrentStepIndex((previous) => previous + 1);
       }
-
-      const timestamp = formatTimestamp();
-      setStepStates((currentStates) => currentStates.map((state, index) => index === stepIndex ? 'completed' : state));
-      setConsoleEntries((currentEntries) => ({
-        ...currentEntries,
-        [stepName]: [
-          ...(currentEntries[stepName] || []),
-          { message: `[${timestamp}] ${result.message || `${stepName} completed.`}`, timestamp }
-        ]
-      }));
     } catch (error) {
-      const timestamp = formatTimestamp();
       const message = error instanceof Error ? error.message : String(error);
-      setStepStates((currentStates) => currentStates.map((state, index) => index === stepIndex ? 'pending' : state));
-      setConsoleEntries((currentEntries) => ({
-        ...currentEntries,
-        [stepName]: [
-          ...(currentEntries[stepName] || []),
-          { message: `[${timestamp}] ${message}`, timestamp }
-        ]
-      }));
+      setStepStates((previous) => previous.map((state, index) => index === stepIndex ? 'pending' : state));
+      addEntry(step.title, message, 'error');
       showErrorToast(message);
-    } finally {
-      setExecutingStep(null);
     }
+  }
+
+  function togglePause(): void {
+    if (runStatus !== 'running' && runStatus !== 'paused') return;
+    const nextStatus = runStatus === 'running' ? 'paused' : 'running';
+    setRunStatus(nextStatus);
+    addEntry('Control', nextStatus === 'paused' ? 'Workflow paused at the current step.' : 'Workflow resumed from the current step.');
+  }
+
+  function startWorkflow(): void {
+    if (!canExecute) return;
+    setStepStates(['pending', 'pending', 'pending']);
+    setCurrentStepIndex(0);
+    setRunStatus('running');
+    setEntries([{ id: `created-${Date.now()}`, step: 'Control', message: `Bug workflow started for ${workItemNumber.trim() || 'prompt-only report'}.`, timestamp: timeNow(), level: 'info' }]);
+    void executeStep(0, true);
   }
 
   return (
-    <div className="bug-fix-view-stack">
+    <main className="workflow-console bug-workflow-console">
       {Toast}
-      <section className="panel bug-fix-input-panel">
-        <div className="bug-fix-panel-heading">
-          <div>
-            <p className="bug-fix-kicker">Bug Fix - Describe the issue to investigate</p>
+      <header className="workflow-console-header">        
+        <div className="workflow-run-meta"><span className={`workflow-status-pill workflow-status-${runStatus}`}>{runStatus}</span><span className="workflow-run-id">{workItemNumber.trim() ? `bug · ${workItemNumber.trim()}` : 'no active bug'}</span>{runStatus === 'running' || runStatus === 'paused' ? <button type="button" className="workflow-pause-button" onClick={togglePause}>{runStatus === 'paused' ? 'Resume run' : 'Pause run'}</button> : null}</div>
+      </header>
+      <div className="workflow-workspace bug-workspace">
+        <section className="workflow-left-panel">
+          <section className="workflow-input-strip bug-workflow-inputs" aria-label="Bug workflow inputs">
+            <div><input value={workItemNumber} onChange={(event) => updateBug(event.target.value, prompt)} placeholder="BUG-204" /></div>
+            <div className="bug-prompt-field"><textarea value={prompt} onChange={(event) => updateBug(workItemNumber, event.target.value)} placeholder="Describe observed behavior and expected result." rows={2} /></div>
+            <div className="bug-workflow-actions"><button type="button" onClick={startWorkflow} disabled={!canExecute}>{runStatus === 'running' ? 'Restart' : 'Start'}</button></div>
+          </section>
+          <div className="workflow-left-lower">
+            <section className="workflow-steps-panel"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Execution flow</span><h2>Bug stages</h2></div><span className="workflow-progress-count">{completedCount} / {BUG_WORKFLOW.length} steps</span></div><div className="workflow-step-list">{BUG_WORKFLOW.map((step, index) => { const state = stepStates[index]; const active = index === currentStepIndex && runStatus === 'running'; return <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}><div className="workflow-step-marker">{state === 'completed' ? '✓' : String(index + 1).padStart(2, '0')}</div><div className="workflow-step-copy"><div className="workflow-step-topline"><span className="workflow-step-kind">BUG STAGE</span><span className="workflow-step-id">speckit.bug.{step.id}</span></div><h3>{step.title}</h3><p>{step.detail}</p></div><div className="workflow-step-state">{state === 'running' ? 'running' : state === 'completed' ? 'done' : active ? 'ready' : 'queued'}</div>{active ? <button type="button" className="workflow-step-action" onClick={() => { void executeStep(index); }} disabled={!canExecute}>{state === 'running' ? 'Running' : 'Run'}</button> : null}</div>; })}</div></section>
+            <aside className="workflow-inspector"><section className="workflow-inspector-card workflow-decision-card"><span className="workflow-section-kicker">Current step</span><h2>{runStatus === 'completed' ? 'Workflow complete' : currentStep?.title || 'Ready to start'}</h2><p className="workflow-inspector-command">{currentStep ? `speckit.bug.${currentStep.id}` : 'No active stage'}</p><p className="workflow-inspector-help">{runStatus === 'completed' ? 'Assessment, remediation, and verification are complete.' : currentStep?.detail || 'Enter a work item or bug report to begin triage.'}</p></section><section className="workflow-inspector-card"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Activity</span><h2>Run events</h2></div><span className="workflow-event-count">{entries.length}</span></div><div className="workflow-event-list">{entries.length ? [...entries].reverse().map((entry) => <div className="workflow-event" key={entry.id}><span className="workflow-event-dot" /><div><div className="workflow-event-meta"><strong>{entry.step}</strong><time>{entry.timestamp}</time></div><p>{entry.message}</p></div></div>) : <p className="workflow-empty">Start a bug workflow to see events.</p>}</div></section></aside>
           </div>
-          <div className="bug-fix-input-actions">
-            <button
-              type="button"
-              onClick={() => { void executeStep(firstPendingStep); }}
-              disabled={!canExecute || firstPendingStep === -1 || executingStep !== null}
-            >
-              {executingStep !== null ? 'Running...' : 'Execute Workflow'}
-            </button>
-          </div>
-        </div>
-        <div className="bug-fix-input-grid">
-          <label>
-            Work Item #
-            <input
-              value={workItemNumber}
-              onChange={(event) => updateWorkItemNumber(event.target.value)}
-              placeholder="Ex: BUG-204"
-            />
-          </label>
-          <label>
-            User Prompt
-            <textarea
-              value={prompt}
-              onChange={(event) => updatePrompt(event.target.value)}
-              placeholder="Describe the observed behavior, expected result, and any useful context."
-              rows={4}
-            />
-          </label>
-        </div>
-      </section>
-
-      <section className="panel bug-fix-flow-panel">
-        <div className="bug-fix-panel-heading">
-          <div>
-            <p className="bug-fix-kicker">Execution Flow</p>
-          </div>
-          <span className="bug-fix-progress-label">{stepStates.filter((state) => state === 'completed').length}/3 complete</span>
-        </div>
-        <div className="bug-fix-flow-list">
-          {BUG_FIX_STEPS.map((step, index) => {
-            const state = stepStates[index];
-            const isReady = index === firstPendingStep && canExecute;
-            return (
-              <div className={`bug-fix-flow-step bug-fix-flow-${state}`} key={step}>
-                <span className="bug-fix-flow-node">{state === 'completed' ? '✓' : index + 1}</span>
-                <div className="bug-fix-flow-copy">
-                  <h3>{step}</h3>
-                  <p>{state === 'completed' ? 'Executed' : state === 'running' ? 'Running' : isReady ? 'Ready to execute' : 'Waiting'}</p>
-                </div>
-                <button type="button" onClick={() => { void executeStep(index); }} disabled={!isReady || executingStep !== null}>
-                  {state === 'completed' ? 'Complete' : executingStep === index ? 'Running...' : 'Execute'}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="panel bug-fix-console-panel">
-        <div className="bug-fix-panel-heading">
-          <div>
-            <p className="bug-fix-kicker">Execution Console</p>
-          </div>
-          <span className="bug-fix-console-live">● Live</span>
-        </div>
-        <div className="bug-fix-console">
-          {BUG_FIX_STEPS.map((step) => (
-            <div className="bug-fix-console-state" key={step}>
-              <div className="bug-fix-console-state-heading">
-                <span>{step}</span>
-                <span>{consoleEntries[step]?.length ? 'Output available' : 'Awaiting execution'}</span>
-              </div>
-              {consoleEntries[step]?.length ? (
-                consoleEntries[step].map((entry) => <p key={entry.timestamp}>{entry.message}</p>)
-              ) : (
-                <p className="bug-fix-console-muted">No output yet.</p>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
+        </section>
+        <section className="workflow-right-panel"><section className="workflow-live-console" aria-label="Live bug workflow console"><div className="workflow-console-toolbar"><div><span className="workflow-section-kicker">Live output</span><h2>Bug console</h2></div><div className="workflow-console-stream-state"><span className={`workflow-console-pulse ${runStatus === 'running' ? 'is-streaming' : ''}`} />{runStatus === 'running' ? 'streaming' : runStatus === 'paused' ? 'held' : 'standby'}<span className="workflow-console-separator" />{entries.length} events</div></div><div className="workflow-console-screen" role="log" aria-live="polite">{entries.length ? entries.map((entry) => <div className="workflow-log-line" key={entry.id}><span className="workflow-log-time">{entry.timestamp}</span><span className={`workflow-log-prefix ${entry.level === 'error' ? 'workflow-log-error' : ''}`}>{entry.step === 'Control' ? 'CTRL' : entry.level === 'error' ? 'ERR' : 'STEP'}</span><span className="workflow-log-message">{entry.message}</span></div>) : <div className="workflow-console-placeholder">Bug workflow output will appear here.</div>}<div ref={consoleEndRef} /></div></section></section>
+      </div>
+    </main>
   );
 }

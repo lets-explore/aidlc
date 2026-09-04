@@ -449,7 +449,7 @@ export default function HomeView({
     }
 
     if (activeMenu === 'history') {
-      return <HistoryMenuView />;
+      return <HistoryMenuView baseUrl={baseUrl} currentUserKid={currentUserKid} />;
     }
 
     if (activeMenu === 'knowledge-graph') {
