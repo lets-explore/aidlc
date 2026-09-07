@@ -11,6 +11,7 @@ type WorkflowState = {
   error?: unknown;
   created_at?: unknown;
   updated_at?: unknown;
+  [key: string]: unknown;
 };
 
 type WorkflowInputs = {

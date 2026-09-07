@@ -161,7 +161,7 @@ export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }:
   ];
 
   const reportingItems: Array<{ key: HomeMenu; label: string }> = [
-    { key: 'history', label: 'History' },
+    { key: 'history', label: 'Workflow History' },
     { key: 'token-usage', label: 'Token Usage' },
     { key: 'otlp-telemetry', label: 'OTLP Telemetry' }
   ];

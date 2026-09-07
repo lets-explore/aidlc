@@ -304,7 +304,7 @@ export default function OtlpTelemetryView({ baseUrl, currentUserKid }: OtlpTelem
             <h3>Raw JSON</h3>
             <span>{selectedBucket
               ? `${formatBucketLabel(selectedBucket, granularity)} (${selectedLines.length} record(s))`
-              : `All records (${selectedLines.length})${untimestampedCount > 0 ? ` — ${untimestampedCount} untimestamped record(s) not shown` : ''}`}
+              : `All records (${selectedLines.length})`}
             </span>
           </div>
 

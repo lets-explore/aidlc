@@ -62,12 +62,20 @@ export class AgentHarnessWrapper implements IAgentHarnessService {
     return this.activeService.continueBrownfieldStep(sessionId, userAnswer, options);
   }
 
-  public async startBugFlow(workItemNumber: string, prompt: string): Promise<BugfixStepResponse> {
+  public async startBugFlow(workItemNumber: string, prompt: string, runId?: string): Promise<BugfixStepResponse> {
     if (!this.activeService) {
       throw new Error('AgentHarnessWrapper must be initialized before startBugFlow is called.');
     }
 
-    return this.activeService.startBugFlow(workItemNumber, prompt);
+    return this.activeService.startBugFlow(workItemNumber, prompt, runId);
+  }
+
+  public async restartBugFlow(runId: string): Promise<BugfixStepResponse> {
+    if (!this.activeService) {
+      throw new Error('AgentHarnessWrapper must be initialized before restartBugFlow is called.');
+    }
+
+    return this.activeService.restartBugFlow(runId);
   }
 
   public async graphify(options?: AgentHarnessInitializeOptions, includedFolders: string[] = []): Promise<string> {

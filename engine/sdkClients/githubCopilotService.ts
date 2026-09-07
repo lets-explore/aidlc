@@ -97,17 +97,15 @@ export class GithubCopilotService implements IAgentHarnessService {
     }
   }
 
-  public async startBugFlow(workItemNumber: string, prompt: string): Promise<BugfixStepResponse> {
+  public async startBugFlow(workItemNumber: string, prompt: string, runId?: string): Promise<BugfixStepResponse> {
     const normalizedWorkItemNumber = String(workItemNumber || '').trim();
     const normalizedPrompt = String(prompt || '').trim();
     if (!normalizedWorkItemNumber && !normalizedPrompt) throw new Error('Either workItemNumber or prompt are required for startBugFlow.');
 
     const resolvedWorkflowId = randomUUID();
-    const normalizedStep = 'assess';
-    const workflowArgs = this.buildBugWorkflowRunCommand(normalizedWorkItemNumber, normalizedPrompt);
     const commandResult = await this.commandHelperService.runCommand(
       'specify',
-      workflowArgs,
+      this.buildBugWorkflowRunCommand(normalizedWorkItemNumber, normalizedPrompt),
       this.clonedRepoPath,
       {
         timeoutMs: 1800000,
@@ -132,8 +130,44 @@ export class GithubCopilotService implements IAgentHarnessService {
 
     return {
       workflowId: resolvedWorkflowId,
-      step: normalizedStep,
+      step: 'assess',
       workItemNumber: normalizedWorkItemNumber,
+      message: JSON.stringify(workflowResult)
+    };
+  }
+
+  public async restartBugFlow(runId: string): Promise<BugfixStepResponse> {
+    const normalizedRunId = String(runId || '').trim();
+    if (!normalizedRunId) throw new Error('runId is required for restartBugFlow.');
+
+    const commandResult = await this.commandHelperService.runCommand(
+      'specify',
+      this.buildBugWorkflowResumeCommand(normalizedRunId),
+      this.clonedRepoPath,
+      {
+        timeoutMs: 1800000,
+        env: {
+          COPILOT_GITHUB_TOKEN: this.patToken,
+          GH_TOKEN: this.patToken,
+          GITHUB_TOKEN: this.patToken
+        }
+      }
+    );
+
+    if (!commandResult.ok) {
+      throw new Error(
+        commandResult.stderr.trim() ||
+        commandResult.stdout.trim() ||
+        commandResult.spawnError ||
+        `Spec Kit workflow command failed with exit code ${commandResult.exitCode}.`
+      );
+    }
+
+    const workflowResult = this.parseWorkflowResult(commandResult.stdout);
+    return {
+      workflowId: workflowResult.workflowId || normalizedRunId,
+      step: workflowResult.currentStepId || 'assess',
+      workItemNumber: '',
       message: JSON.stringify(workflowResult)
     };
   }
@@ -142,6 +176,10 @@ export class GithubCopilotService implements IAgentHarnessService {
     const spec = [`Work item: ${workItemNumber || 'not provided'}`, `Bug report: ${prompt || 'not provided'}`].join(' | ');
 
     return ['workflow', 'run', 'bug', '--json', '-i', `spec="${spec}"`];
+  }
+
+  private buildBugWorkflowResumeCommand(runId: string): string[] {
+    return ['workflow', 'resume', runId, '--json'];
   }
 
   private parseWorkflowResult(raw: string): { runId?: string; workflowId?: string; status: string; currentStepId?: string; currentStepIndex?: number; error?: string } {

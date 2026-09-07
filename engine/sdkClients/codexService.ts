@@ -72,6 +72,19 @@ export class CodexService implements IAgentHarnessService {
     };
   }
 
+  public async restartBugFlow(runId: string): Promise<BugfixStepResponse> {
+    if (!this.initialized) {
+      throw new Error('CodexService must be initialized before restartBugFlow is called.');
+    }
+
+    return {
+      workflowId: String(runId || '').trim(),
+      step: 'assess',
+      workItemNumber: '',
+      message: `Codex restarted bug workflow: ${String(runId || '').trim()}`
+    };
+  }
+
   public async graphify(options?: AgentHarnessInitializeOptions, _includedFolders: string[] = []): Promise<string> {
     if (!this.initialized) {
       throw new Error('CodexService must be initialized before graphify is called.');

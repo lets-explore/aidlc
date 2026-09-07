@@ -18,6 +18,7 @@ import UsageMenuView from './UsageMenuView';
 export type ActiveBugDetails = {
   workItemNumber: string;
   prompt: string;
+  status?: 'running' | 'paused';
 };
 
 type ThemeMode = 'dark' | 'light';
@@ -330,7 +331,10 @@ export default function HomeView({
     }
   }
 
-  const activeStoryLabel = activeStoryNumber || selectedFeature?.feature || 'None';
+  const activeBugLabel = activeBug?.status === 'running' || activeBug?.status === 'paused'
+    ? `Bug ${activeBug.workItemNumber || 'report'}`
+    : '';
+  const activeStoryLabel = activeBugLabel || activeStoryNumber || selectedFeature?.feature || 'None';
   const onboardingProgress = onboardingTotalSteps > 0
     ? onboardingCompletedSteps / onboardingTotalSteps
     : 0;
@@ -369,7 +373,7 @@ export default function HomeView({
       label: 'Active Story',
       delta: activeStoryLabel === 'None' ? '+ Select Story' : '+ Live',
       tone: 'indigo',
-      target: 'build'
+      target: activeBugLabel ? 'bug-fix' : 'build'
     }
   ];
 
