@@ -54,20 +54,11 @@ export type BrownfieldStepResponse = {
   sessionId?: string;
 };
 
-export type BugfixStepResponse = {
-  workflowId: string;
-  step: string;
-  workItemNumber: string;
-  message: string;
-};
-
 export interface IAgentHarnessService {
   initialize(options?: AgentHarnessInitializeOptions): Promise<string>;
   graphConversation(input: string): Promise<string>;
   runbrownfieldStep(step: string, options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse>;
   continueBrownfieldStep(sessionId: string, userAnswer: string, options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse>;
-  startBugFlow(workItemNumber: string, prompt: string, runId?: string): Promise<BugfixStepResponse>;
-  restartBugFlow(runId: string): Promise<BugfixStepResponse>;
   graphify(options?: AgentHarnessInitializeOptions, includedFolders?: string[]): Promise<string>;
   setupConstitution(repoPath: string, integration?: string, _options?: AgentHarnessInitializeOptions): Promise<AgentHarnessConstitutionSetupResponse>;
   importExternalSkill(platform: string, fileName: string, content: string, prompt: string): Promise<string>;

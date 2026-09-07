@@ -40,6 +40,13 @@ type WorkflowRunSummary = {
   error: string | null;
 };
 
+type WorkflowLogEntry = {
+  event: string | null;
+  stepId: string | null;
+  type: string | null;
+  timestamp: string | null;
+};
+
 export class WorkflowHistoryController {
   private static getOnboardingConfigPath(): string {
     return path.join(os.homedir(), '.spadd', '.configs', 'onboarding-config.json');
@@ -78,6 +85,35 @@ export class WorkflowHistoryController {
   private static toStringOrNull(value: unknown): string | null {
     const normalized = String(value ?? '').trim();
     return normalized || null;
+  }
+
+  private static async readRunLog(runPath: string): Promise<WorkflowLogEntry[]> {
+    const logPath = path.join(runPath, 'log.jsonl');
+    const raw = await fsPromises.readFile(logPath, 'utf8').catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') {
+        return '';
+      }
+
+      throw error;
+    });
+
+    return raw.split(/\r?\n/).flatMap((line) => {
+      if (!line.trim()) {
+        return [];
+      }
+
+      try {
+        const entry = JSON.parse(line) as Record<string, unknown>;
+        return [{
+          event: WorkflowHistoryController.toStringOrNull(entry.event),
+          stepId: WorkflowHistoryController.toStringOrNull(entry.step_id),
+          type: WorkflowHistoryController.toStringOrNull(entry.type),
+          timestamp: WorkflowHistoryController.toStringOrNull(entry.timestamp)
+        }];
+      } catch {
+        return [];
+      }
+    });
   }
 
   private static async readRunSummary(runsPath: string, runId: string): Promise<{ summary: WorkflowRunSummary; spec: string | null }> {
@@ -203,6 +239,7 @@ export class WorkflowHistoryController {
     try {
       const runsPath = await WorkflowHistoryController.getRunsPath();
       const { summary, spec } = await WorkflowHistoryController.readRunSummary(runsPath, runId);
+      const logs = await WorkflowHistoryController.readRunLog(path.join(runsPath, runId));
 
       res.status(200).json({
         ok: true,
@@ -213,7 +250,8 @@ export class WorkflowHistoryController {
         startDate: summary.createdAt,
         lastUpdatedOn: summary.updatedAt,
         currentStepId: summary.currentStepId,
-        error: summary.error
+        error: summary.error,
+        logs
       });
     } catch (error: any) {
       const statusCode = error?.code === 'ENOENT' ? 404 : 500;

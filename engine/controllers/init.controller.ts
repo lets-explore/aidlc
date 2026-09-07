@@ -62,6 +62,15 @@ export class InitController {
     return path.resolve(process.cwd(), 'defaults');
   }
 
+  private static getOverlaysDirectory(): string {
+    const normalizedDirectory = path.normalize(__dirname).toLowerCase();
+    const distControllerSuffix = path.normalize(path.join('dist', 'controllers')).toLowerCase();
+    const engineDirectory = normalizedDirectory.endsWith(distControllerSuffix)
+      ? path.resolve(__dirname, '..', '..')
+      : path.resolve(__dirname, '..');
+    return path.join(engineDirectory, 'overlays');
+  }
+
   private static sanitizePathSegment(value: string): string {
     return value.replace(/[^a-z0-9]/gi, '').toLowerCase();
   }
@@ -175,6 +184,17 @@ export class InitController {
       sourceFolder,
       destinationFolder
     };
+  }
+
+  private static async copySpaddGitConfigs(clonePath: string): Promise<void> {
+    if (!clonePath) {
+      throw new Error('clonePath is not configured. Complete repository onboarding before applying Git configuration.');
+    }
+
+    const sourcePath = path.join(InitController.getOverlaysDirectory(), 'git-config.yml');
+    const destinationPath = path.join(clonePath, '.specify', 'extensions', 'git', 'git-config.yml');
+    await fsPromises.mkdir(path.dirname(destinationPath), { recursive: true });
+    await fsPromises.copyFile(sourcePath, destinationPath);
   }
 
   private static getAuthenticatedRepositoryUrl(repositoryUrl: string, repositoryPat: string): string {
@@ -389,10 +409,17 @@ export class InitController {
         ctrmVersion,
         clonePath
       );
+      await InitController.copySpaddGitConfigs(clonePath);
 
       const resolvedCodingAgent = String(currentConfig.codingAgent ?? '').trim() || 'copilot';
       const resolvedAgenticFrameworkPat = String(currentConfig.agenticFrameworkPat ?? '').trim();
       const resolvedSpeckitIntegration = resolvedCodingAgent.toLowerCase();
+      const speckitHelper = new SpeckitHelperService();
+      await speckitHelper.setupLocalWorkflows(clonePath, {
+        COPILOT_GITHUB_TOKEN: resolvedAgenticFrameworkPat,
+        GH_TOKEN: resolvedAgenticFrameworkPat,
+        GITHUB_TOKEN: resolvedAgenticFrameworkPat
+      });
 
       const agentHarnessWrapper = new AgentHarnessWrapper();
       const harnessInitializeOptions = {

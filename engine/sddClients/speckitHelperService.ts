@@ -133,6 +133,30 @@ export class SpeckitHelperService {
     };
   }
 
+  public async setupLocalWorkflows(repoPath: string, env?: NodeJS.ProcessEnv): Promise<void> {
+    const normalizedDirectory = path.normalize(__dirname).toLowerCase();
+    const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();
+    const engineDirectory = normalizedDirectory.endsWith(distClientSuffix)
+      ? path.resolve(__dirname, '..', '..')
+      : path.resolve(__dirname, '..');
+    const workflowPath = path.join(engineDirectory, 'overlays', 'bug-workflow.yml');
+    const commandResult = await this.commandHelperService.runCommand(
+      'specify',
+      ['workflow', 'add', '--dev', workflowPath],
+      repoPath,
+      { env }
+    );
+
+    if (!commandResult.ok) {
+      throw new Error(
+        commandResult.stderr.trim() ||
+        commandResult.stdout.trim() ||
+        commandResult.spawnError ||
+        `Failed to install the local bug workflow with exit code ${commandResult.exitCode}.`
+      );
+    }
+  }
+
   public async installSpecifyIfMissing(repoPath?: string): Promise<SpeckitResult<SpecifyInstallResult>> {
     const existing = await this.checkSpecifyExists();
     if (!existing.ok) {

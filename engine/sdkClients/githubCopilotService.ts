@@ -1,7 +1,6 @@
 import {
   AgentHarnessConstitutionSetupResponse,
   BrownfieldStepResponse,
-  BugfixStepResponse,
   AgentHarnessInitializeOptions,
   IAgentHarnessService
 } from './IAgentHarnessService';
@@ -95,126 +94,6 @@ export class GithubCopilotService implements IAgentHarnessService {
     } finally {
       await client?.stop();
     }
-  }
-
-  public async startBugFlow(workItemNumber: string, prompt: string, runId?: string): Promise<BugfixStepResponse> {
-    const normalizedWorkItemNumber = String(workItemNumber || '').trim();
-    const normalizedPrompt = String(prompt || '').trim();
-    if (!normalizedWorkItemNumber && !normalizedPrompt) throw new Error('Either workItemNumber or prompt are required for startBugFlow.');
-
-    const resolvedWorkflowId = randomUUID();
-    const commandResult = await this.commandHelperService.runCommand(
-      'specify',
-      this.buildBugWorkflowRunCommand(normalizedWorkItemNumber, normalizedPrompt),
-      this.clonedRepoPath,
-      {
-        timeoutMs: 1800000,
-        env: {
-          COPILOT_GITHUB_TOKEN: this.patToken,
-          GH_TOKEN: this.patToken,
-          GITHUB_TOKEN: this.patToken
-        }
-      }
-    );
-
-    if (!commandResult.ok) {
-      throw new Error(
-        commandResult.stderr.trim() ||
-        commandResult.stdout.trim() ||
-        commandResult.spawnError ||
-        `Spec Kit workflow command failed with exit code ${commandResult.exitCode}.`
-      );
-    }
-
-    const workflowResult = this.parseWorkflowResult(commandResult.stdout);
-
-    return {
-      workflowId: resolvedWorkflowId,
-      step: 'assess',
-      workItemNumber: normalizedWorkItemNumber,
-      message: JSON.stringify(workflowResult)
-    };
-  }
-
-  public async restartBugFlow(runId: string): Promise<BugfixStepResponse> {
-    const normalizedRunId = String(runId || '').trim();
-    if (!normalizedRunId) throw new Error('runId is required for restartBugFlow.');
-
-    const commandResult = await this.commandHelperService.runCommand(
-      'specify',
-      this.buildBugWorkflowResumeCommand(normalizedRunId),
-      this.clonedRepoPath,
-      {
-        timeoutMs: 1800000,
-        env: {
-          COPILOT_GITHUB_TOKEN: this.patToken,
-          GH_TOKEN: this.patToken,
-          GITHUB_TOKEN: this.patToken
-        }
-      }
-    );
-
-    if (!commandResult.ok) {
-      throw new Error(
-        commandResult.stderr.trim() ||
-        commandResult.stdout.trim() ||
-        commandResult.spawnError ||
-        `Spec Kit workflow command failed with exit code ${commandResult.exitCode}.`
-      );
-    }
-
-    const workflowResult = this.parseWorkflowResult(commandResult.stdout);
-    return {
-      workflowId: workflowResult.workflowId || normalizedRunId,
-      step: workflowResult.currentStepId || 'assess',
-      workItemNumber: '',
-      message: JSON.stringify(workflowResult)
-    };
-  }
-
-  private buildBugWorkflowRunCommand(workItemNumber: string, prompt: string): string[] {
-    const spec = [`Work item: ${workItemNumber || 'not provided'}`, `Bug report: ${prompt || 'not provided'}`].join(' | ');
-
-    return ['workflow', 'run', 'bug', '--json', '-i', `spec="${spec}"`];
-  }
-
-  private buildBugWorkflowResumeCommand(runId: string): string[] {
-    return ['workflow', 'resume', runId, '--json'];
-  }
-
-  private parseWorkflowResult(raw: string): { runId?: string; workflowId?: string; status: string; currentStepId?: string; currentStepIndex?: number; error?: string } {
-    const text = String(raw || '').trim();
-    const startIndex = text.indexOf('{');
-    const endIndex = text.lastIndexOf('}');
-    if (startIndex < 0 || endIndex <= startIndex) {
-      throw new Error('Workflow command did not return a JSON result.');
-    }
-
-    const parsed = JSON.parse(text.slice(startIndex, endIndex + 1)) as {
-      run_id?: unknown;
-      workflow_id?: unknown;
-      status?: unknown;
-      current_step_id?: unknown;
-      current_step_index?: unknown;
-      error?: unknown;
-    };
-
-    const status = String(parsed.status ?? '').trim();
-    if (!status) {
-      throw new Error('Workflow command returned an invalid status.');
-    }
-
-    if (status === 'failed' || status === 'aborted') {
-      throw new Error(String(parsed.error || `Bug workflow ${status}.`));
-    }
-
-    return {
-      runId: String(parsed.run_id ?? '').trim() || undefined,
-      workflowId: String(parsed.workflow_id ?? '').trim() || undefined,
-      status,
-      currentStepId: String(parsed.current_step_id ?? '').trim() || undefined,
-      currentStepIndex: typeof parsed.current_step_index === 'number' ? parsed.current_step_index : undefined
-    };
   }
 
   public async runbrownfieldStep(step: string, _options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse> {
