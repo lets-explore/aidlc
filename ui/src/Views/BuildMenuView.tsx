@@ -81,7 +81,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [logs]);
 
   async function readStatus(id: string): Promise<void> {
-    const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/status`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' }, body: JSON.stringify({ runId: id }) });
+    const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/status`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' }, body: JSON.stringify({ runId: id, workflow_id: 'speckit' }) });
     const result = await response.json() as { ok: boolean; status?: unknown; currentStepId?: unknown; logs?: WorkflowLogEntry[]; deliverables?: WorkflowDeliverables; error?: string };
     if (!response.ok || !result.ok) throw new Error(result.error || `Request failed with status ${response.status}`);
     const status = String(result.status ?? '').toLowerCase() as RunStatus;
@@ -105,7 +105,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
     if (!activeStoryNumber || runStatus !== 'idle') return;
     const start = async () => {
       try {
-        const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/start`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' }, body: JSON.stringify({ workItemNumber: activeStoryNumber, prompt: specInput }) });
+        const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/start`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' }, body: JSON.stringify({ workItemNumber: activeStoryNumber, prompt: specInput, workflow_id: 'speckit' }) });
         const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
         if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
         const id = parseRunId(result.message || '');
@@ -121,7 +121,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
   async function resume(verdict: 'approve' | 'reject'): Promise<void> {
     if (!runId || runStatus !== 'paused') return;
     try {
-      const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/resume`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' }, body: JSON.stringify({ runId, option: verdict }) });
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/resume`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' }, body: JSON.stringify({ runId, option: verdict, workflow_id: 'speckit' }) });
       const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
       setRunStatus(parseStatus(result.message || '') || 'running');
@@ -133,7 +133,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
   async function restartWorkflow(): Promise<void> {
     if (!runId || (runStatus !== 'idle' && runStatus !== 'paused')) return;
     try {
-      const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/restart`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' }, body: JSON.stringify({ runId }) });
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/restart`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' }, body: JSON.stringify({ runId, workflow_id: 'speckit' }) });
       const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
       setRunStatus(parseStatus(result.message || '') || 'running');
@@ -144,7 +144,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
 
   async function openArtifact(item: WorkflowArtifact): Promise<void> {
     try {
-      const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/artifact?path=${encodeURIComponent(item.path)}`, { headers: { 'x-user-kid': currentUserKid || 'system-user' } });
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/artifact?path=${encodeURIComponent(item.path)}&workflow_id=speckit`, { headers: { 'x-user-kid': currentUserKid || 'system-user' } });
       const result = await response.json() as { ok: boolean; name?: string; markdown?: string; error?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || 'Failed to load artifact.');
       setArtifact({ name: result.name || item.name, markdown: result.markdown || '' });

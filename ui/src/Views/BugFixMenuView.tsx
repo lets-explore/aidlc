@@ -135,10 +135,10 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
     let disposed = false;
     const pollStatus = async (): Promise<void> => {
       try {
-        const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/status`, {
+        const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/status`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
-          body: JSON.stringify({ runId: normalizedRunId })
+          body: JSON.stringify({ runId: normalizedRunId, workflow_id: 'bug' })
         });
         const result = (await response.json()) as { ok: boolean; runId?: unknown; status?: unknown; inputs?: { spec?: unknown }; currentStepId?: unknown; logs?: WorkflowLogEntry[]; deliverables?: WorkflowDeliverables };
         const status = String(result.status ?? '').trim().toLowerCase();
@@ -189,7 +189,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
 
   async function openArtifact(artifact: WorkflowArtifact): Promise<void> {
     try {
-      const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/artifact?path=${encodeURIComponent(artifact.path)}`, {
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/artifact?path=${encodeURIComponent(artifact.path)}&workflow_id=bug`, {
         headers: { 'x-user-kid': currentUserKid || 'system-user' }
       });
       const result = (await response.json()) as { ok: boolean; name?: string; markdown?: string; error?: string };
@@ -207,10 +207,10 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
     addEntry(step.title, `Starting speckit.bug.${step.id}.`);
 
     try {
-      const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/start`, {
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/start`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
-        body: JSON.stringify({ workItemNumber: workItemNumber.trim(), prompt: prompt.trim(), workflowId })
+        body: JSON.stringify({ workItemNumber: workItemNumber.trim(), prompt: prompt.trim(), workflow_id: 'bug' })
       });
       const result = (await response.json()) as { ok: boolean; message?: string; error?: string; details?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
@@ -243,10 +243,10 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
     setRunStatus('running');
     addEntry('Control', `Restarting workflow run ${normalizedRunId}.`);
     try {
-      const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/restart`, {
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/restart`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
-        body: JSON.stringify({ runId: normalizedRunId })
+        body: JSON.stringify({ runId: normalizedRunId, workflow_id: 'bug' })
       });
       const result = (await response.json()) as { ok: boolean; message?: string; error?: string; details?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
@@ -275,10 +275,10 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
     setRunStatus('running');
     addEntry('Control', `${verdict === 'approve' ? 'Approving' : 'Rejecting'} the paused workflow stage.`);
     try {
-      const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/resume`, {
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/resume`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
-        body: JSON.stringify({ runId: normalizedRunId, option: verdict })
+        body: JSON.stringify({ runId: normalizedRunId, option: verdict, workflow_id: 'bug' })
       });
       const result = (await response.json()) as { ok: boolean; message?: string; error?: string; details?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);

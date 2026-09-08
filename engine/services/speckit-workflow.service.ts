@@ -28,14 +28,16 @@ export class SpeckitWorkflowService {
     this.commandHelperService = commandHelperService ?? new CommandHelperService();
   }
 
-  public async startFlow(workItemNumber: string, prompt: string): Promise<SpeckitWorkflowResponse> {
+  public async startFlow(workItemNumber: string, prompt: string, workflowId: string): Promise<SpeckitWorkflowResponse> {
     const normalizedWorkItemNumber = String(workItemNumber || '').trim();
     const normalizedPrompt = String(prompt || '').trim();
+    const normalizedWorkflowId = String(workflowId || '').trim();
     if (!normalizedWorkItemNumber && !normalizedPrompt) {
       throw new Error('Either workItemNumber or prompt is required for startFlow.');
     }
+    if (!normalizedWorkflowId) throw new Error('workflow_id is required for startFlow.');
 
-    const commandResult = await this.runWorkflowCommand(this.buildWorkflowRunCommand(normalizedWorkItemNumber, normalizedPrompt));
+    const commandResult = await this.runWorkflowCommand(this.buildWorkflowRunCommand(normalizedWorkflowId, normalizedWorkItemNumber, normalizedPrompt));
     const workflowResult = this.parseWorkflowResult(commandResult.stdout);
 
     return {
@@ -109,9 +111,9 @@ export class SpeckitWorkflowService {
     return commandResult;
   }
 
-  private buildWorkflowRunCommand(workItemNumber: string, prompt: string): string[] {
+  private buildWorkflowRunCommand(workflowId: string, workItemNumber: string, prompt: string): string[] {
     const spec = [`Work item: ${workItemNumber || 'not provided'}`, `Bug report: ${prompt || 'not provided'}`].join(' | ');
-    return ['workflow', 'run', 'bug', '--json', '-i', `spec="${spec}"`];
+    return ['workflow', 'run', workflowId, '--json', '-i', `spec="${spec}"`];
   }
 
   private parseWorkflowResult(raw: string): WorkflowResult {

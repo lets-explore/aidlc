@@ -205,6 +205,26 @@ export class WorkflowHistoryController {
     };
   }
 
+  public static async findActiveWorkflowRun(): Promise<WorkflowRunSummary | null> {
+    const runsPath = await WorkflowHistoryController.getRunsPath();
+    const entries = await fsPromises.readdir(runsPath, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    });
+
+    const activeRuns: WorkflowRunSummary[] = [];
+    for (const entry of entries.filter((item) => item.isDirectory() && /^[A-Za-z0-9_-]+$/.test(item.name))) {
+      try {
+        const { summary } = await WorkflowHistoryController.readRunSummary(runsPath, entry.name);
+        if (['created', 'running', 'paused'].includes(summary.status)) activeRuns.push(summary);
+      } catch {
+        // Ignore incomplete run folders.
+      }
+    }
+
+    return activeRuns.sort((left, right) => String(right.updatedAt || right.createdAt).localeCompare(String(left.updatedAt || left.createdAt)))[0] || null;
+  }
+
   public static async fetchWorkflowHistoryCount(_req: Request, res: Response): Promise<void> {
     try {
       const runsPath = await WorkflowHistoryController.getRunsPath();
@@ -327,6 +347,11 @@ export class WorkflowHistoryController {
 
   public static async fetchBugArtifact(req: Request, res: Response): Promise<void> {
     const artifactPath = String(req.query.path ?? '').trim();
+    const workflowId = String(req.query.workflow_id ?? '').trim();
+    if (!/^[A-Za-z0-9_-]+$/.test(workflowId)) {
+      res.status(400).json({ ok: false, error: 'workflow_id is required and must be valid.' });
+      return;
+    }
     if (!artifactPath || path.extname(artifactPath).toLowerCase() !== '.md') {
       res.status(400).json({ ok: false, error: 'A Markdown artifact path is required.' });
       return;
