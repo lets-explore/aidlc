@@ -6036,6 +6036,44 @@ button:disabled {
   box-shadow: 0 0 0 2px rgba(127, 225, 183, 0.12);
 }
 
+.bug-workflow-console .bug-workflow-inputs > form {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.35fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  width: 100%;
+}
+
+.bug-workflow-console .bug-workflow-inputs > form textarea {
+  width: 100%;
+  min-height: 2.4rem;
+  height: 2.4rem;
+  resize: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.bug-workflow-console .bug-workflow-inputs > form > input,
+.bug-workflow-console .bug-workflow-inputs > form > textarea {
+  min-width: 0;
+  width: 100%;
+}
+
+.bug-workflow-console .bug-workflow-inputs > form > button {
+  justify-self: end;
+}
+
+@media (max-width: 780px) {
+  .bug-workflow-console .bug-workflow-inputs > form {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .bug-workflow-console .bug-workflow-inputs > form button {
+    width: 100%;
+  }
+}
+
 .bug-workflow-console .workflow-right-panel {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import HomeView from './Views/HomeView';
 import type { ActiveBugDetails } from './Views/HomeView';
 import type { HomeMenu } from './Views/MenuControlBar';
@@ -277,9 +277,7 @@ function App() {
     void loadSpec(selectedFeature.feature);
   }, [selectedFeature, normalizedBaseUrl, userKidReady, currentUserKid]);
 
-  function onStartStoryForDevelopment(event: FormEvent): void {
-    event.preventDefault();
-
+  function onStartStoryForDevelopment(): void {
     const normalizedStory = storyNumber.trim();
     if (!normalizedStory) {
       setStoryInputError('Feature number is required.');

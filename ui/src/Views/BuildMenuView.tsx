@@ -1,121 +1,155 @@
-import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useToastService } from '../services/toast.service';
 
-type FlowState = { label: string; status: 'completed' | 'pending' };
-type FeatureRecord = { feature: string; fileName: string; path: string; createdAt: string; updatedAt: string };
-type CommandStep = { id: string; type: 'command'; title: string; command: string; detail: string };
-type GateStep = { id: string; type: 'gate'; title: string; message: string; detail: string; options: readonly ['approve', 'reject']; onReject: 'abort' };
-type WorkflowStep = CommandStep | GateStep;
-type RunStatus = 'idle' | 'running' | 'paused' | 'completed' | 'aborted';
-type EventEntry = { id: string; label: string; message: string; time: string };
+type RunStatus = 'idle' | 'created' | 'running' | 'paused' | 'completed' | 'failed' | 'aborted';
+type WorkflowLogEntry = { event: string | null; stepId: string | null; type: string | null; status: string | null; timestamp: string | null };
+type WorkflowArtifact = { name: string; path: string };
+type WorkflowDeliverables = { branchName: string | null; pullRequestUrl: string | null; artifacts: WorkflowArtifact[] };
 
 type BuildMenuViewProps = {
+  baseUrl: string;
+  currentUserKid: string;
   storyNumber: string;
   storyInputError: string;
   activeStoryNumber: string;
-  selectedFeature: FeatureRecord | null;
+  selectedFeature: { feature: string; fileName: string; path: string; createdAt: string; updatedAt: string } | null;
   specLoading: boolean;
-  flowStates: FlowState[];
   setStoryNumber: (value: string) => void;
-  onStartStoryForDevelopment: (event: FormEvent) => void;
+  onStartStoryForDevelopment: () => void;
 };
 
-const WORKFLOW: readonly WorkflowStep[] = [
+const STAGES = [
   { id: 'specify', type: 'command', title: 'Specify', command: 'speckit.specify', detail: 'Turn the feature intent into a tested specification.' },
   { id: 'review-spec', type: 'gate', title: 'Review specification', message: 'Review the generated spec before planning.', detail: 'Human checkpoint', options: ['approve', 'reject'], onReject: 'abort' },
   { id: 'plan', type: 'command', title: 'Plan', command: 'speckit.plan', detail: 'Create the technical implementation plan.' },
   { id: 'review-plan', type: 'gate', title: 'Review plan', message: 'Review the plan before generating tasks.', detail: 'Human checkpoint', options: ['approve', 'reject'], onReject: 'abort' },
   { id: 'tasks', type: 'command', title: 'Tasks', command: 'speckit.tasks', detail: 'Break the plan into executable work items.' },
   { id: 'implement', type: 'command', title: 'Implement', command: 'speckit.implement', detail: 'Apply the approved tasks to the codebase.' }
-];
+] as const;
 
-const timeNow = () => new Date().toTimeString().slice(0, 8);
+function parseStatus(message: string): RunStatus | null {
+  try {
+    const value = String((JSON.parse(message) as { status?: unknown }).status ?? '').toLowerCase();
+    return ['created', 'running', 'paused', 'completed', 'failed', 'aborted'].includes(value) ? value as RunStatus : null;
+  } catch { return null; }
+}
 
-export default function BuildMenuView({ storyNumber, storyInputError, activeStoryNumber, selectedFeature, specLoading, flowStates, setStoryNumber, onStartStoryForDevelopment }: BuildMenuViewProps) {
-  const [runStatus, setRunStatus] = useState<RunStatus>('idle');
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [completedStepIds, setCompletedStepIds] = useState<string[]>([]);
-  const [gateDecisions, setGateDecisions] = useState<Record<string, 'approve' | 'reject'>>({});
+function parseRunId(message: string): string {
+  try { return String((JSON.parse(message) as { runId?: unknown }).runId ?? '').trim(); } catch { return ''; }
+}
+
+function parseStep(message: string): number {
+  try {
+    const id = String((JSON.parse(message) as { currentStepId?: unknown }).currentStepId ?? '').toLowerCase();
+    return STAGES.findIndex((stage) => stage.id === id);
+  } catch { return -1; }
+}
+
+function completedStages(logs: WorkflowLogEntry[]): Set<string> {
+  return new Set(logs.filter((entry) => entry.event === 'step_completed' && entry.status === 'completed').map((entry) => entry.stepId || '').filter((id) => STAGES.some((stage) => stage.id === id)));
+}
+
+function formatTimestamp(value: string | null): string {
+  if (!value) return '--:--:--';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
+export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, storyInputError, activeStoryNumber, selectedFeature, specLoading, setStoryNumber, onStartStoryForDevelopment }: BuildMenuViewProps) {
   const [specInput, setSpecInput] = useState('');
-  const [events, setEvents] = useState<EventEntry[]>([]);
-  const consoleEndRef = useRef<HTMLDivElement | null>(null);
+  const [runStatus, setRunStatus] = useState<RunStatus>('idle');
+  const [runId, setRunId] = useState('');
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [logs, setLogs] = useState<WorkflowLogEntry[]>([]);
+  const [deliverables, setDeliverables] = useState<WorkflowDeliverables>({ branchName: null, pullRequestUrl: null, artifacts: [] });
+  const [artifact, setArtifact] = useState<{ name: string; markdown: string } | null>(null);
+  const endRef = useRef<HTMLDivElement | null>(null);
+  const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
+  const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });
+  const completed = completedStages(logs);
 
   useEffect(() => {
-    if (!activeStoryNumber) {
-      setRunStatus('idle'); setCurrentStepIndex(0); setCompletedStepIds([]); setGateDecisions({}); setEvents([]);
-      return;
+    if (activeStoryNumber) {
+      setSpecInput((previous) => previous.trim() || activeStoryNumber);
+      setRunStatus('idle');
+      setRunId('');
+      setLogs([]);
+      setCurrentStepIndex(0);
     }
-    setSpecInput(activeStoryNumber); setRunStatus('running'); setCurrentStepIndex(0); setCompletedStepIds([]); setGateDecisions({});
-    setEvents([{ id: 'created', label: 'Run created', message: `Workflow ready for ${activeStoryNumber}.`, time: timeNow() }]);
   }, [activeStoryNumber]);
 
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [logs]);
+
+  async function readStatus(id: string): Promise<void> {
+    const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/status`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' }, body: JSON.stringify({ runId: id }) });
+    const result = await response.json() as { ok: boolean; status?: unknown; currentStepId?: unknown; logs?: WorkflowLogEntry[]; deliverables?: WorkflowDeliverables; error?: string };
+    if (!response.ok || !result.ok) throw new Error(result.error || `Request failed with status ${response.status}`);
+    const status = String(result.status ?? '').toLowerCase() as RunStatus;
+    setRunStatus(status);
+    setLogs(Array.isArray(result.logs) ? result.logs : []);
+    if (result.deliverables) setDeliverables(result.deliverables);
+    const index = STAGES.findIndex((stage) => stage.id === String(result.currentStepId ?? '').toLowerCase());
+    if (index >= 0) setCurrentStepIndex(index);
+  }
+
   useEffect(() => {
-    consoleEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, [events]);
+    if (!runId || (runStatus !== 'running' && runStatus !== 'paused')) return;
+    let disposed = false;
+    const poll = async () => { try { if (!disposed) await readStatus(runId); } catch { /* retain the last displayed state */ } };
+    void poll();
+    const interval = window.setInterval(() => { void poll(); }, 5000);
+    return () => { disposed = true; window.clearInterval(interval); };
+  }, [runId, runStatus, normalizedBaseUrl, currentUserKid]);
 
-  const currentStep = WORKFLOW[currentStepIndex];
-  const completedCount = completedStepIds.length;
-  const persistedSteps = useMemo(() => new Set(flowStates.filter((state) => state.status === 'completed').map((state) => state.label.toLowerCase())), [flowStates]);
-  const addEvent = (label: string, message: string) => setEvents((previous) => [...previous, { id: `${label}-${Date.now()}`, label, message, time: timeNow() }]);
+  useEffect(() => {
+    if (!activeStoryNumber || runStatus !== 'idle') return;
+    const start = async () => {
+      try {
+        const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/start`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' }, body: JSON.stringify({ workItemNumber: activeStoryNumber, prompt: specInput }) });
+        const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
+        if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
+        const id = parseRunId(result.message || '');
+        if (id) setRunId(id);
+        setRunStatus(parseStatus(result.message || '') || 'running');
+        const step = parseStep(result.message || '');
+        if (step >= 0) setCurrentStepIndex(step);
+      } catch (error) { showErrorToast(error instanceof Error ? error.message : String(error)); setRunStatus('failed'); }
+    };
+    void start();
+  }, [activeStoryNumber]);
 
-  function runCommand(step: CommandStep): void {
-    if (runStatus !== 'running' || step.id !== currentStep?.id) return;
-    setCompletedStepIds((previous) => [...previous, step.id]); addEvent(step.title, `${step.command} completed for ${specInput || activeStoryNumber}.`);
-    if (currentStepIndex === WORKFLOW.length - 1) setRunStatus('completed'); else setCurrentStepIndex((previous) => previous + 1);
+  async function resume(verdict: 'approve' | 'reject'): Promise<void> {
+    if (!runId || runStatus !== 'paused') return;
+    try {
+      const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/resume`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' }, body: JSON.stringify({ runId, option: verdict }) });
+      const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
+      if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
+      setRunStatus(parseStatus(result.message || '') || 'running');
+      const step = parseStep(result.message || '');
+      if (step >= 0) setCurrentStepIndex(step);
+    } catch (error) { showErrorToast(error instanceof Error ? error.message : String(error)); }
   }
 
-  function decideGate(decision: 'approve' | 'reject'): void {
-    if (runStatus !== 'running' || currentStep?.type !== 'gate') return;
-    setGateDecisions((previous) => ({ ...previous, [currentStep.id]: decision }));
-    addEvent(currentStep.title, decision === 'approve' ? 'Approved. Workflow continues.' : 'Rejected. Workflow aborted by gate policy.');
-    if (decision === 'reject') setRunStatus('aborted');
-    else { setCompletedStepIds((previous) => [...previous, currentStep.id]); setCurrentStepIndex((previous) => previous + 1); }
+  async function restartWorkflow(): Promise<void> {
+    if (!runId || (runStatus !== 'idle' && runStatus !== 'paused')) return;
+    try {
+      const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/restart`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' }, body: JSON.stringify({ runId }) });
+      const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
+      if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
+      setRunStatus(parseStatus(result.message || '') || 'running');
+      const step = parseStep(result.message || '');
+      if (step >= 0) setCurrentStepIndex(step);
+    } catch (error) { showErrorToast(error instanceof Error ? error.message : String(error)); }
   }
 
-  function togglePause(): void {
-    if (runStatus !== 'running' && runStatus !== 'paused') return;
-    const nextStatus = runStatus === 'running' ? 'paused' : 'running'; setRunStatus(nextStatus);
-    addEvent(nextStatus === 'paused' ? 'Run paused' : 'Run resumed', nextStatus === 'paused' ? 'Execution is held at the current step.' : 'Execution resumed from the current step.');
+  async function openArtifact(item: WorkflowArtifact): Promise<void> {
+    try {
+      const response = await fetch(`${normalizedBaseUrl}/api/bug-fix/artifact?path=${encodeURIComponent(item.path)}`, { headers: { 'x-user-kid': currentUserKid || 'system-user' } });
+      const result = await response.json() as { ok: boolean; name?: string; markdown?: string; error?: string };
+      if (!response.ok || !result.ok) throw new Error(result.error || 'Failed to load artifact.');
+      setArtifact({ name: result.name || item.name, markdown: result.markdown || '' });
+    } catch (error) { showErrorToast(error instanceof Error ? error.message : String(error)); }
   }
 
-  return (
-    <main className="workflow-console">
-      <header className="workflow-console-header">
-        <div className="workflow-run-meta"><span className={`workflow-status-pill workflow-status-${runStatus}`}>{runStatus}</span><span className="workflow-run-id">{activeStoryNumber ? `run · ${activeStoryNumber}` : 'no active run'}</span>{activeStoryNumber && runStatus !== 'completed' && runStatus !== 'aborted' ? <button type="button" className="workflow-pause-button" onClick={togglePause}>{runStatus === 'paused' ? 'Resume run' : 'Pause run'}</button> : null}</div>
-      </header>
-
-      {storyInputError ? <p className="error-text workflow-error">{storyInputError}</p> : null}
-      <div className="workflow-workspace">
-        <section className="workflow-left-panel">
-          <section className="workflow-input-strip" aria-label="Workflow inputs">
-            <form onSubmit={onStartStoryForDevelopment} className="workflow-start-form">
-                <input id="workflow-feature-number" value={storyNumber} onChange={(event) => setStoryNumber(event.target.value)} placeholder="FEATURE-204" />
-                <input value={specInput} onChange={(event) => setSpecInput(event.target.value)} placeholder="Describe what you want to build (optional)" disabled={runStatus !== 'idle'} />
-                <button type="submit">Start</button></form>            
-          </section>
-          {selectedFeature || specLoading ? <p className="workflow-context-note workflow-context-note-inline">{selectedFeature ? `Selected spec · ${selectedFeature.feature}` : 'Loading project context...'}</p> : null}
-          <div className="workflow-left-lower">
-            <section className="workflow-steps-panel"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Execution Flow</span><h2>Run sequence</h2></div><span className="workflow-progress-count">{completedCount} / {WORKFLOW.length} steps</span></div><div className="workflow-step-list">
-              {WORKFLOW.map((step, index) => { const completed = completedStepIds.includes(step.id) || (step.type === 'command' && persistedSteps.has(step.title.toLowerCase())); const active = index === currentStepIndex && runStatus !== 'completed' && runStatus !== 'aborted'; const decision = gateDecisions[step.id]; return <div key={step.id} className={`workflow-step-row ${completed ? 'is-complete' : ''} ${active ? 'is-active' : ''} ${decision === 'reject' ? 'is-aborted' : ''}`}><div className="workflow-step-marker">{completed ? '✓' : String(index + 1).padStart(2, '0')}</div><div className="workflow-step-copy"><div className="workflow-step-topline"><span className="workflow-step-kind">{step.type === 'gate' ? 'GATE' : 'COMMAND'}</span><span className="workflow-step-id">{step.id}</span></div><h3>{step.title}</h3><p>{step.type === 'gate' ? step.message : step.detail}</p></div><div className="workflow-step-state">{decision || (completed ? 'done' : active ? runStatus : 'queued')}</div>{active && runStatus === 'running' && step.type === 'command' ? <button type="button" className="workflow-step-action" onClick={() => runCommand(step)}>Run</button> : null}{active && runStatus === 'paused' ? <span className="workflow-held-label">held</span> : null}</div>; })}
-            </div></section>
-            <aside className="workflow-inspector"><section className="workflow-inspector-card workflow-decision-card"><span className="workflow-section-kicker">Current step</span>{currentStep && runStatus !== 'completed' && runStatus !== 'aborted' ? <><h2>{currentStep.title}</h2><p className="workflow-inspector-command">{currentStep.type === 'gate' ? currentStep.message : currentStep.command}</p>{currentStep.type === 'gate' ? <div className="workflow-decision-actions"><button type="button" className="workflow-approve-button" onClick={() => decideGate('approve')} disabled={runStatus !== 'running'}>Approve</button><button type="button" className="workflow-reject-button" onClick={() => decideGate('reject')} disabled={runStatus !== 'running'}>Reject and abort</button></div> : <p className="workflow-inspector-help">Run this command to advance the workflow. Its output becomes available to downstream steps.</p>}</> : <><h2>{completedCount === WORKFLOW.length ? 'Run complete' : 'Run aborted'}</h2><p className="workflow-inspector-help">{completedCount === WORKFLOW.length ? 'All declared workflow steps completed successfully.' : 'This run stopped at a rejected human checkpoint.'}</p></>}</section>
-              <section className="workflow-inspector-card"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Activity</span><h2>Run events</h2></div><span className="workflow-event-count">{events.length}</span></div><div className="workflow-event-list">{events.length ? [...events].reverse().map((event) => <div className="workflow-event" key={event.id}><span className="workflow-event-dot" /><div><div className="workflow-event-meta"><strong>{event.label}</strong><time>{event.time}</time></div><p>{event.message}</p></div></div>) : <p className="workflow-empty">Start a workflow to see execution events.</p>}</div></section>
-            </aside>
-          </div>
-        </section>
-
-        <section className="workflow-right-panel">
-          <section className="workflow-live-console" aria-label="Live workflow console">
-            <div className="workflow-console-toolbar">
-              <div><span className="workflow-section-kicker">Live output</span><h2>Workflow console</h2></div>
-              <div className="workflow-console-stream-state"><span className={`workflow-console-pulse ${runStatus === 'running' ? 'is-streaming' : ''}`} />{runStatus === 'running' ? 'streaming' : runStatus === 'paused' ? 'held' : 'standby'}<span className="workflow-console-separator" />{events.length} events</div>
-            </div>
-            <div className="workflow-console-screen" role="log" aria-live="polite">
-              {events.length ? events.map((event) => <div className="workflow-log-line" key={event.id}><span className="workflow-log-time">{event.time}</span><span className="workflow-log-prefix">{event.label === 'Run paused' || event.label === 'Run resumed' ? 'CTRL' : event.label === 'Run created' ? 'INIT' : 'STEP'}</span><span className="workflow-log-message">{event.message}</span></div>) : <div className="workflow-console-placeholder">Console output will appear when a workflow run starts.</div>}
-              <div ref={consoleEndRef} />
-            </div>
-          </section>
-        </section>
-      </div>
-    </main>
-  );
+  return <main className="workflow-console bug-workflow-console">{Toast}<header className="workflow-console-header"><div className="workflow-run-meta"><span className={`workflow-status-pill workflow-status-${runStatus}`}>{runStatus}</span><span className="workflow-run-id">{activeStoryNumber ? `build · ${activeStoryNumber}` : 'no active build'}</span>{runId && runStatus !== 'idle' ? <span className="workflow-run-id">run · {runId}</span> : null}</div></header>{storyInputError ? <p className="error-text workflow-error">{storyInputError}</p> : null}<div className="workflow-workspace bug-workspace"><section className="workflow-left-panel"><section className="workflow-input-strip bug-workflow-inputs"><div><input value={storyNumber} onChange={(event) => setStoryNumber(event.target.value)} placeholder="FEATURE-204" /></div><div><textarea value={specInput} onChange={(event) => setSpecInput(event.target.value)} placeholder="Describe what you want to build." rows={2} /></div><div className="bug-workflow-actions"><button type="button" onClick={onStartStoryForDevelopment} disabled={!storyNumber.trim()}>Start</button></div></section>{selectedFeature || specLoading ? <p className="workflow-context-note workflow-context-note-inline">{selectedFeature ? `Selected spec · ${selectedFeature.feature}` : 'Loading project context...'}</p> : null}<div className="workflow-left-lower"><section className="workflow-steps-panel"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Execution flow</span><h2>Build stages</h2></div><span className="workflow-progress-count">{completed.size} / {STAGES.length} steps</span></div><div className="workflow-step-list">{STAGES.map((stage, index) => { const isComplete = completed.has(stage.id); const active = index === currentStepIndex && (runStatus === 'running' || runStatus === 'paused'); return <div className={`workflow-step-row ${isComplete ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={stage.id}><div className="workflow-step-marker">{isComplete ? '✓' : String(index + 1).padStart(2, '0')}</div><div className="workflow-step-copy"><div className="workflow-step-topline"><span className="workflow-step-kind">BUILD STAGE</span></div><h3>{stage.title}</h3><p>{stage.detail}</p></div><div className="workflow-step-state">{active ? runStatus : isComplete ? 'done' : 'queued'}</div>{active && runStatus === 'paused' ? <div className="workflow-paused-actions"><button type="button" className="workflow-step-action" onClick={() => { void resume('approve'); }}>Approve</button><button type="button" className="workflow-step-action workflow-reject-action" onClick={() => { void resume('reject'); }}>Reject</button></div> : null}</div>; })}</div></section><aside className="workflow-inspector"><section className="workflow-inspector-card"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Deliverables</span><h2>Run Artifacts</h2></div><span className="workflow-event-count">{deliverables.artifacts.length}</span></div><div className="workflow-event-list">{deliverables.branchName || deliverables.pullRequestUrl || deliverables.artifacts.length ? <><div className="workflow-event"><span className="workflow-event-dot" /><div><div className="workflow-event-meta"><strong>Git delivery</strong></div><p>Branch: {deliverables.branchName || 'Not available'}</p>{deliverables.pullRequestUrl ? <a href={deliverables.pullRequestUrl} target="_blank" rel="noreferrer">Open pull request</a> : <p>Pull request: Not available</p>}</div></div><div className="workflow-event"><span className="workflow-event-dot" /><div><div className="workflow-event-meta"><strong>Raw artifacts</strong></div>{deliverables.artifacts.length ? deliverables.artifacts.map((item) => <button type="button" className="workflow-step-action" key={item.path} onClick={() => { void openArtifact(item); }}>{item.name}</button>) : <p>No Markdown artifacts generated yet.</p>}</div></div></> : <p className="workflow-empty">Start a build to see artifacts.</p>}</div></section></aside></div></section><section className="workflow-right-panel"><section className="workflow-restart-panel"><div className="workflow-restart-form"><input value={runId} onChange={(event) => setRunId(event.target.value)} placeholder="Run ID" aria-label="Workflow run ID" /><button type="button" onClick={() => { void restartWorkflow(); }} disabled={!runId || (runStatus !== 'idle' && runStatus !== 'paused')}>Resume workflow</button></div></section><section className="workflow-live-console"><div className="workflow-console-toolbar"><div><span className="workflow-section-kicker">Live output</span><h2>Build console</h2></div><div className="workflow-console-stream-state"><span className={`workflow-console-pulse ${runStatus === 'running' ? 'is-streaming' : ''}`} />{runStatus === 'running' ? 'streaming' : runStatus === 'paused' ? 'held' : 'standby'}<span className="workflow-console-separator" />{logs.length} events</div></div><div className="workflow-console-screen" role="log" aria-live="polite">{logs.length ? [...logs].sort((left, right) => (Date.parse(right.timestamp || '') || 0) - (Date.parse(left.timestamp || '') || 0)).map((entry, index) => <div className="workflow-log-line" key={`${entry.timestamp}-${index}`}><span className="workflow-log-time">{formatTimestamp(entry.timestamp)}</span><span className="workflow-log-prefix">{entry.type || 'event'}</span><span className="workflow-log-message">event={entry.event || 'unknown'} step_id={entry.stepId || 'none'} type={entry.type || 'unknown'}</span></div>) : <div className="workflow-console-placeholder">Build workflow output will appear here.</div>}<div ref={endRef} /></div></section></section></div>{artifact ? <div className="adapt-response-modal-overlay" role="presentation" onClick={() => setArtifact(null)}><div className="adapt-response-modal" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}><div className="adapt-response-modal-header"><h3>{artifact.name}</h3><button type="button" className="prompt-modal-close" onClick={() => setArtifact(null)} aria-label="Close artifact">x</button></div><div className="adapt-response-modal-content"><pre>{artifact.markdown}</pre></div></div></div> : null}</main>;
 }

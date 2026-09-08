@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { APP_NAME } from '../constants/branding';
 import AdaptMenuView from './AdaptMenuView';
 import BugFixMenuView from './BugFixMenuView';
@@ -79,7 +79,7 @@ type HomeViewProps = {
   setBaseUrl: (value: string) => void;
   setThemeMode: (theme: ThemeMode) => void;
   setStoryNumber: (value: string) => void;
-  onStartStoryForDevelopment: (event: FormEvent) => void;
+  onStartStoryForDevelopment: () => void;
   onActiveBugChange: (details: ActiveBugDetails | null) => void;
   onMenuChange: (menu: HomeMenu) => void;
 };
@@ -412,6 +412,8 @@ export default function HomeView({
     if (activeMenu === 'build') {
       return (
         <BuildMenuView
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
           storyNumber={storyNumber}
           storyInputError={storyInputError}
           activeStoryNumber={activeStoryNumber}
@@ -530,6 +532,8 @@ export default function HomeView({
 
     return (
       <BuildMenuView
+        baseUrl={baseUrl}
+        currentUserKid={currentUserKid}
         storyNumber={storyNumber}
         storyInputError={storyInputError}
         activeStoryNumber={activeStoryNumber}
