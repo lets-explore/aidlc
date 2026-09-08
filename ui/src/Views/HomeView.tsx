@@ -18,6 +18,7 @@ import UsageMenuView from './UsageMenuView';
 export type ActiveBugDetails = {
   workItemNumber: string;
   prompt: string;
+  runId?: string;
   status?: 'running' | 'paused';
 };
 

@@ -39,6 +39,28 @@ export class BugFixController {
     }
   }
 
+  public static async resume(req: Request, res: Response): Promise<void> {
+    const runId = BugFixController.getRunId(req);
+    const verdict = String((req.body as { option?: unknown }).option ?? '').trim().toLowerCase();
+    if (!/^[A-Za-z0-9_-]+$/.test(runId)) {
+      res.status(400).json({ ok: false, error: 'runId is required and must be valid.' });
+      return;
+    }
+    if (verdict !== 'approve' && verdict !== 'reject') {
+      res.status(400).json({ ok: false, error: 'option must be approve or reject.' });
+      return;
+    }
+
+    try {
+      const workflowService = await BugFixController.createWorkflowService();
+      const result = await workflowService.resumeFlow(runId, verdict);
+      res.status(200).json({ ok: true, ...result, executedAt: new Date().toISOString() });
+    } catch (error: any) {
+      const statusCode = error?.code === 'ENOENT' ? 400 : 500;
+      res.status(statusCode).json({ ok: false, error: 'Failed to resume bug workflow.', details: error?.message || String(error) });
+    }
+  }
+
   public static async start(req: Request, res: Response): Promise<void> {
     const payload = req.body as {
       workItemNumber?: string;

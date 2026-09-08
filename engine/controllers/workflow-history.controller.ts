@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { promises as fsPromises } from 'fs';
 import os from 'os';
 import path from 'path';
+import { CommandHelperService } from '../services/command-helper.service';
 
 type WorkflowState = {
   run_id?: unknown;
@@ -44,15 +45,23 @@ type WorkflowLogEntry = {
   event: string | null;
   stepId: string | null;
   type: string | null;
+  status: string | null;
   timestamp: string | null;
 };
 
+type WorkflowArtifact = {
+  name: string;
+  path: string;
+};
+
 export class WorkflowHistoryController {
+  private static readonly commandHelperService = new CommandHelperService();
+
   private static getOnboardingConfigPath(): string {
     return path.join(os.homedir(), '.spadd', '.configs', 'onboarding-config.json');
   }
 
-  private static async getRunsPath(): Promise<string> {
+  private static async getClonePath(): Promise<string> {
     const raw = await fsPromises.readFile(WorkflowHistoryController.getOnboardingConfigPath(), 'utf8');
     const config = JSON.parse(raw) as { clonePath?: unknown; clonedRepoPath?: unknown };
     const clonePath = String(config.clonedRepoPath ?? config.clonePath ?? '').trim();
@@ -63,7 +72,11 @@ export class WorkflowHistoryController {
       throw error;
     }
 
-    return path.join(clonePath, '.specify', 'workflows', 'runs');
+    return clonePath;
+  }
+
+  private static async getRunsPath(): Promise<string> {
+    return path.join(await WorkflowHistoryController.getClonePath(), '.specify', 'workflows', 'runs');
   }
 
   private static normalizeState(raw: unknown): WorkflowState {
@@ -108,12 +121,59 @@ export class WorkflowHistoryController {
           event: WorkflowHistoryController.toStringOrNull(entry.event),
           stepId: WorkflowHistoryController.toStringOrNull(entry.step_id),
           type: WorkflowHistoryController.toStringOrNull(entry.type),
+          status: WorkflowHistoryController.toStringOrNull(entry.status),
           timestamp: WorkflowHistoryController.toStringOrNull(entry.timestamp)
         }];
       } catch {
         return [];
       }
     });
+  }
+
+  private static async readBugArtifacts(clonePath: string): Promise<WorkflowArtifact[]> {
+    const bugsPath = path.join(clonePath, '.specify', 'bugs');
+    const artifactPaths: WorkflowArtifact[] = [];
+    const collect = async (directory: string): Promise<void> => {
+      const entries = await fsPromises.readdir(directory, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return [];
+        throw error;
+      });
+
+      for (const entry of entries) {
+        const entryPath = path.join(directory, entry.name);
+        if (entry.isDirectory()) {
+          await collect(entryPath);
+        } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
+          artifactPaths.push({ name: entry.name, path: path.relative(bugsPath, entryPath).replace(/\\/g, '/') });
+        }
+      }
+    };
+
+    await collect(bugsPath);
+    return artifactPaths.sort((left, right) => left.path.localeCompare(right.path));
+  }
+
+  private static buildPullRequestUrl(remoteUrl: string, branchName: string): string | null {
+    const branch = encodeURIComponent(branchName);
+    const azureMatch = remoteUrl.match(/^https:\/\/[^@/]+@dev\.azure\.com\/([^/]+)\/([^/]+)\/_git\/([^/]+)$/i)
+      || remoteUrl.match(/^https:\/\/dev\.azure\.com\/([^/]+)\/([^/]+)\/_git\/([^/]+)$/i);
+    if (azureMatch) {
+      return `https://dev.azure.com/${azureMatch[1]}/${azureMatch[2]}/_git/${azureMatch[3]}/pullrequestcreate?sourceRef=refs%2Fheads%2F${branch}`;
+    }
+
+    const githubMatch = remoteUrl.match(/^https:\/\/github\.com\/([^/]+)\/([^/.]+)(?:\.git)?$/i);
+    return githubMatch ? `https://github.com/${githubMatch[1]}/${githubMatch[2]}/compare/${branch}?expand=1` : null;
+  }
+
+  private static async readGitDeliverables(clonePath: string): Promise<{ branchName: string | null; pullRequestUrl: string | null }> {
+    const branchResult = await WorkflowHistoryController.commandHelperService.runCommand('git', ['branch', '--show-current'], clonePath);
+    const remoteResult = await WorkflowHistoryController.commandHelperService.runCommand('git', ['remote', 'get-url', 'origin'], clonePath);
+    const branchName = WorkflowHistoryController.toStringOrNull(branchResult.stdout);
+    const remoteUrl = WorkflowHistoryController.toStringOrNull(remoteResult.stdout);
+    return {
+      branchName,
+      pullRequestUrl: branchName && remoteUrl ? WorkflowHistoryController.buildPullRequestUrl(remoteUrl, branchName) : null
+    };
   }
 
   private static async readRunSummary(runsPath: string, runId: string): Promise<{ summary: WorkflowRunSummary; spec: string | null }> {
@@ -238,8 +298,13 @@ export class WorkflowHistoryController {
 
     try {
       const runsPath = await WorkflowHistoryController.getRunsPath();
+      const clonePath = await WorkflowHistoryController.getClonePath();
       const { summary, spec } = await WorkflowHistoryController.readRunSummary(runsPath, runId);
       const logs = await WorkflowHistoryController.readRunLog(path.join(runsPath, runId));
+      const [deliverables, artifacts] = await Promise.all([
+        WorkflowHistoryController.readGitDeliverables(clonePath),
+        WorkflowHistoryController.readBugArtifacts(clonePath)
+      ]);
 
       res.status(200).json({
         ok: true,
@@ -251,11 +316,35 @@ export class WorkflowHistoryController {
         lastUpdatedOn: summary.updatedAt,
         currentStepId: summary.currentStepId,
         error: summary.error,
-        logs
+        logs,
+        deliverables: { ...deliverables, artifacts }
       });
     } catch (error: any) {
       const statusCode = error?.code === 'ENOENT' ? 404 : 500;
       res.status(statusCode).json({ ok: false, error: error?.message || 'Failed to read workflow run history.' });
+    }
+  }
+
+  public static async fetchBugArtifact(req: Request, res: Response): Promise<void> {
+    const artifactPath = String(req.query.path ?? '').trim();
+    if (!artifactPath || path.extname(artifactPath).toLowerCase() !== '.md') {
+      res.status(400).json({ ok: false, error: 'A Markdown artifact path is required.' });
+      return;
+    }
+
+    try {
+      const bugsPath = path.resolve(await WorkflowHistoryController.getClonePath(), '.specify', 'bugs');
+      const resolvedPath = path.resolve(bugsPath, artifactPath);
+      if (!resolvedPath.startsWith(`${bugsPath}${path.sep}`)) {
+        res.status(400).json({ ok: false, error: 'Invalid artifact path.' });
+        return;
+      }
+
+      const markdown = await fsPromises.readFile(resolvedPath, 'utf8');
+      res.status(200).json({ ok: true, name: path.basename(resolvedPath), markdown });
+    } catch (error: any) {
+      const statusCode = error?.code === 'ENOENT' ? 404 : 500;
+      res.status(statusCode).json({ ok: false, error: error?.message || 'Failed to read bug artifact.' });
     }
   }
 }

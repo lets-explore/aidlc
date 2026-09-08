@@ -63,6 +63,30 @@ export class SpeckitWorkflowService {
     };
   }
 
+  public async resumeFlow(runId: string, verdict: 'approve' | 'reject'): Promise<SpeckitWorkflowResponse> {
+    const normalizedRunId = String(runId || '').trim();
+    if (!normalizedRunId) {
+      throw new Error('runId is required for resumeFlow.');
+    }
+
+    const commandResult = await this.runWorkflowCommand([
+      'workflow',
+      'resume',
+      normalizedRunId,
+      '--input',
+      `spec_verdict=${verdict}`,
+      '--json'
+    ]);
+    const workflowResult = this.parseWorkflowResult(commandResult.stdout);
+
+    return {
+      workflowId: workflowResult.workflowId || normalizedRunId,
+      step: workflowResult.currentStepId || 'assess',
+      workItemNumber: '',
+      message: JSON.stringify(workflowResult)
+    };
+  }
+
   private async runWorkflowCommand(args: string[]) {
     const commandResult = await this.commandHelperService.runCommand('specify', args, this.clonedRepoPath, {
       timeoutMs: 1800000,

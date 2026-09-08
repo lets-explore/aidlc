@@ -141,6 +141,8 @@ app.post('/api/spadd/execute', engineerOrAdmin, spaddController.execute);
 app.post('/api/bug-fix/start', engineerOrAdmin, BugFixController.start);
 app.post('/api/bug-fix/status', engineerOrAdmin, BugFixController.pollBugFlowStatus);
 app.post('/api/bug-fix/restart', engineerOrAdmin, BugFixController.restart);
+app.post('/api/bug-fix/resume', engineerOrAdmin, BugFixController.resume);
+app.get('/api/bug-fix/artifact', engineerOrAdmin, WorkflowHistoryController.fetchBugArtifact);
 app.get('/api/workflows/history/count', engineerOrAdmin, WorkflowHistoryController.fetchWorkflowHistoryCount);
 app.get('/api/workflows/history/recent', engineerOrAdmin, WorkflowHistoryController.fetchRecentWorkflowHistory);
 app.get('/api/workflows/history/:runId', engineerOrAdmin, WorkflowHistoryController.fetchSpecificWorkflowHistory);

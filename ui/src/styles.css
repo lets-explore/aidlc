@@ -6420,12 +6420,88 @@ button:disabled {
     min-height: 0 !important;
     margin: 0 !important;
   }
+
+  .bug-workflow-console .workflow-input-strip,
+  .bug-workflow-console .workflow-restart-panel {
+    min-height: 4.8rem;
+    box-sizing: border-box;
+  }
+
+  .bug-workflow-console .workflow-left-lower,
+  .bug-workflow-console .workflow-left-lower .workflow-steps-panel,
+  .bug-workflow-console .workflow-left-lower .workflow-inspector,
+  .bug-workflow-console .workflow-left-lower .workflow-inspector-card {
+    height: 100%;
+  }
+
+  .bug-workflow-console .workflow-right-panel .workflow-live-console {
+    flex: 1 1 auto !important;
+    height: auto !important;
+  }
+
+  .bug-workflow-console > .workflow-workspace {
+    grid-template-columns: minmax(0, 0.805fr) minmax(230px, 1.195fr) minmax(340px, 0.8fr) !important;
+    grid-template-rows: 4.8rem minmax(0, 1fr) !important;
+    gap: 1rem !important;
+  }
+
+  .bug-workflow-console > .workflow-workspace > .workflow-left-panel,
+  .bug-workflow-console .workflow-left-lower,
+  .bug-workflow-console > .workflow-workspace > .workflow-right-panel {
+    display: contents !important;
+  }
+
+  .bug-workflow-console .workflow-input-strip {
+    grid-column: 1 / span 2;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  .bug-workflow-console .workflow-restart-panel {
+    grid-column: 3;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  .bug-workflow-console .workflow-steps-panel {
+    grid-column: 1;
+    grid-row: 2;
+    height: 100%;
+  }
+
+  .bug-workflow-console .workflow-inspector {
+    grid-column: 2;
+    grid-row: 2;
+    display: block !important;
+    height: 100%;
+  }
+
+  .bug-workflow-console .workflow-inspector-card {
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .bug-workflow-console .workflow-live-console {
+    grid-column: 3;
+    grid-row: 2;
+    height: 100% !important;
+  }
 }
 
 .knowledge-graph-header h3,
 .knowledge-chat-header h3 {
   margin: 0;
   font-size: 1rem;
+}
+
+.workflow-event .workflow-event-meta ~ .workflow-step-action {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+.workflow-paused-actions {
+  display: flex;
+  gap: 0.5rem;
 }
 
 .knowledge-graph-frame-wrap {
