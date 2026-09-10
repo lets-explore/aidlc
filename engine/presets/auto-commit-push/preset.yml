@@ -1,0 +1,36 @@
+schema_version: "1.0"
+
+preset:
+  id: auto-commit-push
+  name: "Auto-Commit with Push"
+  version: "1.0.0"
+  description: "Overrides the git extension's speckit.git.commit command to push each auto-commit to origin"
+  author: Spadd
+  tags:
+    - git
+    - auto-commit
+    - push
+
+requires:
+  speckit_version: ">=0.2.0"
+
+# Every provided file (command, script, or template) lives in one flat list;
+# "type" tells specify which resolution category it belongs to.
+provides:
+  templates:
+    - type: command
+      name: speckit.git.commit
+      file: commands/speckit.git.commit.md
+      strategy: replace
+    - type: script
+      name: auto-commit-powershell
+      file: scripts/powershell/auto-commit.ps1
+      strategy: replace
+    - type: script
+      name: auto-commit-bash
+      file: scripts/bash/auto-commit.sh
+      strategy: replace
+
+# Consumed from the git extension's own config file; this preset adds the
+# auto_push key documented below but does not relocate git-config.yml.
+# Set auto_push: true in .specify/extensions/git/git-config.yml to automatically push commits to origin.

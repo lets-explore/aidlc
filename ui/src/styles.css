@@ -2134,6 +2134,17 @@ button:disabled {
   background: rgba(126, 169, 255, 0.14);
 }
 
+.history-recent-run-completed {
+  border-color: rgba(90, 200, 150, 0.35);
+  background: rgba(46, 125, 90, 0.16);
+}
+
+.history-recent-run-completed:hover,
+.history-recent-run-completed.history-recent-run-selected {
+  border-color: rgba(90, 200, 150, 0.65);
+  background: rgba(46, 125, 90, 0.26);
+}
+
 .history-recent-run-main {
   display: flex;
   min-width: 0;

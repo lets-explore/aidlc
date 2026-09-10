@@ -133,6 +133,30 @@ export class SpeckitHelperService {
     };
   }
 
+  public async setupLocalPresets(repoPath: string, presetName: string, env?: NodeJS.ProcessEnv): Promise<void> {
+    const normalizedDirectory = path.normalize(__dirname).toLowerCase();
+    const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();
+    const engineDirectory = normalizedDirectory.endsWith(distClientSuffix)
+      ? path.resolve(__dirname, '..', '..')
+      : path.resolve(__dirname, '..');
+    const presetPath = path.join(engineDirectory, 'presets', presetName);
+    const commandResult = await this.commandHelperService.runCommand(
+      'specify',
+      ['preset', 'add', '--dev', presetPath, '--priority', '5'],
+      repoPath,
+      { env }
+    );
+
+    if (!commandResult.ok) {
+      throw new Error(
+        commandResult.stderr.trim() ||
+        commandResult.stdout.trim() ||
+        commandResult.spawnError ||
+        `Failed to install the local ${presetName} preset with exit code ${commandResult.exitCode}.`
+      );
+    }
+  }
+
   public async setupLocalWorkflows(repoPath: string, env?: NodeJS.ProcessEnv): Promise<void> {
     const normalizedDirectory = path.normalize(__dirname).toLowerCase();
     const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();

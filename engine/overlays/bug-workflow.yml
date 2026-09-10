@@ -35,11 +35,7 @@ inputs:
     type: string
     default: "auto"
     prompt: "Integration to use (e.g. claude, copilot, gemini; 'auto' uses the project's initialized integration)"
-  assess_verdict:
-    type: string
-    enum: ["", approve, reject]
-    default: ""
-  fix_verdict:
+  verdict:
     type: string
     enum: ["", approve, reject]
     default: ""
@@ -74,7 +70,7 @@ steps:
     message: "Review the assessment before planning."
     options: [approve, reject]
     on_reject: abort
-    verdict_input: assess_verdict
+    verdict_input: verdict
 
   - id: git-commit-before-bug-fix
     type: command
@@ -100,7 +96,7 @@ steps:
     message: "Review the fix before testing the bug."
     options: [approve, reject]
     on_reject: abort
-    verdict_input: fix_verdict
+    verdict_input: verdict
 
   - id: git-commit-before-bug-test
     command: speckit.git.commit

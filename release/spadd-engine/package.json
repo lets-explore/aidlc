@@ -1,0 +1,37 @@
+{
+  "name": "spadd-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SPADD engine proxy server",
+  "keywords": [],
+  "license": "ISC",
+  "author": "Spadd AI Team",
+  "type": "commonjs",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "license:keygen": "node scripts/generate-license-keys.js",
+    "license:sign": "node scripts/sign-license.js",
+    "docker:build": "docker build -t spadd-etrm:latest .",
+    "docker:run": "docker run -p 3000:3000 spadd-etrm:latest",
+    "docker:build-dev": "docker build -t spadd-etrm:dev --target build-engine .",
+    "compose:up": "docker compose up --build",
+    "compose:down": "docker compose down",
+    "compose:logs": "docker compose logs -f"
+  },
+  "dependencies": {
+    "@github/copilot-sdk": "^1.0.11",
+    "codex-sdk": "^0.2.9",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "simple-git": "^3.36.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.3.0",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.6.3"
+  }
+}

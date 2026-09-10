@@ -76,7 +76,7 @@ export class SpeckitWorkflowService {
       'resume',
       normalizedRunId,
       '--input',
-      `spec_verdict=${verdict}`,
+      `verdict=${verdict}`,
       '--json'
     ]);
     const workflowResult = this.parseWorkflowResult(commandResult.stdout);

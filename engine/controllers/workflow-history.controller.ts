@@ -130,8 +130,24 @@ export class WorkflowHistoryController {
     });
   }
 
-  private static async readBugArtifacts(clonePath: string): Promise<WorkflowArtifact[]> {
+  private static getWorkItemNumber(spec: string | null): string | null {
+    const match = String(spec || '').match(/Work item:\s*([^|]+)/i);
+    const normalized = String(match?.[1] || '').trim();
+    return /^\d+$/.test(normalized) ? normalized : null;
+  }
+
+  private static async readBugArtifacts(clonePath: string, workflowId: string, spec: string | null): Promise<WorkflowArtifact[]> {
+    if (workflowId !== 'bug') {
+      return [];
+    }
+
     const bugsPath = path.join(clonePath, '.specify', 'bugs');
+    const workItemNumber = WorkflowHistoryController.getWorkItemNumber(spec);
+    if (!workItemNumber) {
+      return [];
+    }
+
+    const workflowBugPath = path.join(bugsPath, `wi-${workItemNumber}`);
     const artifactPaths: WorkflowArtifact[] = [];
     const collect = async (directory: string): Promise<void> => {
       const entries = await fsPromises.readdir(directory, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
@@ -149,7 +165,7 @@ export class WorkflowHistoryController {
       }
     };
 
-    await collect(bugsPath);
+    await collect(workflowBugPath);
     return artifactPaths.sort((left, right) => left.path.localeCompare(right.path));
   }
 
@@ -323,7 +339,7 @@ export class WorkflowHistoryController {
       const logs = await WorkflowHistoryController.readRunLog(path.join(runsPath, runId));
       const [deliverables, artifacts] = await Promise.all([
         WorkflowHistoryController.readGitDeliverables(clonePath),
-        WorkflowHistoryController.readBugArtifacts(clonePath)
+        WorkflowHistoryController.readBugArtifacts(clonePath, summary.workflowId, spec)
       ]);
 
       res.status(200).json({

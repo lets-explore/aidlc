@@ -6,7 +6,21 @@ import { promises as fsPromises } from 'fs';
 import { simpleGit } from 'simple-git';
 import { AgentHarnessWrapper } from '../sdkClients/agentHarnessWrapper';
 import { SpeckitHelperService } from '../sddClients/speckitHelperService';
+import { CommandHelperService } from '../services/command-helper.service';
 import { respondWithAgentError } from '../utils/agent-error.util';
+
+type AzureCliCheckResult = {
+  installed: boolean;
+  alreadyPresent: boolean;
+  version?: string;
+  error?: string;
+};
+
+type AzureDevOpsCliAuthResult = {
+  attempted: boolean;
+  authenticated: boolean;
+  error?: string;
+};
 
 type OnboardingConfig = {
   provider?: string;
@@ -195,6 +209,112 @@ export class InitController {
     const destinationPath = path.join(clonePath, '.specify', 'extensions', 'git', 'git-config.yml');
     await fsPromises.mkdir(path.dirname(destinationPath), { recursive: true });
     await fsPromises.copyFile(sourcePath, destinationPath);
+  }
+
+  private static readonly commandHelperService = new CommandHelperService();
+
+  private static async checkAzureCliVersion(): Promise<string | undefined> {
+    const outcome = await InitController.commandHelperService.runCommand('az', ['--version']);
+    if (!outcome.ok) return undefined;
+    return (outcome.stdout || outcome.stderr).trim().split(/\r?\n/)[0];
+  }
+
+  private static async installAzureCli(): Promise<{ ok: boolean; details?: string }> {
+    if (process.platform === 'win32') {
+      const winget = await InitController.commandHelperService.runCommand('winget', ['--version']);
+      if (winget.ok) {
+        const install = await InitController.commandHelperService.runCommand('winget', [
+          'install', '--id', 'Microsoft.AzureCLI', '-e', '--silent',
+          '--accept-package-agreements', '--accept-source-agreements'
+        ], undefined, { timeoutMs: 600000 });
+        if (install.ok) return { ok: true };
+      }
+
+      // Fall back to the MSI Microsoft documents for non-interactive installs.
+      const msiInstall = await InitController.commandHelperService.runCommand('powershell', [
+        '-NoProfile', '-Command',
+        "$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -Uri https://aka.ms/installazurecliwindows -OutFile \"$env:TEMP\\AzureCLI.msi\"; Start-Process msiexec.exe -Wait -ArgumentList '/I', \"$env:TEMP\\AzureCLI.msi\", '/quiet', '/norestart'; Remove-Item \"$env:TEMP\\AzureCLI.msi\" -Force -ErrorAction SilentlyContinue"
+      ], undefined, { timeoutMs: 600000 });
+      return { ok: msiInstall.ok, details: msiInstall.ok ? undefined : (msiInstall.stderr.trim() || msiInstall.stdout.trim() || msiInstall.spawnError) };
+    }
+
+    if (process.platform === 'darwin') {
+      const brew = await InitController.commandHelperService.runCommand('brew', ['--version']);
+      if (!brew.ok) return { ok: false, details: 'Homebrew is required to install Azure CLI on macOS.' };
+      const install = await InitController.commandHelperService.runCommand('brew', ['install', 'azure-cli'], undefined, { timeoutMs: 600000 });
+      return { ok: install.ok, details: install.ok ? undefined : (install.stderr.trim() || install.stdout.trim() || install.spawnError) };
+    }
+
+    const install = await InitController.commandHelperService.runCommand(
+      'bash',
+      ['-c', 'curl -sL https://aka.ms/InstallAzureCLIDeb | bash'],
+      undefined,
+      { timeoutMs: 600000 }
+    );
+    return { ok: install.ok, details: install.ok ? undefined : (install.stderr.trim() || install.stdout.trim() || install.spawnError) };
+  }
+
+  private static async ensureAzureCliInstalled(): Promise<AzureCliCheckResult> {
+    const existingVersion = await InitController.checkAzureCliVersion();
+    if (existingVersion) {
+      return { installed: false, alreadyPresent: true, version: existingVersion };
+    }
+
+    const installResult = await InitController.installAzureCli();
+    if (!installResult.ok) {
+      return { installed: false, alreadyPresent: false, error: installResult.details || 'Failed to install Azure CLI.' };
+    }
+
+    const version = await InitController.checkAzureCliVersion();
+    if (!version) {
+      return { installed: false, alreadyPresent: false, error: 'Azure CLI install completed but az is still unavailable in PATH.' };
+    }
+
+    return { installed: true, alreadyPresent: false, version };
+  }
+
+  private static async ensureAzureDevOpsCliAuthenticated(
+    organization: string,
+    project: string,
+    pat: string
+  ): Promise<AzureDevOpsCliAuthResult> {
+    if (!pat) {
+      return { attempted: false, authenticated: false, error: 'No Azure DevOps PAT is configured on this repository connection.' };
+    }
+
+    const organizationUrl = `https://dev.azure.com/${organization}`;
+
+    const login = await InitController.commandHelperService.runCommand(
+      'az',
+      ['devops', 'login', '--organization', organizationUrl],
+      undefined,
+      { stdinText: pat, timeoutMs: 60000 }
+    );
+
+    if (!login.ok) {
+      return {
+        attempted: true,
+        authenticated: false,
+        error: login.stderr.trim() || login.stdout.trim() || login.spawnError || 'az devops login failed.'
+      };
+    }
+
+    const configure = await InitController.commandHelperService.runCommand(
+      'az',
+      ['devops', 'configure', '--defaults', `organization=${organizationUrl}`, `project=${project}`],
+      undefined,
+      { timeoutMs: 60000 }
+    );
+
+    if (!configure.ok) {
+      return {
+        attempted: true,
+        authenticated: false,
+        error: configure.stderr.trim() || configure.stdout.trim() || configure.spawnError || 'az devops configure --defaults failed.'
+      };
+    }
+
+    return { attempted: true, authenticated: true };
   }
 
   private static getAuthenticatedRepositoryUrl(repositoryUrl: string, repositoryPat: string): string {
@@ -415,6 +535,13 @@ export class InitController {
       const resolvedAgenticFrameworkPat = String(currentConfig.agenticFrameworkPat ?? '').trim();
       const resolvedSpeckitIntegration = resolvedCodingAgent.toLowerCase();
       const speckitHelper = new SpeckitHelperService();
+
+      await speckitHelper.setupLocalPresets(clonePath, 'auto-commit-push', {
+        COPILOT_GITHUB_TOKEN: resolvedAgenticFrameworkPat,
+        GH_TOKEN: resolvedAgenticFrameworkPat,
+        GITHUB_TOKEN: resolvedAgenticFrameworkPat
+      });
+
       await speckitHelper.setupLocalWorkflows(clonePath, {
         COPILOT_GITHUB_TOKEN: resolvedAgenticFrameworkPat,
         GH_TOKEN: resolvedAgenticFrameworkPat,
@@ -563,6 +690,22 @@ export class InitController {
       LastUpdated: new Date().toISOString()
     };
 
+    let azureCli: AzureCliCheckResult;
+    try {
+      azureCli = await InitController.ensureAzureCliInstalled();
+    } catch (error: any) {
+      azureCli = { installed: false, alreadyPresent: false, error: error?.message || String(error) };
+    }
+
+    let azureDevOpsCliAuth: AzureDevOpsCliAuthResult;
+    try {
+      const onboardingConfig = (await InitController.readJsonFile<OnboardingConfig>(InitController.getOnboardingConfigPath())) || {};
+      const pat = String(onboardingConfig.agenticFrameworkPat ?? onboardingConfig.repositoryPat ?? '').trim();
+      azureDevOpsCliAuth = await InitController.ensureAzureDevOpsCliAuthenticated(organization, project, pat);
+    } catch (error: any) {
+      azureDevOpsCliAuth = { attempted: false, authenticated: false, error: error?.message || String(error) };
+    }
+
     try {
       await fsPromises.mkdir(path.dirname(configPath), { recursive: true });
       const fileExisted = fs.existsSync(configPath);
@@ -572,7 +715,9 @@ export class InitController {
         ok: true,
         action: fileExisted ? 'updated' : 'created',
         path: configPath,
-        config
+        config,
+        azureCli,
+        azureDevOpsCliAuth
       });
     } catch (error: any) {
       res.status(500).json({

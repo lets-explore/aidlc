@@ -97,7 +97,7 @@ export class WorkflowController {
       if (activeRun) {
         res.status(409).json({
           ok: false,
-          error: 'Only one workflow can be active at a time.',
+          error: 'Only one workflow can be active at a time. Please wait for run - ' + activeRun.runId,
           activeRunId: activeRun.runId,
           activeWorkflowId: activeRun.workflowId,
           activeStatus: activeRun.status
