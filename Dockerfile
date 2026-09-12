@@ -45,6 +45,11 @@ RUN npm prune --production
 ####################################
 FROM node:18-alpine AS runtime
 WORKDIR /app
+
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001
+
 ENV NODE_ENV=production
 
 # copy built server and production node_modules and package.json for runtime metadata
@@ -56,6 +61,17 @@ COPY --from=server-build /app/engine/overlays ./overlays
 # keys/ ships the license public key needed for offline verification at runtime
 COPY --from=server-build /app/engine/keys ./keys
 
+# Set proper ownership for non-root user
+RUN chown -R nodejs:nodejs /app
+
+# Switch to non-root user
+USER nodejs
+
 # if your server starts from dist/index.js
 EXPOSE 3000
+
+# Add HEALTHCHECK
+HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
+    CMD node -e "require('http').get('http://localhost:3000/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"
+
 CMD ["node", "dist/index.js"]

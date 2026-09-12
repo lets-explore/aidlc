@@ -11,6 +11,9 @@ on:
       - 'engine/**'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Install, build and test (engine)
