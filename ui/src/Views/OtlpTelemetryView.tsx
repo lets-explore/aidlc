@@ -205,7 +205,6 @@ export default function OtlpTelemetryView({ baseUrl, currentUserKid }: OtlpTelem
     () => bucketedRecords.flatMap(([, lines]) => lines),
     [bucketedRecords]
   );
-  const untimestampedCount = telemetry.rawLines.length - chartedLines.length;
 
   const selectedLines = selectedBucket
     ? bucketedRecords.find(([bucketKey]) => bucketKey === selectedBucket)?.[1] ?? []

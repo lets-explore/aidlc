@@ -87,11 +87,6 @@ function getBugDetailsFromSpec(spec: unknown): { workItemNumber: string; prompt:
   return { workItemNumber, prompt };
 }
 
-function createWorkflowId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  return `bugfix-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-}
-
 export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onActiveBugChange }: BugFixMenuViewProps) {
   const [workItemNumber, setWorkItemNumber] = useState(activeBug?.workItemNumber || '');
   const [prompt, setPrompt] = useState(activeBug?.prompt || '');
@@ -103,7 +98,6 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
   const [runLogEntries, setRunLogEntries] = useState<WorkflowLogEntry[]>([]);
   const [deliverables, setDeliverables] = useState<WorkflowDeliverables>({ branchName: null, pullRequestUrl: null, artifacts: [] });
   const [selectedArtifact, setSelectedArtifact] = useState<{ name: string; markdown: string } | null>(null);
-  const [workflowId] = useState(createWorkflowId);
   const consoleEndRef = useRef<HTMLDivElement | null>(null);
   const activeBugRef = useRef<ActiveBugDetails | null>(activeBug);
   const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });

@@ -32,11 +32,6 @@ type FeatureRecord = {
   updatedAt: string;
 };
 
-type FlowState = {
-  label: string;
-  status: 'completed' | 'pending';
-};
-
 type OnboardStatusResponse = {
   ok: boolean;
   onboarding?: {
@@ -74,7 +69,6 @@ type HomeViewProps = {
   currentCountryCode: string;
   selectedFeature: FeatureRecord | null;
   specLoading: boolean;
-  flowStates: FlowState[];
   activeMenu: HomeMenu;
   setBaseUrl: (value: string) => void;
   setThemeMode: (theme: ThemeMode) => void;
@@ -98,7 +92,6 @@ export default function HomeView({
   currentCountryCode,
   selectedFeature,
   specLoading,
-  flowStates,
   activeMenu,
   setBaseUrl,
   setThemeMode,
@@ -419,7 +412,6 @@ export default function HomeView({
           activeStoryNumber={activeStoryNumber}
           selectedFeature={selectedFeature}
           specLoading={specLoading}
-          flowStates={flowStates}
           setStoryNumber={setStoryNumber}
           onStartStoryForDevelopment={onStartStoryForDevelopment}
         />
@@ -539,7 +531,6 @@ export default function HomeView({
         activeStoryNumber={activeStoryNumber}
         selectedFeature={selectedFeature}
         specLoading={specLoading}
-        flowStates={flowStates}
         setStoryNumber={setStoryNumber}
         onStartStoryForDevelopment={onStartStoryForDevelopment}
       />

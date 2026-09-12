@@ -15,16 +15,6 @@ type FeatureRecord = {
   updatedAt: string;
 };
 
-type SpecResult = {
-  feature: string;
-  markdown: string;
-};
-
-type FlowState = {
-  label: string;
-  status: 'completed' | 'pending';
-};
-
 type CurrentUserResult = {
   ok: boolean;
   userName: string;
@@ -127,7 +117,6 @@ function App() {
   });
 
   const [selectedFeature] = useState<FeatureRecord | null>(null);
-  const [selectedSpecMarkdown, setSelectedSpecMarkdown] = useState('');
   const [specLoading, setSpecLoading] = useState(false);
   const [, setSpecError] = useState('');
   const [storyNumber, setStoryNumber] = useState('');
@@ -142,38 +131,6 @@ function App() {
   const [userKidReady, setUserKidReady] = useState(false);
 
   const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
-
-  function hasHeading(markdown: string, heading: string): boolean {
-    const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const pattern = new RegExp(`^#{1,6}\\s+${escaped}\\b`, 'im');
-    return pattern.test(markdown);
-  }
-
-  const flowStates = useMemo<FlowState[]>(() => {
-    if (!selectedFeature) {
-      return [
-        { label: 'Specify', status: 'pending' },
-        { label: 'Plan', status: 'pending' },
-        { label: 'Tasks', status: 'pending' },
-        { label: 'Implement', status: 'pending' }
-      ];
-    }
-
-    const markdown = selectedSpecMarkdown;
-    const planDone = hasHeading(markdown, 'Plan');
-    const tasksDone = hasHeading(markdown, 'Tasks') || /\[[ xX]\]/.test(markdown);
-    const implementDone =
-      hasHeading(markdown, 'Implementation') ||
-      hasHeading(markdown, 'Implement') ||
-      /status\s*:\s*implemented/i.test(markdown);
-
-    return [
-      { label: 'Specify', status: 'completed' },
-      { label: 'Plan', status: planDone ? 'completed' : 'pending' },
-      { label: 'Tasks', status: tasksDone ? 'completed' : 'pending' },
-      { label: 'Implement', status: implementDone ? 'completed' : 'pending' }
-    ];
-  }, [selectedFeature, selectedSpecMarkdown]);
 
   async function parseJsonOrThrow<T>(response: Response): Promise<T> {
     const payload = (await response.json()) as T;
@@ -203,12 +160,10 @@ function App() {
     setSpecLoading(true);
     setSpecError('');
     try {
-      const result = await getJson<SpecResult>(`/api/spadd/specs/${encodeURIComponent(featureName)}`);
-      setSelectedSpecMarkdown(result.markdown || '');
+      await getJson<unknown>(`/api/spadd/specs/${encodeURIComponent(featureName)}`);
     } catch (loadError) {
       const message = loadError instanceof Error ? loadError.message : String(loadError);
       setSpecError(message);
-      setSelectedSpecMarkdown('');
     } finally {
       setSpecLoading(false);
     }
@@ -304,7 +259,6 @@ function App() {
       currentCountryCode={currentCountryCode}
       selectedFeature={selectedFeature}
       specLoading={specLoading}
-      flowStates={flowStates}
       activeMenu={activeHomeMenu}
       setBaseUrl={setBaseUrl}
       setThemeMode={setThemeMode}
