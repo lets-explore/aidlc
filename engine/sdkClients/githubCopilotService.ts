@@ -53,7 +53,7 @@ export class GithubCopilotService implements IAgentHarnessService {
       });
 
       try {
-        response = this.extractContent(await userSession.sendAndWait("Act as a techno-functional solution architect. Summarize this repository's architectural design and business value. Describe the high-level system components, the primary workflows, and the core business problems solved. Keep the response under 100 words."));
+        response = this.extractContent(await userSession.sendAndWait("Act as a simple code analyzer, with no reasoning. Summarize this repository footprint in terms of number of files, directories, and overall structure. Keep the response under 100 words."));
       } finally {
         await client.stop();
       }
@@ -247,10 +247,9 @@ export class GithubCopilotService implements IAgentHarnessService {
       }
     });
 
-    if (!this.isGraphifyInstalled()) {
-      await this.installGraphify(userSession, _options);
-      await this.installGraphifyAddOns(userSession, _options);      
-    }
+    await this.installGraphify(userSession, _options);
+    await this.installGraphifyAddOns(userSession, _options);   
+    await this.installGraphifyForCopilot(cwd);   
     
     var response = await this.runGraphify(userSession, _options, includedFolders);
     await this.configureCopilotToUseGraphify(userSession, _options);
@@ -561,11 +560,16 @@ export class GithubCopilotService implements IAgentHarnessService {
   private async installGraphify(_userSession: CopilotSession, _options?: AgentHarnessInitializeOptions): Promise<string> {    
     const cwd = String(_options?.clonedRepoPath ?? this.clonedRepoPath ?? '').trim() || path.resolve(os.homedir(), '.spadd');
 
-    const pkgResult = await this.commandHelperService.runCommand('uv', ['tool','install','graphifyy'], cwd);
-    const projectResult = await this.commandHelperService.runCommand('graphify', ['install', '--platform', 'copilot'], cwd);
+    const pkgResult = await this.commandHelperService.runCommand('uv', ['tool','install', '--force','graphifyy'], cwd);
 
     return [
       pkgResult.stdout || pkgResult.stderr,
+    ].filter(Boolean).join('\n');
+  }
+
+  private async installGraphifyForCopilot(cwd: string): Promise<string> {
+    const projectResult = await this.commandHelperService.runCommand('graphify', ['install', '--platform', 'copilot'], cwd);
+    return [
       projectResult.stdout || projectResult.stderr
     ].filter(Boolean).join('\n');
   }
@@ -581,12 +585,19 @@ export class GithubCopilotService implements IAgentHarnessService {
   private async configureCopilotToUseGraphify(_userSession: CopilotSession, _options?: AgentHarnessInitializeOptions): Promise<string> {    
     const cwd = String(_options?.clonedRepoPath ?? this.clonedRepoPath ?? '').trim() || path.resolve(os.homedir(), '.spadd');
 
-    const result = await this.commandHelperService.runCommand('graphify', [
+    const copilotResult = await this.commandHelperService.runCommand('graphify', [
       'copilot',
       'install'
     ], cwd);
+    const hookResult = await this.commandHelperService.runCommand('graphify', [
+      'hook',
+      'install'
+    ], cwd);
 
-    return result.stdout || result.stderr || '';
+    return [
+      copilotResult.stdout || copilotResult.stderr,
+      hookResult.stdout || hookResult.stderr
+    ].filter(Boolean).join('\n');
   }
 
   private async runGraphify(
@@ -595,27 +606,24 @@ export class GithubCopilotService implements IAgentHarnessService {
     includedFolders: string[] = []
   ): Promise<string> {
     const clonedRepoPath = String(options?.clonedRepoPath ?? this.clonedRepoPath ?? '').trim();
-    const graphIgnoreEntries = this.buildGraphIgnoreEntries(clonedRepoPath);
-    const graphIgnorePath = this.writeGraphIgnoreFile(clonedRepoPath, graphIgnoreEntries);
-
     const foldersToProcess = this.normalizeFolderList(includedFolders);
+    const folders = foldersToProcess.length > 0 ? foldersToProcess : ['.'];
+    const graphIgnoreEntries = this.buildGraphIgnoreEntries(clonedRepoPath, foldersToProcess);
+    const graphIgnorePath = this.writeGraphIgnoreFile(clonedRepoPath, graphIgnoreEntries);
+    const folderResults: { response: string }[] = [];
 
-    const folderResults = await Promise.all(
-      (foldersToProcess.length > 0 ? foldersToProcess : ['.']).map(async (folder) => {
-        const targetPath = folder === '.' ? '.' : `./${folder}`;
-        const graphifyResult = await userSession.sendAndWait(`/graphify ${targetPath}`, 1800000);
-        return {
-          folder,
-          response: this.extractContent(graphifyResult)
-        };
-      })
-    );
+      const updateFlag = ' --update';
+      const graphifyResult = await userSession.sendAndWait(`/graphify . ${updateFlag}`, 1800000);
+      folderResults.push({
+        response: this.extractContent(graphifyResult)
+      });
 
     return [
       `Graph ignore file: ${graphIgnorePath}`,
       `Ignored entries: ${graphIgnoreEntries.join(', ') || 'None'}`,
-      `Processed folders: ${(foldersToProcess.length > 0 ? foldersToProcess : ['.']).join(', ')}`,
-      ...folderResults.map((item) => `- ${item.folder}: ${item.response || 'No response returned.'}`)
+      `Graph output: ${path.join(clonedRepoPath, 'graphify-out')}`,
+      `Processed folders: ${folders.join(', ')}`,
+      ...folderResults.map((item) => `- ${item.response || 'No response returned.'}`)
     ].join('\n');
   }
 
@@ -699,13 +707,19 @@ export class GithubCopilotService implements IAgentHarnessService {
       .filter(Boolean);
   }
 
-  private buildGraphIgnoreEntries(clonedRepoPath: string): string[] {
-    const dotPrefixedFolders = this.getTopLevelFolders(clonedRepoPath)
-      .filter((name) => name.startsWith('.'));
+  private buildGraphIgnoreEntries(clonedRepoPath: string, includedFolders: string[] = []): string[] {
+    const includedFolderNames = new Set(
+      includedFolders
+        .map((folder) => this.normalizeFolderName(folder).split(/[\\/]/)[0])
+        .filter(Boolean)
+    );
+
+    const ignoredFolders = this.getTopLevelFolders(clonedRepoPath)
+      .filter((name) => !includedFolderNames.has(this.normalizeFolderName(name)));
 
     const seen = new Set<string>();
     const merged: string[] = [];
-    for (const value of dotPrefixedFolders) {
+    for (const value of ignoredFolders) {
       const key = value.toLowerCase();
       if (seen.has(key)) {
         continue;

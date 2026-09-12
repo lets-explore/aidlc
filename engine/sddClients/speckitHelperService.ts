@@ -140,6 +140,40 @@ export class SpeckitHelperService {
       ? path.resolve(__dirname, '..', '..')
       : path.resolve(__dirname, '..');
     const presetPath = path.join(engineDirectory, 'presets', presetName);
+    const presetInfoResult = await this.commandHelperService.runCommand(
+      'specify',
+      ['preset', 'info', presetName],
+      repoPath,
+      { env }
+    );
+
+    if (presetInfoResult.timedOut || presetInfoResult.spawnError) {
+      throw new Error(
+        presetInfoResult.stderr.trim() ||
+        presetInfoResult.stdout.trim() ||
+        presetInfoResult.spawnError ||
+        `Failed to check the ${presetName} preset with exit code ${presetInfoResult.exitCode}.`
+      );
+    }
+
+    if (presetInfoResult.ok) {
+      const removeResult = await this.commandHelperService.runCommand(
+        'specify',
+        ['preset', 'remove', presetName],
+        repoPath,
+        { env }
+      );
+
+      if (!removeResult.ok) {
+        throw new Error(
+          removeResult.stderr.trim() ||
+          removeResult.stdout.trim() ||
+          removeResult.spawnError ||
+          `Failed to remove the existing ${presetName} preset with exit code ${removeResult.exitCode}.`
+        );
+      }
+    }
+
     const commandResult = await this.commandHelperService.runCommand(
       'specify',
       ['preset', 'add', '--dev', presetPath, '--priority', '5'],
@@ -164,6 +198,45 @@ export class SpeckitHelperService {
       ? path.resolve(__dirname, '..', '..')
       : path.resolve(__dirname, '..');
     const workflowPath = path.join(engineDirectory, 'overlays', 'bug-workflow.yml');
+    const workflowName = 'bug-workflow';
+    const catalogResult = await this.commandHelperService.runCommand(
+      'specify',
+      ['workflow', 'list'],
+      repoPath,
+      { env }
+    );
+
+    if (!catalogResult.ok) {
+      throw new Error(
+        catalogResult.stderr.trim() ||
+        catalogResult.stdout.trim() ||
+        catalogResult.spawnError ||
+        `Failed to list workflows with exit code ${catalogResult.exitCode}.`
+      );
+    }
+
+    const escapedWorkflowName = workflowName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const workflowAlreadyExists = new RegExp(`(^|[\\s|])${escapedWorkflowName}(?=$|[\\s|])`, 'i')
+      .test(`${catalogResult.stdout}\n${catalogResult.stderr}`);
+
+    if (workflowAlreadyExists) {
+      const removeResult = await this.commandHelperService.runCommand(
+        'specify',
+        ['workflow', 'remove', workflowName],
+        repoPath,
+        { env, stdinText: 'y\n' }
+      );
+
+      if (!removeResult.ok) {
+        throw new Error(
+          removeResult.stderr.trim() ||
+          removeResult.stdout.trim() ||
+          removeResult.spawnError ||
+          `Failed to remove the existing ${workflowName} workflow with exit code ${removeResult.exitCode}.`
+        );
+      }
+    }
+
     const commandResult = await this.commandHelperService.runCommand(
       'specify',
       ['workflow', 'add', '--dev', workflowPath],
@@ -185,19 +258,7 @@ export class SpeckitHelperService {
     const existing = await this.checkSpecifyExists();
     if (!existing.ok) {
       return existing;
-    }
-
-    if (existing.data.exists) {
-      return {
-        ok: true,
-        data: {
-          installed: false,
-          alreadyPresent: true,
-          version: existing.data.version,
-          extensions: []
-        }
-      };
-    }
+    }    
 
     const uvCheck = await this.runCommand('uv', ['--version']);
     if (!uvCheck.ok) {
@@ -379,6 +440,57 @@ export class SpeckitHelperService {
     const results: SpecifyExtensionInstallResult[] = [];
 
     for (const extension of this.extensionSpecs) {
+      const listOutcome = await this.runCommand('specify', ['extension', 'list'], cwd);
+      if (!listOutcome.ok) {
+        return {
+          ok: false,
+          error: {
+            step: 'install',
+            code: listOutcome.timedOut ? 'COMMAND_TIMEOUT' : 'EXTENSION_INSTALL_FAILED',
+            message: listOutcome.timedOut
+              ? 'Timed out while checking installed Specify extensions.'
+              : 'Failed to check installed Specify extensions.',
+            command: listOutcome.command,
+            commandArgs: listOutcome.args,
+            details: listOutcome.spawnError || listOutcome.stderr || listOutcome.stdout,
+            exitCode: listOutcome.exitCode,
+            stdout: listOutcome.stdout,
+            stderr: listOutcome.stderr
+          }
+        };
+      }
+
+      const escapedExtensionName = extension.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const extensionInstalled = new RegExp(`(^|[\\s|])${escapedExtensionName}(?=$|[\\s|])`, 'i')
+        .test(`${listOutcome.stdout}\n${listOutcome.stderr}`);
+
+      if (extensionInstalled) {
+        const removeOutcome = await this.runCommand(
+          'specify',
+          ['extension', 'remove', extension.name],
+          cwd,
+          { stdinText: 'y\n' }
+        );
+        if (!removeOutcome.ok) {
+          return {
+            ok: false,
+            error: {
+              step: 'install',
+              code: removeOutcome.timedOut ? 'COMMAND_TIMEOUT' : 'EXTENSION_INSTALL_FAILED',
+              message: removeOutcome.timedOut
+                ? `Timed out while removing Specify extension ${extension.name}.`
+                : `Failed to remove Specify extension ${extension.name}.`,
+              command: removeOutcome.command,
+              commandArgs: removeOutcome.args,
+              details: removeOutcome.spawnError || removeOutcome.stderr || removeOutcome.stdout,
+              exitCode: removeOutcome.exitCode,
+              stdout: removeOutcome.stdout,
+              stderr: removeOutcome.stderr
+            }
+          };
+        }
+      }
+
       if (extension.name.toLowerCase() === 'markitdown') {
         const markitdownResult = await this.ensureMarkitdownCli();
         if (!markitdownResult.ok) {
@@ -387,7 +499,7 @@ export class SpeckitHelperService {
       }
 
       const commandArgs = extension.source
-        ? ['extension', 'add', extension.name, '--from', extension.source]
+        ? ['extension', 'add', extension.name, '--from', extension.source, '--force']
         : ['extension', 'add', extension.name];
 
       const outcome = await this.runCommand(

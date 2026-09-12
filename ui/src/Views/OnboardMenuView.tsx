@@ -667,8 +667,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 <option value="">Select provider</option>
                 <option value="Azure DevOps">Azure DevOps</option>
                 <option value="GitHub">GitHub</option>
-                <option value="GitLab">GitLab</option>
-                <option value="Bitbucket">Bitbucket</option>
               </select>
 
               <label htmlFor="onboard-repo-url">Repository URL</label>
