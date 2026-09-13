@@ -70,13 +70,6 @@ steps:
     input:
       args: "{{ inputs.syncPrompt }}"
 
-  - id: git-pr-generate-after-review-assess
-    type: command
-    command: speckit.pr.generate
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.prPrompt }}"
-
   - id: assess
     command: speckit.bug.assess
     integration: "{{ inputs.integration }}"
@@ -95,6 +88,13 @@ steps:
     integration: "{{ inputs.integration }}"
     input:
       args: "after_bug_assess"
+
+  - id: git-pr-generate-after-review-assess
+    type: command
+    command: speckit.pr.generate
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.prPrompt }}"
 
   - id: fix
     command: speckit.bug.fix

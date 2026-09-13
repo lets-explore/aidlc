@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { ChildProcess, spawn } from 'child_process';
-import { rm } from 'fs/promises';
+import { mkdir, rm, writeFile } from 'fs/promises';
 import path from 'path';
 import { CommandHelperService } from './command-helper.service';
 
@@ -44,7 +44,8 @@ export class SpeckitWorkflowService {
 
     const workflowResult = await this.startDetachedWorkflow(
       this.buildWorkflowRunCommand(normalizedWorkflowId, normalizedWorkItemNumber, normalizedPrompt, normalizedSlug),
-      normalizedWorkflowId
+      normalizedWorkflowId,
+      normalizedSlug
     );
 
     return {
@@ -142,7 +143,7 @@ export class SpeckitWorkflowService {
     return commandResult;
   }
 
-  private async startDetachedWorkflow(args: string[], workflowId: string): Promise<WorkflowResult> {
+  private async startDetachedWorkflow(args: string[], workflowId: string, slug: string): Promise<WorkflowResult> {
     const commandEnv = {
       ...process.env,
       COPILOT_GITHUB_TOKEN: this.patToken,
@@ -152,9 +153,17 @@ export class SpeckitWorkflowService {
     const child = spawn('specify', args, {
       cwd: this.clonedRepoPath,
       detached: true,
-      stdio: ['pipe', 'ignore', 'ignore'],
+      stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
       env: commandEnv
+    });
+
+    let stdout = '';
+    let stderr = '';
+    child.stdout?.on('data', (chunk: Buffer | string) => { stdout += chunk.toString(); });
+    child.stderr?.on('data', (chunk: Buffer | string) => { stderr += chunk.toString(); });
+    child.once('close', (code, signal) => {
+      void this.writeWorkflowProcessOutput(slug, stdout, stderr, code, signal);
     });
 
     child.stdin?.end();
@@ -179,6 +188,28 @@ export class SpeckitWorkflowService {
     }
 
     throw new Error(`Detached workflow '${workflowId}' started, but its run ID was not available yet.`);
+  }
+
+  private async writeWorkflowProcessOutput(slug: string, stdout: string, stderr: string, code: number | null, signal: NodeJS.Signals | null): Promise<void> {
+    const bugDirectory = path.join(this.clonedRepoPath, '.specify', 'bugs', slug);
+    const outputPath = path.join(bugDirectory, 'workflow-process.log');
+    const output = [
+      `exit_code=${code ?? 'null'}`,
+      `signal=${signal ?? 'null'}`,
+      '',
+      '[stdout]',
+      stdout,
+      '',
+      '[stderr]',
+      stderr
+    ].join('\n');
+
+    try {
+      await mkdir(bugDirectory, { recursive: true });
+      await writeFile(outputPath, output, 'utf8');
+    } catch {
+      // Process output must not affect workflow completion or status handling.
+    }
   }
 
   private buildWorkflowRunCommand(workflowId: string, workItemNumber: string, prompt: string, slug: string): string[] {

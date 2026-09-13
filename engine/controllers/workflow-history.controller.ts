@@ -162,7 +162,7 @@ export class WorkflowHistoryController {
         const entryPath = path.join(directory, entry.name);
         if (entry.isDirectory()) {
           await collect(entryPath);
-        } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
+        } else if (entry.isFile() && (entry.name.toLowerCase().endsWith('.md') || entry.name.toLowerCase().endsWith('.log'))) {
           artifactPaths.push({ name: entry.name, path: path.relative(bugsPath, entryPath).replace(/\\/g, '/') });
         }
       }
@@ -373,8 +373,8 @@ export class WorkflowHistoryController {
       res.status(400).json({ ok: false, error: 'workflow_id is required and must be valid.' });
       return;
     }
-    if (!artifactPath || path.extname(artifactPath).toLowerCase() !== '.md') {
-      res.status(400).json({ ok: false, error: 'A Markdown artifact path is required.' });
+    if (!artifactPath || (path.extname(artifactPath).toLowerCase() !== '.md' && path.extname(artifactPath).toLowerCase() !== '.log')) {
+      res.status(400).json({ ok: false, error: 'A Markdown or log artifact path is required.' });
       return;
     }
 
