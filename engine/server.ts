@@ -142,6 +142,7 @@ app.post('/api/workflows/build/start', engineerOrAdmin, WorkflowController.start
 app.post('/api/workflows/build/status', engineerOrAdmin, WorkflowController.pollWorkflowStatus);
 app.post('/api/workflows/build/restart', engineerOrAdmin, WorkflowController.restart);
 app.post('/api/workflows/build/resume', engineerOrAdmin, WorkflowController.resume);
+app.post('/api/workflows/build/kill', engineerOrAdmin, WorkflowController.kill);
 app.get('/api/workflows/build/artifact', engineerOrAdmin, WorkflowHistoryController.fetchBugArtifact);
 app.get('/api/workflows/history/count', engineerOrAdmin, WorkflowHistoryController.fetchWorkflowHistoryCount);
 app.get('/api/workflows/history/recent', engineerOrAdmin, WorkflowHistoryController.fetchRecentWorkflowHistory);

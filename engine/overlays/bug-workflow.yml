@@ -61,27 +61,8 @@ steps:
     command: speckit.git.commit
     integration: "{{ inputs.integration }}"
     input:
-      args: "{{ inputs.spec }}"
-
-  - id: assess
-    command: speckit.bug.assess
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec }}"
-
-  - id: git-commit-after-bug-assess
-    command: speckit.git.commit
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec }}"
-
-  - id: review-assess
-    type: gate
-    message: "Review the assessment before planning."
-    options: [approve, reject]
-    on_reject: abort
-    verdict_input: verdict
-
+      args: "before_bug_assess"
+      
   - id: azure-devops-sync-after-review-assess
     type: command
     command: speckit.azure-devops.sync
@@ -96,12 +77,24 @@ steps:
     input:
       args: "{{ inputs.prPrompt }}"
 
-  - id: git-commit-before-bug-fix
-    type: command
-    command: speckit.git.commit
+  - id: assess
+    command: speckit.bug.assess
     integration: "{{ inputs.integration }}"
     input:
       args: "{{ inputs.spec }}"
+
+  - id: review-assess
+    type: gate
+    message: "Review the assessment before planning."
+    options: [approve, reject]
+    on_reject: abort
+    verdict_input: verdict
+
+  - id: git-commit-after-bug-assess
+    command: speckit.git.commit
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "after_bug_assess"
 
   - id: fix
     command: speckit.bug.fix
@@ -113,20 +106,7 @@ steps:
     command: speckit.git.commit
     integration: "{{ inputs.integration }}"
     input:
-      args: "{{ inputs.spec }}"
-
-  - id: review-fix
-    type: gate
-    message: "Review the fix before testing the bug."
-    options: [approve, reject]
-    on_reject: abort
-    verdict_input: verdict
-
-  - id: git-commit-before-bug-test
-    command: speckit.git.commit
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec }}"
+      args: "after_bug_fix"
 
   - id: test
     command: speckit.bug.test
@@ -138,5 +118,5 @@ steps:
     command: speckit.git.commit
     integration: "{{ inputs.integration }}"
     input:
-      args: "{{ inputs.spec }}"
+      args: "after_bug_test"
 

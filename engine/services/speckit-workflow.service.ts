@@ -1,4 +1,7 @@
 import { randomUUID } from 'crypto';
+import { ChildProcess, spawn } from 'child_process';
+import { rm } from 'fs/promises';
+import path from 'path';
 import { CommandHelperService } from './command-helper.service';
 
 export type SpeckitWorkflowResponse = {
@@ -18,6 +21,7 @@ type WorkflowResult = {
 };
 
 export class SpeckitWorkflowService {
+  private static readonly detachedProcesses = new Map<string, ChildProcess>();
   private readonly commandHelperService: CommandHelperService;
 
   constructor(
@@ -36,9 +40,12 @@ export class SpeckitWorkflowService {
       throw new Error('Either workItemNumber or prompt is required for startFlow.');
     }
     if (!normalizedWorkflowId) throw new Error('workflow_id is required for startFlow.');
+    const normalizedSlug = this.normalizeBugSlug(normalizedWorkItemNumber, normalizedPrompt);
 
-    const commandResult = await this.runWorkflowCommand(this.buildWorkflowRunCommand(normalizedWorkflowId, normalizedWorkItemNumber, normalizedPrompt));
-    const workflowResult = this.parseWorkflowResult(commandResult.stdout);
+    const workflowResult = await this.startDetachedWorkflow(
+      this.buildWorkflowRunCommand(normalizedWorkflowId, normalizedWorkItemNumber, normalizedPrompt, normalizedSlug),
+      normalizedWorkflowId
+    );
 
     return {
       workflowId: workflowResult.workflowId || randomUUID(),
@@ -89,6 +96,30 @@ export class SpeckitWorkflowService {
     };
   }
 
+  public async killFlow(runId: string): Promise<{ runId: string; killed: boolean; status: string }> {
+    const normalizedRunId = String(runId || '').trim();
+    if (!/^[A-Za-z0-9_-]+$/.test(normalizedRunId)) {
+      throw new Error('runId is required for killFlow.');
+    }
+
+    const child = SpeckitWorkflowService.detachedProcesses.get(normalizedRunId);
+    if (child?.pid) {
+      if (process.platform === 'win32') {
+        const result = await this.commandHelperService.runCommand('taskkill', ['/PID', String(child.pid), '/T', '/F']);
+        if (!result.ok) {
+          throw new Error(result.stderr.trim() || result.stdout.trim() || result.spawnError || 'Failed to terminate workflow process.');
+        }
+      } else if (!child.kill('SIGTERM')) {
+        throw new Error('Failed to terminate workflow process.');
+      }
+    }
+
+    SpeckitWorkflowService.detachedProcesses.delete(normalizedRunId);
+    await rm(path.join(this.clonedRepoPath, '.specify', 'workflows', 'runs', normalizedRunId), { recursive: true, force: true });
+
+    return { runId: normalizedRunId, killed: Boolean(child?.pid), status: child?.pid ? 'aborted' : 'not-running' };
+  }
+
   private async runWorkflowCommand(args: string[]) {
     const commandResult = await this.commandHelperService.runCommand('specify', args, this.clonedRepoPath, {
       timeoutMs: 1800000,
@@ -111,9 +142,58 @@ export class SpeckitWorkflowService {
     return commandResult;
   }
 
-  private buildWorkflowRunCommand(workflowId: string, workItemNumber: string, prompt: string): string[] {
-    const spec = [`Work item: ${workItemNumber || 'not provided'}`, `Bug report: ${prompt || 'not provided'}`].join(' | ');
-    return ['workflow', 'run', workflowId, '--json', '-i', `spec="${spec}"`];
+  private async startDetachedWorkflow(args: string[], workflowId: string): Promise<WorkflowResult> {
+    const commandEnv = {
+      ...process.env,
+      COPILOT_GITHUB_TOKEN: this.patToken,
+      GH_TOKEN: this.patToken,
+      GITHUB_TOKEN: this.patToken
+    };
+    const child = spawn('specify', args, {
+      cwd: this.clonedRepoPath,
+      detached: true,
+      stdio: ['pipe', 'ignore', 'ignore'],
+      windowsHide: true,
+      env: commandEnv
+    });
+
+    child.stdin?.end();
+    child.unref();
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const statusResult = await this.runWorkflowCommand(['workflow', 'status', '--json']);
+      const workflowResult = this.parseWorkflowStatus(statusResult.stdout, workflowId);
+      if (workflowResult) {
+        SpeckitWorkflowService.detachedProcesses.set(workflowResult.runId || '', child);
+        child.once('close', () => {
+          if (workflowResult.runId) {
+            SpeckitWorkflowService.detachedProcesses.delete(workflowResult.runId);
+          }
+        });
+        return workflowResult;
+      }
+
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 100);
+      });
+    }
+
+    throw new Error(`Detached workflow '${workflowId}' started, but its run ID was not available yet.`);
+  }
+
+  private buildWorkflowRunCommand(workflowId: string, workItemNumber: string, prompt: string, slug: string): string[] {
+    const spec = [`slug=${slug}`, `Work item: ${workItemNumber || 'not provided'}`, `Bug report: ${prompt || 'not provided'}`].join(' | ');
+    return ['workflow', 'run', workflowId, '--json', '-i', `spec=${spec}`];
+  }
+
+  private normalizeBugSlug(workItemNumber: string, prompt: string): string {
+    const normalized = [workItemNumber, prompt].join('-')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 80);
+    return normalized || `bug-${Date.now()}`;
   }
 
   private parseWorkflowResult(raw: string): WorkflowResult {
@@ -146,6 +226,32 @@ export class SpeckitWorkflowService {
       status,
       currentStepId: String(parsed.current_step_id ?? '').trim() || undefined,
       currentStepIndex: typeof parsed.current_step_index === 'number' ? parsed.current_step_index : undefined
+    };
+  }
+
+  private parseWorkflowStatus(raw: string, workflowId: string): WorkflowResult | null {
+    const parsed = JSON.parse(String(raw || '{}')) as {
+      runs?: Array<{
+        run_id?: unknown;
+        workflow_id?: unknown;
+        status?: unknown;
+        updated_at?: unknown;
+      }>;
+    };
+    const matchingRun = (parsed.runs || [])
+      .filter((run) => String(run.workflow_id ?? '').trim() === workflowId)
+      .sort((left, right) => String(right.updated_at ?? '').localeCompare(String(left.updated_at ?? '')))[0];
+
+    if (!matchingRun?.run_id) {
+      return null;
+    }
+
+    return {
+      runId: String(matchingRun.run_id),
+      workflowId: String(matchingRun.workflow_id ?? workflowId),
+      status: String(matchingRun.status ?? 'created'),
+      currentStepId: undefined,
+      currentStepIndex: undefined
     };
   }
 }

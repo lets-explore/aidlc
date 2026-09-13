@@ -17,12 +17,20 @@ type BugFixMenuViewProps = {
 };
 
 const BUG_WORKFLOW = [
-  { id: 'assess', title: 'Assess', detail: 'Triage the report, locate the cause, and propose remediation.' },
-  { id: 'review-assess', title: 'Review Assess', detail: 'Review the assessment before planning.' },
-  { id: 'fix', title: 'Fix', detail: 'Apply the assessed remediation and record the changes.' },
-  { id: 'review-fix', title: 'Review Fix', detail: 'Review the fix before testing the bug.' },
-  { id: 'test', title: 'Test', detail: 'Reproduce the issue and verify the fix.' }
+  { id: 'git-feature-before-bug-assess', command: 'speckit.git.feature', title: 'Create Bug Branch', detail: 'Create the Git feature branch for the bug workflow.' },
+  { id: 'git-commit-before-bug-assess', command: 'speckit.git.commit', title: 'Commit Before Assessment', detail: 'Commit the repository state before assessment.' },
+  { id: 'azure-devops-sync-after-review-assess', command: 'speckit.azure-devops.sync', title: 'Sync Azure DevOps', detail: 'Move the work item into the appropriate Azure DevOps state.' },
+  { id: 'git-pr-generate-after-review-assess', command: 'speckit.pr.generate', title: 'Generate PR', detail: 'Generate pull request content from the specification artifacts.' },
+  { id: 'assess', command: 'speckit.bug.assess', title: 'Assess', detail: 'Triage the report, locate the cause, and propose remediation.' },  
+  { id: 'review-assess', command: 'workflow.gate', title: 'Review Assessment', detail: 'Review the assessment before applying the fix.' },
+  { id: 'git-commit-after-bug-assess', command: 'speckit.git.commit', title: 'Commit Assessment', detail: 'Commit the assessment artifacts.' },
+  { id: 'fix', command: 'speckit.bug.fix', title: 'Fix', detail: 'Apply the assessed remediation and record the changes.' },
+  { id: 'git-commit-after-bug-fix', command: 'speckit.git.commit', title: 'Commit Fix', detail: 'Commit the fix artifacts.' },  
+  { id: 'test', command: 'speckit.bug.test', title: 'Test', detail: 'Reproduce the issue and verify the fix.' },
+  { id: 'git-commit-after-bug-test', command: 'speckit.git.commit', title: 'Commit Test Results', detail: 'Commit the test results and final workflow artifacts.' }
 ] as const;
+
+const REVIEW_GATE_STEP_IDS = new Set(['review-assess']);
 
 const timeNow = () => new Date().toTimeString().slice(0, 8);
 
@@ -90,7 +98,7 @@ function getBugDetailsFromSpec(spec: unknown): { workItemNumber: string; prompt:
 export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onActiveBugChange }: BugFixMenuViewProps) {
   const [workItemNumber, setWorkItemNumber] = useState(activeBug?.workItemNumber || '');
   const [prompt, setPrompt] = useState(activeBug?.prompt || '');
-  const [stepStates, setStepStates] = useState<BugState[]>(['pending', 'pending', 'pending']);
+  const [stepStates, setStepStates] = useState<BugState[]>(() => BUG_WORKFLOW.map(() => 'pending'));
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [runStatus, setRunStatus] = useState<RunStatus>('idle');
   const [runId, setRunId] = useState('');
@@ -124,7 +132,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
 
   useEffect(() => {
     const normalizedRunId = runId.trim();
-    if ((runStatus !== 'running' && runStatus !== 'paused') || !normalizedRunId) return;
+    if (!['created', 'running', 'paused'].includes(runStatus) || !normalizedRunId) return;
 
     let disposed = false;
     const pollStatus = async (): Promise<void> => {
@@ -198,7 +206,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
     if (!canExecute || (runStatus !== 'running' && !(allowStarting && runStatus === 'idle')) || stepIndex !== currentStepIndex || !currentStep) return;
     const step = BUG_WORKFLOW[stepIndex];
     setStepStates((previous) => previous.map((state, index) => index === stepIndex ? 'running' : state));
-    addEntry(step.title, `Starting speckit.bug.${step.id}.`);
+    addEntry(step.title, `Starting ${step.command}.`);
 
     try {
       const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/start`, {
@@ -209,7 +217,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
       const result = (await response.json()) as { ok: boolean; message?: string; error?: string; details?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
       setStepStates((previous) => previous.map((state, index) => index === stepIndex ? 'completed' : state));
-      addEntry(step.title, result.message || `speckit.bug.${step.id} completed.`);
+      addEntry(step.title, result.message || `${step.command} completed.`);
       const returnedStatus = getWorkflowStatus(result.message || '');
       const returnedRunId = getWorkflowRunId(result.message || '');
       const returnedStepIndex = getWorkflowStepIndex(result.message || '');
@@ -291,7 +299,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
 
   function startWorkflow(): void {
     if (!canExecute || runStatus === 'running' || runStatus === 'paused') return;
-    setStepStates(['pending', 'pending', 'pending']);
+    setStepStates(BUG_WORKFLOW.map(() => 'pending'));
     setCurrentStepIndex(0);
     setRunStatus('running');
     setRunId('');
@@ -312,12 +320,12 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
       <div className="workflow-workspace bug-workspace">
         <section className="workflow-left-panel">
           <section className="workflow-input-strip bug-workflow-inputs" aria-label="Bug workflow inputs">
-            <div><input value={workItemNumber} onChange={(event) => updateBug(event.target.value, prompt)} placeholder="BUG-204" /></div>
+            <div><input value={workItemNumber} onChange={(event) => updateBug(event.target.value, prompt)} placeholder="BUG-204" aria-label="Work item number" /></div>
             <div className="bug-prompt-field"><textarea value={prompt} onChange={(event) => updateBug(workItemNumber, event.target.value)} placeholder="Describe observed behavior and expected result." rows={2} /></div>
             <div className="bug-workflow-actions"><button type="button" onClick={startWorkflow} disabled={!canExecute || runStatus === 'running' || runStatus === 'paused'}>{runStatus === 'running' ? 'Restart' : 'Start'}</button></div>
           </section>
           <div className="workflow-left-lower">
-            <section className="workflow-steps-panel"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Execution flow</span><h2>Bug stages</h2></div><span className="workflow-progress-count">{completedCount} / {BUG_WORKFLOW.length} steps</span></div><div className="workflow-step-list">{BUG_WORKFLOW.map((step, index) => { const state = completedStageIds.has(step.id) ? 'completed' : stepStates[index]; const active = index === currentStepIndex && (runStatus === 'running' || runStatus === 'paused'); return <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}><div className="workflow-step-marker">{state === 'completed' ? '✓' : String(index + 1).padStart(2, '0')}</div><div className="workflow-step-copy"><div className="workflow-step-topline"><span className="workflow-step-kind">BUG STAGE</span></div><h3>{step.title}</h3><p>{step.detail}</p></div><div className="workflow-step-state">{active ? runStatus : state === 'completed' ? 'done' : 'queued'}</div>{active && runStatus === 'paused' ? <div className="workflow-paused-actions"><button type="button" className="workflow-step-action" onClick={() => { void resumeWorkflow('approve'); }}>Approve</button><button type="button" className="workflow-step-action workflow-reject-action" onClick={() => { void resumeWorkflow('reject'); }}>Reject</button></div> : null}</div>; })}</div></section>
+            <section className="workflow-steps-panel"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Execution flow</span><h2>Bug stages</h2></div><span className="workflow-progress-count">{completedCount} / {BUG_WORKFLOW.length} steps</span></div><div className="workflow-step-list">{BUG_WORKFLOW.map((step, index) => { const state = completedStageIds.has(step.id) ? 'completed' : stepStates[index]; const active = index === currentStepIndex && (runStatus === 'created' || runStatus === 'running' || runStatus === 'paused'); const showGateActions = active && runStatus === 'paused' && REVIEW_GATE_STEP_IDS.has(step.id); return <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}><div className="workflow-step-marker">{state === 'completed' ? '✓' : String(index + 1).padStart(2, '0')}</div><div className="workflow-step-copy"><h3>{step.title}</h3><p>{step.detail}</p></div><div className="workflow-step-state">{active ? runStatus : state === 'completed' ? 'done' : 'queued'}</div>{showGateActions ? <div className="workflow-paused-actions"><button type="button" className="workflow-step-action" onClick={() => { void resumeWorkflow('approve'); }}>Approve</button><button type="button" className="workflow-step-action workflow-reject-action" onClick={() => { void resumeWorkflow('reject'); }}>Reject</button></div> : null}</div>; })}</div></section>
             <aside className="workflow-inspector"><section className="workflow-inspector-card"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Deliverables</span><h2>Run Artifacts</h2></div><span className="workflow-event-count">{deliverables.artifacts.length}</span></div><div className="workflow-event-list">{deliverables.branchName || deliverables.pullRequestUrl || deliverables.artifacts.length ? <><div className="workflow-event"><span className="workflow-event-dot" /><div><div className="workflow-event-meta"><strong>Git delivery</strong></div><p>Branch: {deliverables.branchName || 'Not available'}</p>{deliverables.pullRequestUrl ? <a href={deliverables.pullRequestUrl} target="_blank" rel="noreferrer">Open pull request</a> : <p>Pull request: Not available</p>}</div></div><div className="workflow-event"><span className="workflow-event-dot" /><div><div className="workflow-event-meta"><strong>Raw artifacts</strong></div>{deliverables.artifacts.length ? deliverables.artifacts.map((artifact) => <button type="button" className="workflow-step-action" key={artifact.path} onClick={() => { void openArtifact(artifact); }}>{artifact.name}</button>) : <p>No Markdown artifacts generated yet.</p>}</div></div></> : <p className="workflow-empty">Start a bug workflow to see artifacts.</p>}</div></section></aside>
           </div>
         </section>

@@ -254,6 +254,56 @@ export class InitController {
     return { ok: install.ok, details: install.ok ? undefined : (install.stderr.trim() || install.stdout.trim() || install.spawnError) };
   }
 
+  private static async ensureGithubCopilotCliInstalled(): Promise<void> {
+    const install = await InitController.commandHelperService.runCommand(
+      'npm',
+      ['install', '--global', '@github/copilot'],
+      undefined,
+      { timeoutMs: 600000 }
+    );
+    if (!install.ok) {
+      throw new Error(
+        install.stderr.trim() ||
+        install.stdout.trim() ||
+        install.spawnError ||
+        'Failed to install the GitHub Copilot CLI.'
+      );
+    }
+
+    const finalPathCheck = await InitController.commandHelperService.runCommand(
+      process.platform === 'win32' ? 'where.exe' : 'which',
+      ['copilot']
+    );
+    const finalStandaloneCliPath = (finalPathCheck.stdout || finalPathCheck.stderr)
+      .split(/\r?\n/)
+      .map((entry) => entry.trim())
+      .filter(Boolean)
+      .find((entry) => !this.isCopilotIdeWrapper(entry));
+
+    if (!finalPathCheck.ok || !finalStandaloneCliPath) {
+      throw new Error(
+        finalPathCheck.stderr.trim() ||
+        finalPathCheck.stdout.trim() ||
+        finalPathCheck.spawnError ||
+        'GitHub Copilot CLI was installed but is not available in PATH.'
+      );
+    }
+
+    const finalCheck = await InitController.commandHelperService.runCommand(finalStandaloneCliPath, ['--version']);
+    if (!finalCheck.ok) {
+      throw new Error(
+        finalCheck.stderr.trim() ||
+        finalCheck.stdout.trim() ||
+        finalCheck.spawnError ||
+        'GitHub Copilot CLI was found but could not be executed.'
+      );
+    }
+  }
+
+  private static isCopilotIdeWrapper(executablePath: string): boolean {
+    return /github\.copilot-chat[\\/]copilotCli[\\/]/i.test(executablePath);
+  }
+
   private static async ensureAzureCliInstalled(): Promise<AzureCliCheckResult> {
     const existingVersion = await InitController.checkAzureCliVersion();
     if (existingVersion) {
@@ -534,6 +584,11 @@ export class InitController {
       const resolvedCodingAgent = String(currentConfig.codingAgent ?? '').trim() || 'copilot';
       const resolvedAgenticFrameworkPat = String(currentConfig.agenticFrameworkPat ?? '').trim();
       const resolvedSpeckitIntegration = resolvedCodingAgent.toLowerCase();
+
+      if (resolvedCodingAgent.toLowerCase() === 'copilot') {
+        await InitController.ensureGithubCopilotCliInstalled();
+      }
+
       const speckitHelper = new SpeckitHelperService();
 
       await speckitHelper.setupLocalExtensions(clonePath, 'pr', {
@@ -929,6 +984,10 @@ export class InitController {
       const fileExisted = fs.existsSync(configPath);
       const currentConfig = (await InitController.readJsonFile<OnboardingConfig>(configPath)) || {};
       const { agenticFrameworkPat: _existingAgenticFrameworkPat, repositoryPat: _repositoryPat, ...responseConfig } = currentConfig;
+
+      if (codingAgent.toLowerCase() === 'copilot') {
+        await InitController.ensureGithubCopilotCliInstalled();
+      }
 
       const agentHarnessWrapper = new AgentHarnessWrapper();
       const initializeResponse = await agentHarnessWrapper.initialize({

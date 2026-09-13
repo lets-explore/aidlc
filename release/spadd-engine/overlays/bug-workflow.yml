@@ -55,7 +55,7 @@ steps:
     command: speckit.git.commit
     integration: "{{ inputs.integration }}"
     input:
-      args: "{{ inputs.spec }}"
+      args: "before_bug_assess"
 
   - id: assess
     command: speckit.bug.assess
@@ -67,7 +67,7 @@ steps:
     command: speckit.git.commit
     integration: "{{ inputs.integration }}"
     input:
-      args: "{{ inputs.spec }}"
+      args: "after_bug_assess"
 
   - id: review-assess
     type: gate

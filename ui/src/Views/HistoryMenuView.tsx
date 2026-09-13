@@ -29,6 +29,7 @@ export default function HistoryMenuView({ baseUrl, currentUserKid }: HistoryMenu
   const [selectedRun, setSelectedRun] = useState<WorkflowRunDetails | null>(null);
   const [loadingSummary, setLoadingSummary] = useState(true);
   const [loadingRun, setLoadingRun] = useState(false);
+  const [killingRun, setKillingRun] = useState(false);
   const [error, setError] = useState('');
   const viewRef = useRef<HTMLElement | null>(null);
   const availableHeight = useAvailableHeight(viewRef, 16);
@@ -73,6 +74,26 @@ export default function HistoryMenuView({ baseUrl, currentUserKid }: HistoryMenu
     finally { setLoadingRun(false); }
   }
 
+  async function killRun(): Promise<void> {
+    const normalizedRunId = (selectedRun?.runId || runId).trim();
+    if (!normalizedRunId || !selectedRun || !['running', 'paused', 'failed'].includes(selectedRun.status)) return;
+
+    setKillingRun(true); setError('');
+    try {
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/kill`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
+        body: JSON.stringify({ runId: normalizedRunId, workflow_id: selectedRun.workflowId })
+      });
+      const payload = await response.json() as { ok: boolean; status?: string; error?: string; details?: string };
+      if (!response.ok || !payload.ok) throw new Error(payload.error || payload.details || `Request failed with status ${response.status}`);
+      setSelectedRun((previous) => previous ? { ...previous, status: payload.status === 'aborted' ? 'aborted' : previous.status } : previous);
+      await loadSummary();
+    } catch (killError) {
+      setError(killError instanceof Error ? killError.message : String(killError));
+    } finally { setKillingRun(false); }
+  }
+
   const statuses = Object.entries(summary?.statusCounts || {}).sort(([left], [right]) => left.localeCompare(right));
 
   return (
@@ -87,7 +108,7 @@ export default function HistoryMenuView({ baseUrl, currentUserKid }: HistoryMenu
         </article>
         <article className="menu-view-card history-search-card">
           <h4>Find Workflow Run</h4>
-          <form className="history-search-form" onSubmit={(event) => { event.preventDefault(); void loadRun(); }}><label htmlFor="workflow-run-search" className="history-search-label">Run ID</label><input id="workflow-run-search" type="text" className="history-search-input" placeholder="e.g. 91554472" value={runId} onChange={(event) => setRunId(event.target.value)} /><button type="submit" disabled={!runId.trim() || loadingRun}>{loadingRun ? 'Loading...' : 'Load run'}</button></form>
+          <form className="history-search-form" onSubmit={(event) => { event.preventDefault(); void loadRun(); }}><label htmlFor="workflow-run-search" className="history-search-label">Run ID</label><input id="workflow-run-search" type="text" className="history-search-input" placeholder="e.g. 91554472" value={runId} onChange={(event) => setRunId(event.target.value)} /><button type="submit" disabled={!runId.trim() || loadingRun}>{loadingRun ? 'Loading...' : 'Load run'}</button>{selectedRun && ['running', 'paused', 'failed'].includes(selectedRun.status) ? <button type="button" onClick={() => { void killRun(); }} disabled={killingRun}>{killingRun ? 'Killing...' : 'Kill run'}</button> : null}</form>
         </article>
       </div>
       {error ? <p className="error-text">{error}</p> : null}

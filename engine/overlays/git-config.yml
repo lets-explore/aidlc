@@ -32,7 +32,19 @@ auto_push: true
 # Set "default" to enable for all commands, then override per-command.
 # Each key can be true/false. Message is customizable per-command.
 auto_commit:
-  default: enable
+  default: true
+  before_bug_assess:
+    enabled: true
+    message: "[AI-DLC] Save progress before bug assessment"
+  after_bug_assess:
+    enabled: true
+    message: "[AI-DLC] Save progress after bug assessment"
+  after_bug_fix:
+    enabled: true
+    message: "[AI-DLC] Save progress after bug fix"
+  after_bug_test:
+    enabled: true
+    message: "[AI-DLC] Save progress after bug test"
   before_clarify:
     enabled: true
     message: "[AI-DLC] Save progress before clarification"

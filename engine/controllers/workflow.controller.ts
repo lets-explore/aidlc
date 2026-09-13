@@ -72,6 +72,21 @@ export class WorkflowController {
     }
   }
 
+  public static async kill(req: Request, res: Response): Promise<void> {
+    const runId = WorkflowController.getRunId(req);
+    const workflowId = WorkflowController.getWorkflowId(req);
+    if (!WorkflowController.validateIdentifiers(runId, workflowId, res)) return;
+
+    try {
+      const workflowService = await WorkflowController.createWorkflowService();
+      const result = await workflowService.killFlow(runId);
+      res.status(200).json({ ok: true, workflow_id: workflowId, ...result, executedAt: new Date().toISOString() });
+    } catch (error: any) {
+      const statusCode = error?.code === 'ENOENT' ? 400 : 500;
+      res.status(statusCode).json({ ok: false, error: 'Failed to kill workflow.', details: error?.message || String(error) });
+    }
+  }
+
   public static async start(req: Request, res: Response): Promise<void> {
     const payload = req.body as { workItemNumber?: string; prompt?: string; workflow_id?: string };
     const workItemNumber = String(payload.workItemNumber ?? '').trim();
