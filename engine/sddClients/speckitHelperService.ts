@@ -191,6 +191,68 @@ export class SpeckitHelperService {
     }
   }
 
+  public async setupLocalExtensions(repoPath: string, extensionName: string, env?: NodeJS.ProcessEnv): Promise<void> {
+    const normalizedDirectory = path.normalize(__dirname).toLowerCase();
+    const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();
+    const engineDirectory = normalizedDirectory.endsWith(distClientSuffix)
+      ? path.resolve(__dirname, '..', '..')
+      : path.resolve(__dirname, '..');
+    const extensionPath = path.join(engineDirectory, 'extensions', extensionName);
+    const listResult = await this.commandHelperService.runCommand(
+      'specify',
+      ['extension', 'list', '--json'],
+      repoPath,
+      { env }
+    );
+
+    if (!listResult.ok) {
+      throw new Error(
+        listResult.stderr.trim() ||
+        listResult.stdout.trim() ||
+        listResult.spawnError ||
+        `Failed to list extensions with exit code ${listResult.exitCode}.`
+      );
+    }
+
+    const escapedExtensionName = extensionName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const extensionAlreadyExists = new RegExp(`(^|[\\s|])${escapedExtensionName}(?=$|[\\s|])`, 'i')
+      .test(`${listResult.stdout}\n${listResult.stderr}`);
+
+    if (extensionAlreadyExists) {
+      const removeResult = await this.commandHelperService.runCommand(
+        'specify',
+        ['extension', 'remove', extensionName],
+        repoPath,
+        { env, stdinText: 'y\n' }
+      );
+
+      if (!removeResult.ok) {
+        throw new Error(
+          removeResult.stderr.trim() ||
+          removeResult.stdout.trim() ||
+          removeResult.spawnError ||
+          `Failed to remove the existing ${extensionName} extension with exit code ${removeResult.exitCode}.`
+        );
+      }
+    }
+
+    const commandResult = await this.commandHelperService.runCommand(
+      'specify',
+      ['extension', 'add', '--dev', extensionPath],
+      repoPath,
+      { env }
+    );
+
+    if (!commandResult.ok) {
+      throw new Error(
+        commandResult.stderr.trim() ||
+        commandResult.stdout.trim() ||
+        commandResult.spawnError ||
+        `Failed to install the local ${extensionName} extension with exit code ${commandResult.exitCode}.`
+      );
+    }
+  }
+
   public async setupLocalWorkflows(repoPath: string, env?: NodeJS.ProcessEnv): Promise<void> {
     const normalizedDirectory = path.normalize(__dirname).toLowerCase();
     const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();

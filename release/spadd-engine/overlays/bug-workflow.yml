@@ -76,6 +76,20 @@ steps:
     on_reject: abort
     verdict_input: assess_verdict
 
+  - id: azure-devops-sync-after-review-assess
+    type: command
+    command: speckit.azure-devops.sync
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.spec }}"
+
+  - id: git-pr-generate-after-review-assess
+    type: command
+    command: speckit.pr.generate
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.spec }}"
+
   - id: git-commit-before-bug-fix
     type: command
     command: speckit.git.commit

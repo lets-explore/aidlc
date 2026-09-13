@@ -536,6 +536,12 @@ export class InitController {
       const resolvedSpeckitIntegration = resolvedCodingAgent.toLowerCase();
       const speckitHelper = new SpeckitHelperService();
 
+      await speckitHelper.setupLocalExtensions(clonePath, 'pr', {
+        COPILOT_GITHUB_TOKEN: resolvedAgenticFrameworkPat,
+        GH_TOKEN: resolvedAgenticFrameworkPat,
+        GITHUB_TOKEN: resolvedAgenticFrameworkPat
+      });
+
       await speckitHelper.setupLocalPresets(clonePath, 'auto-commit-push', {
         COPILOT_GITHUB_TOKEN: resolvedAgenticFrameworkPat,
         GH_TOKEN: resolvedAgenticFrameworkPat,
@@ -571,8 +577,6 @@ export class InitController {
         ...currentConfig,
         ctrmPlatform,
         ctrmVersion,
-        speckitIntegration: undefined,
-        indexedAt: undefined,
         lastUpdated: new Date().toISOString()
       };
 
@@ -774,14 +778,6 @@ export class InitController {
         repositoryUrl,
         repositoryPat,
         clonePath,
-        codingAgent: undefined,
-        speckitIntegration: undefined,
-        agenticFrameworkPat: undefined,
-        ctrmPlatform: undefined,
-        ctrmVersion: undefined,
-        framework: undefined,
-        indexedAt: undefined,
-        externalSkills: undefined,
         lastUpdated: new Date().toISOString()
       };
 
@@ -885,7 +881,6 @@ export class InitController {
         ...(framework ? { framework } : {}),
         ...(codingAgent ? { codingAgent } : {}),
         speckitIntegration: resolvedSpeckitIntegration,
-        indexedAt: undefined,
         lastUpdated: new Date().toISOString()
       };
 
@@ -947,11 +942,6 @@ export class InitController {
         ...currentConfig,
         codingAgent,
         agenticFrameworkPat,
-        ctrmPlatform: undefined,
-        ctrmVersion: undefined,
-        framework: undefined,
-        speckitIntegration: undefined,
-        indexedAt: undefined,
         lastUpdated: new Date().toISOString()
       };
 

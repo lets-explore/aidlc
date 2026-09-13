@@ -1,0 +1,35 @@
+schema_version: "1.0"
+
+extension:
+  id: pr
+  name: "Spadd PR Generate"
+  version: "1.0.0"
+  description: "Generate pull request descriptions from spec artifacts"
+  author: GitHub Spec Kit Team
+  repository: https://github.com/spadd-ai
+  license: MIT
+
+requires:
+  speckit_version: ">=0.9.0"
+
+provides:
+  commands:
+    - name: speckit.pr.generate
+      file: commands/speckit.pr.generate.md
+      description: "Generate pull request for a given spec workflow generated slug/spec"
+      aliases: ["speckit.prgen"]
+
+hooks:
+  after_tasks:
+    command: speckit.azure-devops.sync
+    optional: true
+    prompt: "Sync tasks to Azure DevOps?"
+    description: "Automatically create Azure DevOps work items after task generation"
+
+tags:
+  - "azure"
+  - "devops"
+  - "project-management"
+  - "work-items"
+  - "issue-tracking"
+

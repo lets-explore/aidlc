@@ -1,10 +1,5 @@
 ---
-name: "speckit-pr-generate"
 description: "Auto-generate a complete pull request description from spec artifacts (`spec.md`, `plan.md`, `tasks.md`) and create the PR in Azure DevOps."
-compatibility: "Requires spec-kit project structure with .specify/ directory"
-metadata:
-  author: "spadd"
-  source: "templates/commands/analyze.md"
 ---
 
 
