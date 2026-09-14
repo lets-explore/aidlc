@@ -247,12 +247,15 @@ if ($autoPush) {
         git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>$null | Out-Null
         $hasUpstream = $LASTEXITCODE -eq 0
         if ($hasUpstream) {
-            $pushOut = git push 2>&1 | Out-String
+            $pushOut = (git push 2>&1 | Out-String)
+            $pushExitCode = $LASTEXITCODE
         } else {
-            $pushOut = git push -u origin $branch 2>&1 | Out-String
+            $pushOut = (git push -u origin $branch 2>&1 | Out-String)
+            $pushExitCode = $LASTEXITCODE
         }
-        if ($LASTEXITCODE -ne 0) {
-            Write-Warning "[specify] Warning: git push failed; commit was kept locally: $pushOut"
+        if ($pushExitCode -ne 0) {
+            Write-Error "[specify] Error: git push failed; commit was kept locally: $pushOut"
+            exit 1
         } else {
             Write-Host "[OK] Pushed $branch to origin"
         }

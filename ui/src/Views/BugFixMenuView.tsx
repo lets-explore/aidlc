@@ -50,9 +50,9 @@ function sortWorkflowLogEntries(entries: WorkflowLogEntry[]): WorkflowLogEntry[]
 
 function getCompletedStageIds(entries: WorkflowLogEntry[]): Set<string> {
   return new Set(entries
-    .filter((entry) => entry.event === 'step_completed' && entry.status === 'completed')
+    .filter((entry) => String(entry.event ?? '').trim().toLowerCase() === 'step_completed' && String(entry.status ?? '').trim().toLowerCase() === 'completed')
     .map((entry) => String(entry.stepId ?? '').trim().toLowerCase())
-    .filter((stepId) => BUG_WORKFLOW.some((step) => step.id === stepId)));
+    .filter(Boolean));
 }
 
 function getWorkflowStatus(message: string): RunStatus | null {

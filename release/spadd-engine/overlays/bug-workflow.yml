@@ -52,10 +52,8 @@ steps:
       args: "{{ inputs.spec }}"
 
   - id: git-commit-before-bug-assess
-    command: speckit.git.commit
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "before_bug_assess"
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/extensions/git/scripts/powershell/auto-commit.ps1 before_bug_assess"
 
   - id: assess
     command: speckit.bug.assess
@@ -64,10 +62,8 @@ steps:
       args: "{{ inputs.spec }}"
 
   - id: git-commit-after-bug-assess
-    command: speckit.git.commit
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "after_bug_assess"
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/extensions/git/scripts/powershell/auto-commit.ps1 after_bug_assess"
 
   - id: review-assess
     type: gate
@@ -91,11 +87,8 @@ steps:
       args: "{{ inputs.spec }}"
 
   - id: git-commit-before-bug-fix
-    type: command
-    command: speckit.git.commit
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec }}"
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/extensions/git/scripts/powershell/auto-commit.ps1 before_bug_fix"
 
   - id: fix
     command: speckit.bug.fix
@@ -104,10 +97,8 @@ steps:
       args: "{{ inputs.spec }}"
 
   - id: git-commit-after-bug-fix
-    command: speckit.git.commit
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec }}"
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/extensions/git/scripts/powershell/auto-commit.ps1 after_bug_fix"
 
   - id: review-fix
     type: gate
@@ -117,10 +108,8 @@ steps:
     verdict_input: fix_verdict
 
   - id: git-commit-before-bug-test
-    command: speckit.git.commit
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec }}"
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/extensions/git/scripts/powershell/auto-commit.ps1 before_bug_test"
 
   - id: test
     command: speckit.bug.test
@@ -129,8 +118,6 @@ steps:
       args: "{{ inputs.spec }}"
 
   - id: git-commit-after-bug-test
-    command: speckit.git.commit
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec }}"
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/extensions/git/scripts/powershell/auto-commit.ps1 after_bug_test"
 

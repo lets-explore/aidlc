@@ -58,10 +58,8 @@ steps:
       args: "{{ inputs.spec }}"
 
   - id: git-commit-before-bug-assess
-    command: speckit.git.commit
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "before_bug_assess"
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 before_bug_assess"
       
   - id: azure-devops-sync-after-review-assess
     type: command
@@ -84,10 +82,8 @@ steps:
     verdict_input: verdict
 
   - id: git-commit-after-bug-assess
-    command: speckit.git.commit
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "after_bug_assess"
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_bug_assess"
 
   - id: git-pr-generate-after-review-assess
     type: command
@@ -103,10 +99,8 @@ steps:
       args: "{{ inputs.spec }}"
 
   - id: git-commit-after-bug-fix
-    command: speckit.git.commit
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "after_bug_fix"
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_bug_fix"
 
   - id: test
     command: speckit.bug.test
@@ -115,8 +109,6 @@ steps:
       args: "{{ inputs.spec }}"
 
   - id: git-commit-after-bug-test
-    command: speckit.git.commit
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "after_bug_test"
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_bug_test"
 
