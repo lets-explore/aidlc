@@ -42,9 +42,10 @@ export class SpeckitWorkflowService {
     }
     if (!normalizedWorkflowId) throw new Error('workflow_id is required for startFlow.');
     const normalizedSlug = this.normalizeBugSlug(normalizedWorkItemNumber, normalizedPrompt);
+    const humanLoopEnabled = await this.isHumanLoopEnabled();
 
     const workflowResult = await this.startDetachedWorkflow(
-      this.buildWorkflowRunCommand(normalizedWorkflowId, normalizedWorkItemNumber, normalizedPrompt, normalizedSlug),
+      this.buildWorkflowRunCommand(normalizedWorkflowId, normalizedWorkItemNumber, normalizedPrompt, normalizedSlug, humanLoopEnabled),
       normalizedWorkflowId,
       normalizedSlug
     );
@@ -315,9 +316,21 @@ export class SpeckitWorkflowService {
     }));
   }
 
-  private buildWorkflowRunCommand(workflowId: string, workItemNumber: string, prompt: string, slug: string): string[] {
+  private async isHumanLoopEnabled(): Promise<boolean> {
+    try {
+      const configPath = path.join(os.homedir(), '.spadd', '.configs', 'agent-config.json');
+      const config = JSON.parse(await readFile(configPath, 'utf8')) as { processSetup?: { humanLoopEnabled?: unknown } };
+      return config.processSetup?.humanLoopEnabled !== false;
+    } catch {
+      return true;
+    }
+  }
+
+  private buildWorkflowRunCommand(workflowId: string, workItemNumber: string, prompt: string, slug: string, humanLoopEnabled: boolean): string[] {
     const spec = [`slug=${slug}`, `Work item: ${workItemNumber || 'not provided'}`, `Bug report: ${prompt || 'not provided'}`].join(' | ');
-    return ['workflow', 'run', workflowId, '--json', '-i', `spec=${spec}`];
+    const args = ['workflow', 'run', workflowId, '--json', '-i', `spec=${spec}`];
+    if (!humanLoopEnabled) args.push('-i', 'verdict=approve');
+    return args;
   }
 
   private normalizeBugSlug(workItemNumber: string, prompt: string): string {
