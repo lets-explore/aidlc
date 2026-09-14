@@ -2483,6 +2483,14 @@ button:disabled {
   animation: modal-slide-up 0.3s ease;
 }
 
+.adapt-response-modal.is-expanded {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+}
+
 .adapt-response-modal-header {
   display: flex;
   align-items: center;
@@ -6669,4 +6677,25 @@ button:disabled {
 
 .workflow-console-screen {
   overflow-y: auto;
+}
+
+.adapt-response-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.artifact-expand-button {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid rgba(155, 185, 255, 0.3);
+  border-radius: 4px;
+  color: #d7daff;
+  background: rgba(10, 20, 35, 0.45);
+  cursor: pointer;
+}
+
+.artifact-expand-button:hover {
+  background: rgba(155, 185, 255, 0.16);
 }

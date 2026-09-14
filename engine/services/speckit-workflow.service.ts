@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import { ChildProcess, spawn } from 'child_process';
-import { mkdir, rm, writeFile } from 'fs/promises';
+import { appendFile, mkdir, readFile, rm, writeFile } from 'fs/promises';
+import os from 'os';
 import path from 'path';
 import { CommandHelperService } from './command-helper.service';
 
@@ -63,6 +64,7 @@ export class SpeckitWorkflowService {
     }
 
     const commandResult = await this.runWorkflowCommand(['workflow', 'resume', normalizedRunId, '--json']);
+    await this.appendWorkflowProcessOutput(normalizedRunId, commandResult.stdout, commandResult.stderr, commandResult.exitCode);
     const workflowResult = this.parseWorkflowResult(commandResult.stdout);
 
     return {
@@ -87,6 +89,7 @@ export class SpeckitWorkflowService {
       `verdict=${verdict}`,
       '--json'
     ]);
+    await this.appendWorkflowProcessOutput(normalizedRunId, commandResult.stdout, commandResult.stderr, commandResult.exitCode);
     const workflowResult = this.parseWorkflowResult(commandResult.stdout);
 
     return {
@@ -144,6 +147,7 @@ export class SpeckitWorkflowService {
   }
 
   private async startDetachedWorkflow(args: string[], workflowId: string, slug: string): Promise<WorkflowResult> {
+    const existingRunIds = await this.getWorkflowRunIds(workflowId);
     const commandEnv = {
       ...process.env,
       COPILOT_GITHUB_TOKEN: this.patToken,
@@ -160,10 +164,11 @@ export class SpeckitWorkflowService {
 
     let stdout = '';
     let stderr = '';
+    let runId: string | null = null;
     child.stdout?.on('data', (chunk: Buffer | string) => { stdout += chunk.toString(); });
     child.stderr?.on('data', (chunk: Buffer | string) => { stderr += chunk.toString(); });
     child.once('close', (code, signal) => {
-      void this.writeWorkflowProcessOutput(slug, stdout, stderr, code, signal);
+      void this.writeWorkflowProcessOutput(slug, this.parseProcessRunId(stdout) || runId, stdout, stderr, code, signal);
     });
 
     child.stdin?.end();
@@ -171,8 +176,9 @@ export class SpeckitWorkflowService {
 
     for (let attempt = 0; attempt < 10; attempt += 1) {
       const statusResult = await this.runWorkflowCommand(['workflow', 'status', '--json']);
-      const workflowResult = this.parseWorkflowStatus(statusResult.stdout, workflowId);
+      const workflowResult = this.parseWorkflowStatus(statusResult.stdout, workflowId, existingRunIds);
       if (workflowResult) {
+        runId = workflowResult.runId || null;
         SpeckitWorkflowService.detachedProcesses.set(workflowResult.runId || '', child);
         child.once('close', () => {
           if (workflowResult.runId) {
@@ -190,7 +196,25 @@ export class SpeckitWorkflowService {
     throw new Error(`Detached workflow '${workflowId}' started, but its run ID was not available yet.`);
   }
 
-  private async writeWorkflowProcessOutput(slug: string, stdout: string, stderr: string, code: number | null, signal: NodeJS.Signals | null): Promise<void> {
+  private async getWorkflowRunIds(workflowId: string): Promise<Set<string>> {
+    try {
+      const statusResult = await this.runWorkflowCommand(['workflow', 'status', '--json']);
+      const parsed = JSON.parse(String(statusResult.stdout || '{}')) as { runs?: Array<{ run_id?: unknown; workflow_id?: unknown }> };
+      return new Set((parsed.runs || [])
+        .filter((run) => String(run.workflow_id ?? '').trim() === workflowId)
+        .map((run) => String(run.run_id ?? '').trim())
+        .filter(Boolean));
+    } catch {
+      return new Set();
+    }
+  }
+
+  private parseProcessRunId(output: string): string | null {
+    const match = String(output || '').match(/"run_id"\s*:\s*"([A-Za-z0-9_-]+)"/);
+    return match?.[1] || null;
+  }
+
+  private async writeWorkflowProcessOutput(slug: string, runId: string | null, stdout: string, stderr: string, code: number | null, signal: NodeJS.Signals | null): Promise<void> {
     const bugDirectory = path.join(this.clonedRepoPath, '.specify', 'bugs', slug);
     const outputPath = path.join(bugDirectory, 'workflow-process.log');
     const output = [
@@ -206,10 +230,89 @@ export class SpeckitWorkflowService {
 
     try {
       await mkdir(bugDirectory, { recursive: true });
-      await writeFile(outputPath, output, 'utf8');
+      await appendFile(outputPath, `${output}\n`, 'utf8');
+      if (runId) {
+        await this.appendWorkflowTokenUsage(runId, stdout, stderr);
+      }
     } catch {
       // Process output must not affect workflow completion or status handling.
     }
+  }
+
+  private async appendWorkflowTokenUsage(runId: string, stdout: string, stderr: string): Promise<void> {
+    const tokenUsage = this.parseWorkflowTokenUsage(`${stdout}\n${stderr}`, runId);
+    if (tokenUsage.length === 0) return;
+
+    const tokenDirectory = path.join(os.homedir(), '.spadd', '.tokens');
+    const tokenPath = path.join(tokenDirectory, `workflow-token-usage-${runId}.json`);
+    let existingRecords: typeof tokenUsage = [];
+    try {
+      const existing = JSON.parse(await readFile(tokenPath, 'utf8')) as { records?: unknown };
+      if (Array.isArray(existing.records)) existingRecords = existing.records as typeof tokenUsage;
+    } catch {
+      // The first occurrence creates the token file.
+    }
+
+    await mkdir(tokenDirectory, { recursive: true });
+    await writeFile(tokenPath, JSON.stringify({ version: 1, records: [...existingRecords, ...tokenUsage] }, null, 2), 'utf8');
+  }
+
+  private async appendWorkflowProcessOutput(runId: string, stdout: string, stderr: string, exitCode: number | null): Promise<void> {
+    const inputsPath = path.join(this.clonedRepoPath, '.specify', 'workflows', 'runs', runId, 'inputs.json');
+    let spec = '';
+    try {
+      const inputs = JSON.parse(await readFile(inputsPath, 'utf8')) as { spec?: unknown; inputs?: { spec?: unknown } };
+      spec = String(inputs.inputs?.spec ?? inputs.spec ?? '');
+    } catch {
+      return;
+    }
+
+    const slug = spec.match(/(?:^|\|\s*)slug=([^|]+)/i)?.[1]?.trim();
+    if (!slug) return;
+    await this.writeWorkflowProcessOutput(slug, runId, stdout, stderr, exitCode, null);
+  }
+
+  private parseWorkflowTokenUsage(log: string, runId: string): Array<{
+    model: string;
+    inputTokens: number;
+    outputTokens: number;
+    reasoningTokens: number;
+    cacheReadTokens: number;
+    cacheWriteTokens: number;
+    totalNanoAiu: number;
+    timestamp: string;
+    sessionId: string;
+    module: string;
+    activity: string;
+    step: string;
+  }> {
+    const tokenMatches = [...log.matchAll(/Tokens\s+↑\s+([\d.]+)([kKmM]?)\s+\(([\d.]+)([kKmM]?)\s+cached,\s*([\d.]+)([kKmM]?)\s+written\)\s+•\s+↓\s+([\d.]+)([kKmM]?)\s+\(([\d.]+)([kKmM]?)\s+reasoning\)/g)];
+    if (tokenMatches.length === 0) return [];
+
+    const toTokens = (value: string, suffix: string): number => {
+      const multiplier = suffix.toLowerCase() === 'm' ? 1_000_000 : suffix.toLowerCase() === 'k' ? 1_000 : 1;
+      return Math.round(Number(value) * multiplier);
+    };
+    const sessionIds = [...log.matchAll(/Resume\s+copilot\s+--resume=([A-Za-z0-9-]+)/g)].map((match) => match[1]);
+    const skillSteps = [...log.matchAll(/●\s+skill\(([^)]+)\)/g)]
+      .map((match) => match[1].trim())
+      .filter(Boolean);
+    const credits = [...log.matchAll(/AI Credits\s+([\d.]+)/gi)].map((match) => Number(match[1]));
+
+    return tokenMatches.map((match, index) => ({
+      model: 'copilot',
+      inputTokens: toTokens(match[1], match[2]),
+      outputTokens: toTokens(match[7], match[8]),
+      reasoningTokens: toTokens(match[9], match[10]),
+      cacheReadTokens: toTokens(match[3], match[4]),
+      cacheWriteTokens: toTokens(match[5], match[6]),
+      totalNanoAiu: Math.round((credits[index] || 0) * 1_000_000_000),
+      timestamp: new Date().toISOString(),
+      sessionId: sessionIds[index] || runId,
+      module: `workflow-${runId}`,
+      activity: skillSteps[index] || 'workflowExecution',
+      step: `${runId}-${index + 1}`
+    }));
   }
 
   private buildWorkflowRunCommand(workflowId: string, workItemNumber: string, prompt: string, slug: string): string[] {
@@ -260,7 +363,7 @@ export class SpeckitWorkflowService {
     };
   }
 
-  private parseWorkflowStatus(raw: string, workflowId: string): WorkflowResult | null {
+  private parseWorkflowStatus(raw: string, workflowId: string, excludedRunIds: Set<string> = new Set()): WorkflowResult | null {
     const parsed = JSON.parse(String(raw || '{}')) as {
       runs?: Array<{
         run_id?: unknown;
@@ -270,7 +373,7 @@ export class SpeckitWorkflowService {
       }>;
     };
     const matchingRun = (parsed.runs || [])
-      .filter((run) => String(run.workflow_id ?? '').trim() === workflowId)
+      .filter((run) => String(run.workflow_id ?? '').trim() === workflowId && !excludedRunIds.has(String(run.run_id ?? '').trim()))
       .sort((left, right) => String(right.updated_at ?? '').localeCompare(String(left.updated_at ?? '')))[0];
 
     if (!matchingRun?.run_id) {

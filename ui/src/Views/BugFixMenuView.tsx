@@ -95,16 +95,27 @@ function getBugDetailsFromSpec(spec: unknown): { workItemNumber: string; prompt:
   return { workItemNumber, prompt };
 }
 
-function formatElapsedTime(entries: WorkflowLogEntry[]): string {
-  const timestamps = entries
-    .map((entry) => Date.parse(entry.timestamp || ''))
-    .filter((timestamp) => Number.isFinite(timestamp));
-  if (timestamps.length < 2) return '00:00:00';
-  const elapsedSeconds = Math.max(0, Math.floor((Math.max(...timestamps) - Math.min(...timestamps)) / 1000));
+function formatDuration(milliseconds: number): string {
+  const elapsedSeconds = Math.max(0, Math.floor(milliseconds / 1000));
   const hours = Math.floor(elapsedSeconds / 3600);
   const minutes = Math.floor((elapsedSeconds % 3600) / 60);
   const seconds = elapsedSeconds % 60;
   return [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':');
+}
+
+function formatLogElapsedTime(entries: WorkflowLogEntry[]): string {
+  const timestamps = entries
+    .map((entry) => Date.parse(entry.timestamp || ''))
+    .filter((timestamp) => Number.isFinite(timestamp));
+  if (timestamps.length < 2) return '00:00:00';
+  return formatDuration(Math.max(...timestamps) - Math.min(...timestamps));
+}
+
+function getRunStartTime(entries: WorkflowLogEntry[]): number | null {
+  const timestamps = entries
+    .map((entry) => Date.parse(entry.timestamp || ''))
+    .filter((timestamp) => Number.isFinite(timestamp));
+  return timestamps.length > 0 ? Math.min(...timestamps) : null;
 }
 
 export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onActiveBugChange }: BugFixMenuViewProps) {
@@ -114,10 +125,12 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [runStatus, setRunStatus] = useState<RunStatus>('idle');
   const [runId, setRunId] = useState('');
+  const [clockNow, setClockNow] = useState(() => Date.now());
   const [entries, setEntries] = useState<ConsoleEntry[]>([]);
   const [runLogEntries, setRunLogEntries] = useState<WorkflowLogEntry[]>([]);
   const [deliverables, setDeliverables] = useState<WorkflowDeliverables>({ branchName: null, pullRequestUrl: null, artifacts: [] });
   const [selectedArtifact, setSelectedArtifact] = useState<{ name: string; markdown: string } | null>(null);
+  const [isArtifactExpanded, setIsArtifactExpanded] = useState(false);
   const consoleEndRef = useRef<HTMLDivElement | null>(null);
   const activeBugRef = useRef<ActiveBugDetails | null>(activeBug);
   const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });
@@ -126,7 +139,10 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
   const completedStageIds = getCompletedStageIds(runLogEntries);
   const completedCount = completedStageIds.size || stepStates.filter((state) => state === 'completed').length;
   const completionPercentage = Math.round((completedCount / BUG_WORKFLOW.length) * 100);
-  const elapsedTime = formatElapsedTime(runLogEntries);
+  const runStartTime = getRunStartTime(runLogEntries);
+  const elapsedTime = ['created', 'running'].includes(runStatus) && runStartTime !== null
+    ? formatDuration(Math.max(0, clockNow - runStartTime))
+    : formatLogElapsedTime(runLogEntries);
   const currentStep = BUG_WORKFLOW[currentStepIndex];
   const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
 
@@ -139,6 +155,12 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
       if (activeBug.status) setRunStatus(activeBug.status);
     }
   }, [activeBug]);
+
+  useEffect(() => {
+    if (!['created', 'running'].includes(runStatus) || runLogEntries.length === 0) return;
+    const intervalId = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(intervalId);
+  }, [runLogEntries.length, runStatus]);
 
   useEffect(() => {
     consoleEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -156,7 +178,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
           headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
           body: JSON.stringify({ runId: normalizedRunId, workflow_id: 'bug' })
         });
-        const result = (await response.json()) as { ok: boolean; runId?: unknown; status?: unknown; inputs?: { spec?: unknown }; startDate?: unknown; currentStepId?: unknown; logs?: WorkflowLogEntry[]; deliverables?: WorkflowDeliverables };
+        const result = (await response.json()) as { ok: boolean; runId?: unknown; status?: unknown; inputs?: { spec?: unknown }; currentStepId?: unknown; logs?: WorkflowLogEntry[]; deliverables?: WorkflowDeliverables };
         const status = String(result.status ?? '').trim().toLowerCase();
         if (!disposed && response.ok && result.ok && ['created', 'running', 'paused', 'completed', 'failed', 'aborted'].includes(status)) {
           const nextStatus = status as RunStatus;
@@ -211,6 +233,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
       const result = (await response.json()) as { ok: boolean; name?: string; markdown?: string; error?: string };
       if (!response.ok || !result.ok || !result.markdown) throw new Error(result.error || `Request failed with status ${response.status}`);
       setSelectedArtifact({ name: result.name || artifact.name, markdown: result.markdown });
+      setIsArtifactExpanded(false);
     } catch (error) {
       showErrorToast(error instanceof Error ? error.message : String(error));
     }
@@ -329,9 +352,11 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
     setCurrentStepIndex(0);
     setRunStatus('running');
     setRunId('');
+    setClockNow(Date.now());
     setRunLogEntries([]);
     setDeliverables({ branchName: null, pullRequestUrl: null, artifacts: [] });
     setSelectedArtifact(null);
+    setIsArtifactExpanded(false);
     onActiveBugChange({ workItemNumber, prompt, status: 'running' });
     setEntries([{ id: `created-${Date.now()}`, step: 'Control', message: `Bug workflow started for ${workItemNumber.trim() || 'prompt-only report'}.`, timestamp: timeNow(), level: 'info' }]);
     void executeStep(0, true);
@@ -357,7 +382,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
         </section>
         <section className="workflow-right-panel"><section className="workflow-restart-panel"><div className="workflow-restart-form"><input value={runId} onChange={(event) => setRunId(event.target.value)} placeholder="Run ID" aria-label="Workflow run ID" /><button type="button" onClick={() => { void loadWorkflow(); }} disabled={!runId.trim()}>Load workflow</button></div></section><section className="workflow-live-console" aria-label="Live bug workflow console"><div className="workflow-console-toolbar"><div><span className="workflow-section-kicker">Live output</span><h2>Bug console</h2></div><div className="workflow-console-stream-state"><span className={`workflow-console-pulse ${runStatus === 'running' ? 'is-streaming' : ''}`} />{runStatus === 'running' ? 'streaming' : runStatus === 'paused' ? 'held' : 'standby'}<span className="workflow-console-separator" />{runLogEntries.length} events</div></div><div className="workflow-console-screen" role="log" aria-live="polite">{runLogEntries.length ? sortWorkflowLogEntries(runLogEntries).map((entry, index) => <div className="workflow-log-line" key={`${entry.timestamp || 'unknown'}-${entry.event || 'event'}-${index}`}><span className="workflow-log-time">{formatLogTimestamp(entry.timestamp)}</span><span className="workflow-log-prefix">{entry.type || 'event'}</span><span className="workflow-log-message">event={entry.event || 'unknown'} step_id={entry.stepId || 'none'} type={entry.type || 'unknown'}</span></div>) : <div className="workflow-console-placeholder">Workflow log entries will appear here.</div>}<div ref={consoleEndRef} /></div></section></section>
       </div>
-      {selectedArtifact ? <div className="adapt-response-modal-overlay" role="presentation" onClick={() => setSelectedArtifact(null)}><div className="adapt-response-modal" role="dialog" aria-modal="true" aria-label={selectedArtifact.name} onClick={(event) => event.stopPropagation()}><div className="adapt-response-modal-header"><h3>{selectedArtifact.name}</h3><button type="button" className="prompt-modal-close" onClick={() => setSelectedArtifact(null)} aria-label="Close artifact">x</button></div><div className="adapt-response-modal-content"><pre>{selectedArtifact.markdown}</pre></div></div></div> : null}
+      {selectedArtifact ? <div className="adapt-response-modal-overlay" role="presentation" onClick={() => setSelectedArtifact(null)}><div className={`adapt-response-modal${isArtifactExpanded ? ' is-expanded' : ''}`} role="dialog" aria-modal="true" aria-label={selectedArtifact.name} onClick={(event) => event.stopPropagation()}><div className="adapt-response-modal-header"><h3>{selectedArtifact.name}</h3><div className="adapt-response-modal-actions"><button type="button" className="artifact-expand-button" onClick={() => setIsArtifactExpanded((expanded) => !expanded)} aria-label={isArtifactExpanded ? 'Restore artifact size' : 'Expand artifact'} title={isArtifactExpanded ? 'Restore artifact size' : 'Expand artifact'}>{isArtifactExpanded ? '↙' : '↗'}</button><button type="button" className="prompt-modal-close" onClick={() => setSelectedArtifact(null)} aria-label="Close artifact">x</button></div></div><div className="adapt-response-modal-content"><pre>{selectedArtifact.markdown}</pre></div></div></div> : null}
     </main>
   );
 }

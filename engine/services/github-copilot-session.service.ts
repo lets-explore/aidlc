@@ -107,7 +107,7 @@ export class GithubCopilotSessionService {
     }
 
     const usageFiles = fs.readdirSync(GithubCopilotSessionService.tokenUsageDirectory)
-      .filter((fileName) => fileName.endsWith('-token-usage.json'));
+      .filter((fileName) => fileName.includes('-token-usage') && fileName.endsWith('.json'));
 
     for (const fileName of usageFiles) {
       try {
