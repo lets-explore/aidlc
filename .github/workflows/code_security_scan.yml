@@ -3,7 +3,7 @@ name: Code Security Scan
 # Code Security Scan
 # - Excludes dependabot/** pushes so runs triggered by untrusted integrations don't try to upload SARIF.
 # - Keeps pull_request so PRs (including Dependabot PRs) run the scan in a context that is allowed to upload.
-# - Upload step only runs when a SARIF file is produced.
+# - The scan runs without uploading SARIF because GitHub Advanced Security is not enabled for this repository.
 
 on:
   push:
@@ -36,8 +36,11 @@ jobs:
         uses: microsoft/security-devops-action@latest
         id: msdo
 
-      - name: Upload results to Security tab
+      - name: Store security scan results
         if: ${{ steps.msdo.outputs.sarifFile != '' }}
-        uses: github/codeql-action/upload-sarif@v4
+        uses: actions/upload-artifact@v4
         with:
-          sarif_file: ${{ steps.msdo.outputs.sarifFile }}
+          name: microsoft-security-sarif
+          path: ${{ steps.msdo.outputs.sarifFile }}
+          retention-days: 30
+
