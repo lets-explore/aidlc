@@ -3,7 +3,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $engine = Join-Path $root 'engine'
 $ui = Join-Path $root 'ui'
 $staging = Join-Path $root 'release\spadd-engine'
-$archive = Join-Path $root 'release\spadd-engine-windows.zip'
+$archive = Join-Path $root 'release\WOCE-esgpro-ai-windows.zip'
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
   throw 'Node.js is required to build the installer.'

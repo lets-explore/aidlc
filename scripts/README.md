@@ -17,7 +17,7 @@ npm --version
 1. Open the repository on GitHub and select **Actions**.
 2. Open the **Build Release Package** workflow.
 3. Select a successful workflow run.
-4. Download the `spadd-windows-<commit-sha>` artifact.
+4. Download the Windows package artifact.
 5. Extract the artifact to a temporary folder.
 6. Open PowerShell in the extracted folder.
 7. Run the installer:
@@ -30,10 +30,10 @@ Set-ExecutionPolicy -Scope Process Bypass
 By default, the application is installed at:
 
 ```text
-C:\Users\<your-user>\SPADD
+C:\Users\<your-user>\WOCE esgpro.ai
 ```
 
-The installer also registers a scheduled task named `SPADD` that starts the application when you sign in with limited user privileges.
+The installer also registers a scheduled task named `WOCE esgpro.ai` that starts the application when you sign in with limited user privileges.
 
 ## Install From A Local Checkout
 
@@ -49,7 +49,7 @@ The script installs dependencies and builds both projects:
 The generated archive is created at:
 
 ```text
-release\spadd-engine-windows.zip
+release\WOCE-esgpro-ai-windows.zip
 ```
 
 Extract the archive and run `install.ps1` from the extracted folder.
@@ -80,7 +80,7 @@ http://localhost:3000/api/ping
 Use `-InstallPath` to install somewhere other than the default user folder:
 
 ```powershell
-.\install.ps1 -InstallPath "D:\SPADD"
+.\install.ps1 -InstallPath "D:\WOCE esgpro.ai"
 ```
 
 ## Stop Or Restart
@@ -90,19 +90,19 @@ To stop a manually started instance, press `Ctrl+C` in its PowerShell window.
 To stop the scheduled task:
 
 ```powershell
-Stop-ScheduledTask -TaskName 'SPADD'
+Stop-ScheduledTask -TaskName 'WOCE esgpro.ai'
 ```
 
 To start it again:
 
 ```powershell
-Start-ScheduledTask -TaskName 'SPADD'
+Start-ScheduledTask -TaskName 'WOCE esgpro.ai'
 ```
 
 To remove the scheduled task:
 
 ```powershell
-Unregister-ScheduledTask -TaskName 'SPADD' -Confirm:$false
+Unregister-ScheduledTask -TaskName 'WOCE esgpro.ai' -Confirm:$false
 ```
 
 Removing the scheduled task does not delete the installed files.
@@ -147,7 +147,7 @@ Then open `http://localhost:3001`.
 Run the launcher manually to see the error:
 
 ```powershell
-Set-Location "$env:USERPROFILE\SPADD"
+Set-Location "$env:USERPROFILE\WOCE esgpro.ai"
 .\start.ps1
 ```
 

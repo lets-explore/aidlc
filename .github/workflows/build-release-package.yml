@@ -84,13 +84,13 @@ jobs:
       - name: Upload release package
         uses: actions/upload-artifact@v4
         with:
-          name: spadd-windows-${{ github.sha }}
+          name: WOCE-esgpro-ai-windows-${{ github.sha }}
           path: release/spadd-windows.zip
           retention-days: 30
 
       - name: Upload unpacked build package
         uses: actions/upload-artifact@v4
         with:
-          name: spadd-build-${{ github.sha }}
+          name: WOCE-esgpro-ai-build-${{ github.sha }}
           path: release/spadd
           retention-days: 30
