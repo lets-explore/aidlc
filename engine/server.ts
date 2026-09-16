@@ -1,6 +1,7 @@
 import express from 'express';
 import path from 'path';
 import os from 'os';
+import fs from 'fs';
 import { promises as fsPromises } from 'fs';
 import dotenv from 'dotenv';
 
@@ -15,6 +16,7 @@ import { ConfigureController } from './controllers/configure.controller';
 import { AdaptController } from './controllers/adapt.controller';
 import { WorkflowController } from './controllers/workflow.controller';
 import { WorkflowHistoryController } from './controllers/workflow-history.controller';
+import { ComplianceController } from './controllers/compliance.controller';
 import { PlatformStoreService } from './services/platform-store.service';
 import { WorkspaceService } from './services/workspace.service';
 import { CommandRunnerService } from './services/command-runner.service';
@@ -29,8 +31,63 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 3000;
 
-app.use((_req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
+// Same-origin requests (production UI served from this app, or same-machine tools) send no Origin
+// header and are unaffected. Only browser cross-origin callers must match this allowlist.
+const DEFAULT_DEV_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+const envOrigins = String(process.env.ALLOWED_ORIGINS ?? '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+// Cached per security-config.json mtime so the Security > Network Domain(s) field can be
+// updated at runtime without restarting the server, without re-reading the file every request.
+let cachedDomainOrigins: { mtimeMs: number; origins: string[] } | null = null;
+
+function parseDomainTokens(domainValue: string): string[] {
+  return domainValue
+    .split(/[,;\s]+/)
+    .map((token) => token.trim())
+    .filter(Boolean);
+}
+
+function originsFromDomainToken(token: string): string[] {
+  if (/^https?:\/\//i.test(token)) {
+    return [token.replace(/\/$/, '')];
+  }
+
+  // The domain field stores a bare host (e.g. "app.corp.local"); accept either scheme
+  // since the operator did not specify which the browser will be using.
+  return [`https://${token}`, `http://${token}`];
+}
+
+function getConfiguredDomainOrigins(): string[] {
+  const configPath = SecurityController.getConfigFilePath();
+
+  try {
+    const stats = fs.statSync(configPath);
+    if (cachedDomainOrigins && cachedDomainOrigins.mtimeMs === stats.mtimeMs) {
+      return cachedDomainOrigins.origins;
+    }
+
+    const raw = fs.readFileSync(configPath, 'utf8');
+    const parsed = JSON.parse(raw) as { domain?: unknown };
+    const domainValue = typeof parsed.domain === 'string' ? parsed.domain : '';
+    const origins = parseDomainTokens(domainValue).flatMap(originsFromDomainToken);
+    cachedDomainOrigins = { mtimeMs: stats.mtimeMs, origins };
+    return origins;
+  } catch {
+    return cachedDomainOrigins?.origins ?? [];
+  }
+}
+
+app.use((req, res, next) => {
+  const requestOrigin = req.header('origin');
+  const allowedOrigins = new Set([...DEFAULT_DEV_ORIGINS, ...envOrigins, ...getConfiguredDomainOrigins()]);
+
+  if (requestOrigin && allowedOrigins.has(requestOrigin)) {
+    res.header('Access-Control-Allow-Origin', requestOrigin);
+    res.header('Vary', 'Origin');
+  }
   res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
   res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-User-Id, X-User-Kid, X-Auth-User');
   next();
@@ -58,6 +115,7 @@ const securityController = SecurityController.create();
 const settingsController = SettingsController.create();
 const configureController = ConfigureController.create();
 const adaptController = AdaptController.create();
+const complianceController = ComplianceController.create();
 const adminOnly = allowRoles('Product Admin');
 const engineerOrAdmin = allowRoles('Product Engineer', 'Product Admin');
 
@@ -193,6 +251,8 @@ app.post('/api/adapt/steps/:step/trigger', adminOnly, adaptController.triggerSte
 app.post('/api/adapt/steps/respond', adminOnly, adaptController.respondStep);
 app.post('/api/adapt/reset', adminOnly, adaptController.resetAdaptation);
 app.post('/api/adapt/run-all', adminOnly, adaptController.runAllSteps);
+
+app.get('/api/compliance/soc', engineerOrAdmin, complianceController.getSocAssessment);
 
 // ============================================
 // Serve static files (React frontend)

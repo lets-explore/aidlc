@@ -2923,6 +2923,141 @@ button:disabled {
   line-height: 1.45;
 }
 
+.menu-help-compliance-panel {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.15rem 0 0.1rem 1rem;
+  margin-top: -0.15rem;
+  border-left: 2px solid rgba(126, 169, 255, 0.3);
+}
+
+.menu-help-compliance-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.menu-help-compliance-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.menu-help-compliance-refresh {
+  flex: 0 0 auto;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 1px solid rgba(83, 230, 176, 0.52);
+  color: #8cf3cf;
+  background: rgba(83, 230, 176, 0.12);
+}
+
+.menu-help-compliance-refresh:hover:not(:disabled) {
+  border-color: rgba(83, 230, 176, 0.82);
+  background: rgba(83, 230, 176, 0.18);
+}
+
+.menu-help-compliance-refresh:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.menu-help-compliance-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.menu-help-compliance-summary-item {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.menu-help-compliance-summary-pass {
+  color: #043828;
+  background: rgba(83, 230, 176, 0.85);
+}
+
+.menu-help-compliance-summary-warn {
+  color: #3a2c04;
+  background: rgba(255, 191, 110, 0.85);
+}
+
+.menu-help-compliance-summary-fail {
+  color: #3a0a0a;
+  background: rgba(255, 118, 118, 0.85);
+}
+
+.menu-help-compliance-timestamp {
+  margin: 0;
+  font-size: 0.74rem;
+}
+
+.menu-help-compliance-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.menu-help-compliance-row {
+  border: 1px solid rgba(174, 178, 255, 0.18);
+  border-radius: 10px;
+  background: rgba(16, 23, 43, 0.52);
+  padding: 0.72rem 0.78rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.menu-help-compliance-row-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.menu-help-compliance-badge {
+  flex: 0 0 auto;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.menu-help-compliance-badge-pass {
+  color: #043828;
+  background: rgba(83, 230, 176, 0.9);
+}
+
+.menu-help-compliance-badge-warn {
+  color: #3a2c04;
+  background: rgba(255, 191, 110, 0.9);
+}
+
+.menu-help-compliance-badge-fail {
+  color: #3a0a0a;
+  background: rgba(255, 118, 118, 0.9);
+}
+
+.menu-help-compliance-name {
+  color: #e8f1fb;
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.menu-help-compliance-category {
+  color: #86c2ff;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .menu-help-architecture-panel {
   padding: 0.15rem 0 0.1rem 1rem;
   margin-top: -0.15rem;

@@ -519,7 +519,7 @@ export default function HomeView({
     }
 
     if (activeMenu === 'help') {
-      return <HelpMenuView />;
+      return <HelpMenuView baseUrl={baseUrl} currentUserKid={currentUserKid} />;
     }
 
     return (
