@@ -1,5 +1,5 @@
 param(
-  [string]$InstallPath = (Join-Path $env:LOCALAPPDATA 'SPADD')
+  [string]$InstallPath = (Join-Path $env:USERPROFILE '.Spadd')
 )
 
 $ErrorActionPreference = 'Stop'
