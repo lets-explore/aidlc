@@ -36,11 +36,114 @@ jobs:
         uses: microsoft/security-devops-action@latest
         id: msdo
 
+      - name: Generate security and SOC review report
+        if: ${{ steps.msdo.outputs.sarifFile != '' }}
+        env:
+          SARIF_FILE: ${{ steps.msdo.outputs.sarifFile }}
+        shell: bash
+        run: |
+          python3 - "$SARIF_FILE" <<'PY'
+          import json
+          import os
+          import sys
+          from collections import Counter
+
+          sarif_path = sys.argv[1]
+          with open(sarif_path, encoding="utf-8") as stream:
+              sarif = json.load(stream)
+
+          results = []
+          for run in sarif.get("runs", []):
+              driver = run.get("tool", {}).get("driver", {})
+              tool_name = driver.get("name", "unknown")
+              rules = {rule.get("id"): rule for rule in driver.get("rules", [])}
+              for result in run.get("results", []):
+                  rule_id = result.get("ruleId", "unknown")
+                  rule = rules.get(rule_id, {})
+                  level = (
+                      result.get("level")
+                      or rule.get("defaultConfiguration", {}).get("level")
+                      or "unspecified"
+                  ).lower()
+                  locations = []
+                  for location in result.get("locations", []):
+                      physical = location.get("physicalLocation", {})
+                      artifact = physical.get("artifactLocation", {}).get("uri", "unknown")
+                      region = physical.get("region", {})
+                      line = region.get("startLine")
+                      locations.append(f"{artifact}:{line}" if line else artifact)
+                  results.append({
+                      "tool": tool_name,
+                      "rule": rule_id,
+                      "level": level,
+                      "message": result.get("message", {}).get("text", "No message provided."),
+                      "locations": locations or ["unknown"]
+                  })
+
+          severity_counts = Counter(item["level"] for item in results)
+          soc_reviews = []
+          for item in results:
+              rule_text = f"{item['rule']} {item['message']}".lower()
+              if "insecure-url" in rule_text or "http://" in rule_text:
+                  relevance = "Potential encryption-in-transit concern; verify this is not a production URL."
+              elif "inner-html" in rule_text or "exec-unsafe" in rule_text:
+                  relevance = "Potential injection concern; verify whether untrusted input reaches this sink."
+              else:
+                  relevance = "Review under secure development and vulnerability-management controls."
+              soc_reviews.append(relevance)
+
+          report = [
+              "# Microsoft Security DevOps Report",
+              "",
+              f"- Total findings: **{len(results)}**",
+              f"- SARIF source: `{sarif_path}`",
+              "- SOC interpretation: potential control relevance only; this report does not certify or fail SOC compliance.",
+              "",
+              "## Severity Summary",
+              ""
+          ]
+          if severity_counts:
+              for level, count in sorted(severity_counts.items()):
+                  report.append(f"- **{level}**: {count}")
+          else:
+              report.append("No findings were reported.")
+
+          report.extend(["", "## Findings", ""])
+          if results:
+              report.extend(["| Severity | Rule | Locations | Potential SOC relevance |", "| --- | --- | --- | --- |"])
+              for item, relevance in zip(results, soc_reviews):
+                  locations = "<br>".join(item["locations"])
+                  report.append(f"| {item['level']} | `{item['rule']}` | {locations} | {relevance} |")
+                  message = item["message"].replace("|", "\\|").replace("\n", " ")
+                  report.append(f"| | | **Message:** {message} | |")
+          else:
+              report.append("No security findings were reported by the scan.")
+
+          report.extend([
+              "",
+              "## Review Guidance",
+              "",
+              "- Confirm each finding against authored source code; generated bundles and framework internals may produce false positives.",
+              "- Treat `error` or `high`/`critical` findings as release-blocking candidates until reviewed.",
+              "- Review `warning`, `note`, and `unspecified` findings based on exploitability and production exposure.",
+              "- A possible SOC relevance label is not evidence of a SOC violation; retain the triage decision and remediation evidence separately."
+          ])
+
+          report_path = "msdo-security-report.md"
+          with open(report_path, "w", encoding="utf-8") as stream:
+              stream.write("\n".join(report) + "\n")
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+              stream.write("\n".join(report) + "\n")
+          PY
+
       - name: Store security scan results
         if: ${{ steps.msdo.outputs.sarifFile != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: microsoft-security-sarif
-          path: ${{ steps.msdo.outputs.sarifFile }}
+          path: |
+            ${{ steps.msdo.outputs.sarifFile }}
+            msdo-security-report.md
           retention-days: 30
 
