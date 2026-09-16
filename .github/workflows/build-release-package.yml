@@ -1,0 +1,96 @@
+name: Build Release Package
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'ui/**'
+      - 'engine/**'
+      - 'scripts/**'
+      - 'Dockerfile'
+      - '.github/workflows/build-release-package.yml'
+  pull_request:
+    paths:
+      - 'ui/**'
+      - 'engine/**'
+      - 'scripts/**'
+      - 'Dockerfile'
+      - '.github/workflows/build-release-package.yml'
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build UI and engine package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: |
+            ui/package-lock.json
+            engine/package-lock.json
+
+      - name: Install and build UI
+        working-directory: ui
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble engine public assets
+        run: |
+          rm -rf engine/public
+          cp -R ui/dist engine/public
+
+      - name: Install and build engine
+        working-directory: engine
+        run: |
+          npm ci
+          npm run build
+          npm prune --omit=dev
+
+      - name: Assemble release package
+        shell: bash
+        run: |
+          set -euo pipefail
+          staging="$RUNNER_TEMP/spadd"
+          archive="$RUNNER_TEMP/spadd-windows.zip"
+          rm -rf "$staging"
+          mkdir -p "$staging"
+          cp -R engine/dist "$staging/dist"
+          cp -R engine/public "$staging/public"
+          cp -R engine/node_modules "$staging/node_modules"
+          cp engine/package.json "$staging/package.json"
+          cp scripts/install.ps1 "$staging/install.ps1"
+          cp scripts/start.ps1 "$staging/start.ps1"
+          cp -R engine/keys "$staging/keys"
+          cp -R engine/overlays "$staging/overlays"
+          (cd "$staging" && zip -qr "$archive" .)
+          mkdir -p release
+          cp "$archive" release/spadd-windows.zip
+          cp -R "$staging" release/spadd
+
+      - name: Upload release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: spadd-windows-${{ github.sha }}
+          path: release/spadd-windows.zip
+          retention-days: 30
+
+      - name: Upload unpacked build package
+        uses: actions/upload-artifact@v4
+        with:
+          name: spadd-build-${{ github.sha }}
+          path: release/spadd
+          retention-days: 30

@@ -5,6 +5,13 @@ $ui = Join-Path $root 'ui'
 $staging = Join-Path $root 'release\spadd-engine'
 $archive = Join-Path $root 'release\spadd-engine-windows.zip'
 
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+  throw 'Node.js is required to build the installer.'
+}
+if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+  throw 'npm is required to build the installer.'
+}
+
 if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
 if (Test-Path (Split-Path $archive)) { New-Item (Split-Path $archive) -ItemType Directory -Force | Out-Null }
 if (Test-Path $archive) { Remove-Item $archive -Force }
@@ -12,18 +19,8 @@ New-Item $staging -ItemType Directory -Force | Out-Null
 
 Push-Location $ui
 try {
-  $uiTypeScript = Join-Path $ui 'node_modules\.bin\tsc.cmd'
-  $uiVite = Join-Path $ui 'node_modules\.bin\vite.cmd'
-  $uiIndex = Join-Path $ui 'dist\index.html'
-  $hasUiToolchain = (Test-Path $uiTypeScript) -and (Test-Path $uiVite)
-  if ($hasUiToolchain) {
-    .\node_modules\.bin\tsc.cmd -b
-    .\node_modules\.bin\vite.cmd build
-  } elseif (Test-Path $uiIndex) {
-    Write-Warning 'UI toolchain is unavailable; packaging the existing ui\dist build.'
-  } else {
-    throw 'UI toolchain is unavailable and ui\dist\index.html was not found. Run npm ci in ui first.'
-  }
+  npm ci
+  npm run build
 } finally { Pop-Location }
 
 $public = Join-Path $engine 'public'
@@ -32,7 +29,7 @@ Copy-Item (Join-Path $ui 'dist') $public -Recurse
 
 Push-Location $engine
 try {
-  if (-not (Test-Path (Join-Path $engine 'node_modules\.bin\tsc.cmd'))) { npm ci }
+  npm ci
   npm run build
   npm prune --omit=dev
 } finally { Pop-Location }
