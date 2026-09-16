@@ -14,6 +14,7 @@ type BugFixMenuViewProps = {
   currentUserKid: string;
   activeBug: ActiveBugDetails | null;
   onActiveBugChange: (details: ActiveBugDetails | null) => void;
+  workflowRunToLoad: string | null;
 };
 
 const BUG_WORKFLOW = [
@@ -118,7 +119,7 @@ function getRunStartTime(entries: WorkflowLogEntry[]): number | null {
   return timestamps.length > 0 ? Math.min(...timestamps) : null;
 }
 
-export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onActiveBugChange }: BugFixMenuViewProps) {
+export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onActiveBugChange, workflowRunToLoad }: BugFixMenuViewProps) {
   const [workItemNumber, setWorkItemNumber] = useState(activeBug?.workItemNumber || '');
   const [prompt, setPrompt] = useState(activeBug?.prompt || '');
   const [stepStates, setStepStates] = useState<BugState[]>(() => BUG_WORKFLOW.map(() => 'pending'));
@@ -276,8 +277,8 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
     }
   }
 
-  async function loadWorkflow(): Promise<void> {
-    const normalizedRunId = runId.trim();
+  async function loadWorkflow(requestedRunId = runId): Promise<void> {
+    const normalizedRunId = requestedRunId.trim();
     if (!normalizedRunId) return;
     addEntry('Control', `Loading workflow run ${normalizedRunId}.`);
     try {
@@ -318,6 +319,12 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
       showErrorToast(message);
     }
   }
+
+  useEffect(() => {
+    if (!workflowRunToLoad) return;
+    setRunId(workflowRunToLoad);
+    void loadWorkflow(workflowRunToLoad);
+  }, [workflowRunToLoad]);
 
   async function resumeWorkflow(verdict: 'approve' | 'reject'): Promise<void> {
     const normalizedRunId = runId.trim();

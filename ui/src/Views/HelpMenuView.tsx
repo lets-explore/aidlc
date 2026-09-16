@@ -49,16 +49,40 @@ export default function HelpMenuView({ baseUrl, currentUserKid }: HelpMenuViewPr
 
   const faqItems = [
     {
-      question: 'What does the Onboard menu do?',
-      answer: 'It walks through repository connection, framework selection, and setup steps needed before using the delivery workflow.'
+      question: 'What is the main workflow in this product?',
+      answer: 'Connect a repository in Onboarding, establish the project Constitution, then use Implementation to run the spec-driven delivery flow from specification through planning, task generation, and implementation.'
     },
     {
-      question: 'Where do I configure platform, agents, and limits?',
-      answer: 'Use Configure to set the CTRM platform, agent suite, resource limits, and process options like Human in the Loop.'
+      question: 'How do I start working with a repository?',
+      answer: 'Use Onboarding to connect the repository, configure the required framework credentials, and confirm the workspace. After onboarding, the workflow menus can operate against that connected repository.'
     },
     {
-      question: 'What is the difference between Settings and Configure?',
-      answer: `Settings manages environment-level items like the ${APP_NAME_TITLE_CASE} Engine URL, theme, and repository re-indexing. Configure manages delivery and platform behavior.`
+      question: 'When should I use Implementation, Bug Fix, or Brownfield Adaptation?',
+      answer: 'Use Implementation for a new feature or user story, Bug Fix to drive a defect through the same controlled build and resume flow, and Brownfield Adaptation to analyze and bring an existing codebase into the delivery workflow.'
+    },
+    {
+      question: 'What does the Constitution control?',
+      answer: 'The Constitution records the project-level engineering principles and constraints that guide generated specifications, plans, tasks, and implementation decisions.'
+    },
+    {
+      question: 'What is the Knowledge Graph used for?',
+      answer: 'It provides an explorable view of relationships found across the repository and can be used to ask questions about architecture, symbols, dependencies, and project concepts before making changes.'
+    },
+    {
+      question: 'How do I choose or configure the AI agent services?',
+      answer: 'Use Agent Configuration to select the supported agent harness and configure its prompts and delivery behavior. The platform can route work through services such as GitHub Copilot and Codex while keeping the workflow interface consistent.'
+    },
+    {
+      question: 'What is the difference between Security and App Settings?',
+      answer: 'Security manages authenticated users, role assignments, and trusted network domains. App Settings manages the engine URL, display preferences, and local repository or workspace maintenance options.'
+    },
+    {
+      question: 'Where can I review execution history and AI usage?',
+      answer: 'Workflow History shows completed and active workflow runs. Token Usage shows model consumption and Copilot premium-interaction quota information, while OTLP Telemetry exposes exported trace data for operational analysis.'
+    },
+    {
+      question: 'How does the SOC Compliance assessment work?',
+      answer: 'Help runs a live assessment of license integrity, role assignments, CORS policy, secret redaction, workflow audit history, telemetry, and Copilot premium-interaction quota. You can re-run the assessment or print the result to a PDF report for review.'
     }
   ];
 
@@ -185,69 +209,78 @@ export default function HelpMenuView({ baseUrl, currentUserKid }: HelpMenuViewPr
           <div className="menu-help-architecture-panel">
             <div className="menu-help-architecture-intro">
               <p className="menu-help-architecture-kicker">Architecture Overview</p>
-              <p className="menu-help-faq-answer">The platform flows from user interaction through orchestration, knowledge, delivery framework, CLI execution, and model reasoning.</p>
+              <p className="menu-help-faq-answer">A React/Vite web client communicates with a TypeScript Express engine that authenticates requests, orchestrates spec-driven workflows, and connects the workspace to repository platforms, agent services, and operational reporting.</p>
             </div>
             <div className="menu-help-architecture-grid" aria-label={`${APP_NAME} CTRM architecture diagram`}>
               <div className="menu-help-architecture-boundary">
                 <div className="menu-help-architecture-boundary-head">
-                  <span className="menu-help-architecture-boundary-badge">Forward Deployed</span>
-                  <p className="menu-help-architecture-boundary-title">Embedded in Client Environment</p>
+                  <span className="menu-help-architecture-boundary-badge">Client Environment</span>
+                  <p className="menu-help-architecture-boundary-title">Browser-based command center</p>
                 </div>
                 <div className="menu-help-architecture-boundary-stack">
                   <div className="menu-help-architecture-node menu-help-architecture-node-primary">
-                    <span className="menu-help-architecture-badge">Experience Layer</span>
+                    <span className="menu-help-architecture-badge">Web Experience</span>
                     <div className="menu-help-architecture-head">
-                      <span className="menu-help-architecture-logo menu-help-architecture-logo-primary" aria-hidden="true">CC</span>
-                      <p className="menu-help-architecture-title">{APP_NAME} Command Center</p>
+                      <span className="menu-help-architecture-logo menu-help-architecture-logo-primary" aria-hidden="true">UI</span>
+                      <p className="menu-help-architecture-title">React/Vite client</p>
                     </div>
-                    <p className="menu-help-architecture-copy">Onboard, Configure, Build, Usage, Settings, Help.</p>
+                    <p className="menu-help-architecture-copy">Provides Onboarding, Implementation, Bug Fix, Adaptation, Knowledge Graph, Usage, Security, Settings, and Help views.</p>
                   </div>
                   <div className="menu-help-architecture-arrow" aria-hidden="true">↓</div>
                   <div className="menu-help-architecture-node menu-help-architecture-node-secondary">
-                    <span className="menu-help-architecture-badge">Application Layer</span>
+                    <span className="menu-help-architecture-badge">API Boundary</span>
                     <div className="menu-help-architecture-head">
-                      <span className="menu-help-architecture-logo menu-help-architecture-logo-secondary" aria-hidden="true">SE</span>
-                      <p className="menu-help-architecture-title">{APP_NAME} Engine</p>
+                      <span className="menu-help-architecture-logo menu-help-architecture-logo-secondary" aria-hidden="true">API</span>
+                      <p className="menu-help-architecture-title">Express engine</p>
                     </div>
-                    <p className="menu-help-architecture-copy">Serves feature metadata, current user, specs, and runtime actions.</p>
+                    <p className="menu-help-architecture-copy">Exposes REST endpoints for current-user data, onboarding, configuration, workflow jobs, repositories, usage, telemetry, history, and compliance.</p>
                   </div>
                   <div className="menu-help-architecture-arrow" aria-hidden="true">↓</div>
                   <div className="menu-help-architecture-node menu-help-architecture-node-secondary">
-                    <span className="menu-help-architecture-badge">Knowledge Layer</span>
+                    <span className="menu-help-architecture-badge">Security and Policy</span>
                     <div className="menu-help-architecture-head">
-                      <span className="menu-help-architecture-logo menu-help-architecture-logo-secondary" aria-hidden="true">KB</span>
-                      <p className="menu-help-architecture-title">CTRM Knowledge Bank</p>
+                      <span className="menu-help-architecture-logo menu-help-architecture-logo-secondary" aria-hidden="true">RB</span>
+                      <p className="menu-help-architecture-title">Authentication and access control</p>
                     </div>
-                    <p className="menu-help-architecture-copy">Provides domain context, implementation patterns, and reusable trading technology knowledge to the delivery workflow.</p>
+                    <p className="menu-help-architecture-copy">License checks, role-based authorization, trusted CORS origins, secret redaction, and Security configuration protect the API surface.</p>
                   </div>
                   <div className="menu-help-architecture-arrow" aria-hidden="true">↓</div>
                   <div className="menu-help-architecture-node menu-help-architecture-node-secondary">
-                    <span className="menu-help-architecture-badge">Delivery Layer</span>
+                    <span className="menu-help-architecture-badge">Orchestration</span>
                     <div className="menu-help-architecture-head">
-                      <span className="menu-help-architecture-logo menu-help-architecture-logo-secondary" aria-hidden="true">SD</span>
-                      <p className="menu-help-architecture-title">SDD Framework</p>
+                      <span className="menu-help-architecture-logo menu-help-architecture-logo-secondary" aria-hidden="true">WF</span>
+                      <p className="menu-help-architecture-title">Workflow controllers and services</p>
                     </div>
-                    <p className="menu-help-architecture-copy">Applies the spec-driven delivery model that structures requirements, plans, tasks, and implementation flow.</p>
+                    <p className="menu-help-architecture-copy">Coordinates Build and Bug Fix jobs, resume and kill actions, workflow history, workspace state, repository operations, notifications, and platform settings.</p>
                   </div>
                 </div>
               </div>
               <div className="menu-help-architecture-arrow" aria-hidden="true">↓</div>
               <div className="menu-help-architecture-node menu-help-architecture-node-accent">
-                <span className="menu-help-architecture-badge">Execution Layer</span>
+                <span className="menu-help-architecture-badge">Delivery Framework</span>
                 <div className="menu-help-architecture-head">
-                  <span className="menu-help-architecture-logo menu-help-architecture-logo-accent" aria-hidden="true">CLI</span>
-                  <p className="menu-help-architecture-title">Development Agent CLI</p>
+                  <span className="menu-help-architecture-logo menu-help-architecture-logo-accent" aria-hidden="true">SDD</span>
+                  <p className="menu-help-architecture-title">Spec-driven workflow</p>
                 </div>
-                <p className="menu-help-architecture-copy">Executes AI-assisted development and orchestration commands invoked by the engine workflow, using frameworks like Copilot, Codex or Claude.</p>
+                <p className="menu-help-architecture-copy">Speckit structures requirements, specifications, plans, tasks, and implementation, with extensions such as Azure DevOps synchronization available through workflow hooks.</p>
               </div>
               <div className="menu-help-architecture-arrow" aria-hidden="true">↓</div>
               <div className="menu-help-architecture-node menu-help-architecture-node-accent">
-                <span className="menu-help-architecture-badge">Intelligence Layer</span>
+                <span className="menu-help-architecture-badge">Agent and Repository Integrations</span>
                 <div className="menu-help-architecture-head">
                   <span className="menu-help-architecture-logo menu-help-architecture-logo-accent" aria-hidden="true">AI</span>
-                  <p className="menu-help-architecture-title">LLM Models</p>
+                  <p className="menu-help-architecture-title">Harnesses and workspace adapters</p>
                 </div>
-                <p className="menu-help-architecture-copy">Provide reasoning, generation, planning, and explanation capabilities behind the CLI-driven automation.</p>
+                <p className="menu-help-architecture-copy">A common agent interface routes work to GitHub Copilot or Codex services, while repository and workspace services manage connected source, artifacts, and execution context.</p>
+              </div>
+              <div className="menu-help-architecture-arrow" aria-hidden="true">↓</div>
+              <div className="menu-help-architecture-node menu-help-architecture-node-accent">
+                <span className="menu-help-architecture-badge">Operations</span>
+                <div className="menu-help-architecture-head">
+                  <span className="menu-help-architecture-logo menu-help-architecture-logo-accent" aria-hidden="true">OBS</span>
+                  <p className="menu-help-architecture-title">Usage, telemetry, and compliance</p>
+                </div>
+                <p className="menu-help-architecture-copy">Token and premium-interaction usage, OTLP traces, workflow audit history, and live SOC-style checks provide visibility into execution and platform health.</p>
               </div>
             </div>
           </div>

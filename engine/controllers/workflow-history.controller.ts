@@ -56,6 +56,15 @@ type WorkflowArtifact = {
   path: string;
 };
 
+type WorkflowSearchMatch = {
+  kind: 'feature' | 'bug';
+  workflowId: string;
+  slug: string | null;
+  runId: string | null;
+  label: string;
+  updatedAt: string | null;
+};
+
 export class WorkflowHistoryController {
   private static readonly commandHelperService = new CommandHelperService();
 
@@ -224,6 +233,76 @@ export class WorkflowHistoryController {
       spec,
       slug: WorkflowHistoryController.getSlug(spec, inputs)
     };
+  }
+
+  private static matchesSearch(value: string, query: string): boolean {
+    const normalizedQuery = query.trim().toLowerCase();
+    if (!normalizedQuery) return false;
+
+    const pattern = normalizedQuery
+      .split('*')
+      .map((part) => part.replace(/[.+^${}()|[\]\\]/g, '\\$&'))
+      .join('.*')
+      .replace(/\?/g, '.');
+
+    return new RegExp(pattern).test(value.toLowerCase());
+  }
+
+  public static async searchWorkflowTargets(req: Request, res: Response): Promise<void> {
+    const query = String(req.query.q ?? '').trim();
+    if (!query) {
+      res.status(400).json({ ok: false, error: 'Search query is required.' });
+      return;
+    }
+
+    try {
+      const matches: WorkflowSearchMatch[] = [];
+      const specsDirectory = path.join(os.homedir(), '.spadd', 'specs');
+      const specEntries = await fsPromises.readdir(specsDirectory, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return [];
+        throw error;
+      });
+
+      for (const entry of specEntries.filter((item) => item.isFile() && item.name.toLowerCase().endsWith('.md'))) {
+        const slug = entry.name.replace(/\.md$/i, '');
+        const content = await fsPromises.readFile(path.join(specsDirectory, entry.name), 'utf8').catch(() => '');
+        if (WorkflowHistoryController.matchesSearch(`${slug}\n${content}`, query)) {
+          matches.push({ kind: 'feature', workflowId: 'feature', slug, runId: null, label: slug, updatedAt: null });
+        }
+      }
+
+      const runsPath = await WorkflowHistoryController.getRunsPath();
+      const runEntries = await fsPromises.readdir(runsPath, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return [];
+        throw error;
+      });
+
+      for (const entry of runEntries.filter((item) => item.isDirectory() && /^[A-Za-z0-9_-]+$/.test(item.name))) {
+        try {
+          const { summary, spec, slug } = await WorkflowHistoryController.readRunSummary(runsPath, entry.name);
+          const workflowId = summary.workflowId === 'bug' ? 'bug' : 'feature';
+          const label = slug || spec || summary.runId;
+          if (!WorkflowHistoryController.matchesSearch(`${slug || ''}\n${spec || ''}\n${summary.runId}`, query)) continue;
+
+          matches.push({
+            kind: workflowId,
+            workflowId,
+            slug,
+            runId: summary.runId,
+            label,
+            updatedAt: summary.updatedAt || summary.createdAt
+          });
+        } catch {
+          // Ignore incomplete workflow run folders.
+        }
+      }
+
+      matches.sort((left, right) => String(right.updatedAt || '').localeCompare(String(left.updatedAt || '')) || left.label.localeCompare(right.label));
+      res.status(200).json({ ok: true, query, matches });
+    } catch (error: any) {
+      const statusCode = error?.code === 'ENOENT' ? 400 : 500;
+      res.status(statusCode).json({ ok: false, error: error?.message || 'Failed to search workflow targets.' });
+    }
   }
 
   public static async findActiveWorkflowRun(): Promise<WorkflowRunSummary | null> {

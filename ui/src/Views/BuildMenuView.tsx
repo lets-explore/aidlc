@@ -17,6 +17,7 @@ type BuildMenuViewProps = {
   specLoading: boolean;
   setStoryNumber: (value: string) => void;
   onStartStoryForDevelopment: () => void;
+  workflowRunToLoad: string | null;
 };
 
 const FEATURE_WORKFLOW = [
@@ -118,7 +119,7 @@ function getRunStartTime(entries: WorkflowLogEntry[]): number | null {
   return timestamps.length > 0 ? Math.min(...timestamps) : null;
 }
 
-export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, storyInputError, activeStoryNumber, selectedFeature, specLoading, setStoryNumber, onStartStoryForDevelopment }: BuildMenuViewProps) {
+export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, storyInputError, activeStoryNumber, selectedFeature, specLoading, setStoryNumber, onStartStoryForDevelopment, workflowRunToLoad }: BuildMenuViewProps) {
   const [specInput, setSpecInput] = useState('');
   const [runStatus, setRunStatus] = useState<RunStatus>('idle');
   const [runId, setRunId] = useState('');
@@ -141,7 +142,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
     : formatLogElapsedTime(runLogEntries);
 
   useEffect(() => {
-    if (activeStoryNumber) {
+    if (activeStoryNumber && !workflowRunToLoad) {
       setSpecInput((previous) => previous.trim() || activeStoryNumber);
       setRunStatus('idle');
       setRunId('');
@@ -152,7 +153,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
       setCurrentStepIndex(0);
       setEntries([{ id: `created-${Date.now()}`, step: 'Control', message: `Feature workflow started for ${activeStoryNumber}.`, timestamp: timeNow(), level: 'info' }]);
     }
-  }, [activeStoryNumber]);
+  }, [activeStoryNumber, workflowRunToLoad]);
 
   useEffect(() => {
     if (!['created', 'running'].includes(runStatus) || runLogEntries.length === 0) return;
@@ -194,7 +195,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
   }, [runId, runStatus, normalizedBaseUrl, currentUserKid]);
 
   useEffect(() => {
-    if (!activeStoryNumber || runStatus !== 'idle') return;
+    if (!activeStoryNumber || runStatus !== 'idle' || workflowRunToLoad) return;
     const start = async () => {
       try {
         const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/start`, {
@@ -218,10 +219,10 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
       }
     };
     void start();
-  }, [activeStoryNumber]);
+  }, [activeStoryNumber, workflowRunToLoad]);
 
-  async function loadWorkflow(): Promise<void> {
-    const normalizedRunId = runId.trim();
+  async function loadWorkflow(requestedRunId = runId): Promise<void> {
+    const normalizedRunId = requestedRunId.trim();
     if (!normalizedRunId) return;
     addEntry('Control', `Loading workflow run ${normalizedRunId}.`);
     try {
@@ -249,6 +250,12 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
       showErrorToast(message);
     }
   }
+
+  useEffect(() => {
+    if (!workflowRunToLoad) return;
+    setRunId(workflowRunToLoad);
+    void loadWorkflow(workflowRunToLoad);
+  }, [workflowRunToLoad]);
 
   async function resumeWorkflow(verdict: 'approve' | 'reject'): Promise<void> {
     const normalizedRunId = runId.trim();

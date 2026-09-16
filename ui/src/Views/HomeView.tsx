@@ -55,6 +55,21 @@ type NotificationsResponse = {
   notifications?: NotificationRecord[];
 };
 
+type WorkflowSearchMatch = {
+  kind: 'feature' | 'bug';
+  workflowId: string;
+  slug: string | null;
+  runId: string | null;
+  label: string;
+  updatedAt: string | null;
+};
+
+type WorkflowSearchResponse = {
+  ok: boolean;
+  matches?: WorkflowSearchMatch[];
+  error?: string;
+};
+
 type HomeViewProps = {
   baseUrl: string;
   themeMode: ThemeMode;
@@ -106,6 +121,9 @@ export default function HomeView({
   const [agentsConfiguredCount, setAgentsConfiguredCount] = useState(0);
   const [notifications, setNotifications] = useState<NotificationRecord[]>([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchMessage, setSearchMessage] = useState('');
+  const [workflowRunToLoad, setWorkflowRunToLoad] = useState<WorkflowSearchMatch | null>(null);
   const notificationsPanelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -325,6 +343,47 @@ export default function HomeView({
     }
   }
 
+  async function searchWorkflows(): Promise<void> {
+    const query = searchQuery.trim();
+    if (!query) {
+      setSearchMessage('Enter a feature, bug, slug, run ID, or wildcard pattern.');
+      return;
+    }
+
+    setSearchMessage('Searching workflows...');
+    try {
+      const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/search?q=${encodeURIComponent(query)}`, {
+        headers: { 'x-user-kid': currentUserKid || 'system-user' }
+      });
+      const result = (await response.json()) as WorkflowSearchResponse;
+      if (!response.ok || !result.ok) throw new Error(result.error || `Search failed with status ${response.status}`);
+
+      const matches = Array.isArray(result.matches) ? result.matches : [];
+      const match = matches.find((item) => item.runId);
+      if (!match?.runId) {
+        setWorkflowRunToLoad(null);
+        setSearchMessage(matches.length > 0
+          ? 'A matching spec was found, but no workflow run is available to load.'
+          : 'No matching feature, bug, slug, or workflow run found.');
+        return;
+      }
+
+      setWorkflowRunToLoad(match);
+      if (match.kind === 'bug') {
+        onActiveBugChange({ workItemNumber: match.label, prompt: '', runId: match.runId });
+        onMenuChange('bug-fix');
+      } else {
+        setStoryNumber(match.label);
+        onMenuChange('build');
+      }
+      setSearchMessage(`Loaded ${match.kind} workflow ${match.runId}.`);
+    } catch (error) {
+      setWorkflowRunToLoad(null);
+      setSearchMessage(error instanceof Error ? error.message : String(error));
+    }
+  }
+
   const activeBugLabel = activeBug?.status === 'running' || activeBug?.status === 'paused'
     ? `Bug ${activeBug.workItemNumber || 'report'}`
     : '';
@@ -414,6 +473,7 @@ export default function HomeView({
           specLoading={specLoading}
           setStoryNumber={setStoryNumber}
           onStartStoryForDevelopment={onStartStoryForDevelopment}
+          workflowRunToLoad={workflowRunToLoad?.kind === 'feature' ? workflowRunToLoad.runId : null}
         />
       );
     }
@@ -425,6 +485,7 @@ export default function HomeView({
           onActiveBugChange={onActiveBugChange}
           baseUrl={baseUrl}
           currentUserKid={currentUserKid}
+          workflowRunToLoad={workflowRunToLoad?.kind === 'bug' ? workflowRunToLoad.runId : null}
         />
       );
     }
@@ -533,6 +594,7 @@ export default function HomeView({
         specLoading={specLoading}
         setStoryNumber={setStoryNumber}
         onStartStoryForDevelopment={onStartStoryForDevelopment}
+        workflowRunToLoad={workflowRunToLoad?.kind === 'feature' ? workflowRunToLoad.runId : null}
       />
     );
   }
@@ -556,8 +618,21 @@ export default function HomeView({
         <header className="dashboard-topbar">
           <label className="dashboard-search" htmlFor="dashboard-search-input">
             <span aria-hidden="true">Search</span>
-            <input id="dashboard-search-input" type="search" placeholder="Search feature, status, or flow" />
+            <input
+              id="dashboard-search-input"
+              type="search"
+              placeholder="Search feature, bug, slug, or *pattern*"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  void searchWorkflows();
+                }
+              }}
+            />
           </label>
+          {searchMessage ? <span className="dashboard-search-message" role="status">{searchMessage}</span> : null}
 
           <div className="dashboard-actions" aria-label="Quick actions">
             <div className="dashboard-country-flag" title={`Country: ${currentCountryCode}`} aria-label={`Country ${currentCountryCode}`}>

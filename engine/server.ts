@@ -204,6 +204,7 @@ app.post('/api/workflows/build/kill', engineerOrAdmin, WorkflowController.kill);
 app.get('/api/workflows/build/artifact', engineerOrAdmin, WorkflowHistoryController.fetchBugArtifact);
 app.get('/api/workflows/history/count', engineerOrAdmin, WorkflowHistoryController.fetchWorkflowHistoryCount);
 app.get('/api/workflows/history/recent', engineerOrAdmin, WorkflowHistoryController.fetchRecentWorkflowHistory);
+app.get('/api/workflows/search', engineerOrAdmin, WorkflowHistoryController.searchWorkflowTargets);
 app.get('/api/workflows/history/:runId', engineerOrAdmin, WorkflowHistoryController.fetchSpecificWorkflowHistory);
 
 app.post('/api/repos', engineerOrAdmin, repoController.register);
