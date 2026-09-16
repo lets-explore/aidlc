@@ -603,7 +603,13 @@ export class InitController {
         GITHUB_TOKEN: resolvedAgenticFrameworkPat
       });
 
-      await speckitHelper.setupLocalWorkflows(clonePath, {
+      await speckitHelper.setupLocalWorkflows(clonePath, 'bug-workflow', 'bug-workflow.yml', {
+        COPILOT_GITHUB_TOKEN: resolvedAgenticFrameworkPat,
+        GH_TOKEN: resolvedAgenticFrameworkPat,
+        GITHUB_TOKEN: resolvedAgenticFrameworkPat
+      });
+
+      await speckitHelper.setupLocalWorkflows(clonePath, 'feature-workflow', 'feature-workflow.yml', {
         COPILOT_GITHUB_TOKEN: resolvedAgenticFrameworkPat,
         GH_TOKEN: resolvedAgenticFrameworkPat,
         GITHUB_TOKEN: resolvedAgenticFrameworkPat

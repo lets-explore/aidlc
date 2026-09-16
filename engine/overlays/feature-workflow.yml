@@ -1,0 +1,154 @@
+schema_version: "1.0"
+workflow:
+  id: "feature"
+  name: "Full SDD Cycle"
+  version: "1.0.0"
+  author: "Spadd"
+  description: "Runs specify → plan → tasks → implement with review gates"
+
+requires:
+  # 0.8.5 is the first release with engine-side resolution of the
+  # ``integration: "auto"`` default. Older versions would treat "auto"
+  # as a literal integration key and fail at dispatch.
+  speckit_version: ">=0.8.5"
+  integrations:
+    # The four commands below (specify, plan, tasks, implement) are core
+    # spec-kit commands provided by every integration. The list here is an
+    # advisory, non-exhaustive compatibility hint following the documented
+    # ``any: [...]`` schema -- it is NOT a closed set. The workflow runs
+    # against any integration the project was initialized with, including
+    # ones not listed below, as long as that integration provides the four
+    # core commands referenced in ``steps``.
+    any:
+      - "claude"
+      - "copilot"
+      - "gemini"
+      - "opencode"
+
+inputs:
+  spec:
+    type: string
+    required: true
+    prompt: "Describe what you want to build"
+  syncPrompt:
+    type: string
+    required: false
+    prompt: "Move work item to In Progress state in Azure DevOps"
+    default: "Move work item to In Progress state in Azure DevOps"
+  taskSyncPrompt:
+    type: string
+    required: false
+    prompt: "Create Azure DevOps tasks (as children of the parent work item) for each planned item, and assign all the tasks in New state"
+    default: "Create Azure DevOps tasks (as children of the parent work item) for each planned item, and assign all the tasks in New state"
+  taskClosurePrompt:
+    type: string
+    required: false
+    prompt: "Close Azure DevOps tasks (ones created as part of the planning step) for each completed item"
+    default: "Close Azure DevOps tasks (ones created as part of the planning step) for each completed item"
+  prPrompt:
+    type: string
+    required: false
+    prompt: "Generate PR from spec artifacts"
+    default: "Generate PR from spec artifacts"
+  integration:
+    type: string
+    default: "auto"
+    prompt: "Integration to use (e.g. claude, copilot, gemini; 'auto' uses the project's initialized integration)"
+  scope:
+    type: string
+    default: "full"
+    enum: ["full", "backend-only", "frontend-only"]
+  verdict:
+    type: string
+    enum: ["", approve, reject]
+    default: ""
+
+steps:
+  - id: git-feature-before-feature-specify
+    command: speckit.git.feature
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.spec }}"
+
+  - id: git-commit-before-feature-specify
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 before_bug_assess"
+      
+  - id: azure-devops-sync-before-feature-specify
+    type: command
+    command: speckit.azure-devops.sync
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.syncPrompt }}"
+
+  - id: specify
+    command: speckit.specify
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.spec }}"
+      
+  - id: git-commit-after-feature-specify
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_feature_specify"
+    
+  - id: git-pr-generate-after-review-assess
+    type: command
+    command: speckit.pr.generate
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.prPrompt }}"
+
+  - id: review-spec
+    type: gate
+    message: "Review the generated spec before planning."
+    options: [approve, reject]
+    on_reject: abort
+    verdict_input: verdict
+
+  - id: plan
+    command: speckit.plan
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.spec }}"
+      
+  - id: git-commit-after-plan
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_plan"
+    
+  - id: review-plan
+    type: gate
+    message: "Review the plan before generating tasks."
+    options: [approve, reject]
+    on_reject: abort
+    verdict_input: verdict
+
+  - id: tasks
+    command: speckit.tasks
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.spec }}"
+      
+  - id: azure-devops-sync-after-tasks
+    type: command
+    command: speckit.azure-devops.sync
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.taskSyncPrompt }}"
+
+  - id: implement
+    command: speckit.implement
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.spec }}"
+
+  - id: git-commit-after-implement
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_implement"
+
+  - id: azure-devops-task-closure
+    type: command
+    command: speckit.azure-devops.sync
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.taskClosurePrompt }}"
+    

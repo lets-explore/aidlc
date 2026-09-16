@@ -253,14 +253,18 @@ export class SpeckitHelperService {
     }
   }
 
-  public async setupLocalWorkflows(repoPath: string, env?: NodeJS.ProcessEnv): Promise<void> {
+  public async setupLocalWorkflows(
+    repoPath: string,
+    workflowName: string,
+    workflowFileName: string,
+    env?: NodeJS.ProcessEnv
+  ): Promise<void> {
     const normalizedDirectory = path.normalize(__dirname).toLowerCase();
     const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();
     const engineDirectory = normalizedDirectory.endsWith(distClientSuffix)
       ? path.resolve(__dirname, '..', '..')
       : path.resolve(__dirname, '..');
-    const workflowPath = path.join(engineDirectory, 'overlays', 'bug-workflow.yml');
-    const workflowName = 'bug-workflow';
+    const workflowPath = path.join(engineDirectory, 'overlays', workflowFileName);
     const catalogResult = await this.commandHelperService.runCommand(
       'specify',
       ['workflow', 'list'],
