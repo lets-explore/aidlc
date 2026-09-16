@@ -1,0 +1,154 @@
+# WOCE esgpro.ai Windows Installation
+
+This guide installs the combined WOCE esgpro.ai UI and engine on Windows. The UI is bundled into the engine and served from the engine on port `3000`.
+
+## Prerequisites
+
+
+Verify Node.js and npm:
+
+```powershell
+node --version
+npm --version
+```
+
+## Install From GitHub Actions
+
+1. Open the repository on GitHub and select **Actions**.
+2. Open the **Build Release Package** workflow.
+3. Select a successful workflow run.
+4. Download the `spadd-windows-<commit-sha>` artifact.
+5. Extract the artifact to a temporary folder.
+6. Open PowerShell in the extracted folder.
+7. Run the installer:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\install.ps1
+```
+
+By default, the application is installed at:
+
+```text
+C:\Users\<your-user>\SPADD
+```
+
+The installer also registers a scheduled task named `SPADD` that starts the application when you sign in with limited user privileges.
+
+## Install From A Local Checkout
+
+From the repository root, build the combined package:
+
+```powershell
+.\scripts\build-installer.ps1
+```
+
+The script installs dependencies and builds both projects:
+
+
+The generated archive is created at:
+
+```text
+release\spadd-engine-windows.zip
+```
+
+Extract the archive and run `install.ps1` from the extracted folder.
+
+## Start Manually
+
+After installation, run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\start.ps1
+```
+
+Open the application at:
+
+```text
+http://localhost:3000
+```
+
+The engine health endpoint is:
+
+```text
+http://localhost:3000/api/ping
+```
+
+## Custom Installation Path
+
+Use `-InstallPath` to install somewhere other than the default user folder:
+
+```powershell
+.\install.ps1 -InstallPath "D:\SPADD"
+```
+
+## Stop Or Restart
+
+To stop a manually started instance, press `Ctrl+C` in its PowerShell window.
+
+To stop the scheduled task:
+
+```powershell
+Stop-ScheduledTask -TaskName 'SPADD'
+```
+
+To start it again:
+
+```powershell
+Start-ScheduledTask -TaskName 'SPADD'
+```
+
+To remove the scheduled task:
+
+```powershell
+Unregister-ScheduledTask -TaskName 'SPADD' -Confirm:$false
+```
+
+Removing the scheduled task does not delete the installed files.
+
+## Troubleshooting
+
+### PowerShell blocks the script
+
+Run the execution-policy override for the current PowerShell process:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+```
+
+### Node.js is not found
+
+Install Node.js, open a new PowerShell window, and verify:
+
+```powershell
+node --version
+```
+
+### Port 3000 is already in use
+
+Find the process using the port:
+
+```powershell
+Get-NetTCPConnection -LocalPort 3000 -ErrorAction SilentlyContinue
+```
+
+Stop the owning process or configure another port before starting the engine:
+
+```powershell
+$env:PORT = '3001'
+.\start.ps1
+```
+
+Then open `http://localhost:3001`.
+
+### The scheduled task does not start
+
+Run the launcher manually to see the error:
+
+```powershell
+Set-Location "$env:USERPROFILE\SPADD"
+.\start.ps1
+```
+
+The task runs under the installing user and requires Node.js to be available to that user.
