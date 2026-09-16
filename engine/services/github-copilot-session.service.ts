@@ -86,6 +86,14 @@ export type GithubCopilotTelemetryTraces = {
   rawLines: string[];
 };
 
+export type GithubCopilotQuotaSnapshot = {
+  isUnlimitedEntitlement: boolean;
+  entitlementRequests: number;
+  usedRequests: number;
+  remainingPercentage: number;
+  resetDate: string | null;
+};
+
 export class GithubCopilotSessionService {
   private static readonly tokenUsageDirectory = path.join(os.homedir(), '.spadd', '.tokens');
   private static readonly agentConfigPath = path.join(os.homedir(), '.spadd', '.configs', 'agent-config.json');
@@ -205,6 +213,37 @@ export class GithubCopilotSessionService {
     }
 
     return objects;
+  }
+
+  public async getAccountQuota(gitHubToken: string): Promise<Record<string, GithubCopilotQuotaSnapshot>> {
+    const client = new CopilotClient({
+      gitHubToken,
+      useLoggedInUser: false
+    });
+
+    try {
+      await client.start();
+      const { quotaSnapshots } = await client.rpc.account.getQuota({ gitHubToken });
+
+      const snapshots: Record<string, GithubCopilotQuotaSnapshot> = {};
+      for (const [quotaType, snapshot] of Object.entries(quotaSnapshots)) {
+        if (!snapshot) {
+          continue;
+        }
+
+        snapshots[quotaType] = {
+          isUnlimitedEntitlement: snapshot.isUnlimitedEntitlement,
+          entitlementRequests: snapshot.entitlementRequests,
+          usedRequests: snapshot.usedRequests,
+          remainingPercentage: snapshot.remainingPercentage,
+          resetDate: snapshot.resetDate ?? null
+        };
+      }
+
+      return snapshots;
+    } finally {
+      await client.stop().catch(() => undefined);
+    }
   }
 
   public async createSession(options: GithubCopilotSessionOptions): Promise<GithubCopilotSession> {

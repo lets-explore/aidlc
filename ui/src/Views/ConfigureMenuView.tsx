@@ -8,10 +8,6 @@ type ConfigureMenuViewProps = {
 };
 
 type ConfigurePayload = {
-  tokenLimits: {
-    sessionTokenLimit: number | null;
-    workItemTokenLimit: number | null;
-  };
   processSetup: {
     humanLoopEnabled: boolean;
     skipUserApproval: boolean;
@@ -61,9 +57,6 @@ type TemplateRegistryResponse = {
 };
 
 export default function ConfigureMenuView({ baseUrl, currentUserKid }: ConfigureMenuViewProps) {
-  const [sessionTokenLimit, setSessionTokenLimit] = useState('');
-  const [workItemTokenLimit, setWorkItemTokenLimit] = useState('');
-  const [resourceLimitsSaved, setResourceLimitsSaved] = useState(false);
   const [processSetupSaved, setProcessSetupSaved] = useState(false);
   const [humanLoopEnabled, setHumanLoopEnabled] = useState(true);
   const [skipUserApproval, setSkipUserApproval] = useState(false);
@@ -122,20 +115,9 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
 
     try {
       const result = await request<ConfigureResponse>('/api/configure');
-      setSessionTokenLimit(
-        result.configure.tokenLimits.sessionTokenLimit === null
-          ? ''
-          : String(result.configure.tokenLimits.sessionTokenLimit)
-      );
-      setWorkItemTokenLimit(
-        result.configure.tokenLimits.workItemTokenLimit === null
-          ? ''
-          : String(result.configure.tokenLimits.workItemTokenLimit)
-      );
       setHumanLoopEnabled(result.configure.processSetup.humanLoopEnabled);
       setSkipUserApproval(result.configure.processSetup.skipUserApproval);
 
-      setResourceLimitsSaved(false);
       setProcessSetupSaved(false);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -188,35 +170,6 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
     void loadRepoAgentPrompts();
     void loadTemplateRegistry();
   }, [loadConfigure, loadRepoAgentPrompts, loadTemplateRegistry]);
-
-  async function saveResourceLimits(): Promise<void> {
-    const sessionValue = Number.parseInt(sessionTokenLimit, 10);
-    const workItemValue = Number.parseInt(workItemTokenLimit, 10);
-
-    if (!Number.isInteger(sessionValue) || sessionValue < 0 || !Number.isInteger(workItemValue) || workItemValue < 0) {
-      showErrorToast('Token limits must be non-negative whole numbers.');
-      return;
-    }
-
-    setSavingConfigure(true);
-
-    try {
-      await request('/api/configure/token-limits', {
-        method: 'PUT',
-        body: JSON.stringify({
-          sessionTokenLimit: sessionValue,
-          workItemTokenLimit: workItemValue
-        })
-      });
-      setResourceLimitsSaved(true);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showErrorToast(message);
-      setResourceLimitsSaved(false);
-    } finally {
-      setSavingConfigure(false);
-    }
-  }
 
   async function saveProcessSetup(): Promise<void> {
     setSavingConfigure(true);
@@ -356,58 +309,6 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
     >
       <div className="menu-view-grid configure-layout-grid">
         <div className="configure-left-stack">
-          <div className="menu-view-card configure-section-card">
-            <div className="configure-section-header">
-              <h3>Token Limits</h3>
-              <span className="configure-chip configure-chip-muted">Optional</span>
-            </div>
-
-            <div className="configure-input-grid">
-              <div className="configure-token-limit-row">
-                <label htmlFor="configure-session-limit">Token Limit per Session</label>
-                <input
-                  id="configure-session-limit"
-                  type="number"
-                  min="0"
-                  value={sessionTokenLimit}
-                  onChange={(event) => {
-                    setSessionTokenLimit(event.target.value);
-                    setResourceLimitsSaved(false);
-                  }}
-                  placeholder="1000000"
-                />
-              </div>
-
-              <div className="configure-token-limit-row">
-                <label htmlFor="configure-work-item-limit">Token Limit per Work Item</label>
-                <input
-                  id="configure-work-item-limit"
-                  type="number"
-                  min="0"
-                  value={workItemTokenLimit}
-                  onChange={(event) => {
-                    setWorkItemTokenLimit(event.target.value);
-                    setResourceLimitsSaved(false);
-                  }}
-                  placeholder="20000"
-                />
-              </div>
-
-              <div className="configure-save-row">
-                <button
-                  type="button"
-                  onClick={() => {
-                    void saveResourceLimits();
-                  }}
-                  disabled={!sessionTokenLimit.trim() || !workItemTokenLimit.trim() || savingConfigure || loadingConfigure}
-                >
-                  Save Resource Limits
-                </button>
-                {resourceLimitsSaved ? <span className="configure-save-note">Saved</span> : null}
-              </div>
-            </div>
-          </div>
-
           <div className="menu-view-card configure-section-card">
             <div className="configure-section-header">
               <h3>Process Setup</h3>

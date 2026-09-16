@@ -186,6 +186,7 @@ app.get('/api/configure/agent-prompts/repo', adminOnly, configureController.getR
 app.put('/api/configure/agent-prompts/repo', adminOnly, configureController.upsertRepoAgentPrompt);
 app.get('/api/configure/templates', adminOnly, configureController.getTemplateRegistry);
 app.get('/api/configure/config-file', adminOnly, configureController.getConfigFile);
+app.get('/api/configure/quota', adminOnly, configureController.getAccountQuota);
 
 app.get('/api/adapt', engineerOrAdmin, adaptController.getAdaptState);
 app.post('/api/adapt/steps/:step/trigger', adminOnly, adaptController.triggerStep);

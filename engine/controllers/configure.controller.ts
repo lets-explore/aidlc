@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import os from 'os';
 import path from 'path';
 import { Dirent, promises as fsPromises } from 'fs';
+import { GithubCopilotSessionService } from '../services/github-copilot-session.service';
 
 type ConfigureState = {
   technologyPlatform: {
@@ -24,6 +25,7 @@ type ConfigureState = {
 
 type OnboardingConfig = {
   clonePath?: string;
+  agenticFrameworkPat?: string;
 };
 
 type TemplateRegistryItem = {
@@ -91,6 +93,8 @@ const DEFAULT_AGENT_PROMPTS: Record<string, string> = {
 };
 
 export class ConfigureController {
+  private static readonly sessionService = new GithubCopilotSessionService();
+
   private static getConfigureConfigPath(): string {
     return path.join(os.homedir(), '.spadd', '.configs', 'agent-config.json');
   }
@@ -761,6 +765,34 @@ export class ConfigureController {
           ok: true,
           path: ConfigureController.getConfigureConfigPath()
         });
+      },
+
+      getAccountQuota: async (_req: Request, res: Response): Promise<void> => {
+        try {
+          const onboarding = await ConfigureController.readJsonFile<OnboardingConfig>(
+            ConfigureController.getOnboardingConfigPath()
+          );
+          const gitHubToken = String(onboarding?.agenticFrameworkPat ?? '').trim();
+
+          if (!gitHubToken) {
+            ConfigureController.jsonError(res, 400, 'Agent framework PAT is not configured.');
+            return;
+          }
+
+          const quotaSnapshots = await ConfigureController.sessionService.getAccountQuota(gitHubToken);
+
+          res.status(200).json({
+            ok: true,
+            quotaSnapshots
+          });
+        } catch (error: any) {
+          ConfigureController.jsonError(
+            res,
+            500,
+            'Failed to load account quota.',
+            error?.message || String(error)
+          );
+        }
       }
     };
   }
