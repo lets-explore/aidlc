@@ -27,10 +27,10 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\install.ps1
 ```
 
-By default, the application is installed at:
+The application is installed at:
 
 ```text
-C:\Users\<your-user>\WOCE esgpro.ai
+C:\Users\<your-user>\.spadd
 ```
 
 The installer also registers a scheduled task named `WOCE esgpro.ai` that starts the application when you sign in with limited user privileges.
@@ -75,14 +75,6 @@ The engine health endpoint is:
 
 ```text
 http://localhost:3000/api/ping
-```
-
-## Custom Installation Path
-
-Use `-InstallPath` to install somewhere other than the default user folder:
-
-```powershell
-.\install.ps1 -InstallPath "D:\WOCE esgpro.ai"
 ```
 
 ## Stop Or Restart
