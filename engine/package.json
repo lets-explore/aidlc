@@ -13,6 +13,7 @@
     "build": "tsc",
     "build:binary": "npm run build && pkg dist/server.js --target node22-win-x64 --output ./spadd-engine.exe",
     "sbom": "cyclonedx-npm --output-file sbom.cdx.json --output-format json --omit dev",
+    "sbom:report": "node ../scripts/generate-sbom-report.js sbom.cdx.json sbom-report.md",
     "start": "node dist/server.js",
     "license:keygen": "node scripts/generate-license-keys.js",
     "license:sign": "node scripts/sign-license.js",

@@ -35,13 +35,17 @@ Push-Location $engine
 try {
   if (-not $SkipNpmInstallAndSbom) { npm ci }
   npm run build:binary
-  if (-not $SkipNpmInstallAndSbom) { npm run sbom }
+  if (-not $SkipNpmInstallAndSbom) {
+    npm run sbom
+    npm run sbom:report
+  }
   npm prune --omit=dev
 } finally { Pop-Location }
 
 Copy-Item (Join-Path $engine 'spadd-engine.exe') (Join-Path $staging 'spadd-engine.exe')
 if (-not $SkipNpmInstallAndSbom) {
   Copy-Item (Join-Path $engine 'sbom.cdx.json') (Join-Path $staging 'sbom.cdx.json')
+  Copy-Item (Join-Path $engine 'sbom-report.md') (Join-Path $staging 'sbom-report.md')
 }
 Copy-Item (Join-Path $engine 'public') (Join-Path $staging 'public') -Recurse
 Copy-Item (Join-Path $engine 'license.json') (Join-Path $staging 'license.json')

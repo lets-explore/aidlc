@@ -64,8 +64,12 @@ jobs:
             throw 'pkg did not create engine/spadd-engine.exe.'
           }
           npm run sbom
+          npm run sbom:report
           if (-not (Test-Path sbom.cdx.json)) {
             throw 'CycloneDX did not create engine/sbom.cdx.json.'
+          }
+          if (-not (Test-Path sbom-report.md)) {
+            throw 'SBOM report generator did not create engine/sbom-report.md.'
           }
           npm prune --omit=dev
 
@@ -78,6 +82,7 @@ jobs:
           New-Item $staging -ItemType Directory -Force | Out-Null
           Copy-Item engine/spadd-engine.exe (Join-Path $staging 'spadd-engine.exe')
           Copy-Item engine/sbom.cdx.json (Join-Path $staging 'sbom.cdx.json')
+          Copy-Item engine/sbom-report.md (Join-Path $staging 'sbom-report.md')
           Copy-Item engine/public (Join-Path $staging 'public') -Recurse
           Copy-Item engine/license.json (Join-Path $staging 'license.json')
           Copy-Item scripts/install.ps1 (Join-Path $staging 'install.ps1')

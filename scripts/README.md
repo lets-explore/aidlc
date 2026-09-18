@@ -52,7 +52,7 @@ The generated archive is created at:
 release\WOCE-esgpro-ai-windows.zip
 ```
 
-Each release package also includes `sbom.cdx.json`, a CycloneDX report for the production engine dependencies.
+Each release package includes `sbom.cdx.json` and `sbom-report.md`, a human-readable CycloneDX report for the production engine dependencies.
 
 For a local build using already-installed dependencies without running npm installs or generating an SBOM, use:
 
