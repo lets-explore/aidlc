@@ -52,6 +52,8 @@ The generated archive is created at:
 release\WOCE-esgpro-ai-windows.zip
 ```
 
+Each release package also includes `sbom.cdx.json`, a CycloneDX report for the production engine dependencies.
+
 Extract the archive and run `install.ps1` from the extracted folder.
 
 ## Start Manually

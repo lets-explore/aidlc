@@ -31,10 +31,12 @@ Push-Location $engine
 try {
   npm ci
   npm run build:binary
+  npm run sbom
   npm prune --omit=dev
 } finally { Pop-Location }
 
 Copy-Item (Join-Path $engine 'spadd-engine.exe') (Join-Path $staging 'spadd-engine.exe')
+Copy-Item (Join-Path $engine 'sbom.cdx.json') (Join-Path $staging 'sbom.cdx.json')
 Copy-Item (Join-Path $engine 'public') (Join-Path $staging 'public') -Recurse
 Copy-Item (Join-Path $engine 'license.json') (Join-Path $staging 'license.json')
 foreach ($directory in @('keys', 'overlays', 'presets')) {

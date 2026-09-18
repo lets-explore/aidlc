@@ -63,6 +63,10 @@ jobs:
             Get-ChildItem -Force
             throw 'pkg did not create engine/spadd-engine.exe.'
           }
+          npm run sbom
+          if (-not (Test-Path sbom.cdx.json)) {
+            throw 'CycloneDX did not create engine/sbom.cdx.json.'
+          }
           npm prune --omit=dev
 
       - name: Assemble release package
@@ -73,6 +77,7 @@ jobs:
           if (Test-Path $archive) { Remove-Item $archive -Force }
           New-Item $staging -ItemType Directory -Force | Out-Null
           Copy-Item engine/spadd-engine.exe (Join-Path $staging 'spadd-engine.exe')
+          Copy-Item engine/sbom.cdx.json (Join-Path $staging 'sbom.cdx.json')
           Copy-Item engine/public (Join-Path $staging 'public') -Recurse
           Copy-Item engine/license.json (Join-Path $staging 'license.json')
           Copy-Item scripts/install.ps1 (Join-Path $staging 'install.ps1')
