@@ -58,6 +58,11 @@ jobs:
         run: |
           npm ci
           npm run build:binary
+          if (-not (Test-Path spadd-engine.exe)) {
+            Write-Host 'Binary output was not found. Engine directory contents:'
+            Get-ChildItem -Force
+            throw 'pkg did not create engine/spadd-engine.exe.'
+          }
           npm prune --omit=dev
 
       - name: Assemble release package
@@ -74,6 +79,7 @@ jobs:
           Copy-Item scripts/start.ps1 (Join-Path $staging 'start.ps1')
           Copy-Item engine/keys (Join-Path $staging 'keys') -Recurse
           Copy-Item engine/overlays (Join-Path $staging 'overlays') -Recurse
+          Copy-Item engine/presets (Join-Path $staging 'presets') -Recurse
           Compress-Archive -Path (Join-Path $staging '*') -DestinationPath $archive -CompressionLevel Optimal
           New-Item release -ItemType Directory -Force | Out-Null
           Copy-Item $archive (Join-Path $PWD 'release/spadd-windows.zip')
