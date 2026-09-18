@@ -27,7 +27,7 @@ permissions:
 jobs:
   package:
     name: Build UI and engine package
-    runs-on: ubuntu-latest
+    runs-on: windows-2022
 
     steps:
       - name: Checkout repository
@@ -50,8 +50,8 @@ jobs:
 
       - name: Assemble engine public assets
         run: |
-          rm -rf engine/public
-          cp -R ui/dist engine/public
+          if (Test-Path engine/public) { Remove-Item engine/public -Recurse -Force }
+          Copy-Item ui/dist engine/public -Recurse
 
       - name: Install and build engine
         working-directory: engine
@@ -61,24 +61,23 @@ jobs:
           npm prune --omit=dev
 
       - name: Assemble release package
-        shell: bash
         run: |
-          set -euo pipefail
-          staging="$RUNNER_TEMP/spadd"
-          archive="$RUNNER_TEMP/spadd-windows.zip"
-          rm -rf "$staging"
-          mkdir -p "$staging"
-          cp engine/spadd-engine.exe "$staging/spadd-engine.exe"
-          cp -R engine/public "$staging/public"
-          cp engine/license.json "$staging/license.json"
-          cp scripts/install.ps1 "$staging/install.ps1"
-          cp scripts/start.ps1 "$staging/start.ps1"
-          cp -R engine/keys "$staging/keys"
-          cp -R engine/overlays "$staging/overlays"
-          (cd "$staging" && zip -qr "$archive" .)
-          mkdir -p release
-          cp "$archive" release/spadd-windows.zip
-          cp -R "$staging" release/spadd
+          $staging = Join-Path $env:RUNNER_TEMP 'spadd'
+          $archive = Join-Path $env:RUNNER_TEMP 'spadd-windows.zip'
+          if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
+          if (Test-Path $archive) { Remove-Item $archive -Force }
+          New-Item $staging -ItemType Directory -Force | Out-Null
+          Copy-Item engine/spadd-engine.exe (Join-Path $staging 'spadd-engine.exe')
+          Copy-Item engine/public (Join-Path $staging 'public') -Recurse
+          Copy-Item engine/license.json (Join-Path $staging 'license.json')
+          Copy-Item scripts/install.ps1 (Join-Path $staging 'install.ps1')
+          Copy-Item scripts/start.ps1 (Join-Path $staging 'start.ps1')
+          Copy-Item engine/keys (Join-Path $staging 'keys') -Recurse
+          Copy-Item engine/overlays (Join-Path $staging 'overlays') -Recurse
+          Compress-Archive -Path (Join-Path $staging '*') -DestinationPath $archive -CompressionLevel Optimal
+          New-Item release -ItemType Directory -Force | Out-Null
+          Copy-Item $archive (Join-Path $PWD 'release/spadd-windows.zip')
+          Copy-Item $staging (Join-Path $PWD 'release/spadd') -Recurse
 
       - name: Upload release package
         uses: actions/upload-artifact@v4
