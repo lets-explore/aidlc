@@ -82,6 +82,7 @@ jobs:
           Copy-Item engine/license.json (Join-Path $staging 'license.json')
           Copy-Item scripts/install.ps1 (Join-Path $staging 'install.ps1')
           Copy-Item scripts/start.ps1 (Join-Path $staging 'start.ps1')
+          Copy-Item scripts/uninstall.ps1 (Join-Path $staging 'uninstall.ps1')
           Copy-Item engine/keys (Join-Path $staging 'keys') -Recurse
           Copy-Item engine/overlays (Join-Path $staging 'overlays') -Recurse
           Copy-Item engine/presets (Join-Path $staging 'presets') -Recurse

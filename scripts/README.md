@@ -77,6 +77,20 @@ The engine health endpoint is:
 http://localhost:3000/api/ping
 ```
 
+## Uninstall
+
+From the installed `%USERPROFILE%\.spadd` directory, run:
+
+```powershell
+.\uninstall.ps1
+```
+
+This unregisters the scheduled task and removes application files while preserving user data. To remove the application and all `.spadd` data:
+
+```powershell
+.\uninstall.ps1 -RemoveUserData
+```
+
 ## Stop Or Restart
 
 To stop a manually started instance, press `Ctrl+C` in its PowerShell window.

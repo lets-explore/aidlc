@@ -45,5 +45,6 @@ foreach ($directory in @('keys', 'overlays', 'presets')) {
 }
 Copy-Item (Join-Path $PSScriptRoot 'install.ps1') (Join-Path $staging 'install.ps1')
 Copy-Item (Join-Path $PSScriptRoot 'start.ps1') (Join-Path $staging 'start.ps1')
+Copy-Item (Join-Path $PSScriptRoot 'uninstall.ps1') (Join-Path $staging 'uninstall.ps1')
 Compress-Archive -Path (Join-Path $staging '*') -DestinationPath $archive -CompressionLevel Optimal
 Write-Host "Installer bundle created: $archive"
