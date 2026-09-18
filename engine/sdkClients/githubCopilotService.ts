@@ -111,8 +111,9 @@ export class GithubCopilotService implements IAgentHarnessService {
         ? [
             '',
             'File destination requirement:',
-            'All files generated or modified by this brownfield step MUST be saved inside `.specify/memory/`.',
-            'Do not create or modify generated artifacts in `.specify/templates/`, the repository root, or any other directory.'
+            'All templates generated or modified by this brownfield step MUST be saved inside `.specify/templates/`.',
+            'All non templates generated or modified by this brownfield step MUST be saved inside `.specify/memory/`.',
+            'Do not create or modify generated artifacts in the repository root, or any other directory.'
           ]
         : [])
     ].join('\n');
