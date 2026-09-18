@@ -1,3 +1,7 @@
+param(
+  [bool]$SkipNpmInstallAndSbom = $false
+)
+
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $engine = Join-Path $root 'engine'
@@ -19,7 +23,7 @@ New-Item $staging -ItemType Directory -Force | Out-Null
 
 Push-Location $ui
 try {
-  npm ci
+  if (-not $SkipNpmInstallAndSbom) { npm ci }
   npm run build
 } finally { Pop-Location }
 
@@ -29,14 +33,16 @@ Copy-Item (Join-Path $ui 'dist') $public -Recurse
 
 Push-Location $engine
 try {
-  npm ci
+  if (-not $SkipNpmInstallAndSbom) { npm ci }
   npm run build:binary
-  npm run sbom
+  if (-not $SkipNpmInstallAndSbom) { npm run sbom }
   npm prune --omit=dev
 } finally { Pop-Location }
 
 Copy-Item (Join-Path $engine 'spadd-engine.exe') (Join-Path $staging 'spadd-engine.exe')
-Copy-Item (Join-Path $engine 'sbom.cdx.json') (Join-Path $staging 'sbom.cdx.json')
+if (-not $SkipNpmInstallAndSbom) {
+  Copy-Item (Join-Path $engine 'sbom.cdx.json') (Join-Path $staging 'sbom.cdx.json')
+}
 Copy-Item (Join-Path $engine 'public') (Join-Path $staging 'public') -Recurse
 Copy-Item (Join-Path $engine 'license.json') (Join-Path $staging 'license.json')
 foreach ($directory in @('keys', 'overlays', 'presets')) {

@@ -3,10 +3,10 @@ import os from 'os';
 import path from 'path';
 import fs from 'fs';
 import { promises as fsPromises } from 'fs';
-import { simpleGit } from 'simple-git';
 import { AgentHarnessWrapper } from '../sdkClients/agentHarnessWrapper';
 import { SpeckitHelperService } from '../sddClients/speckitHelperService';
 import { CommandHelperService } from '../services/command-helper.service';
+import { GitHelperService } from '../services/git-helper.service';
 import { respondWithAgentError } from '../utils/agent-error.util';
 
 type AzureCliCheckResult = {
@@ -49,10 +49,6 @@ export class InitController {
 
   private static getOnboardingConfigPath(): string {
     return path.join(os.homedir(), '.spadd', '.configs', 'onboarding-config.json');
-  }
-
-  private static getRepoWorkspaceRoot(): string {
-    return path.join(os.homedir(), '.spadd', 'repos');
   }
 
   private static async getConstitutionPath(): Promise<string> {
@@ -216,6 +212,7 @@ export class InitController {
   }
 
   private static readonly commandHelperService = new CommandHelperService();
+  private static readonly gitHelperService = new GitHelperService();
 
   private static async checkAzureCliVersion(): Promise<string | undefined> {
     const outcome = await InitController.commandHelperService.runCommand('az', ['--version']);
@@ -369,46 +366,6 @@ export class InitController {
     }
 
     return { attempted: true, authenticated: true };
-  }
-
-  private static getAuthenticatedRepositoryUrl(repositoryUrl: string, repositoryPat: string): string {
-    const authenticatedUrl = new URL(repositoryUrl);
-    authenticatedUrl.username = 'spadd';
-    authenticatedUrl.password = repositoryPat;
-    return authenticatedUrl.toString();
-  }
-
-  private static getRepositoryClonePath(repositoryUrl: string): string {
-    const parsedUrl = new URL(repositoryUrl);
-    const repoSegments = parsedUrl.pathname
-      .split('/')
-      .map((segment) => segment.trim())
-      .filter(Boolean)
-      .filter((segment) => segment !== '_git');
-
-    const normalizedSegments = repoSegments.map((segment) => segment.replace(/\.git$/i, ''));
-    const safeHost = parsedUrl.hostname.replace(/[^a-z0-9.-]+/gi, '_');
-
-    return path.join(InitController.getRepoWorkspaceRoot(), safeHost, ...normalizedSegments);
-  }
-
-  private static async runGitClone(repositoryUrl: string, repositoryPat: string, clonePath: string): Promise<void> {
-    await fsPromises.mkdir(path.dirname(clonePath), { recursive: true });
-
-    if (fs.existsSync(clonePath)) {
-      await fsPromises.rm(clonePath, { recursive: true, force: true });
-    }
-
-    const authenticatedUrl = new URL(InitController.getAuthenticatedRepositoryUrl(repositoryUrl, repositoryPat));
-    const branchFromHash = authenticatedUrl.hash.replace(/^#/, '').trim();
-    authenticatedUrl.hash = '';
-
-    const cloneOptions = branchFromHash
-      ? ['--branch', branchFromHash, '--single-branch']
-      : [];
-
-    const git = simpleGit();
-    await git.clone(authenticatedUrl.toString(), clonePath, cloneOptions);
   }
 
   private static async readJsonFile<T>(filePath: string): Promise<T | null> {
@@ -823,7 +780,7 @@ export class InitController {
     let clonePath: string;
 
     try {
-      clonePath = InitController.getRepositoryClonePath(repositoryUrl);
+      clonePath = InitController.gitHelperService.getRepositoryClonePath(repositoryUrl);
     } catch (error: any) {
       res.status(400).json({
         ok: false,
@@ -849,7 +806,7 @@ export class InitController {
       const fileExisted = fs.existsSync(configPath);
       await InitController.writeJsonFile(configPath, config);
 
-      await InitController.runGitClone(repositoryUrl, repositoryPat, clonePath);
+      await InitController.gitHelperService.cloneRepository(repositoryUrl, repositoryPat, clonePath);
 
       res.status(fileExisted ? 200 : 201).json({
         ok: true,

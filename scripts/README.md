@@ -54,6 +54,12 @@ release\WOCE-esgpro-ai-windows.zip
 
 Each release package also includes `sbom.cdx.json`, a CycloneDX report for the production engine dependencies.
 
+For a local build using already-installed dependencies without running npm installs or generating an SBOM, use:
+
+```powershell
+.\scripts\build-installer.ps1 -SkipNpmInstallAndSbom $true
+```
+
 Extract the archive and run `install.ps1` from the extracted folder.
 
 ## Start Manually
