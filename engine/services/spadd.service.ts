@@ -7,6 +7,10 @@ import { promises as fsPromises } from 'fs';
 
 export class SpaddService {
   private static getEngineRootDirectory(): string {
+    if (path.dirname(process.execPath) === process.cwd()) {
+      return process.cwd();
+    }
+
     const normalizedDir = path.normalize(__dirname).toLowerCase();
     const distServicesSuffix = path.normalize(path.join('dist', 'services')).toLowerCase();
 

@@ -3,10 +3,10 @@ import os from 'os';
 import path from 'path';
 import fs from 'fs';
 import { promises as fsPromises } from 'fs';
-import { simpleGit } from 'simple-git';
 import { AgentHarnessWrapper } from '../sdkClients/agentHarnessWrapper';
 import { SpeckitHelperService } from '../sddClients/speckitHelperService';
 import { CommandHelperService } from '../services/command-helper.service';
+import { GitHelperService } from '../services/git-helper.service';
 import { respondWithAgentError } from '../utils/agent-error.util';
 
 type AzureCliCheckResult = {
@@ -39,6 +39,28 @@ type OnboardingConfig = {
   lastUpdated?: string;
 };
 
+const SPECKIT_CONSTITUTION_PROMPT = [
+  'Create a Spec Kit constitution for this software project.',
+  '',
+  'Analyze the repository structure, README, existing engineering standards, security configuration, deployment scripts, and build workflows before writing it.',
+  '',
+  'The constitution must define practical, enforceable principles for:',
+  '1. Secure handling of credentials, tokens, licenses, and private keys.',
+  '2. Separation of source code, generated artifacts, runtime data, and release packages.',
+  '3. Reproducible builds and dependency management.',
+  '4. Native Windows release packaging and executable distribution.',
+  '5. API design, validation, error handling, and observability.',
+  '6. Testing, type safety, and regression prevention.',
+  '7. Git, repository, and workspace safety.',
+  '8. Backward compatibility and minimal, focused changes.',
+  '9. Documentation requirements for operational workflows.',
+  '10. Code review and security review expectations.',
+  '',
+  'For each principle, include a clear title, the rule, why it matters, and specific verification or acceptance criteria.',
+  '',
+  'Use concise, team-oriented language. Avoid vague slogans. Write the result to .specify/memory/constitution.md.'
+].join('\n');
+
 export class InitController {
   private static async getAzureDevOpsConfigPath(): Promise<string> {
     const onboardingConfig = await InitController.readJsonFile<OnboardingConfig>(InitController.getOnboardingConfigPath());
@@ -49,10 +71,6 @@ export class InitController {
 
   private static getOnboardingConfigPath(): string {
     return path.join(os.homedir(), '.spadd', '.configs', 'onboarding-config.json');
-  }
-
-  private static getRepoWorkspaceRoot(): string {
-    return path.join(os.homedir(), '.spadd', 'repos');
   }
 
   private static async getConstitutionPath(): Promise<string> {
@@ -77,6 +95,10 @@ export class InitController {
   }
 
   private static getOverlaysDirectory(): string {
+    if (path.dirname(process.execPath) === process.cwd()) {
+      return path.join(process.cwd(), 'overlays');
+    }
+
     const normalizedDirectory = path.normalize(__dirname).toLowerCase();
     const distControllerSuffix = path.normalize(path.join('dist', 'controllers')).toLowerCase();
     const engineDirectory = normalizedDirectory.endsWith(distControllerSuffix)
@@ -212,6 +234,7 @@ export class InitController {
   }
 
   private static readonly commandHelperService = new CommandHelperService();
+  private static readonly gitHelperService = new GitHelperService();
 
   private static async checkAzureCliVersion(): Promise<string | undefined> {
     const outcome = await InitController.commandHelperService.runCommand('az', ['--version']);
@@ -255,38 +278,129 @@ export class InitController {
   }
 
   private static async ensureGithubCopilotCliInstalled(): Promise<void> {
-    const install = await InitController.commandHelperService.runCommand(
-      'npm',
-      ['install', '--global', '@github/copilot'],
-      undefined,
-      { timeoutMs: 600000 }
-    );
-    if (!install.ok) {
-      throw new Error(
-        install.stderr.trim() ||
-        install.stdout.trim() ||
-        install.spawnError ||
-        'Failed to install the GitHub Copilot CLI.'
+    if (process.platform === 'win32') {
+      const winget = await InitController.commandHelperService.runCommand('winget', ['--version']);
+      if (!winget.ok) {
+        throw new Error(
+          'GitHub Copilot CLI is not installed and winget is unavailable. Install winget or install Copilot CLI manually.'
+        );
+      }
+
+      const wingetInstalled = await InitController.commandHelperService.runCommand('winget', [
+        'list',
+        '--id',
+        'GitHub.Copilot',
+        '-e',
+        '--source',
+        'winget'
+      ], undefined, { timeoutMs: 60000 });
+      if (wingetInstalled.ok) {
+        await InitController.commandHelperService.runCommand('winget', [
+          'uninstall',
+          '--id',
+          'GitHub.Copilot',
+          '-e',
+          '--source',
+          'winget',
+          '--silent'
+        ], undefined, { timeoutMs: 600000 });
+      }
+
+      const npmInstalled = await InitController.commandHelperService.runCommand('npm', [
+        'list',
+        '--global',
+        '--depth=0',
+        '@github/copilot',
+        '--json'
+      ], undefined, { timeoutMs: 60000 });
+      if (npmInstalled.ok) {
+        await InitController.commandHelperService.runCommand('npm', [
+          'uninstall',
+          '--global',
+          '@github/copilot'
+        ], undefined, { timeoutMs: 600000 });
+      }
+
+      const install = await InitController.commandHelperService.runCommand('winget', [
+        'install',
+        '--id',
+        'GitHub.Copilot',
+        '-e',
+        '--source',
+        'winget',
+        '--accept-package-agreements',
+        '--accept-source-agreements'
+      ], undefined, { timeoutMs: 600000 });
+
+      if (!install.ok) {
+        throw new Error(
+          install.stderr.trim() ||
+          install.stdout.trim() ||
+          install.spawnError ||
+          'Failed to install the GitHub Copilot CLI with winget.'
+        );
+      }
+
+      const installedVersion = await InitController.commandHelperService.runCommand('winget', [
+        'list',
+        '--id',
+        'GitHub.Copilot',
+        '-e',
+        '--source',
+        'winget'
+      ], undefined, { timeoutMs: 60000 });
+      const versionText = `${installedVersion.stdout}\n${installedVersion.stderr}`;
+      if (!installedVersion.ok || !/GitHub\.Copilot[\s|]+[^\r\n]*v?\d+\.\d+\.\d+/i.test(versionText)) {
+        throw new Error('GitHub Copilot CLI installation could not be confirmed by winget.');
+      }
+    } else {
+      const npmInstalled = await InitController.commandHelperService.runCommand('npm', [
+        'list',
+        '--global',
+        '--depth=0',
+        '@github/copilot',
+        '--json'
+      ], undefined, { timeoutMs: 60000 });
+      if (npmInstalled.ok) {
+        await InitController.commandHelperService.runCommand('npm', [
+          'uninstall',
+          '--global',
+          '@github/copilot'
+        ], undefined, { timeoutMs: 600000 });
+      }
+
+      const install = await InitController.commandHelperService.runCommand(
+        'npm',
+        [
+          'install',
+          '--global',
+          '@github/copilot',
+          '--fetch-retries=5',
+          '--fetch-retry-mintimeout=2000',
+          '--fetch-retry-maxtimeout=30000'
+        ],
+        undefined,
+        { timeoutMs: 600000 }
       );
+      if (!install.ok) {
+        throw new Error(
+          install.stderr.trim() ||
+          install.stdout.trim() ||
+          install.spawnError ||
+          'Failed to install the GitHub Copilot CLI.'
+        );
+      }
     }
 
-    const finalPathCheck = await InitController.commandHelperService.runCommand(
-      process.platform === 'win32' ? 'where.exe' : 'which',
-      ['copilot']
-    );
-    const finalStandaloneCliPath = (finalPathCheck.stdout || finalPathCheck.stderr)
-      .split(/\r?\n/)
-      .map((entry) => entry.trim())
-      .filter(Boolean)
-      .find((entry) => !this.isCopilotIdeWrapper(entry));
+    const finalStandaloneCliPath = process.platform === 'win32'
+      ? [
+          path.join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WinGet', 'Links', 'copilot.exe'),
+          ...InitController.getWinGetCopilotExecutableCandidates()
+        ].find((candidate) => fs.existsSync(candidate))
+      : (await InitController.commandHelperService.runCommand('which', ['copilot'])).stdout.trim();
 
-    if (!finalPathCheck.ok || !finalStandaloneCliPath) {
-      throw new Error(
-        finalPathCheck.stderr.trim() ||
-        finalPathCheck.stdout.trim() ||
-        finalPathCheck.spawnError ||
-        'GitHub Copilot CLI was installed but is not available in PATH.'
-      );
+    if (!finalStandaloneCliPath) {
+      throw new Error('GitHub Copilot CLI was confirmed by the package manager, but its executable could not be located.');
     }
 
     const finalCheck = await InitController.commandHelperService.runCommand(finalStandaloneCliPath, ['--version']);
@@ -300,8 +414,21 @@ export class InitController {
     }
   }
 
-  private static isCopilotIdeWrapper(executablePath: string): boolean {
-    return /github\.copilot-chat[\\/]copilotCli[\\/]/i.test(executablePath);
+  private static getWinGetCopilotExecutableCandidates(): string[] {
+    const packagesDirectory = path.join(
+      process.env.LOCALAPPDATA ?? '',
+      'Microsoft',
+      'WinGet',
+      'Packages'
+    );
+
+    try {
+      return fs.readdirSync(packagesDirectory, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && /^GitHub\.Copilot_/i.test(entry.name))
+        .map((entry) => path.join(packagesDirectory, entry.name, 'copilot.exe'));
+    } catch {
+      return [];
+    }
   }
 
   private static async ensureAzureCliInstalled(): Promise<AzureCliCheckResult> {
@@ -365,46 +492,6 @@ export class InitController {
     }
 
     return { attempted: true, authenticated: true };
-  }
-
-  private static getAuthenticatedRepositoryUrl(repositoryUrl: string, repositoryPat: string): string {
-    const authenticatedUrl = new URL(repositoryUrl);
-    authenticatedUrl.username = 'spadd';
-    authenticatedUrl.password = repositoryPat;
-    return authenticatedUrl.toString();
-  }
-
-  private static getRepositoryClonePath(repositoryUrl: string): string {
-    const parsedUrl = new URL(repositoryUrl);
-    const repoSegments = parsedUrl.pathname
-      .split('/')
-      .map((segment) => segment.trim())
-      .filter(Boolean)
-      .filter((segment) => segment !== '_git');
-
-    const normalizedSegments = repoSegments.map((segment) => segment.replace(/\.git$/i, ''));
-    const safeHost = parsedUrl.hostname.replace(/[^a-z0-9.-]+/gi, '_');
-
-    return path.join(InitController.getRepoWorkspaceRoot(), safeHost, ...normalizedSegments);
-  }
-
-  private static async runGitClone(repositoryUrl: string, repositoryPat: string, clonePath: string): Promise<void> {
-    await fsPromises.mkdir(path.dirname(clonePath), { recursive: true });
-
-    if (fs.existsSync(clonePath)) {
-      await fsPromises.rm(clonePath, { recursive: true, force: true });
-    }
-
-    const authenticatedUrl = new URL(InitController.getAuthenticatedRepositoryUrl(repositoryUrl, repositoryPat));
-    const branchFromHash = authenticatedUrl.hash.replace(/^#/, '').trim();
-    authenticatedUrl.hash = '';
-
-    const cloneOptions = branchFromHash
-      ? ['--branch', branchFromHash, '--single-branch']
-      : [];
-
-    const git = simpleGit();
-    await git.clone(authenticatedUrl.toString(), clonePath, cloneOptions);
   }
 
   private static async readJsonFile<T>(filePath: string): Promise<T | null> {
@@ -819,7 +906,7 @@ export class InitController {
     let clonePath: string;
 
     try {
-      clonePath = InitController.getRepositoryClonePath(repositoryUrl);
+      clonePath = InitController.gitHelperService.getRepositoryClonePath(repositoryUrl);
     } catch (error: any) {
       res.status(400).json({
         ok: false,
@@ -845,7 +932,7 @@ export class InitController {
       const fileExisted = fs.existsSync(configPath);
       await InitController.writeJsonFile(configPath, config);
 
-      await InitController.runGitClone(repositoryUrl, repositoryPat, clonePath);
+      await InitController.gitHelperService.cloneRepository(repositoryUrl, repositoryPat, clonePath);
 
       res.status(fileExisted ? 200 : 201).json({
         ok: true,
@@ -933,6 +1020,22 @@ export class InitController {
           });
           return;
         }
+
+        const agentHarnessWrapper = new AgentHarnessWrapper();
+        const harnessInitializeOptions = {
+          agentFrameworkSdk: resolvedSpeckitIntegration,
+          patToken: String(currentConfig.agenticFrameworkPat ?? '').trim(),
+          clonedRepoPath: clonePath
+        };
+        await agentHarnessWrapper.initialize(harnessInitializeOptions);
+        await speckitHelper.runWithoutLocalPreset(
+          clonePath,
+          'auto-commit-push',
+          () => agentHarnessWrapper.runSpeckitConstitution(
+            SPECKIT_CONSTITUTION_PROMPT,
+            harnessInitializeOptions
+          )
+        );
       }
 
       const fileExisted = fs.existsSync(configPath);

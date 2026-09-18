@@ -1,6 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { promises as fsPromises } from 'fs';
 import { CommandHelperService, CommandOutcome, RunCommandOptions } from '../services/command-helper.service';
 
 type SpeckitStep = 'check' | 'install' | 'init';
@@ -133,13 +134,20 @@ export class SpeckitHelperService {
     };
   }
 
-  public async setupLocalPresets(repoPath: string, presetName: string, env?: NodeJS.ProcessEnv): Promise<void> {
+  private getEngineDirectory(): string {
+    if (path.dirname(process.execPath) === process.cwd()) {
+      return process.cwd();
+    }
+
     const normalizedDirectory = path.normalize(__dirname).toLowerCase();
     const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();
-    const engineDirectory = normalizedDirectory.endsWith(distClientSuffix)
+    return normalizedDirectory.endsWith(distClientSuffix)
       ? path.resolve(__dirname, '..', '..')
       : path.resolve(__dirname, '..');
-    const presetPath = path.join(engineDirectory, 'presets', presetName);
+  }
+
+  public async setupLocalPresets(repoPath: string, presetName: string, env?: NodeJS.ProcessEnv): Promise<void> {
+    const presetPath = path.join(this.getEngineDirectory(), 'presets', presetName);
     const presetInfoResult = await this.commandHelperService.runCommand(
       'specify',
       ['preset', 'info', presetName],
@@ -191,13 +199,31 @@ export class SpeckitHelperService {
     }
   }
 
+  public async runWithoutLocalPreset<T>(
+    repoPath: string,
+    presetName: string,
+    action: () => Promise<T>
+  ): Promise<T> {
+    const presetPath = path.join(repoPath, '.specify', 'presets', presetName);
+    if (!fs.existsSync(presetPath)) {
+      return action();
+    }
+
+    const backupPath = path.join(
+      path.dirname(repoPath),
+      `.spadd-${presetName}-preset-backup-${process.pid}-${Date.now()}`
+    );
+
+    await fsPromises.rename(presetPath, backupPath);
+    try {
+      return await action();
+    } finally {
+      await fsPromises.rename(backupPath, presetPath);
+    }
+  }
+
   public async setupLocalExtensions(repoPath: string, extensionName: string, env?: NodeJS.ProcessEnv): Promise<void> {
-    const normalizedDirectory = path.normalize(__dirname).toLowerCase();
-    const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();
-    const engineDirectory = normalizedDirectory.endsWith(distClientSuffix)
-      ? path.resolve(__dirname, '..', '..')
-      : path.resolve(__dirname, '..');
-    const extensionPath = path.join(engineDirectory, 'extensions', extensionName);
+    const extensionPath = path.join(this.getEngineDirectory(), 'extensions', extensionName);
     const listResult = await this.commandHelperService.runCommand(
       'specify',
       ['extension', 'list', '--json'],
@@ -259,12 +285,7 @@ export class SpeckitHelperService {
     workflowFileName: string,
     env?: NodeJS.ProcessEnv
   ): Promise<void> {
-    const normalizedDirectory = path.normalize(__dirname).toLowerCase();
-    const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();
-    const engineDirectory = normalizedDirectory.endsWith(distClientSuffix)
-      ? path.resolve(__dirname, '..', '..')
-      : path.resolve(__dirname, '..');
-    const workflowPath = path.join(engineDirectory, 'overlays', workflowFileName);
+    const workflowPath = path.join(this.getEngineDirectory(), 'overlays', workflowFileName);
     const catalogResult = await this.commandHelperService.runCommand(
       'specify',
       ['workflow', 'list'],

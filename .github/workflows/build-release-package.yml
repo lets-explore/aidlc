@@ -27,7 +27,7 @@ permissions:
 jobs:
   package:
     name: Build UI and engine package
-    runs-on: ubuntu-latest
+    runs-on: windows-2022
 
     steps:
       - name: Checkout repository
@@ -36,7 +36,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
           cache-dependency-path: |
             ui/package-lock.json
@@ -50,36 +50,50 @@ jobs:
 
       - name: Assemble engine public assets
         run: |
-          rm -rf engine/public
-          cp -R ui/dist engine/public
+          if (Test-Path engine/public) { Remove-Item engine/public -Recurse -Force }
+          Copy-Item ui/dist engine/public -Recurse
 
       - name: Install and build engine
         working-directory: engine
         run: |
           npm ci
-          npm run build
+          npm run build:binary
+          if (-not (Test-Path spadd-engine.exe)) {
+            Write-Host 'Binary output was not found. Engine directory contents:'
+            Get-ChildItem -Force
+            throw 'pkg did not create engine/spadd-engine.exe.'
+          }
+          npm run sbom
+          npm run sbom:report
+          if (-not (Test-Path sbom.cdx.json)) {
+            throw 'CycloneDX did not create engine/sbom.cdx.json.'
+          }
+          if (-not (Test-Path sbom-report.md)) {
+            throw 'SBOM report generator did not create engine/sbom-report.md.'
+          }
           npm prune --omit=dev
 
       - name: Assemble release package
-        shell: bash
         run: |
-          set -euo pipefail
-          staging="$RUNNER_TEMP/spadd"
-          archive="$RUNNER_TEMP/spadd-windows.zip"
-          rm -rf "$staging"
-          mkdir -p "$staging"
-          cp -R engine/dist "$staging/dist"
-          cp -R engine/public "$staging/public"
-          cp -R engine/node_modules "$staging/node_modules"
-          cp engine/package.json "$staging/package.json"
-          cp scripts/install.ps1 "$staging/install.ps1"
-          cp scripts/start.ps1 "$staging/start.ps1"
-          cp -R engine/keys "$staging/keys"
-          cp -R engine/overlays "$staging/overlays"
-          (cd "$staging" && zip -qr "$archive" .)
-          mkdir -p release
-          cp "$archive" release/spadd-windows.zip
-          cp -R "$staging" release/spadd
+          $staging = Join-Path $env:RUNNER_TEMP 'spadd'
+          $archive = Join-Path $env:RUNNER_TEMP 'spadd-windows.zip'
+          if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
+          if (Test-Path $archive) { Remove-Item $archive -Force }
+          New-Item $staging -ItemType Directory -Force | Out-Null
+          Copy-Item engine/spadd-engine.exe (Join-Path $staging 'spadd-engine.exe')
+          Copy-Item engine/sbom.cdx.json (Join-Path $staging 'sbom.cdx.json')
+          Copy-Item engine/sbom-report.md (Join-Path $staging 'sbom-report.md')
+          Copy-Item engine/public (Join-Path $staging 'public') -Recurse
+          Copy-Item scripts/install.ps1 (Join-Path $staging 'install.ps1')
+          Copy-Item scripts/start.ps1 (Join-Path $staging 'start.ps1')
+          Copy-Item scripts/uninstall.ps1 (Join-Path $staging 'uninstall.ps1')
+          Copy-Item engine/keys (Join-Path $staging 'keys') -Recurse
+          Copy-Item engine/overlays (Join-Path $staging 'overlays') -Recurse
+          Copy-Item engine/presets (Join-Path $staging 'presets') -Recurse
+          Compress-Archive -Path (Join-Path $staging '*') -DestinationPath $archive -CompressionLevel Optimal
+          New-Item release -ItemType Directory -Force | Out-Null
+          Copy-Item $archive (Join-Path $PWD 'release/spadd-windows.zip')
+          Copy-Item $staging (Join-Path $PWD 'release/spadd') -Recurse
 
       - name: Upload release package
         uses: actions/upload-artifact@v4

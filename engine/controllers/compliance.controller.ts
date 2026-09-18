@@ -30,10 +30,27 @@ const ONBOARDING_CONFIG_PATH = path.join(CONFIG_DIR, 'onboarding-config.json');
 const SECURITY_CONFIG_PATH = path.join(CONFIG_DIR, 'security-config.json');
 const TELEMETRY_FILE_PATH = process.env.TELEMETRY_FILE_PATH
   || path.join(os.homedir(), '.spadd', '.traces', 'traces.json');
-const SERVER_SOURCE_CANDIDATES = [
-  path.join(__dirname, '..', 'server.ts'),
-  path.join(__dirname, '..', 'server.js')
-];
+
+function getEngineDirectory(): string | null {
+  if (path.dirname(process.execPath) === process.cwd()) {
+    return null;
+  }
+
+  const normalizedDirectory = path.normalize(__dirname).toLowerCase();
+  const distControllerSuffix = path.normalize(path.join('dist', 'controllers')).toLowerCase();
+  return normalizedDirectory.endsWith(distControllerSuffix)
+    ? path.resolve(__dirname, '..', '..')
+    : path.resolve(__dirname, '..');
+}
+
+const ENGINE_DIRECTORY = getEngineDirectory();
+const SERVER_SOURCE_CANDIDATES = ENGINE_DIRECTORY
+  ? [
+      path.join(ENGINE_DIRECTORY, 'server.ts'),
+      path.join(ENGINE_DIRECTORY, 'server.js'),
+      path.join(ENGINE_DIRECTORY, 'dist', 'server.js')
+    ]
+  : [];
 
 export class ComplianceController {
   private static async readJson<T>(filePath: string): Promise<T | null> {
@@ -134,10 +151,13 @@ export class ComplianceController {
   }
 
   private static async checkSecretRedaction(): Promise<ControlCheck> {
-    const candidates = [
-      path.join(__dirname, '..', 'controllers', 'init.controller.ts'),
-      path.join(__dirname, '..', 'controllers', 'init.controller.js')
-    ];
+    const candidates = ENGINE_DIRECTORY
+      ? [
+          path.join(ENGINE_DIRECTORY, 'controllers', 'init.controller.ts'),
+          path.join(ENGINE_DIRECTORY, 'controllers', 'init.controller.js'),
+          path.join(ENGINE_DIRECTORY, 'dist', 'controllers', 'init.controller.js')
+        ]
+      : [];
 
     for (const candidate of candidates) {
       const source = await fsPromises.readFile(candidate, 'utf8').catch(() => null);

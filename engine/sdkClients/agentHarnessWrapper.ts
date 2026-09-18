@@ -69,6 +69,14 @@ export class AgentHarnessWrapper implements IAgentHarnessService {
     return this.activeService.graphify(options, includedFolders);
   }
 
+  public async runSpeckitConstitution(prompt: string, options?: AgentHarnessInitializeOptions): Promise<string> {
+    if (!this.activeService) {
+      throw new Error('AgentHarnessWrapper must be initialized before runSpeckitConstitution is called.');
+    }
+
+    return this.activeService.runSpeckitConstitution(prompt, options);
+  }
+
   public async setupConstitution(
     repoPath: string,
     integration?: string,

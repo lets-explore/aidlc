@@ -13,6 +13,9 @@ preset:
 
 requires:
   speckit_version: ">=0.2.0"
+  extensions:
+    - id: git
+      required: true
 
 # Every provided file (command, script, or template) lives in one flat list;
 # "type" tells specify which resolution category it belongs to.

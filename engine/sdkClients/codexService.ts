@@ -66,6 +66,17 @@ export class CodexService implements IAgentHarnessService {
     return options?.clonedRepoPath ?? '';
   }
 
+  public async runSpeckitConstitution(
+    _prompt: string,
+    _options?: AgentHarnessInitializeOptions
+  ): Promise<string> {
+    if (!this.initialized) {
+      throw new Error('CodexService must be initialized before runSpeckitConstitution is called.');
+    }
+
+    return '';
+  }
+
   public async setupConstitution(
     repoPath: string,
     integration = 'copilot',

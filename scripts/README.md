@@ -27,10 +27,10 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\install.ps1
 ```
 
-By default, the application is installed at:
+The application is installed at:
 
 ```text
-C:\Users\<your-user>\WOCE esgpro.ai
+C:\Users\<your-user>\.spadd
 ```
 
 The installer also registers a scheduled task named `WOCE esgpro.ai` that starts the application when you sign in with limited user privileges.
@@ -43,13 +43,23 @@ From the repository root, build the combined package:
 .\scripts\build-installer.ps1
 ```
 
-The script installs dependencies and builds both projects:
+The script installs dependencies and builds both projects. The release engine is packaged as `spadd-engine.exe`; the TypeScript/JavaScript build output is not included in the release archive.
 
 
 The generated archive is created at:
 
 ```text
 release\WOCE-esgpro-ai-windows.zip
+```
+
+Each release package includes `sbom.cdx.json` and `sbom-report.md`, a human-readable CycloneDX report for the production engine dependencies.
+
+Licenses are intentionally excluded from build artifacts. After installation, deploy the customer-specific signed `license.json` separately beside `spadd-engine.exe` in `%USERPROFILE%\.spadd`.
+
+For a local build using already-installed dependencies without running npm installs or generating an SBOM, use:
+
+```powershell
+.\scripts\build-installer.ps1 -SkipNpmInstallAndSbom $true
 ```
 
 Extract the archive and run `install.ps1` from the extracted folder.
@@ -75,12 +85,18 @@ The engine health endpoint is:
 http://localhost:3000/api/ping
 ```
 
-## Custom Installation Path
+## Uninstall
 
-Use `-InstallPath` to install somewhere other than the default user folder:
+From the installed `%USERPROFILE%\.spadd` directory, run:
 
 ```powershell
-.\install.ps1 -InstallPath "D:\WOCE esgpro.ai"
+.\uninstall.ps1
+```
+
+This unregisters the scheduled task and removes application files while preserving user data. To remove the application and all `.spadd` data:
+
+```powershell
+.\uninstall.ps1 -RemoveUserData
 ```
 
 ## Stop Or Restart
