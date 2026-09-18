@@ -256,38 +256,129 @@ export class InitController {
   }
 
   private static async ensureGithubCopilotCliInstalled(): Promise<void> {
-    const install = await InitController.commandHelperService.runCommand(
-      'npm',
-      ['install', '--global', '@github/copilot'],
-      undefined,
-      { timeoutMs: 600000 }
-    );
-    if (!install.ok) {
-      throw new Error(
-        install.stderr.trim() ||
-        install.stdout.trim() ||
-        install.spawnError ||
-        'Failed to install the GitHub Copilot CLI.'
+    if (process.platform === 'win32') {
+      const winget = await InitController.commandHelperService.runCommand('winget', ['--version']);
+      if (!winget.ok) {
+        throw new Error(
+          'GitHub Copilot CLI is not installed and winget is unavailable. Install winget or install Copilot CLI manually.'
+        );
+      }
+
+      const wingetInstalled = await InitController.commandHelperService.runCommand('winget', [
+        'list',
+        '--id',
+        'GitHub.Copilot',
+        '-e',
+        '--source',
+        'winget'
+      ], undefined, { timeoutMs: 60000 });
+      if (wingetInstalled.ok) {
+        await InitController.commandHelperService.runCommand('winget', [
+          'uninstall',
+          '--id',
+          'GitHub.Copilot',
+          '-e',
+          '--source',
+          'winget',
+          '--silent'
+        ], undefined, { timeoutMs: 600000 });
+      }
+
+      const npmInstalled = await InitController.commandHelperService.runCommand('npm', [
+        'list',
+        '--global',
+        '--depth=0',
+        '@github/copilot',
+        '--json'
+      ], undefined, { timeoutMs: 60000 });
+      if (npmInstalled.ok) {
+        await InitController.commandHelperService.runCommand('npm', [
+          'uninstall',
+          '--global',
+          '@github/copilot'
+        ], undefined, { timeoutMs: 600000 });
+      }
+
+      const install = await InitController.commandHelperService.runCommand('winget', [
+        'install',
+        '--id',
+        'GitHub.Copilot',
+        '-e',
+        '--source',
+        'winget',
+        '--accept-package-agreements',
+        '--accept-source-agreements'
+      ], undefined, { timeoutMs: 600000 });
+
+      if (!install.ok) {
+        throw new Error(
+          install.stderr.trim() ||
+          install.stdout.trim() ||
+          install.spawnError ||
+          'Failed to install the GitHub Copilot CLI with winget.'
+        );
+      }
+
+      const installedVersion = await InitController.commandHelperService.runCommand('winget', [
+        'list',
+        '--id',
+        'GitHub.Copilot',
+        '-e',
+        '--source',
+        'winget'
+      ], undefined, { timeoutMs: 60000 });
+      const versionText = `${installedVersion.stdout}\n${installedVersion.stderr}`;
+      if (!installedVersion.ok || !/GitHub\.Copilot[\s|]+[^\r\n]*v?\d+\.\d+\.\d+/i.test(versionText)) {
+        throw new Error('GitHub Copilot CLI installation could not be confirmed by winget.');
+      }
+    } else {
+      const npmInstalled = await InitController.commandHelperService.runCommand('npm', [
+        'list',
+        '--global',
+        '--depth=0',
+        '@github/copilot',
+        '--json'
+      ], undefined, { timeoutMs: 60000 });
+      if (npmInstalled.ok) {
+        await InitController.commandHelperService.runCommand('npm', [
+          'uninstall',
+          '--global',
+          '@github/copilot'
+        ], undefined, { timeoutMs: 600000 });
+      }
+
+      const install = await InitController.commandHelperService.runCommand(
+        'npm',
+        [
+          'install',
+          '--global',
+          '@github/copilot',
+          '--fetch-retries=5',
+          '--fetch-retry-mintimeout=2000',
+          '--fetch-retry-maxtimeout=30000'
+        ],
+        undefined,
+        { timeoutMs: 600000 }
       );
+      if (!install.ok) {
+        throw new Error(
+          install.stderr.trim() ||
+          install.stdout.trim() ||
+          install.spawnError ||
+          'Failed to install the GitHub Copilot CLI.'
+        );
+      }
     }
 
-    const finalPathCheck = await InitController.commandHelperService.runCommand(
-      process.platform === 'win32' ? 'where.exe' : 'which',
-      ['copilot']
-    );
-    const finalStandaloneCliPath = (finalPathCheck.stdout || finalPathCheck.stderr)
-      .split(/\r?\n/)
-      .map((entry) => entry.trim())
-      .filter(Boolean)
-      .find((entry) => !this.isCopilotIdeWrapper(entry));
+    const finalStandaloneCliPath = process.platform === 'win32'
+      ? [
+          path.join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WinGet', 'Links', 'copilot.exe'),
+          ...InitController.getWinGetCopilotExecutableCandidates()
+        ].find((candidate) => fs.existsSync(candidate))
+      : (await InitController.commandHelperService.runCommand('which', ['copilot'])).stdout.trim();
 
-    if (!finalPathCheck.ok || !finalStandaloneCliPath) {
-      throw new Error(
-        finalPathCheck.stderr.trim() ||
-        finalPathCheck.stdout.trim() ||
-        finalPathCheck.spawnError ||
-        'GitHub Copilot CLI was installed but is not available in PATH.'
-      );
+    if (!finalStandaloneCliPath) {
+      throw new Error('GitHub Copilot CLI was confirmed by the package manager, but its executable could not be located.');
     }
 
     const finalCheck = await InitController.commandHelperService.runCommand(finalStandaloneCliPath, ['--version']);
@@ -301,8 +392,21 @@ export class InitController {
     }
   }
 
-  private static isCopilotIdeWrapper(executablePath: string): boolean {
-    return /github\.copilot-chat[\\/]copilotCli[\\/]/i.test(executablePath);
+  private static getWinGetCopilotExecutableCandidates(): string[] {
+    const packagesDirectory = path.join(
+      process.env.LOCALAPPDATA ?? '',
+      'Microsoft',
+      'WinGet',
+      'Packages'
+    );
+
+    try {
+      return fs.readdirSync(packagesDirectory, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && /^GitHub\.Copilot_/i.test(entry.name))
+        .map((entry) => path.join(packagesDirectory, entry.name, 'copilot.exe'));
+    } catch {
+      return [];
+    }
   }
 
   private static async ensureAzureCliInstalled(): Promise<AzureCliCheckResult> {

@@ -43,7 +43,11 @@ export class GitHelperService {
       ? ['--branch', branchFromHash, '--single-branch']
       : [];
 
-    const git = simpleGit({ binary: await this.ensureGitInstalled() });
+    const gitBinary = await this.ensureGitInstalled();
+    const git = simpleGit({
+      baseDir: path.dirname(clonePath),
+      binary: gitBinary
+    });
     await git.clone(authenticatedUrl.toString(), clonePath, cloneOptions);
   }
 
@@ -68,6 +72,16 @@ export class GitHelperService {
     const gitBinary = candidates.find((candidate) => candidate === 'git' || fs.existsSync(candidate));
     if (!gitBinary) {
       throw new Error('Git was not found. Install Git for Windows and ensure git.exe is available in PATH.');
+    }
+
+    const versionCheck = spawnSync(gitBinary, ['--version'], {
+      encoding: 'utf8',
+      windowsHide: true
+    });
+    if (versionCheck.error || versionCheck.status !== 0) {
+      throw new Error(
+        `Git was found at '${gitBinary}' but could not be executed: ${versionCheck.error?.message || versionCheck.stderr || 'unknown error'}`
+      );
     }
 
     return gitBinary;
