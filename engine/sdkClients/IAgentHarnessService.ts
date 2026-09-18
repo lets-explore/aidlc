@@ -60,6 +60,7 @@ export interface IAgentHarnessService {
   runbrownfieldStep(step: string, options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse>;
   continueBrownfieldStep(sessionId: string, userAnswer: string, options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse>;
   graphify(options?: AgentHarnessInitializeOptions, includedFolders?: string[]): Promise<string>;
+  runSpeckitConstitution(prompt: string, options?: AgentHarnessInitializeOptions): Promise<string>;
   setupConstitution(repoPath: string, integration?: string, _options?: AgentHarnessInitializeOptions): Promise<AgentHarnessConstitutionSetupResponse>;
   importExternalSkill(platform: string, fileName: string, content: string, prompt: string): Promise<string>;
   getAggregatedTokenUsage(): GithubCopilotTokenUsageAggregate;

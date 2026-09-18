@@ -1,6 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { promises as fsPromises } from 'fs';
 import { CommandHelperService, CommandOutcome, RunCommandOptions } from '../services/command-helper.service';
 
 type SpeckitStep = 'check' | 'install' | 'init';
@@ -195,6 +196,29 @@ export class SpeckitHelperService {
         commandResult.spawnError ||
         `Failed to install the local ${presetName} preset with exit code ${commandResult.exitCode}.`
       );
+    }
+  }
+
+  public async runWithoutLocalPreset<T>(
+    repoPath: string,
+    presetName: string,
+    action: () => Promise<T>
+  ): Promise<T> {
+    const presetPath = path.join(repoPath, '.specify', 'presets', presetName);
+    if (!fs.existsSync(presetPath)) {
+      return action();
+    }
+
+    const backupPath = path.join(
+      path.dirname(repoPath),
+      `.spadd-${presetName}-preset-backup-${process.pid}-${Date.now()}`
+    );
+
+    await fsPromises.rename(presetPath, backupPath);
+    try {
+      return await action();
+    } finally {
+      await fsPromises.rename(backupPath, presetPath);
     }
   }
 

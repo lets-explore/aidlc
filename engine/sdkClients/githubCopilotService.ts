@@ -260,6 +260,31 @@ export class GithubCopilotService implements IAgentHarnessService {
     return response;
   }
 
+  public async runSpeckitConstitution(
+    prompt: string,
+    _options?: AgentHarnessInitializeOptions
+  ): Promise<string> {
+    const { client, session: userSession } = await this.sessionService.createSession({
+      gitHubToken: _options?.patToken ?? this.patToken,
+      workingDirectory: _options?.clonedRepoPath ?? this.clonedRepoPath,
+      metadata: {
+        module: 'onboarding',
+        activity: 'runSpeckitConstitution',
+        step: 'constitution'
+      }
+    });
+
+    try {
+      const result = await userSession.sendAndWait(
+        `/speckit.constitution ${String(prompt || '').trim()}`,
+        600000
+      );
+      return this.extractContent(result);
+    } finally {
+      await client.stop();
+    }
+  }
+
   public async setupConstitution(
     repoPath: string,
     integration = 'copilot',

@@ -2710,6 +2710,9 @@ button:disabled {
   min-height: 0;
   overflow: hidden;
   gap: 0.8rem;
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
 }
 
 .constitution-header-card {
@@ -2760,6 +2763,9 @@ button:disabled {
   /* Fill remaining space in the flex column instead of only a fixed floor, so the textarea can grow. */
   flex: 1;
   min-height: 0;
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
 }
 
 .constitution-editor-header {
@@ -2776,6 +2782,8 @@ button:disabled {
 
 .constitution-textarea {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   padding: 1rem;
   font-family: 'Space Mono', monospace;
@@ -4794,6 +4802,9 @@ button:disabled {
   border: 1px solid rgba(98, 133, 171, 0.2);
   background: rgba(8, 24, 40, 0.58);
   padding: 0.7rem;
+  width: 100%;
+  min-width: 0;
+  justify-self: stretch;
 }
 
 .dashboard-content-wrap .panel {

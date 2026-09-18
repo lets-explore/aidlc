@@ -39,6 +39,28 @@ type OnboardingConfig = {
   lastUpdated?: string;
 };
 
+const SPECKIT_CONSTITUTION_PROMPT = [
+  'Create a Spec Kit constitution for this software project.',
+  '',
+  'Analyze the repository structure, README, existing engineering standards, security configuration, deployment scripts, and build workflows before writing it.',
+  '',
+  'The constitution must define practical, enforceable principles for:',
+  '1. Secure handling of credentials, tokens, licenses, and private keys.',
+  '2. Separation of source code, generated artifacts, runtime data, and release packages.',
+  '3. Reproducible builds and dependency management.',
+  '4. Native Windows release packaging and executable distribution.',
+  '5. API design, validation, error handling, and observability.',
+  '6. Testing, type safety, and regression prevention.',
+  '7. Git, repository, and workspace safety.',
+  '8. Backward compatibility and minimal, focused changes.',
+  '9. Documentation requirements for operational workflows.',
+  '10. Code review and security review expectations.',
+  '',
+  'For each principle, include a clear title, the rule, why it matters, and specific verification or acceptance criteria.',
+  '',
+  'Use concise, team-oriented language. Avoid vague slogans. Write the result to .specify/memory/constitution.md.'
+].join('\n');
+
 export class InitController {
   private static async getAzureDevOpsConfigPath(): Promise<string> {
     const onboardingConfig = await InitController.readJsonFile<OnboardingConfig>(InitController.getOnboardingConfigPath());
@@ -998,6 +1020,22 @@ export class InitController {
           });
           return;
         }
+
+        const agentHarnessWrapper = new AgentHarnessWrapper();
+        const harnessInitializeOptions = {
+          agentFrameworkSdk: resolvedSpeckitIntegration,
+          patToken: String(currentConfig.agenticFrameworkPat ?? '').trim(),
+          clonedRepoPath: clonePath
+        };
+        await agentHarnessWrapper.initialize(harnessInitializeOptions);
+        await speckitHelper.runWithoutLocalPreset(
+          clonePath,
+          'auto-commit-push',
+          () => agentHarnessWrapper.runSpeckitConstitution(
+            SPECKIT_CONSTITUTION_PROMPT,
+            harnessInitializeOptions
+          )
+        );
       }
 
       const fileExisted = fs.existsSync(configPath);

@@ -1,6 +1,7 @@
 # License signing material (private keys must never be committed)
 .license-keys/
 *-private-key.pem
+engine/license.json
 
 # Logs
 logs
