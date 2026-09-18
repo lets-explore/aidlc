@@ -84,7 +84,6 @@ jobs:
           Copy-Item engine/sbom.cdx.json (Join-Path $staging 'sbom.cdx.json')
           Copy-Item engine/sbom-report.md (Join-Path $staging 'sbom-report.md')
           Copy-Item engine/public (Join-Path $staging 'public') -Recurse
-          Copy-Item engine/license.json (Join-Path $staging 'license.json')
           Copy-Item scripts/install.ps1 (Join-Path $staging 'install.ps1')
           Copy-Item scripts/start.ps1 (Join-Path $staging 'start.ps1')
           Copy-Item scripts/uninstall.ps1 (Join-Path $staging 'uninstall.ps1')
