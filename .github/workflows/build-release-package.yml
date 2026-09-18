@@ -36,7 +36,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
           cache-dependency-path: |
             ui/package-lock.json
@@ -57,7 +57,7 @@ jobs:
         working-directory: engine
         run: |
           npm ci
-          npm run build
+          npm run build:binary
           npm prune --omit=dev
 
       - name: Assemble release package
@@ -68,10 +68,9 @@ jobs:
           archive="$RUNNER_TEMP/spadd-windows.zip"
           rm -rf "$staging"
           mkdir -p "$staging"
-          cp -R engine/dist "$staging/dist"
+          cp engine/spadd-engine.exe "$staging/spadd-engine.exe"
           cp -R engine/public "$staging/public"
-          cp -R engine/node_modules "$staging/node_modules"
-          cp engine/package.json "$staging/package.json"
+          cp engine/license.json "$staging/license.json"
           cp scripts/install.ps1 "$staging/install.ps1"
           cp scripts/start.ps1 "$staging/start.ps1"
           cp -R engine/keys "$staging/keys"

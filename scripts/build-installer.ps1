@@ -30,14 +30,13 @@ Copy-Item (Join-Path $ui 'dist') $public -Recurse
 Push-Location $engine
 try {
   npm ci
-  npm run build
+  npm run build:binary
   npm prune --omit=dev
 } finally { Pop-Location }
 
-Copy-Item (Join-Path $engine 'dist') (Join-Path $staging 'dist') -Recurse
+Copy-Item (Join-Path $engine 'spadd-engine.exe') (Join-Path $staging 'spadd-engine.exe')
 Copy-Item (Join-Path $engine 'public') (Join-Path $staging 'public') -Recurse
-Copy-Item (Join-Path $engine 'node_modules') (Join-Path $staging 'node_modules') -Recurse
-Copy-Item (Join-Path $engine 'package.json') (Join-Path $staging 'package.json')
+Copy-Item (Join-Path $engine 'license.json') (Join-Path $staging 'license.json')
 foreach ($directory in @('keys', 'overlays')) {
   $source = Join-Path $engine $directory
   if (Test-Path $source) { Copy-Item $source (Join-Path $staging $directory) -Recurse }

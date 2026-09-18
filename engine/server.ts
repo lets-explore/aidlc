@@ -258,7 +258,7 @@ app.get('/api/compliance/soc', engineerOrAdmin, complianceController.getSocAsses
 // ============================================
 // Serve static files (React frontend)
 // ============================================
-const publicPath = path.join(__dirname, '../public');
+const publicPath = path.join(process.cwd(), 'public');
 app.use(express.static(publicPath));
 
 // SPA fallback: serve index.html for any non-API route

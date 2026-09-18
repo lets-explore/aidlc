@@ -77,6 +77,10 @@ export class InitController {
   }
 
   private static getOverlaysDirectory(): string {
+    if (path.dirname(process.execPath) === process.cwd()) {
+      return path.join(process.cwd(), 'overlays');
+    }
+
     const normalizedDirectory = path.normalize(__dirname).toLowerCase();
     const distControllerSuffix = path.normalize(path.join('dist', 'controllers')).toLowerCase();
     const engineDirectory = normalizedDirectory.endsWith(distControllerSuffix)

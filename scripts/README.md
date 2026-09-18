@@ -43,7 +43,7 @@ From the repository root, build the combined package:
 .\scripts\build-installer.ps1
 ```
 
-The script installs dependencies and builds both projects:
+The script installs dependencies and builds both projects. The release engine is packaged as `spadd-engine.exe`; the TypeScript/JavaScript build output is not included in the release archive.
 
 
 The generated archive is created at:

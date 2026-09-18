@@ -28,23 +28,26 @@ const PUBLIC_LICENSE_PATH_PREFIXES = ['/ping', '/current-user', '/license'];
 // Cached per license-file mtime; expiry is still evaluated on every request.
 let cachedSignatureCheck: { filePath: string; mtimeMs: number; status: LicenseStatus } | null = null;
 
-// In a packaged binary (pkg/SEA) __dirname points at the read-only snapshot, so the
-// directory holding the executable is the only customer-writable install location.
-function getInstallDir(): string {
-  return path.dirname(process.execPath);
+function getEngineDirectory(): string {
+  if (path.dirname(process.execPath) === process.cwd()) {
+    return process.cwd();
+  }
+
+  const normalizedDirectory = path.normalize(__dirname).toLowerCase();
+  const distMiddlewareSuffix = path.normalize(path.join('dist', 'middleware')).toLowerCase();
+  return normalizedDirectory.endsWith(distMiddlewareSuffix)
+    ? path.resolve(__dirname, '..', '..')
+    : path.resolve(__dirname, '..');
 }
 
 function getLicenseFileCandidates(): string[] {
   const configured = String(process.env.SPADD_LICENSE_FILE ?? '').trim();
-  const installDir = getInstallDir();
+  const engineDirectory = getEngineDirectory();
 
   return [
     configured,
-    path.join(installDir, 'license.json'),
-    path.join(installDir, 'config', 'license.json'),
-    path.join(__dirname, '..', 'license.json'),
-    path.join(__dirname, '..', '..', 'license.json'),
-    path.join(process.cwd(), 'license.json'),
+    path.join(engineDirectory, 'license.json'),
+    path.join(engineDirectory, 'config', 'license.json'),
     path.join(os.homedir(), '.spadd', '.configs', 'license.json')
   ].filter(Boolean);
 }
@@ -71,10 +74,10 @@ function resolvePublicKey(): string | null {
   }
 
   // Bundled copies win so a local file cannot shadow the shipped trust anchor.
+  const engineDirectory = getEngineDirectory();
   const keyCandidates = [
-    path.join(__dirname, '..', 'keys', 'license-public-key.pem'),
-    path.join(__dirname, '..', '..', 'keys', 'license-public-key.pem'),
-    path.join(getInstallDir(), 'keys', 'license-public-key.pem')
+    path.join(engineDirectory, 'keys', 'license-public-key.pem'),
+    path.join(path.dirname(process.execPath), 'keys', 'license-public-key.pem')
   ];
 
   for (const candidate of keyCandidates) {

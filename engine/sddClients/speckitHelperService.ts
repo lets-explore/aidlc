@@ -133,13 +133,20 @@ export class SpeckitHelperService {
     };
   }
 
-  public async setupLocalPresets(repoPath: string, presetName: string, env?: NodeJS.ProcessEnv): Promise<void> {
+  private getEngineDirectory(): string {
+    if (path.dirname(process.execPath) === process.cwd()) {
+      return process.cwd();
+    }
+
     const normalizedDirectory = path.normalize(__dirname).toLowerCase();
     const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();
-    const engineDirectory = normalizedDirectory.endsWith(distClientSuffix)
+    return normalizedDirectory.endsWith(distClientSuffix)
       ? path.resolve(__dirname, '..', '..')
       : path.resolve(__dirname, '..');
-    const presetPath = path.join(engineDirectory, 'presets', presetName);
+  }
+
+  public async setupLocalPresets(repoPath: string, presetName: string, env?: NodeJS.ProcessEnv): Promise<void> {
+    const presetPath = path.join(this.getEngineDirectory(), 'presets', presetName);
     const presetInfoResult = await this.commandHelperService.runCommand(
       'specify',
       ['preset', 'info', presetName],
@@ -192,12 +199,7 @@ export class SpeckitHelperService {
   }
 
   public async setupLocalExtensions(repoPath: string, extensionName: string, env?: NodeJS.ProcessEnv): Promise<void> {
-    const normalizedDirectory = path.normalize(__dirname).toLowerCase();
-    const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();
-    const engineDirectory = normalizedDirectory.endsWith(distClientSuffix)
-      ? path.resolve(__dirname, '..', '..')
-      : path.resolve(__dirname, '..');
-    const extensionPath = path.join(engineDirectory, 'extensions', extensionName);
+    const extensionPath = path.join(this.getEngineDirectory(), 'extensions', extensionName);
     const listResult = await this.commandHelperService.runCommand(
       'specify',
       ['extension', 'list', '--json'],
@@ -259,12 +261,7 @@ export class SpeckitHelperService {
     workflowFileName: string,
     env?: NodeJS.ProcessEnv
   ): Promise<void> {
-    const normalizedDirectory = path.normalize(__dirname).toLowerCase();
-    const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();
-    const engineDirectory = normalizedDirectory.endsWith(distClientSuffix)
-      ? path.resolve(__dirname, '..', '..')
-      : path.resolve(__dirname, '..');
-    const workflowPath = path.join(engineDirectory, 'overlays', workflowFileName);
+    const workflowPath = path.join(this.getEngineDirectory(), 'overlays', workflowFileName);
     const catalogResult = await this.commandHelperService.runCommand(
       'specify',
       ['workflow', 'list'],
