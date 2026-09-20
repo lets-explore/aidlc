@@ -96,28 +96,31 @@ export class GitHelperService {
       }
 
       const winget = await this.commandHelperService.runCommand('winget', ['--version']);
-      if (!winget.ok) {
-        throw new Error(
-          'Git for Windows is not installed and winget is unavailable. Install Git for Windows before connecting a repository.'
-        );
+      if (winget.ok) {
+        const install = await this.commandHelperService.runCommand('winget', [
+          'install',
+          '--id',
+          'Git.Git',
+          '-e',
+          '--silent',
+          '--accept-package-agreements',
+          '--accept-source-agreements'
+        ], undefined, { timeoutMs: 600000 });
+
+        if (install.ok) {
+          try {
+            return this.getGitBinaryPath();
+          } catch {
+            // fall through to the direct-download installer below
+          }
+        }
       }
 
-      const install = await this.commandHelperService.runCommand('winget', [
-        'install',
-        '--id',
-        'Git.Git',
-        '-e',
-        '--silent',
-        '--accept-package-agreements',
-        '--accept-source-agreements'
-      ], undefined, { timeoutMs: 600000 });
-
-      if (!install.ok) {
+      const directInstall = await this.installGitForWindowsDirect();
+      if (!directInstall.ok) {
         throw new Error(
-          install.stderr.trim() ||
-          install.stdout.trim() ||
-          install.spawnError ||
-          'Git for Windows installation failed.'
+          directInstall.details ||
+          'Git for Windows is not installed and could not be installed automatically (winget unavailable/failed and the direct installer download failed). Install Git for Windows before connecting a repository.'
         );
       }
 
@@ -127,5 +130,32 @@ export class GitHelperService {
         throw new Error('Git for Windows installation completed, but git.exe is still unavailable. Restart the application and try again.');
       }
     }
+  }
+
+  private async installGitForWindowsDirect(): Promise<{ ok: boolean; details?: string }> {
+    // Fallback for machines where winget is missing/blocked: download the official
+    // Git for Windows installer directly and run it silently (mirrors the Azure CLI MSI fallback).
+    const script = [
+      "$ProgressPreference='SilentlyContinue';",
+      "$release = Invoke-RestMethod -Uri 'https://api.github.com/repos/git-for-windows/git/releases/latest';",
+      "$asset = $release.assets | Where-Object { $_.name -match '64-bit\\.exe$' } | Select-Object -First 1;",
+      "if (-not $asset) { throw 'Could not locate the Git for Windows 64-bit installer asset.' };",
+      "$installerPath = Join-Path $env:TEMP 'GitForWindowsInstaller.exe';",
+      "Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $installerPath;",
+      "Start-Process -FilePath $installerPath -ArgumentList '/VERYSILENT','/NORESTART','/NOCANCEL','/SP-','/SUPPRESSMSGBOXES','/CLOSEAPPLICATIONS','/RESTARTAPPLICATIONS' -Wait;",
+      "Remove-Item $installerPath -Force -ErrorAction SilentlyContinue;"
+    ].join(' ');
+
+    const install = await this.commandHelperService.runCommand(
+      'powershell',
+      ['-NoProfile', '-Command', script],
+      undefined,
+      { timeoutMs: 600000 }
+    );
+
+    return {
+      ok: install.ok,
+      details: install.ok ? undefined : (install.stderr.trim() || install.stdout.trim() || install.spawnError)
+    };
   }
 }
