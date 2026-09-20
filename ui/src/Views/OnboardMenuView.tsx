@@ -803,8 +803,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
               >
                 <option value="">Select SDK</option>
                 <option value="Copilot">Copilot</option>
-                <option value="Codex">Codex</option>
-                <option value="Claude">Claude</option>
               </select>
 
               <label htmlFor="onboard-agentic-framework-pat">PAT Token</label>
@@ -887,8 +885,10 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 <option value="Endur">Endur</option>
                 <option value="RightAngle">RightAngle</option>
                 <option value="Allegro">Allegro</option>
-                <option value="DataMiddleware">Azure Integration Services (Middleware)</option>
-                <option value="MERN">Full Stack App Development (MERN Stack)</option>
+                <option value="DataMiddlewareSnowflakeAzure">Data Middleware / Snowflake / Azure Integration Services (Middleware)</option>
+                <option value="DataMiddlewareSnowflakeSnowPipe">Data Middleware / Snowflake SnowPipe Services (Middleware)</option>
+                <option value="DataMiddlewareDatabricks">Data Middleware / Databricks Declarative Pipelines(Middleware)</option>
+                <option value="Custom">Custom / Other</option>
               </select>
 
               <label htmlFor="onboard-ctrm-version">Version Number (Optional)</label>

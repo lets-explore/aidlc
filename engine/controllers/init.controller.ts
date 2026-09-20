@@ -313,13 +313,18 @@ export class InitController {
       await InitController.installGithubCopilotCliWithNpm();
     }
 
+    const npmGlobalPrefixDir = InitController.getNpmGlobalPrefixDir();
     const finalStandaloneCliPath = process.platform === 'win32'
       ? [
           path.join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WinGet', 'Links', 'copilot.exe'),
           ...InitController.getWinGetCopilotExecutableCandidates(),
-          path.join(process.env.APPDATA ?? '', 'npm', 'copilot.cmd')
+          path.join(process.env.APPDATA ?? '', 'npm', 'copilot.cmd'),
+          path.join(npmGlobalPrefixDir, 'copilot.cmd')
         ].find((candidate) => fs.existsSync(candidate))
-      : (await InitController.commandHelperService.runCommand('which', ['copilot'])).stdout.trim();
+      : [
+          (await InitController.commandHelperService.runCommand('which', ['copilot'])).stdout.trim(),
+          path.join(npmGlobalPrefixDir, 'bin', 'copilot')
+        ].find((candidate) => candidate && fs.existsSync(candidate));
 
     if (!finalStandaloneCliPath) {
       throw new Error('GitHub Copilot CLI was confirmed by the package manager, but its executable could not be located.');
@@ -406,23 +411,38 @@ export class InitController {
     }
   }
 
+  private static getNpmGlobalPrefixDir(): string {
+    return path.join(os.homedir(), '.spadd', 'npm-global');
+  }
+
+  private static isTransientNpmRegistryError(outcome: { ok: boolean; stdout: string; stderr: string }): boolean {
+    const text = `${outcome.stdout}\n${outcome.stderr}`;
+    return !outcome.ok && /\b(503|502|504|ECONNRESET|ETIMEDOUT)\b/i.test(text);
+  }
+
   private static async installGithubCopilotCliWithNpm(): Promise<void> {
+    // Pin npm's global prefix explicitly: leaving it to ambient resolution can land on an
+    // unexpected/unsafe location (e.g. C:\Windows\System32) in elevated or restricted shells.
+    const npmGlobalPrefixDir = InitController.getNpmGlobalPrefixDir();
+    fs.mkdirSync(npmGlobalPrefixDir, { recursive: true });
+    const npmGlobalEnv: NodeJS.ProcessEnv = { NPM_CONFIG_PREFIX: npmGlobalPrefixDir };
+
     const npmInstalled = await InitController.commandHelperService.runCommand('npm', [
       'list',
       '--global',
       '--depth=0',
       '@github/copilot',
       '--json'
-    ], undefined, { timeoutMs: 60000 });
+    ], undefined, { timeoutMs: 60000, env: npmGlobalEnv });
     if (npmInstalled.ok) {
       await InitController.commandHelperService.runCommand('npm', [
         'uninstall',
         '--global',
         '@github/copilot'
-      ], undefined, { timeoutMs: 600000 });
+      ], undefined, { timeoutMs: 600000, env: npmGlobalEnv });
     }
 
-    const install = await InitController.commandHelperService.runCommand(
+    let install = await InitController.commandHelperService.runCommand(
       'npm',
       [
         'install',
@@ -433,8 +453,27 @@ export class InitController {
         '--fetch-retry-maxtimeout=30000'
       ],
       undefined,
-      { timeoutMs: 600000 }
+      { timeoutMs: 600000, env: npmGlobalEnv }
     );
+
+    if (!install.ok && InitController.isTransientNpmRegistryError(install)) {
+      // npm's own fetch-retries can still all land on registry outages; one more attempt after a pause.
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      install = await InitController.commandHelperService.runCommand(
+        'npm',
+        [
+          'install',
+          '--global',
+          '@github/copilot',
+          '--fetch-retries=5',
+          '--fetch-retry-mintimeout=2000',
+          '--fetch-retry-maxtimeout=30000'
+        ],
+        undefined,
+        { timeoutMs: 600000, env: npmGlobalEnv }
+      );
+    }
+
     if (!install.ok) {
       throw new Error(
         install.stderr.trim() ||
