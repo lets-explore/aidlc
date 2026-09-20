@@ -1,7 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { spawn } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 
 export type CommandOutcome = {
   ok: boolean;
@@ -27,10 +27,70 @@ export type RunCommandOptions = {
 export class CommandHelperService {
   private readonly defaultTimeoutMs: number;
   private readonly defaultMaxOutputChars: number;
+  // undefined = not computed yet, null = unavailable on this machine.
+  private static cachedCaBundlePath: string | null | undefined;
 
   constructor(options?: { timeoutMs?: number; maxOutputChars?: number }) {
     this.defaultTimeoutMs = options?.timeoutMs ?? 180000;
     this.defaultMaxOutputChars = options?.maxOutputChars ?? 20000;
+  }
+
+  // Node (and therefore npm) ignores the Windows certificate store, so on machines behind a
+  // TLS-inspecting corporate proxy (which injects a root CA that Windows trusts but Node
+  // doesn't) npm fails with SELF_SIGNED_CERT_IN_CHAIN. Export the OS-trusted root CAs once
+  // and point NODE_EXTRA_CA_CERTS at them so spawned Node-based CLIs (npm, etc.) trust them too.
+  private static getWindowsCaBundlePath(): string | undefined {
+    if (process.platform !== 'win32') {
+      return undefined;
+    }
+
+    if (CommandHelperService.cachedCaBundlePath !== undefined) {
+      return CommandHelperService.cachedCaBundlePath ?? undefined;
+    }
+
+    const bundlePath = path.join(os.homedir(), '.spadd', 'certs', 'windows-root-ca-bundle.pem');
+
+    try {
+      if (fs.existsSync(bundlePath) && fs.statSync(bundlePath).size > 0) {
+        CommandHelperService.cachedCaBundlePath = bundlePath;
+        return bundlePath;
+      }
+    } catch {
+      // fall through and try to regenerate
+    }
+
+    try {
+      fs.mkdirSync(path.dirname(bundlePath), { recursive: true });
+      const escapedBundlePath = bundlePath.replace(/'/g, "''");
+      const script = [
+        "$ErrorActionPreference = 'Stop';",
+        "$stores = @('Cert:\\LocalMachine\\Root','Cert:\\CurrentUser\\Root');",
+        "$lines = foreach ($store in $stores) {",
+        "  Get-ChildItem -Path $store -ErrorAction SilentlyContinue | ForEach-Object {",
+        "    '-----BEGIN CERTIFICATE-----';",
+        "    [Convert]::ToBase64String($_.RawData, 'InsertLineBreaks');",
+        "    '-----END CERTIFICATE-----';",
+        "  }",
+        "};",
+        `$lines -join [Environment]::NewLine | Set-Content -Path '${escapedBundlePath}' -Encoding ascii;`
+      ].join(' ');
+      const encodedScript = Buffer.from(script, 'utf16le').toString('base64');
+      const result = spawnSync('powershell', ['-NoProfile', '-EncodedCommand', encodedScript], {
+        encoding: 'utf8',
+        windowsHide: true,
+        timeout: 30000
+      });
+
+      if (!result.error && fs.existsSync(bundlePath) && fs.statSync(bundlePath).size > 0) {
+        CommandHelperService.cachedCaBundlePath = bundlePath;
+        return bundlePath;
+      }
+    } catch {
+      // ignore; fall back to no bundle below
+    }
+
+    CommandHelperService.cachedCaBundlePath = null;
+    return undefined;
   }
 
   public async runCommand(
@@ -42,9 +102,11 @@ export class CommandHelperService {
     const startedAt = Date.now();
     const timeoutMs = options?.timeoutMs ?? this.defaultTimeoutMs;
     const maxOutputChars = options?.maxOutputChars ?? this.defaultMaxOutputChars;
+    const caBundlePath = CommandHelperService.getWindowsCaBundlePath();
 
     const commandEnv = {
       ...process.env,
+      ...(caBundlePath ? { NODE_EXTRA_CA_CERTS: process.env.NODE_EXTRA_CA_CERTS || caBundlePath } : {}),
       PYTHONUTF8: process.env.PYTHONUTF8 || '1',
       PYTHONIOENCODING: process.env.PYTHONIOENCODING || 'utf-8',
       LANG: process.env.LANG || 'C.UTF-8',
