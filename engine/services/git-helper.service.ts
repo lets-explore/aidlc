@@ -46,7 +46,10 @@ export class GitHelperService {
     const gitBinary = await this.ensureGitInstalled();
     const git = simpleGit({
       baseDir: path.dirname(clonePath),
-      binary: gitBinary
+      binary: gitBinary,
+      // gitBinary is discovered from the local filesystem/PATH (not user input); simple-git's
+      // default validator rejects paths with spaces (e.g. "C:\Program Files\Git\cmd\git.exe").
+      unsafe: { allowUnsafeCustomBinary: true }
     });
     await git.clone(authenticatedUrl.toString(), clonePath, cloneOptions);
   }
