@@ -277,6 +277,22 @@ export class InitController {
     return { ok: install.ok, details: install.ok ? undefined : (install.stderr.trim() || install.stdout.trim() || install.spawnError) };
   }
 
+  private static isWingetSourceError(outcome: { ok: boolean; stdout: string; stderr: string }): boolean {
+    const text = `${outcome.stdout}\n${outcome.stderr}`;
+    return !outcome.ok && /0x8a15000f|failed when opening source|source reset/i.test(text);
+  }
+
+  private static async runWingetCommand(args: string[], timeoutMs: number): Promise<import('../services/command-helper.service').CommandOutcome> {
+    const outcome = await InitController.commandHelperService.runCommand('winget', args, undefined, { timeoutMs });
+    if (!InitController.isWingetSourceError(outcome)) {
+      return outcome;
+    }
+
+    // winget's local source index can become corrupted; reset it once and retry.
+    await InitController.commandHelperService.runCommand('winget', ['source', 'reset', '--force'], undefined, { timeoutMs: 60000 });
+    return InitController.commandHelperService.runCommand('winget', args, undefined, { timeoutMs });
+  }
+
   private static async ensureGithubCopilotCliInstalled(): Promise<void> {
     if (process.platform === 'win32') {
       const winget = await InitController.commandHelperService.runCommand('winget', ['--version']);
@@ -286,16 +302,16 @@ export class InitController {
         );
       }
 
-      const wingetInstalled = await InitController.commandHelperService.runCommand('winget', [
+      const wingetInstalled = await InitController.runWingetCommand([
         'list',
         '--id',
         'GitHub.Copilot',
         '-e',
         '--source',
         'winget'
-      ], undefined, { timeoutMs: 60000 });
+      ], 60000);
       if (wingetInstalled.ok) {
-        await InitController.commandHelperService.runCommand('winget', [
+        await InitController.runWingetCommand([
           'uninstall',
           '--id',
           'GitHub.Copilot',
@@ -303,7 +319,7 @@ export class InitController {
           '--source',
           'winget',
           '--silent'
-        ], undefined, { timeoutMs: 600000 });
+        ], 600000);
       }
 
       const npmInstalled = await InitController.commandHelperService.runCommand('npm', [
@@ -321,7 +337,7 @@ export class InitController {
         ], undefined, { timeoutMs: 600000 });
       }
 
-      const install = await InitController.commandHelperService.runCommand('winget', [
+      const install = await InitController.runWingetCommand([
         'install',
         '--id',
         'GitHub.Copilot',
@@ -330,7 +346,7 @@ export class InitController {
         'winget',
         '--accept-package-agreements',
         '--accept-source-agreements'
-      ], undefined, { timeoutMs: 600000 });
+      ], 600000);
 
       if (!install.ok) {
         throw new Error(
@@ -341,14 +357,14 @@ export class InitController {
         );
       }
 
-      const installedVersion = await InitController.commandHelperService.runCommand('winget', [
+      const installedVersion = await InitController.runWingetCommand([
         'list',
         '--id',
         'GitHub.Copilot',
         '-e',
         '--source',
         'winget'
-      ], undefined, { timeoutMs: 60000 });
+      ], 60000);
       const versionText = `${installedVersion.stdout}\n${installedVersion.stderr}`;
       if (!installedVersion.ok || !/GitHub\.Copilot[\s|]+[^\r\n]*v?\d+\.\d+\.\d+/i.test(versionText)) {
         throw new Error('GitHub Copilot CLI installation could not be confirmed by winget.');
