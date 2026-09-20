@@ -146,9 +146,12 @@ export class GitHelperService {
       "Remove-Item $installerPath -Force -ErrorAction SilentlyContinue;"
     ].join(' ');
 
+    // Pass as -EncodedCommand: the script's pipe/semicolon characters would otherwise be
+    // parsed as cmd.exe metacharacters (spawn uses shell:true on win32), breaking the pipeline.
+    const encodedScript = Buffer.from(script, 'utf16le').toString('base64');
     const install = await this.commandHelperService.runCommand(
       'powershell',
-      ['-NoProfile', '-Command', script],
+      ['-NoProfile', '-EncodedCommand', encodedScript],
       undefined,
       { timeoutMs: 600000 }
     );
