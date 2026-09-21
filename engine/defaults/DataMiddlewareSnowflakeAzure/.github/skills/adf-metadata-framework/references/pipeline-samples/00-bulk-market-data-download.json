@@ -1,0 +1,290 @@
+{
+	"name": "00-bulk-market-data-download",
+	"properties": {
+		"activities": [
+			{
+				"name": "FAIL",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "IF_FILE_DOWNLOAD_STATUS",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@concat('Data Download Failed for - ',  pipeline().RunId)",
+						"type": "Expression"
+					},
+					"errorCode": "500"
+				}
+			},
+			{
+				"name": "IF_FILE_DOWNLOAD_STATUS",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "PULL_EACH_METADATA_IN_PARALLEL",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@variables('IS_FILE_DOWNLOAD_SUCCESS')",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "FILE_DOWNLOAD_FAILED",
+							"type": "Fail",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"message": {
+									"value": "@variables('FILE_DOWNLOAD_ERROR')",
+									"type": "Expression"
+								},
+								"errorCode": "500"
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "TRIGGER_FINAL_DBT",
+							"type": "ExecutePipeline",
+							"dependsOn": [
+								{
+									"activity": "EXTRACT_DESTINATION_DETAILS_SF",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "02-dbt-orchestrator",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"dbt_command": {
+										"value": "@replace(\n    replace(\n        replace(\n            replace(\n                string(activity('EXTRACT_DESTINATION_DETAILS_SF').output.value),\n                '[{\"DBTCOMMAND\":\"', ''\n            ),\n            '\"},{\"DBTCOMMAND\":\"', ','\n        ),\n        '\"}]', ''\n    ),\n    '\\', ''\n)",
+										"type": "Expression"
+									},
+									"dbt_database": {
+										"value": "@pipeline().globalParameters.DB_MARKET_DATA",
+										"type": "Expression"
+									},
+									"instance_id": {
+										"value": "@pipeline().RunId",
+										"type": "Expression"
+									}
+								}
+							}
+						},
+						{
+							"name": "EXTRACT_DESTINATION_DETAILS_SF",
+							"description": "This activity fetches the details for various source and destination related attributes, so that the dynamic pipeline can leverage those attributes.",
+							"type": "Lookup",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "SnowflakeV2Source",
+									"query": {
+										"value": "SELECT DBTCOMMAND FROM RAW.RW_ETL_DATA_SOURCE SOURCE\nINNER JOIN RAW.RW_ETL_DESTINATION_METADATA DESTINATION \n    ON SOURCE.ID = DESTINATION.DATASOURCEID\nWHERE CONTAINS('@{string(pipeline().parameters.DATA_SOURCE_NAMES)}', NAME)\n    AND \n    CONTAINS('@{join(variables('PASSED_MODELS'), ',')}', NAME)",
+										"type": "Expression"
+									},
+									"exportSettings": {
+										"type": "SnowflakeExportCopyCommand"
+									}
+								},
+								"dataset": {
+									"referenceName": "SF_ETL_CONFIG_DS",
+									"type": "DatasetReference",
+									"parameters": {
+										"DB_NAME": {
+											"value": "@pipeline().globalParameters.DB_MASTER_DATA",
+											"type": "Expression"
+										}
+									}
+								},
+								"firstRowOnly": false
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "PULL_EACH_METADATA_IN_PARALLEL",
+				"type": "ForEach",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@split(pipeline().parameters.DATA_SOURCE_NAMES, ',')",
+						"type": "Expression"
+					},
+					"isSequential": false,
+					"batchCount": 50,
+					"activities": [
+						{
+							"name": "TRIGGER DATA FILE EXTRACTION",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "00-marketdata-file-download",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"DATA_SOURCE_NAME": {
+										"value": "@item()",
+										"type": "Expression"
+									},
+									"MAX_NUMBER_OF_DAYS_TO_PULL": {
+										"value": "@pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL",
+										"type": "Expression"
+									},
+									"SKIP_DBT": true
+								}
+							}
+						},
+						{
+							"name": "CAPTURE_BATCH_ERROR",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "TRIGGER DATA FILE EXTRACTION",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "FILE_DOWNLOAD_ERROR",
+								"value": {
+									"value": "@string(activity('TRIGGER DATA FILE EXTRACTION').Error)",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "IF_NOT_SUCCESS",
+							"type": "IfCondition",
+							"dependsOn": [
+								{
+									"activity": "Append variable1",
+									"dependencyConditions": [
+										"Completed"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@not(variables('IS_FILE_DOWNLOAD_SUCCESS'))",
+									"type": "Expression"
+								},
+								"ifTrueActivities": [
+									{
+										"name": "CAPTURE_FILE_SUCCESS",
+										"type": "SetVariable",
+										"dependsOn": [],
+										"policy": {
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"variableName": "IS_FILE_DOWNLOAD_SUCCESS",
+											"value": true
+										}
+									}
+								]
+							}
+						},
+						{
+							"name": "Append variable1",
+							"type": "AppendVariable",
+							"dependsOn": [
+								{
+									"activity": "TRIGGER DATA FILE EXTRACTION",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "PASSED_MODELS",
+								"value": {
+									"value": "@item()",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"DATA_SOURCE_NAMES": {
+				"type": "string"
+			},
+			"MAX_NUMBER_OF_DAYS_TO_PULL": {
+				"type": "int",
+				"defaultValue": 1
+			},
+			"RUN_IN_PARALLEL": {
+				"type": "bool",
+				"defaultValue": true
+			}
+		},
+		"variables": {
+			"FILE_DOWNLOAD_ERROR": {
+				"type": "String"
+			},
+			"IS_FILE_DOWNLOAD_SUCCESS": {
+				"type": "Boolean",
+				"defaultValue": false
+			},
+			"PASSED_MODELS": {
+				"type": "Array"
+			}
+		},
+		"folder": {
+			"name": "Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-03-23T00:05:33Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

@@ -1,0 +1,1272 @@
+{
+	"name": "00-marketdata-file-download",
+	"properties": {
+		"description": "This is the default data extraction pipeline for market data sources.",
+		"activities": [
+			{
+				"name": "SET_ETL_CONFIG_VARIABLE",
+				"description": "This activity set the JSON variable for various source and destination related attributes, so that the dynamic pipeline can leverage those attributes.",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "EXTRACT_SOURCE_DETAILS_SF",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "ETL_CONFIGS",
+					"value": {
+						"value": "@string(activity('EXTRACT_SOURCE_DETAILS_SF').output.firstRow)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "DATA_SOURCE_ROUTER",
+				"description": "This activity routes the flow of pipeline execution to specific paths, based on the DataSourceType variable value.",
+				"type": "Switch",
+				"dependsOn": [
+					{
+						"activity": "SET_ETL_CONFIG_VARIABLE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"on": {
+						"value": "@json(variables('ETL_CONFIGS'))['SourceType'] ",
+						"type": "Expression"
+					},
+					"cases": [
+						{
+							"value": "API-FILE",
+							"activities": [
+								{
+									"name": "TRIGGER API FILE DOWNLOAD",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "01-api-file-download",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"FILE_ETL_CONFIG": {
+												"value": "@variables('ETL_CONFIGS')",
+												"type": "Expression"
+											},
+											"MAX_NUMBER_OF_DAYS_TO_PULL": {
+												"value": "@pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL",
+												"type": "Expression"
+											},
+											"DATA_SOURCE_NAME": {
+												"value": "@pipeline().parameters.DATA_SOURCE_NAME",
+												"type": "Expression"
+											},
+											"RUN_IN_LIVE_MODE": {
+												"value": "@pipeline().parameters.RUN_IN_LIVE_MODE",
+												"type": "Expression"
+											},
+											"EXPLICIT_HISTORICAL_DATE_RANGE": {
+												"value": "@pipeline().parameters.EXPLICIT_HISTORICAL_DATE_RANGE",
+												"type": "Expression"
+											},
+											"DATABASE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetDatabase']",
+												"type": "Expression"
+											},
+											"SCHEMA": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetSchema']",
+												"type": "Expression"
+											},
+											"TABLE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetTable']",
+												"type": "Expression"
+											},
+											"TRUNCATE": {
+												"value": "@json(variables('ETL_CONFIGS'))['Truncate']",
+												"type": "Expression"
+											},
+											"MASTER_DB": {
+												"value": "@variables('MASTER_DB')",
+												"type": "Expression"
+											},
+											"CAN_IGNORE_EMPTY_RUNS": {
+												"value": "@pipeline().parameters.CAN_IGNORE_EMPTY_RUNS",
+												"type": "Expression"
+											}
+										}
+									}
+								},
+								{
+									"name": "SET SF SINK STATUS VARIABLE",
+									"type": "SetVariable",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER API FILE DOWNLOAD",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "IS_SF_SINK_COMPLETED",
+										"value": {
+											"value": "@activity('TRIGGER API FILE DOWNLOAD').output.pipelineReturnValue.IS_SF_SINK_COMPLETED",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						},
+						{
+							"value": "FTP-FILE",
+							"activities": [
+								{
+									"name": "TRIGGER FTP FILE DOWNLOAD",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "01-ftp-file-download",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"FILE_ETL_CONFIG": {
+												"value": "@variables('ETL_CONFIGS')",
+												"type": "Expression"
+											},
+											"MAX_NUMBER_OF_DAYS_TO_PULL": {
+												"value": "@pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL",
+												"type": "Expression"
+											},
+											"DATA_SOURCE_NAME": {
+												"value": "@pipeline().parameters.DATA_SOURCE_NAME",
+												"type": "Expression"
+											},
+											"RUN_IN_LIVE_MODE": {
+												"value": "@pipeline().parameters.RUN_IN_LIVE_MODE",
+												"type": "Expression"
+											},
+											"EXPLICIT_HISTORICAL_DATE_RANGE": {
+												"value": "@pipeline().parameters.EXPLICIT_HISTORICAL_DATE_RANGE",
+												"type": "Expression"
+											},
+											"TRUNCATE": {
+												"value": "@json(variables('ETL_CONFIGS'))['Truncate']",
+												"type": "Expression"
+											},
+											"DATABASE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetDatabase']",
+												"type": "Expression"
+											},
+											"SCHEMA": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetSchema']",
+												"type": "Expression"
+											},
+											"TABLE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetTable']",
+												"type": "Expression"
+											},
+											"MASTER_DB": {
+												"value": "@variables('MASTER_DB')",
+												"type": "Expression"
+											}
+										}
+									}
+								},
+								{
+									"name": "SET SF_SINK COMPLETED",
+									"type": "SetVariable",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER FTP FILE DOWNLOAD",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "IS_SF_SINK_COMPLETED",
+										"value": {
+											"value": "@activity('TRIGGER FTP FILE DOWNLOAD').output.pipelineReturnValue.IS_SF_SINK_COMPLETED",
+											"type": "Expression"
+										}
+									}
+								},
+								{
+									"name": "FAIL_FTP_DOWNLOAD",
+									"type": "Fail",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER FTP FILE DOWNLOAD",
+											"dependencyConditions": [
+												"Failed"
+											]
+										}
+									],
+									"userProperties": [],
+									"typeProperties": {
+										"message": "500",
+										"errorCode": {
+											"value": "@activity('TRIGGER FTP FILE DOWNLOAD').output",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						},
+						{
+							"value": "SFTP-FILE",
+							"activities": [
+								{
+									"name": "TRIGGER SFTP FILE DOWNLOAD",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "01-sftp-file-download",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"FILE_ETL_CONFIG": {
+												"value": "@variables('ETL_CONFIGS')",
+												"type": "Expression"
+											},
+											"MAX_NUMBER_OF_DAYS_TO_PULL": {
+												"value": "@pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL",
+												"type": "Expression"
+											},
+											"DATA_SOURCE_NAME": {
+												"value": "@pipeline().parameters.DATA_SOURCE_NAME",
+												"type": "Expression"
+											},
+											"RUN_IN_LIVE_MODE": {
+												"value": "@pipeline().parameters.RUN_IN_LIVE_MODE",
+												"type": "Expression"
+											},
+											"EXPLICIT_HISTORICAL_DATE_RANGE": {
+												"value": "@pipeline().parameters.EXPLICIT_HISTORICAL_DATE_RANGE",
+												"type": "Expression"
+											},
+											"TRUNCATE": {
+												"value": "@json(variables('ETL_CONFIGS'))['Truncate']",
+												"type": "Expression"
+											},
+											"DATABASE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetDatabase']",
+												"type": "Expression"
+											},
+											"SCHEMA": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetSchema']",
+												"type": "Expression"
+											},
+											"TABLE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetTable']",
+												"type": "Expression"
+											},
+											"MASTER_DB": {
+												"value": "@variables('MASTER_DB')",
+												"type": "Expression"
+											}
+										}
+									}
+								},
+								{
+									"name": "SET SF SINK STATUS VARIABLE - SFTP",
+									"type": "SetVariable",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER SFTP FILE DOWNLOAD",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "IS_SF_SINK_COMPLETED",
+										"value": {
+											"value": "@activity('TRIGGER SFTP FILE DOWNLOAD').output.pipelineReturnValue.IS_SF_SINK_COMPLETED",
+											"type": "Expression"
+										}
+									}
+								},
+								{
+									"name": "FAIL_API_DOWNLOAD_SFTP",
+									"type": "Fail",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER SFTP FILE DOWNLOAD",
+											"dependencyConditions": [
+												"Failed"
+											]
+										}
+									],
+									"userProperties": [],
+									"typeProperties": {
+										"message": {
+											"value": "@activity('TRIGGER SFTP FILE DOWNLOAD').output",
+											"type": "Expression"
+										},
+										"errorCode": "500"
+									}
+								}
+							]
+						},
+						{
+							"value": "ASYNC-API-FILE",
+							"activities": [
+								{
+									"name": "TRIGGER ASYN API FILE DOWNLOAD",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "01-asyn-api-file-download",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"DATA_SOURCE_NAME": {
+												"value": "@pipeline().parameters.DATA_SOURCE_NAME",
+												"type": "Expression"
+											},
+											"FILE_ETL_CONFIG": {
+												"value": "@variables('ETL_CONFIGS')",
+												"type": "Expression"
+											},
+											"RUN_IN_LIVE_MODE": {
+												"value": "@pipeline().parameters.RUN_IN_LIVE_MODE",
+												"type": "Expression"
+											},
+											"MAX_NUMBER_OF_DAYS_TO_PULL": {
+												"value": "@pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL",
+												"type": "Expression"
+											},
+											"EXPLICIT_HISTORICAL_DATE_RANGE": {
+												"value": "@pipeline().parameters.EXPLICIT_HISTORICAL_DATE_RANGE",
+												"type": "Expression"
+											}
+										}
+									}
+								},
+								{
+									"name": "SET SF SINK STATUS VARIABLE - ASYN API",
+									"type": "SetVariable",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER ASYN API FILE DOWNLOAD",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "IS_SF_SINK_COMPLETED",
+										"value": {
+											"value": "@activity('TRIGGER ASYN API FILE DOWNLOAD').output.pipelineReturnValue.IS_SF_SINK_COMPLETED",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						},
+						{
+							"value": "SHAREPOINT-FILE",
+							"activities": [
+								{
+									"name": "TRIGGER SHAREPOINT FILE DOWNLOAD",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "01-sharepoint-download",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"file_download_mode": {
+												"value": "@json(json(variables('ETL_CONFIGS'))['JSONCONFIG'])['ingestion_mode']",
+												"type": "Expression"
+											},
+											"FILE_ETL_CONFIG": {
+												"value": "@variables('ETL_CONFIGS')",
+												"type": "Expression"
+											},
+											"DATA_SOURCE_NAME": {
+												"value": "@pipeline().parameters.DATA_SOURCE_NAME",
+												"type": "Expression"
+											},
+											"DATABASE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetDatabase']",
+												"type": "Expression"
+											},
+											"SCHEMA": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetSchema']",
+												"type": "Expression"
+											},
+											"TABLE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetTable']",
+												"type": "Expression"
+											},
+											"TRUNCATE": {
+												"value": "@json(variables('ETL_CONFIGS'))['Truncate']",
+												"type": "Expression"
+											},
+											"RUN_IN_LIVE_MODE": {
+												"value": "@pipeline().parameters.RUN_IN_LIVE_MODE",
+												"type": "Expression"
+											},
+											"MAX_NUMBER_OF_DAYS_TO_PULL": {
+												"value": "@pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL",
+												"type": "Expression"
+											},
+											"EXPLICIT_HISTORICAL_DATE_RANGE": {
+												"value": "@pipeline().parameters.EXPLICIT_HISTORICAL_DATE_RANGE",
+												"type": "Expression"
+											}
+										}
+									}
+								},
+								{
+									"name": "SET SF SINK STATUS COMPLETED - SHAREPOINT FILE",
+									"type": "SetVariable",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER SHAREPOINT FILE DOWNLOAD",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "IS_SF_SINK_COMPLETED",
+										"value": {
+											"value": "@activity('TRIGGER SHAREPOINT FILE DOWNLOAD').output.pipelineReturnValue.IS_SF_SINK_COMPLETED",
+											"type": "Expression"
+										}
+									}
+								},
+								{
+									"name": "DOWNLOAD SHAREPOINT FILE FAILED",
+									"type": "Fail",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER SHAREPOINT FILE DOWNLOAD",
+											"dependencyConditions": [
+												"Failed"
+											]
+										}
+									],
+									"userProperties": [],
+									"typeProperties": {
+										"message": "Error downloading SharePoint file",
+										"errorCode": "-20000"
+									}
+								}
+							]
+						},
+						{
+							"value": "WEB-BROWSER-FILE",
+							"activities": [
+								{
+									"name": "TRIGGER WEB BROWSER FILE DOWNLOAD",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "01-api-file-download",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"FILE_ETL_CONFIG": {
+												"value": "@variables('ETL_CONFIGS')",
+												"type": "Expression"
+											},
+											"MAX_NUMBER_OF_DAYS_TO_PULL": {
+												"value": "@pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL",
+												"type": "Expression"
+											},
+											"DATA_SOURCE_NAME": {
+												"value": "@pipeline().parameters.DATA_SOURCE_NAME",
+												"type": "Expression"
+											},
+											"RUN_IN_LIVE_MODE": {
+												"value": "@pipeline().parameters.RUN_IN_LIVE_MODE",
+												"type": "Expression"
+											},
+											"EXPLICIT_HISTORICAL_DATE_RANGE": {
+												"value": "@pipeline().parameters.EXPLICIT_HISTORICAL_DATE_RANGE",
+												"type": "Expression"
+											},
+											"DATABASE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetDatabase']",
+												"type": "Expression"
+											},
+											"SCHEMA": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetSchema']",
+												"type": "Expression"
+											},
+											"TABLE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetTable']",
+												"type": "Expression"
+											},
+											"TRUNCATE": {
+												"value": "@json(variables('ETL_CONFIGS'))['Truncate']",
+												"type": "Expression"
+											},
+											"MASTER_DB": {
+												"value": "@variables('MASTER_DB')",
+												"type": "Expression"
+											}
+										}
+									}
+								},
+								{
+									"name": "SET SF SINK STATUS VARIABLE_copy1",
+									"type": "SetVariable",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER WEB BROWSER FILE DOWNLOAD",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "IS_SF_SINK_COMPLETED",
+										"value": {
+											"value": "@activity('TRIGGER WEB BROWSER FILE DOWNLOAD').output.pipelineReturnValue.IS_SF_SINK_COMPLETED",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						},
+						{
+							"value": "SFTP-SSH-FILE",
+							"activities": [
+								{
+									"name": "TRIGGER SFTP SSH FILE DOWNLOAD",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "01-sftp-ssh-file-download",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"FILE_ETL_CONFIG": {
+												"value": "@variables('ETL_CONFIGS')",
+												"type": "Expression"
+											},
+											"MAX_NUMBER_OF_DAYS_TO_PULL": {
+												"value": "@pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL",
+												"type": "Expression"
+											},
+											"DATA_SOURCE_NAME": {
+												"value": "@pipeline().parameters.DATA_SOURCE_NAME",
+												"type": "Expression"
+											},
+											"RUN_IN_LIVE_MODE": {
+												"value": "@pipeline().parameters.RUN_IN_LIVE_MODE",
+												"type": "Expression"
+											},
+											"EXPLICIT_HISTORICAL_DATE_RANGE": {
+												"value": "@pipeline().parameters.EXPLICIT_HISTORICAL_DATE_RANGE",
+												"type": "Expression"
+											},
+											"TRUNCATE": {
+												"value": "@json(variables('ETL_CONFIGS'))['Truncate']",
+												"type": "Expression"
+											},
+											"DATABASE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetDatabase']",
+												"type": "Expression"
+											},
+											"SCHEMA": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetSchema']",
+												"type": "Expression"
+											},
+											"TABLE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetTable']",
+												"type": "Expression"
+											},
+											"MASTER_DB": {
+												"value": "@variables('MASTER_DB')",
+												"type": "Expression"
+											}
+										}
+									}
+								},
+								{
+									"name": "SET SF SINK STATUS VARIABLE - SFTP SSH",
+									"type": "SetVariable",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER SFTP SSH FILE DOWNLOAD",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "IS_SF_SINK_COMPLETED",
+										"value": {
+											"value": "@activity('TRIGGER SFTP SSH FILE DOWNLOAD').output.pipelineReturnValue.IS_SF_SINK_COMPLETED",
+											"type": "Expression"
+										}
+									}
+								},
+								{
+									"name": "FAIL_API_DOWNLOAD_SFTP_SSH",
+									"type": "Fail",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER SFTP SSH FILE DOWNLOAD",
+											"dependencyConditions": [
+												"Failed"
+											]
+										}
+									],
+									"userProperties": [],
+									"typeProperties": {
+										"message": {
+											"value": "@activity('TRIGGER SFTP SSH FILE DOWNLOAD').output",
+											"type": "Expression"
+										},
+										"errorCode": "500"
+									}
+								}
+							]
+						},
+						{
+							"value": "PROXY-FILE",
+							"activities": [
+								{
+									"name": "TRIGGER PROXY FILE DOWNLOAD",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "01-proxy-file-download",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"DATA_SOURCE_NAME": {
+												"value": "@pipeline().parameters.DATA_SOURCE_NAME",
+												"type": "Expression"
+											},
+											"MASTER_DB_NAME": {
+												"value": "@variables('MASTER_DB')",
+												"type": "Expression"
+											},
+											"RUN_IN_LIVE_MODE": {
+												"value": "@pipeline().parameters.RUN_IN_LIVE_MODE",
+												"type": "Expression"
+											},
+											"MAX_DAYS_TO_PULL": {
+												"value": "@pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL",
+												"type": "Expression"
+											},
+											"HISTORICAL_DATE_RANGE": {
+												"value": "@pipeline().parameters.EXPLICIT_HISTORICAL_DATE_RANGE",
+												"type": "Expression"
+											},
+											"FILE_ETL_CONFIG": {
+												"value": "@variables('ETL_CONFIGS')",
+												"type": "Expression"
+											}
+										}
+									}
+								},
+								{
+									"name": "SET SF SINK STATUS VARIABLE_PROXY",
+									"type": "SetVariable",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER PROXY FILE DOWNLOAD",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "IS_SF_SINK_COMPLETED",
+										"value": {
+											"value": "@activity('TRIGGER PROXY FILE DOWNLOAD').output.pipelineReturnValue.IS_SF_SINK_COMPLETED",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						}
+					],
+					"defaultActivities": [
+						{
+							"name": "Fail1",
+							"type": "Fail",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"message": {
+									"value": "@concat('Support not available for Source Type - ', json(variables('ETL_CONFIGS'))['SourceType'])",
+									"type": "Expression"
+								},
+								"errorCode": "500"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "SET_RETURN_VALUES",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "DBT_TRIGGER_MODE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "pipelineReturnValue",
+					"value": [
+						{
+							"key": "ETL_CONFIGS",
+							"value": {
+								"type": "Expression",
+								"content": "@variables('ETL_CONFIGS')"
+							}
+						},
+						{
+							"key": "IS_SF_SINK_COMPLETED",
+							"value": {
+								"type": "Expression",
+								"content": "@variables('IS_SF_SINK_COMPLETED')"
+							}
+						}
+					],
+					"setSystemVariable": true
+				}
+			},
+			{
+				"name": "FAIL",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "SET_ETL_CONFIG_VARIABLE",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "DATA_SOURCE_ROUTER",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "SET_RETURN_VALUES",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "EXTRACT_SOURCE_DETAILS_SF",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@concat('Data Download Failed for - ',  pipeline().parameters.DATA_SOURCE_NAME)",
+						"type": "Expression"
+					},
+					"errorCode": "500"
+				}
+			},
+			{
+				"name": "EXTRACT_SOURCE_DETAILS_SF",
+				"description": "This activity fetches the details for various source and destination related attributes, so that the dynamic pipeline can leverage those attributes.",
+				"type": "Lookup",
+				"dependsOn": [
+					{
+						"activity": "SET_MASTER_DB",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SnowflakeV2Source",
+						"query": {
+							"value": "@concat(\n        'CALL RAW.SP_EXTRACT_DATA_SOURCE_DETAILS', \n        '(', \n        '''', \n        string(pipeline().parameters.DATA_SOURCE_NAME),\n        '''',  \n        ')'\n    )",
+							"type": "Expression"
+						},
+						"exportSettings": {
+							"type": "SnowflakeExportCopyCommand"
+						}
+					},
+					"dataset": {
+						"referenceName": "SF_ETL_CONFIG_DS",
+						"type": "DatasetReference",
+						"parameters": {
+							"DB_NAME": {
+								"value": "@pipeline().globalParameters.DB_MASTER_DATA",
+								"type": "Expression"
+							}
+						}
+					}
+				}
+			},
+			{
+				"name": "LOG_RUN_SUCCESS",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "SET_RETURN_VALUES",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database",
+					"type": "LinkedServiceReference",
+					"parameters": {
+						"DB_NAME": {
+							"value": "@pipeline().globalParameters.DB_MASTER_DATA",
+							"type": "Expression"
+						}
+					}
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "NonQuery",
+							"text": {
+								"value": "@concat('INSERT INTO RAW.RW_ETL_RUN_BOOK(DATASOURCEID, RUNID, RunStartDate, RunCompletionDate, SUCCESS, Details)SELECT DATASOURCE.ID,', '''', string(pipeline().RunId), '''', ', ' , '''', pipeline().TriggerTime, '''',  ', ', '''',  utcNow(),  '''', ', TRUE, ', '''', concat('MISSING FILES  - ', string(variables('MISSING_FILES'))), '''' ,'  FROM RAW.RW_ETL_DATA_SOURCE DATASOURCE WHERE DATASOURCE.NAME = ', '''', pipeline().parameters.DATA_SOURCE_NAME, '''')",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "LOG_RUN_FAILURE",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "FAIL",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database",
+					"type": "LinkedServiceReference",
+					"parameters": {
+						"DB_NAME": {
+							"value": "@pipeline().globalParameters.DB_MASTER_DATA",
+							"type": "Expression"
+						}
+					}
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "NonQuery",
+							"text": {
+								"value": "@concat('INSERT INTO RAW.RW_ETL_RUN_BOOK(DATASOURCEID, RUNID, RunStartDate, RunCompletionDate, SUCCESS, Details)SELECT DATASOURCE.ID,', '''', string(pipeline().RunId), '''', ', ' , '''', pipeline().TriggerTime, '''',  ', ', '''',  utcNow(),  '''', ', TRUE, ', '''', concat('MISSING FILES  - ', string(variables('MISSING_FILES')), ' Error - ', activity('FAIL').output), '''' ,'  FROM RAW.RW_ETL_DATA_SOURCE DATASOURCE WHERE DATASOURCE.NAME = ', '''', pipeline().parameters.DATA_SOURCE_NAME, '''')",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "SET_MASTER_DB",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "MASTER_DB",
+					"value": {
+						"value": "@pipeline().globalParameters.DB_MASTER_DATA",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "SET_DBT_MODE",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "DATA_SOURCE_ROUTER",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "DBT_MODE",
+					"value": {
+						"value": "@if(\n    not(bool(variables('IS_SF_SINK_COMPLETED'))), \n    'SF_SINK_FAILURE', \n    if(pipeline().parameters.SKIP_DBT,\n        'SKIP_DBT', \n        'RUN_DBT'))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "DBT_TRIGGER_MODE",
+				"type": "Switch",
+				"dependsOn": [
+					{
+						"activity": "SET_DBT_MODE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"on": {
+						"value": "@variables('DBT_MODE')",
+						"type": "Expression"
+					},
+					"cases": [
+						{
+							"value": "SKIP_DBT",
+							"activities": [
+								{
+									"name": "Set variable1_copy1",
+									"type": "SetVariable",
+									"dependsOn": [],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "pipelineReturnValue",
+										"value": [
+											{
+												"key": "IS_DBT_STEP_SKIPPED",
+												"value": {
+													"type": "Boolean",
+													"content": true
+												}
+											}
+										],
+										"setSystemVariable": true
+									}
+								}
+							]
+						},
+						{
+							"value": "RUN_DBT",
+							"activities": [
+								{
+									"name": "TRIGGER_DBT_FLOW",
+									"description": "This activity triggers the dbt flow via a separate dedicated pipeline.",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "02-dbt-orchestrator",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"dbt_command": {
+												"value": "@json(variables('ETL_CONFIGS'))['DbtCommand']",
+												"type": "Expression"
+											},
+											"dbt_database": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetDatabase']",
+												"type": "Expression"
+											},
+											"instance_id": {
+												"value": "@pipeline().RunId",
+												"type": "Expression"
+											},
+											"dbt_specificrefresh": {
+												"value": "@json(variables('ETL_CONFIGS'))['DbtSelectiveRefreshOnly']",
+												"type": "Expression"
+											},
+											"dbt_build_mode": {
+												"value": "@json(variables('ETL_CONFIGS'))['DbtBuildMode']",
+												"type": "Expression"
+											}
+										}
+									}
+								},
+								{
+									"name": "FAIL_DBT",
+									"type": "Fail",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER_DBT_FLOW",
+											"dependencyConditions": [
+												"Failed"
+											]
+										}
+									],
+									"userProperties": [],
+									"typeProperties": {
+										"message": {
+											"value": "@string(activity('TRIGGER_DBT_FLOW').error.message)",
+											"type": "Expression"
+										},
+										"errorCode": "500"
+									}
+								}
+							]
+						},
+						{
+							"value": "SF_SINK_FAILURE",
+							"activities": [
+								{
+									"name": "Set variable1",
+									"type": "SetVariable",
+									"dependsOn": [],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "pipelineReturnValue",
+										"value": [
+											{
+												"key": "IS_DBT_STEP_SKIPPED",
+												"value": {
+													"type": "Boolean",
+													"content": true
+												}
+											}
+										],
+										"setSystemVariable": true
+									}
+								},
+								{
+									"name": "Fail2",
+									"type": "Fail",
+									"dependsOn": [
+										{
+											"activity": "Set variable1",
+											"dependencyConditions": [
+												"Completed"
+											]
+										}
+									],
+									"userProperties": [],
+									"typeProperties": {
+										"message": "FILE DOWNLOAD FAILED, AND SKIPPED DBT TRANSFORMATION AS WELL",
+										"errorCode": "500"
+									}
+								}
+							]
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"DATA_SOURCE_NAME": {
+				"type": "String"
+			},
+			"RUN_IN_LIVE_MODE": {
+				"type": "Bool",
+				"defaultValue": true
+			},
+			"MAX_NUMBER_OF_DAYS_TO_PULL": {
+				"type": "int",
+				"defaultValue": 1
+			},
+			"EXPLICIT_HISTORICAL_DATE_RANGE": {
+				"type": "string",
+				"defaultValue": " "
+			},
+			"SKIP_DBT": {
+				"type": "bool",
+				"defaultValue": false
+			},
+			"CAN_IGNORE_EMPTY_RUNS": {
+				"type": "bool",
+				"defaultValue": false
+			}
+		},
+		"variables": {
+			"ETL_CONFIGS": {
+				"type": "String"
+			},
+			"IS_SF_SINK_COMPLETED": {
+				"type": "Boolean",
+				"defaultValue": false
+			},
+			"API_AUTH_TOKEN": {
+				"type": "String"
+			},
+			"MISSING_FILES": {
+				"type": "Array"
+			},
+			"AUTH_HEADER_COOKIE": {
+				"type": "String"
+			},
+			"ASYNC_API_AUTH_TOKEN": {
+				"type": "String"
+			},
+			"MASTER_DB": {
+				"type": "String"
+			},
+			"DBT_MODE": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Shared"
+		},
+		"annotations": [
+			"market-data"
+		],
+		"lastPublishTime": "2026-03-23T00:05:32Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

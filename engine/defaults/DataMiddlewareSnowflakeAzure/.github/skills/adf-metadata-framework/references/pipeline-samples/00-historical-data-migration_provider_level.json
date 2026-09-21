@@ -1,0 +1,259 @@
+{
+	"name": "00-historical-data-migration_provider_level",
+	"properties": {
+		"activities": [
+			{
+				"name": "EXTRACT_DATA_MIGRATION_DETAILS",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "GET_TARGET_DB_NAME",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database_explicit",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": {
+								"value": "@concat(\n        'CALL RAW.SP_EXTRACT_DATA_SOURCE_HISTORICAL_DETAILS_FOR_PROVIDER', \n        '(', \n        '''', \n        string(pipeline().parameters.DATA_PROVIDER_NAME),\n        '''',  \n        ')'\n    )",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "PARALLEL_EXTRACTION_OF_HISTORY",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "EXTRACT_DATA_MIGRATION_DETAILS",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('EXTRACT_DATA_MIGRATION_DETAILS').output.resultSets[0].rows",
+						"type": "Expression"
+					},
+					"isSequential": false,
+					"batchCount": 50,
+					"activities": [
+						{
+							"name": "TRIGGER_SOURCE_HISTORICAL_DATA_MIGRATION",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "01-historical_data-migration_core",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"DATA_SOURCE_NAME": {
+										"value": "@item().NAME",
+										"type": "Expression"
+									},
+									"DATA_MIGRATION_CONFIG": {
+										"value": "@item()",
+										"type": "Expression"
+									},
+									"SKIP_DBT": true,
+									"SKIP_TRUNCATION": {
+										"value": "@pipeline().parameters.SKIP_TRUNCATION",
+										"type": "Expression"
+									}
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "TRIGGER_FINAL_DBT",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "EXTRACT_DBT_COMMANDS_FOR_PROVIDER",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "02-dbt-orchestrator",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"dbt_command": {
+							"value": "@activity('EXTRACT_DBT_COMMANDS_FOR_PROVIDER').output.resultSets[0].rows[0].DBTCOMMANDS",
+							"type": "Expression"
+						},
+						"dbt_database": {
+							"value": "@activity('GET_TARGET_DB_NAME').output.resultSets[0].rows[0].SP_GET_DB_NAME",
+							"type": "Expression"
+						},
+						"instance_id": {
+							"value": "@pipeline().RunId",
+							"type": "Expression"
+						},
+						"dbt_fullrefresh": "True"
+					}
+				}
+			},
+			{
+				"name": "GET_TARGET_DB_NAME",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "GET_MASTER_DB_NAME",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database_explicit",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": {
+								"value": "@concat(\n    'CALL RAW.SP_GET_DB_NAME(', \n    '''',\n    string(pipeline().parameters.TARGET_DB_NAME),\n    '''', \n    ')')",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "GET_MASTER_DB_NAME",
+				"type": "Script",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database_explicit",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": "CALL RAW.SP_GET_DB_NAME('DB_DEV_MASTER_DATA');"
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "EXTRACT_DBT_COMMANDS_FOR_PROVIDER",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "PARALLEL_EXTRACTION_OF_HISTORY",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database_explicit",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": {
+								"value": "@concat('SELECT \n    LISTAGG(DISTINCT DESTINATION.DBTCOMMAND,', \n    '''',\n    ',',\n    '''',\n    ') \n    WITHIN GROUP (ORDER BY DESTINATION.DBTCOMMAND) AS DBTCOMMANDS\nFROM RAW.RW_ETL_DATA_SOURCE SOURCE\nINNER JOIN RAW.RW_ETL_DESTINATION_METADATA DESTINATION \n    ON SOURCE.ID = DESTINATION.DATASOURCEID\nWHERE SOURCE.PROVIDER ILIKE ',\n     '''', \n     string(pipeline().parameters.DATA_PROVIDER_NAME),\n     '''')",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			}
+		],
+		"parameters": {
+			"DATA_PROVIDER_NAME": {
+				"type": "string"
+			},
+			"TARGET_DB_NAME": {
+				"type": "string",
+				"defaultValue": "DB_DEV_MARKET_DATA"
+			},
+			"SKIP_TRUNCATION": {
+				"type": "bool"
+			}
+		},
+		"variables": {
+			"ETL_CONFIGS": {
+				"type": "String"
+			},
+			"IS_SF_SINK_COMPLETED": {
+				"type": "Boolean"
+			}
+		},
+		"folder": {
+			"name": "Historical Data Migration (CutOver)/Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2025-11-01T04:53:42Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

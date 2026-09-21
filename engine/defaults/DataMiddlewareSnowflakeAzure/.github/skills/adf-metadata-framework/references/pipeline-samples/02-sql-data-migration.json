@@ -1,0 +1,294 @@
+{
+	"name": "02-sql-data-migration",
+	"properties": {
+		"activities": [
+			{
+				"name": "FAIL_SQL_MIGRATION",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "SET_PIPELINE_RETURN_VALUE",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "SKIP_TRUNCATION",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@concat('Historical Data Migration Failed for - ',  pipeline().RunId)",
+						"type": "Expression"
+					},
+					"errorCode": "500"
+				}
+			},
+			{
+				"name": "SET_PIPELINE_RETURN_VALUE",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "SKIP_TRUNCATION",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "pipelineReturnValue",
+					"value": [
+						{
+							"key": "IS_SF_SINK_COMPLETED",
+							"value": {
+								"type": "Boolean",
+								"content": true
+							}
+						}
+					],
+					"setSystemVariable": true
+				}
+			},
+			{
+				"name": "SKIP_TRUNCATION",
+				"type": "IfCondition",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@pipeline().parameters.SKIP_TRUNCATION",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "SINK_SQL_TO_SNOWFLAKE",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "SqlServerSource",
+									"sqlReaderQuery": {
+										"value": "@json(pipeline().parameters.DATA_MIGRATION_CONFIG)['source_query']",
+										"type": "Expression"
+									},
+									"partitionOption": "None"
+								},
+								"sink": {
+									"type": "SnowflakeV2Sink",
+									"preCopyScript": {
+										"value": "@{concat('TRUNCATE ', pipeline().parameters.TARGET_SCHEMA, '.', pipeline().parameters.TARGET_TABLE)}",
+										"type": "Expression"
+									},
+									"importSettings": {
+										"type": "SnowflakeImportCopyCommand"
+									}
+								},
+								"enableStaging": true,
+								"stagingSettings": {
+									"linkedServiceName": {
+										"referenceName": "ls_azure_blob",
+										"type": "LinkedServiceReference"
+									},
+									"path": {
+										"value": "@json(pipeline().parameters.DATA_MIGRATION_CONFIG)['blob_container']",
+										"type": "Expression"
+									},
+									"enableCompression": true
+								},
+								"enableSkipIncompatibleRow": true,
+								"logSettings": {
+									"enableCopyActivityLog": true,
+									"copyActivityLogSettings": {
+										"logLevel": "Warning",
+										"enableReliableLogging": false
+									},
+									"logLocationSettings": {
+										"linkedServiceName": {
+											"referenceName": "ls_azure_blob",
+											"type": "LinkedServiceReference"
+										},
+										"path": "ugcnads-dev-logs"
+									}
+								},
+								"translator": {
+									"value": "@json(pipeline().parameters.FIELD_MAPPINGS_CONFIG)",
+									"type": "Expression"
+								}
+							},
+							"inputs": [
+								{
+									"referenceName": "SQL_DM_DATABASE_DS",
+									"type": "DatasetReference",
+									"parameters": {
+										"DATABASE_NAME": {
+											"value": "@json(pipeline().parameters.DATA_MIGRATION_CONFIG)['source_database_name']",
+											"type": "Expression"
+										}
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "SF_DATABASE_DS",
+									"type": "DatasetReference",
+									"parameters": {
+										"DB_NAME": {
+											"value": "@pipeline().parameters.TARGET_DB",
+											"type": "Expression"
+										},
+										"SCHEMA_NAME": {
+											"value": "@pipeline().parameters.TARGET_SCHEMA",
+											"type": "Expression"
+										},
+										"TABLE_NAME": {
+											"value": "@pipeline().parameters.TARGET_TABLE",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "SINK_SQL_TO_SNOWFLAKE_WO_TRUNCATION",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "SqlServerSource",
+									"sqlReaderQuery": {
+										"value": "@json(pipeline().parameters.DATA_MIGRATION_CONFIG)['source_query']",
+										"type": "Expression"
+									},
+									"partitionOption": "None"
+								},
+								"sink": {
+									"type": "SnowflakeV2Sink",
+									"importSettings": {
+										"type": "SnowflakeImportCopyCommand"
+									}
+								},
+								"enableStaging": true,
+								"stagingSettings": {
+									"linkedServiceName": {
+										"referenceName": "ls_azure_blob",
+										"type": "LinkedServiceReference"
+									},
+									"path": {
+										"value": "@json(pipeline().parameters.DATA_MIGRATION_CONFIG)['blob_container']",
+										"type": "Expression"
+									},
+									"enableCompression": true
+								},
+								"enableSkipIncompatibleRow": true,
+								"logSettings": {
+									"enableCopyActivityLog": true,
+									"copyActivityLogSettings": {
+										"logLevel": "Warning",
+										"enableReliableLogging": false
+									},
+									"logLocationSettings": {
+										"linkedServiceName": {
+											"referenceName": "ls_azure_blob",
+											"type": "LinkedServiceReference"
+										},
+										"path": "ugcnads-dev-logs"
+									}
+								},
+								"translator": {
+									"value": "@json(pipeline().parameters.FIELD_MAPPINGS_CONFIG)",
+									"type": "Expression"
+								}
+							},
+							"inputs": [
+								{
+									"referenceName": "SQL_DM_DATABASE_DS",
+									"type": "DatasetReference",
+									"parameters": {
+										"DATABASE_NAME": {
+											"value": "@json(pipeline().parameters.DATA_MIGRATION_CONFIG)['source_database_name']",
+											"type": "Expression"
+										}
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "SF_DATABASE_DS",
+									"type": "DatasetReference",
+									"parameters": {
+										"DB_NAME": {
+											"value": "@pipeline().parameters.TARGET_DB",
+											"type": "Expression"
+										},
+										"SCHEMA_NAME": {
+											"value": "@pipeline().parameters.TARGET_SCHEMA",
+											"type": "Expression"
+										},
+										"TABLE_NAME": {
+											"value": "@pipeline().parameters.TARGET_TABLE",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"DATA_MIGRATION_CONFIG": {
+				"type": "string"
+			},
+			"FIELD_MAPPINGS_CONFIG": {
+				"type": "string"
+			},
+			"TARGET_DB": {
+				"type": "string"
+			},
+			"TARGET_SCHEMA": {
+				"type": "string"
+			},
+			"TARGET_TABLE": {
+				"type": "string"
+			},
+			"SKIP_TRUNCATION": {
+				"type": "bool",
+				"defaultValue": false
+			}
+		},
+		"folder": {
+			"name": "Historical Data Migration (CutOver)/Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2025-11-01T04:53:41Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

@@ -1,0 +1,915 @@
+{
+	"name": "02-sharepoint-file-download",
+	"properties": {
+		"description": "Copy files from Uniper SharePoint to Blob storage.",
+		"activities": [
+			{
+				"name": "PROCESSING_FILES",
+				"type": "ForEach",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@pipeline().parameters.FILE_LIST",
+						"type": "Expression"
+					},
+					"isSequential": false,
+					"batchCount": 10,
+					"activities": [
+						{
+							"name": "DATA_NEED_CONVERSION",
+							"type": "IfCondition",
+							"dependsOn": [
+								{
+									"activity": "SET_FILE_DOWNLOAD_STATUS_TRUE",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@contains(pipeline().parameters.FILE_ETL_CONFIG,'transformer_function')",
+									"type": "Expression"
+								},
+								"ifTrueActivities": [
+									{
+										"name": "CONVERT_DATA",
+										"type": "AzureFunctionActivity",
+										"dependsOn": [
+											{
+												"activity": "FUNCTION_PAYLOAD",
+												"dependencyConditions": [
+													"Succeeded"
+												]
+											}
+										],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"functionName": {
+												"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['transformer_function']",
+												"type": "Expression"
+											},
+											"body": {
+												"value": "@variables('TRANSFORM_PAYLOAD')",
+												"type": "Expression"
+											},
+											"method": "POST"
+										},
+										"linkedServiceName": {
+											"referenceName": "ls_azure_function_dotnet",
+											"type": "LinkedServiceReference"
+										}
+									},
+									{
+										"name": "SET_TRANSFORMED_FILE_NAME",
+										"type": "SetVariable",
+										"dependsOn": [
+											{
+												"activity": "CONVERT_DATA",
+												"dependencyConditions": [
+													"Succeeded"
+												]
+											}
+										],
+										"policy": {
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"variableName": "JSON_FILE_NAME",
+											"value": {
+												"value": "@activity('CONVERT_DATA').output.response",
+												"type": "Expression"
+											}
+										}
+									},
+									{
+										"name": "FUNCTION_PAYLOAD",
+										"type": "SetVariable",
+										"dependsOn": [],
+										"policy": {
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"variableName": "TRANSFORM_PAYLOAD",
+											"value": {
+												"value": "@concat('{\"fileName\":\"', item().name, '\",\"Container\":\"',json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['container'], '\",\"folder\":\"',concat(json(pipeline().parameters.FILE_ETL_CONFIG)['Provider'], '/', json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['file_path']), '\",\"FirstRowHeader\":\"',json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['first_row_header'], '\",\"fileExtension\":\"',json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['download_file_format'], '\",\"startFromRow\":\"',json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['start_from_row'], '\",\"jsonContentOnly\":\"','true','\"}')",
+												"type": "Expression"
+											}
+										}
+									}
+								]
+							}
+						},
+						{
+							"name": "COPY_2_SF_BY_FILE_FORMAT",
+							"type": "Switch",
+							"dependsOn": [
+								{
+									"activity": "DATA_NEED_CONVERSION",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"on": {
+									"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['save_file_format']",
+									"type": "Expression"
+								},
+								"cases": [
+									{
+										"value": "csv",
+										"activities": [
+											{
+												"name": "SINK_CSV_TO_SNOWFLAKE",
+												"type": "Copy",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "DelimitedTextSource",
+														"additionalColumns": [
+															{
+																"name": "FILENAME",
+																"value": {
+																	"value": "@item().name",
+																	"type": "Expression"
+																}
+															},
+															{
+																"name": "CREATEDDATETIME",
+																"value": {
+																	"value": "@convertFromUtc(pipeline().TriggerTime,'Central Standard Time')",
+																	"type": "Expression"
+																}
+															},
+															{
+																"name": "FULLFILENAME",
+																"value": {
+																	"value": "@item().name",
+																	"type": "Expression"
+																}
+															},
+															{
+																"name": "LASTUPDATETIME",
+																"value": {
+																	"value": "@convertFromUtc(pipeline().TriggerTime,'Central Standard Time')",
+																	"type": "Expression"
+																}
+															}
+														],
+														"storeSettings": {
+															"type": "AzureBlobStorageReadSettings",
+															"recursive": true,
+															"modifiedDatetimeStart": {
+																"value": "@pipeline().TriggerTime",
+																"type": "Expression"
+															},
+															"modifiedDatetimeEnd": {
+																"value": "@utcNow()",
+																"type": "Expression"
+															},
+															"enablePartitionDiscovery": false
+														},
+														"formatSettings": {
+															"type": "DelimitedTextReadSettings",
+															"skipLineCount": {
+																"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['skip_row_count']",
+																"type": "Expression"
+															}
+														}
+													},
+													"sink": {
+														"type": "SnowflakeV2Sink",
+														"importSettings": {
+															"type": "SnowflakeImportCopyCommand",
+															"additionalCopyOptions": {
+																"ON_ERROR": "CONTINUE"
+															}
+														}
+													},
+													"enableStaging": true,
+													"stagingSettings": {
+														"linkedServiceName": {
+															"referenceName": "ls_azure_blob",
+															"type": "LinkedServiceReference"
+														},
+														"path": "ugcnads-dev-stage"
+													},
+													"enableSkipIncompatibleRow": true,
+													"logSettings": {
+														"enableCopyActivityLog": true,
+														"copyActivityLogSettings": {
+															"logLevel": "Warning",
+															"enableReliableLogging": false
+														},
+														"logLocationSettings": {
+															"linkedServiceName": {
+																"referenceName": "ls_azure_blob",
+																"type": "LinkedServiceReference"
+															},
+															"path": "ugcnads-dev-logs"
+														}
+													},
+													"translator": {
+														"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['FieldMappingsConfig'])",
+														"type": "Expression"
+													}
+												},
+												"inputs": [
+													{
+														"referenceName": "AZ_ETL_BLOB_CSV",
+														"type": "DatasetReference",
+														"parameters": {
+															"DIRECTORY_NAME": {
+																"value": "@concat(json(pipeline().parameters.FILE_ETL_CONFIG)['Provider'], '/', json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['file_path'])",
+																"type": "Expression"
+															},
+															"FILE_NAME": {
+																"value": "@if(contains(item(), 'ALIAS'),\n        item().ALIAS,\n        item().name)",
+																"type": "Expression"
+															},
+															"DELIMITER": {
+																"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['data_delimiter']",
+																"type": "Expression"
+															},
+															"FIRST_ROW_AS_HEADER": {
+																"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['first_row_header']",
+																"type": "Expression"
+															}
+														}
+													}
+												],
+												"outputs": [
+													{
+														"referenceName": "SF_DATABASE_DS",
+														"type": "DatasetReference",
+														"parameters": {
+															"DB_NAME": {
+																"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetDatabase']",
+																"type": "Expression"
+															},
+															"SCHEMA_NAME": {
+																"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetSchema']",
+																"type": "Expression"
+															},
+															"TABLE_NAME": {
+																"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetTable']",
+																"type": "Expression"
+															}
+														}
+													}
+												]
+											},
+											{
+												"name": "SET_CSV_FILE_SINK_STATUS_TRUE",
+												"type": "SetVariable",
+												"dependsOn": [
+													{
+														"activity": "SINK_CSV_TO_SNOWFLAKE",
+														"dependencyConditions": [
+															"Succeeded"
+														]
+													}
+												],
+												"policy": {
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"variableName": "FILE_SINK_STATUS",
+													"value": true
+												}
+											}
+										]
+									},
+									{
+										"value": "json",
+										"activities": [
+											{
+												"name": "COPY_JSON_TO_SNOWFLAKE",
+												"type": "Copy",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "JsonSource",
+														"additionalColumns": [
+															{
+																"name": "LASTUPDATETIME",
+																"value": {
+																	"value": "@convertFromUtc(pipeline().TriggerTime,'Central Standard Time')",
+																	"type": "Expression"
+																}
+															},
+															{
+																"name": "LASTUPDATEBY",
+																"value": "UGCNA\\svc.abagent"
+															}
+														],
+														"storeSettings": {
+															"type": "AzureBlobStorageReadSettings",
+															"recursive": true,
+															"modifiedDatetimeStart": {
+																"value": "@pipeline().TriggerTime",
+																"type": "Expression"
+															},
+															"modifiedDatetimeEnd": {
+																"value": "@utcNow()",
+																"type": "Expression"
+															},
+															"enablePartitionDiscovery": false
+														},
+														"formatSettings": {
+															"type": "JsonReadSettings"
+														}
+													},
+													"sink": {
+														"type": "SnowflakeV2Sink",
+														"importSettings": {
+															"type": "SnowflakeImportCopyCommand"
+														}
+													},
+													"enableStaging": true,
+													"stagingSettings": {
+														"linkedServiceName": {
+															"referenceName": "ls_azure_blob",
+															"type": "LinkedServiceReference"
+														},
+														"path": "ugcnads-dev-stage"
+													},
+													"translator": {
+														"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['FieldMappingsConfig'])",
+														"type": "Expression"
+													}
+												},
+												"inputs": [
+													{
+														"referenceName": "AZ_ETL_BLOB_JSON",
+														"type": "DatasetReference",
+														"parameters": {
+															"SINK_FILE_NAME": {
+																"value": "@variables('JSON_FILE_NAME')",
+																"type": "Expression"
+															},
+															"SINK_DIRECTORY_NAME": {
+																"value": "@concat(json(pipeline().parameters.FILE_ETL_CONFIG)['Provider'], '/', json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['file_path'])",
+																"type": "Expression"
+															}
+														}
+													}
+												],
+												"outputs": [
+													{
+														"referenceName": "SF_DATABASE_DS",
+														"type": "DatasetReference",
+														"parameters": {
+															"DB_NAME": {
+																"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetDatabase']",
+																"type": "Expression"
+															},
+															"SCHEMA_NAME": {
+																"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetSchema']",
+																"type": "Expression"
+															},
+															"TABLE_NAME": {
+																"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetTable']",
+																"type": "Expression"
+															}
+														}
+													}
+												]
+											},
+											{
+												"name": "SET_JSONN_FILE_SINK_STATUS_TRUE",
+												"type": "SetVariable",
+												"dependsOn": [
+													{
+														"activity": "COPY_JSON_TO_SNOWFLAKE",
+														"dependencyConditions": [
+															"Succeeded"
+														]
+													}
+												],
+												"policy": {
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"variableName": "FILE_SINK_STATUS",
+													"value": true
+												}
+											}
+										]
+									},
+									{
+										"value": "xlsx",
+										"activities": [
+											{
+												"name": "SINK_EXCEL_TO_SNOWFLAKE",
+												"type": "Copy",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "ExcelSource",
+														"additionalColumns": [
+															{
+																"name": "Prop_38",
+																"value": {
+																	"value": "@item().name",
+																	"type": "Expression"
+																}
+															},
+															{
+																"name": "Prop_39",
+																"value": {
+																	"value": "@convertFromUtc(pipeline().TriggerTime,'Central Standard Time')",
+																	"type": "Expression"
+																}
+															}
+														],
+														"storeSettings": {
+															"type": "AzureBlobStorageReadSettings",
+															"recursive": false,
+															"enablePartitionDiscovery": false
+														}
+													},
+													"sink": {
+														"type": "SnowflakeV2Sink",
+														"importSettings": {
+															"type": "SnowflakeImportCopyCommand"
+														}
+													},
+													"enableStaging": true,
+													"stagingSettings": {
+														"linkedServiceName": {
+															"referenceName": "ls_azure_blob",
+															"type": "LinkedServiceReference"
+														},
+														"path": "ugcnads-dev-stage"
+													},
+													"logSettings": {
+														"enableCopyActivityLog": true,
+														"copyActivityLogSettings": {
+															"logLevel": "Warning",
+															"enableReliableLogging": false
+														},
+														"logLocationSettings": {
+															"linkedServiceName": {
+																"referenceName": "ls_azure_blob",
+																"type": "LinkedServiceReference"
+															},
+															"path": "ugcnads-dev-logs"
+														}
+													},
+													"translator": {
+														"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['FieldMappingsConfig']",
+														"type": "Expression"
+													}
+												},
+												"inputs": [
+													{
+														"referenceName": "AZ_BLOB_SP_EXCEL_READ",
+														"type": "DatasetReference",
+														"parameters": {
+															"DIRECTORY_NAME": {
+																"value": "@concat(json(pipeline().parameters.FILE_ETL_CONFIG)['Provider'], '/',json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['file_path'])",
+																"type": "Expression"
+															},
+															"FILE_NAME": {
+																"value": "@item().name",
+																"type": "Expression"
+															},
+															"SHEET_NAME": {
+																"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['sheetsToConvert']",
+																"type": "Expression"
+															},
+															"FIRST_ROW_HEADER": {
+																"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['first_row_header']",
+																"type": "Expression"
+															}
+														}
+													}
+												],
+												"outputs": [
+													{
+														"referenceName": "SF_DATABASE_DS",
+														"type": "DatasetReference",
+														"parameters": {
+															"DB_NAME": {
+																"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetDatabase']",
+																"type": "Expression"
+															},
+															"SCHEMA_NAME": {
+																"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetSchema']",
+																"type": "Expression"
+															},
+															"TABLE_NAME": {
+																"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetTable']",
+																"type": "Expression"
+															}
+														}
+													}
+												]
+											},
+											{
+												"name": "SET_EXCEL_FILE_SINK_STATUS_TRUE",
+												"type": "SetVariable",
+												"dependsOn": [
+													{
+														"activity": "SINK_EXCEL_TO_SNOWFLAKE",
+														"dependencyConditions": [
+															"Succeeded"
+														]
+													}
+												],
+												"policy": {
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"variableName": "FILE_SINK_STATUS",
+													"value": true
+												}
+											}
+										]
+									}
+								]
+							}
+						},
+						{
+							"name": "GENERIC_FAILURE",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "DATA_NEED_CONVERSION",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"message": "BLOB TO XLSX FILE DOWNLOAD",
+								"errorCode": "500"
+							}
+						},
+						{
+							"name": "SET_FILE_DOWNLOAD_STATUS",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "COPY_2_SF_BY_FILE_FORMAT",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "FILE_DOWNLOAD_STATUS",
+								"value": true
+							}
+						},
+						{
+							"name": "SET_FILE_DOWNLOAD_STATUS_FALSE",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "GET_SITE_ID",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "FILE_DOWNLOAD_STATUS",
+								"value": false
+							}
+						},
+						{
+							"name": "SET_FILE_SINK_STATUS_FALSE",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "SET_FILE_DOWNLOAD_STATUS_FALSE",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "FILE_SINK_STATUS",
+								"value": false
+							}
+						},
+						{
+							"name": "SET_FILE_DOWNLOAD_STATUS_TRUE",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "SHAREPOINT_TO_BLOB",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "FILE_DOWNLOAD_STATUS",
+								"value": true
+							}
+						},
+						{
+							"name": "GET_SITE_ID",
+							"type": "WebActivity",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"headers": {
+									"Authorization": {
+										"value": "@pipeline().parameters.BEARER_TOKEN",
+										"type": "Expression"
+									},
+									"Accept": "application/json",
+									"Content-Type": "application/json"
+								},
+								"url": {
+									"value": "@concat('https://graph.microsoft.com/v1.0/sites/uniper.sharepoint.com:/', item().FOLDER)",
+									"type": "Expression"
+								},
+								"connectVia": {
+									"referenceName": "integrationRuntime1",
+									"type": "IntegrationRuntimeReference"
+								}
+							}
+						},
+						{
+							"name": "SHAREPOINT_TO_BLOB",
+							"type": "Copy",
+							"dependsOn": [
+								{
+									"activity": "SET_FILE_SINK_STATUS_FALSE",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "BinarySource",
+									"storeSettings": {
+										"type": "HttpReadSettings",
+										"requestMethod": "GET",
+										"additionalHeaders": {
+											"value": "@concat('Authorization: ',pipeline().parameters.BEARER_TOKEN)",
+											"type": "Expression"
+										}
+									},
+									"formatSettings": {
+										"type": "BinaryReadSettings"
+									}
+								},
+								"sink": {
+									"type": "BinarySink",
+									"storeSettings": {
+										"type": "AzureBlobStorageWriteSettings"
+									}
+								},
+								"enableStaging": false
+							},
+							"inputs": [
+								{
+									"referenceName": "WEB_API_FILE_BINARY_DS",
+									"type": "DatasetReference",
+									"parameters": {
+										"FILE_RELATIVE_PATH": {
+											"value": "@concat(              \n    activity('GET_SITE_ID').output.id,          \n    '/drive/root:/',          \n    item().FILE_PATH,\n    '/'\n    )",
+											"type": "Expression"
+										},
+										"FILE_NAME": {
+											"value": "@concat(         \n    item().name,     \n    ':/content')",
+											"type": "Expression"
+										},
+										"API_URL": "https://graph.microsoft.com/v1.0/sites/"
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "AZ_BLOB_XLSM",
+									"type": "DatasetReference",
+									"parameters": {
+										"CONTAINER": {
+											"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['container']",
+											"type": "Expression"
+										},
+										"FOLDER": {
+											"value": "@concat(json(pipeline().parameters.FILE_ETL_CONFIG)['Provider'], '/', json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['file_path'])",
+											"type": "Expression"
+										},
+										"FILE_NAME": {
+											"value": "@item().name",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"name": "IF_FILE_DOWNLOAD_STATUS",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "PROCESSING_FILES",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@and(variables('FILE_DOWNLOAD_STATUS'),variables('FILE_SINK_STATUS'))",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "FILE_DOWNLOAD_FAILED",
+							"type": "Fail",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"message": "File Download Failed",
+								"errorCode": "500"
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "IS_SF_SINK_COMPLETED",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "pipelineReturnValue",
+								"value": [
+									{
+										"key": "IS_SF_SINK_COMPLETED",
+										"value": {
+											"type": "Boolean",
+											"content": true
+										}
+									}
+								],
+								"setSystemVariable": true
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"FILE_ETL_CONFIG": {
+				"type": "string"
+			},
+			"DATA_SOURCE_NAME": {
+				"type": "string"
+			},
+			"DATABASE": {
+				"type": "string"
+			},
+			"SCHEMA": {
+				"type": "string"
+			},
+			"TABLE": {
+				"type": "string"
+			},
+			"TRUNCATE": {
+				"type": "string",
+				"defaultValue": "1"
+			},
+			"FILE_LIST": {
+				"type": "array"
+			},
+			"BEARER_TOKEN": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"AUTH_PAYLOAD": {
+				"type": "String"
+			},
+			"TRANSFORM_PAYLOAD": {
+				"type": "String"
+			},
+			"JSON_FILE_NAME": {
+				"type": "String",
+				"defaultValue": "Daily Trader Estimates.json"
+			},
+			"AZ_FUNC_REQUIRED": {
+				"type": "Boolean"
+			},
+			"FILE_NAME": {
+				"type": "String"
+			},
+			"FILE_DOWNLOAD_STATUS": {
+				"type": "Boolean",
+				"defaultValue": false
+			},
+			"FILE_SINK_STATUS": {
+				"type": "Boolean",
+				"defaultValue": false
+			},
+			"TEST": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-07-11T00:29:05Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

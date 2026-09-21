@@ -1,0 +1,290 @@
+{
+	"name": "01-ion-api-json-upload",
+	"properties": {
+		"description": "Uploads data from snowflake consumer zone to CXL",
+		"activities": [
+			{
+				"name": "CXL_REQUEST",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "COB_DATE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "CXL_REQUEST",
+					"value": {
+						"value": "@concat(\n'{\n    \"service\":\"',json(pipeline().parameters.JSONCONFIG).service,\n    '\",\"method\":\"',json(pipeline().parameters.JSONCONFIG).method,\n    '\",\"direction\":\"',if(contains(pipeline().parameters.JSONCONFIG, 'direction'), json(pipeline().parameters.JSONCONFIG).direction, ''),\n    '\",\"cob_date\":\"',variables('COB_DATE'),\n    '\",\"missing_files_sp\":\"',json(pipeline().parameters.JSONCONFIG).missing_files_sp,\n    '\",\"mode\":\"',json(pipeline().parameters.JSONCONFIG).mode,\n    '\",\"file_name_pattern\":\"',json(pipeline().parameters.JSONCONFIG).file_name_pattern,\n    '\",\"file_extension\":\"xml\",\n    \"database\":\"', pipeline().parameters.DATABASE,\n    '\",\"parameters\":\"',json(pipeline().parameters.JSONCONFIG).parameters,\n    '\",\"circuitBreaker\":\"',string(pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL),\n    '\",\"save_sp\":\"',json(pipeline().parameters.JSONCONFIG).save_sp,\n\t'\",\"save_sp_parameters\":\"',json(pipeline().parameters.JSONCONFIG).save_sp_parameters,\n\t'\",\"direction\":\"upload\"\n}')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "COB_DATE",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "COB_DATE",
+					"value": {
+						"value": "@pipeline().parameters.COB_DT",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Wait for Response",
+				"type": "Until",
+				"dependsOn": [
+					{
+						"activity": "STATUS_URI",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@not(or(equals(activity('CHECK_STATUS').output.runtimeStatus, 'Pending'), equals(activity('CHECK_STATUS').output.runtimeStatus, 'Running')))",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "WAIT_2_SECONDS",
+							"type": "Wait",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": 2
+							}
+						},
+						{
+							"name": "CHECK_STATUS",
+							"type": "WebActivity",
+							"dependsOn": [
+								{
+									"activity": "WAIT_2_SECONDS",
+									"dependencyConditions": [
+										"Completed"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"url": {
+									"value": "@variables('PROCESSSTATUSURI')",
+									"type": "Expression"
+								},
+								"connectVia": {
+									"referenceName": "ir-vnet-azure",
+									"type": "IntegrationRuntimeReference"
+								}
+							}
+						},
+						{
+							"name": "FUNCTION_FAILED",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "CHECK_STATUS",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"message": "Function failed, Check log for errors",
+								"errorCode": "500"
+							}
+						},
+						{
+							"name": "VERIFY_UPLOAD_SUCCESS",
+							"type": "IfCondition",
+							"dependsOn": [
+								{
+									"activity": "CHECK_STATUS",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@equals(activity('CHECK_STATUS').output.runtimeStatus,'Failed')",
+									"type": "Expression"
+								},
+								"ifTrueActivities": [
+									{
+										"name": "FAIL_ADF_ON_CXL_UPLOAD_ERROR",
+										"type": "Fail",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"message": {
+												"value": "@activity('CHECK_STATUS').output.output",
+												"type": "Expression"
+											},
+											"errorCode": "500"
+										}
+									}
+								]
+							}
+						}
+					],
+					"timeout": "0.12:00:00"
+				}
+			},
+			{
+				"name": "DURABLE_FUNCTION",
+				"type": "AzureFunctionActivity",
+				"dependsOn": [
+					{
+						"activity": "CXL_REQUEST",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"functionName": "DurableFunction_Starter",
+					"body": {
+						"value": "@variables('CXL_REQUEST')",
+						"type": "Expression"
+					},
+					"method": "POST"
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_DurableFunc",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "STATUS_URI",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "DURABLE_FUNCTION",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "PROCESSSTATUSURI",
+					"value": {
+						"value": "@activity('DURABLE_FUNCTION').output.statusQueryGetUri",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Fail1",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "DURABLE_FUNCTION",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "CXL_REQUEST",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@concat('CXL Data Upload Failed for - ',  pipeline().parameters.DATA_SOURCE)",
+						"type": "Expression"
+					},
+					"errorCode": "500"
+				}
+			}
+		],
+		"parameters": {
+			"JSONCONFIG": {
+				"type": "string"
+			},
+			"DATABASE": {
+				"type": "string"
+			},
+			"SCHEMA": {
+				"type": "string"
+			},
+			"TABLE": {
+				"type": "string"
+			},
+			"TRUNCATE": {
+				"type": "int"
+			},
+			"DATA_SOURCE": {
+				"type": "string"
+			},
+			"COB_DT": {
+				"type": "string"
+			},
+			"MAX_NUMBER_OF_DAYS_TO_PULL": {
+				"type": "int"
+			}
+		},
+		"variables": {
+			"CXL_REQUEST": {
+				"type": "String"
+			},
+			"PROCESSSTATUSURI": {
+				"type": "String"
+			},
+			"COB_DATE": {
+				"type": "String"
+			},
+			"FILENAME": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2025-12-20T22:40:49Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

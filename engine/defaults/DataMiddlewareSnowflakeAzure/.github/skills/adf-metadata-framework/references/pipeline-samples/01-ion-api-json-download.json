@@ -1,0 +1,560 @@
+{
+	"name": "01-ion-api-json-download",
+	"properties": {
+		"description": "Extract Position Monthly from CXL ETRM",
+		"activities": [
+			{
+				"name": "CXL_REQUEST",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "COB_DATE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "CXL_REQUEST",
+					"value": {
+						"value": "@concat(\n'{\n    \"service\":\"',json(pipeline().parameters.JSONCONFIG).service,\n    '\",\"method\":\"',json(pipeline().parameters.JSONCONFIG).method,\n    '\",\"direction\":\"',if(contains(pipeline().parameters.JSONCONFIG, 'direction'), json(pipeline().parameters.JSONCONFIG).direction, ''),\n    '\",\"cob_date\":\"',variables('COB_DATE'),\n    '\",\"RUN_FOR_END_OF_DAY\":\"',string(pipeline().parameters.RUN_FOR_END_OF_DAY),\n    '\",\"missing_files_sp\":\"',json(pipeline().parameters.JSONCONFIG).missing_files_sp,\n    '\",\"mode\":\"',json(pipeline().parameters.JSONCONFIG).mode,\n    '\",\"file_name_pattern\":\"',json(pipeline().parameters.JSONCONFIG).file_name_pattern,\n    '\",\"file_extension\":\"json\",\n    \"database\":\"', pipeline().parameters.DATABASE,\n    '\",\"parameters\":\"',if(contains(pipeline().parameters.JSONCONFIG, 'parameters'), json(pipeline().parameters.JSONCONFIG).parameters, ''),\n    '\",\"cxl_query\":\"',if(contains(pipeline().parameters.JSONCONFIG, 'cxl_query'), json(pipeline().parameters.JSONCONFIG).cxl_query, ''),\n    '\",\"IsHeaderOnTop\":\"',json(pipeline().parameters.JSONCONFIG).IsHeaderOnTop,\n'\"}')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "COB_DATE",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "COB_DATE",
+					"value": {
+						"value": "@pipeline().parameters.COB_DT",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Wait for Response",
+				"type": "Until",
+				"dependsOn": [
+					{
+						"activity": "STATUS_URI",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@not(or(equals(activity('CHECK_STATUS').output.runtimeStatus, 'Pending'), equals(activity('CHECK_STATUS').output.runtimeStatus, 'Running')))",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "WAIT_2_SECONDS",
+							"type": "Wait",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": 2
+							}
+						},
+						{
+							"name": "CHECK_STATUS",
+							"type": "WebActivity",
+							"dependsOn": [
+								{
+									"activity": "WAIT_2_SECONDS",
+									"dependencyConditions": [
+										"Completed"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 3,
+								"retryIntervalInSeconds": 60,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"httpRequestTimeout": "00:05:00",
+								"url": {
+									"value": "@variables('PROCESSSTATUSURI')",
+									"type": "Expression"
+								},
+								"connectVia": {
+									"referenceName": "ir-vnet-azure",
+									"type": "IntegrationRuntimeReference"
+								}
+							}
+						}
+					],
+					"timeout": "0.12:00:00"
+				}
+			},
+			{
+				"name": "DURABLE_FUNCTION",
+				"type": "AzureFunctionActivity",
+				"dependsOn": [
+					{
+						"activity": "CXL_REQUEST",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"functionName": "DurableFunction_Starter",
+					"body": {
+						"value": "@variables('CXL_REQUEST')",
+						"type": "Expression"
+					},
+					"method": "POST"
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_DurableFunc",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "STATUS_URI",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "DURABLE_FUNCTION",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "PROCESSSTATUSURI",
+					"value": {
+						"value": "@activity('DURABLE_FUNCTION').output.statusQueryGetUri",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "TRUNCATE_PRE_EXISTING_DATA",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "OVERRIDE_COB_DT",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@and(pipeline().parameters.TRUNCATE, greater(length(activity('CHECK_STATUS').output.output.files), 0))\n",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "TRUNCATE_SF_RAW_ZONE",
+							"type": "Script",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"linkedServiceName": {
+								"referenceName": "sf_database",
+								"type": "LinkedServiceReference",
+								"parameters": {
+									"DB_NAME": {
+										"value": "@pipeline().parameters.DATABASE",
+										"type": "Expression"
+									}
+								}
+							},
+							"typeProperties": {
+								"scripts": [
+									{
+										"type": "Query",
+										"text": {
+											"value": "@concat('TRUNCATE ', pipeline().parameters.SCHEMA, '.', pipeline().parameters.TABLE)",
+											"type": "Expression"
+										}
+									}
+								],
+								"scriptBlockExecutionTimeout": "02:00:00"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "OVERRIDE_COB_DT",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "Wait for Response",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "COB_DATE",
+					"value": {
+						"value": "@string(json(activity('CHECK_STATUS').output.output.cob_dt))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "USE_WILCARD_SINKING",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "TRUNCATE_PRE_EXISTING_DATA",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@pipeline().parameters.USE_WILDCARD_SINK",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "SINK_TO_SF_RAW_ZONE_WILDCARD",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "JsonSource",
+									"additionalColumns": [
+										{
+											"name": "COBDT",
+											"value": {
+												"value": "@variables('COB_DATE')",
+												"type": "Expression"
+											}
+										},
+										{
+											"name": "LASTUPDATETIME",
+											"value": {
+												"value": "@convertFromUtc(pipeline().TriggerTime,'Central Standard Time')",
+												"type": "Expression"
+											}
+										}
+									],
+									"storeSettings": {
+										"type": "AzureBlobStorageReadSettings",
+										"recursive": true,
+										"modifiedDatetimeStart": {
+											"value": "@pipeline().TriggerTime",
+											"type": "Expression"
+										},
+										"modifiedDatetimeEnd": {
+											"value": "@utcNow()",
+											"type": "Expression"
+										},
+										"wildcardFolderPath": "cxl",
+										"wildcardFileName": {
+											"value": "@concat('*', activity('CHECK_STATUS').output.output.root, '*')",
+											"type": "Expression"
+										},
+										"enablePartitionDiscovery": false
+									},
+									"formatSettings": {
+										"type": "JsonReadSettings"
+									}
+								},
+								"sink": {
+									"type": "SnowflakeV2Sink",
+									"importSettings": {
+										"type": "SnowflakeImportCopyCommand",
+										"additionalCopyOptions": {
+											"ON_ERROR": "CONTINUE"
+										}
+									}
+								},
+								"enableStaging": true,
+								"stagingSettings": {
+									"linkedServiceName": {
+										"referenceName": "ls_azure_blob",
+										"type": "LinkedServiceReference"
+									},
+									"path": "ugcnads-dev-stage"
+								},
+								"translator": {
+									"value": "@json(pipeline().parameters.FIELDMAPPINGCONFIG)",
+									"type": "Expression"
+								}
+							},
+							"inputs": [
+								{
+									"referenceName": "CXL_JSON",
+									"type": "DatasetReference"
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "SF_DATABASE_DS",
+									"type": "DatasetReference",
+									"parameters": {
+										"DB_NAME": {
+											"value": "@pipeline().parameters.DATABASE",
+											"type": "Expression"
+										},
+										"SCHEMA_NAME": {
+											"value": "@pipeline().parameters.SCHEMA",
+											"type": "Expression"
+										},
+										"TABLE_NAME": {
+											"value": "@pipeline().parameters.TABLE",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"name": "EXACT_MATCH_SINKING",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "USE_WILCARD_SINKING",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@if(pipeline().parameters.USE_WILDCARD_SINK, \n    take(array(''),0), \n    json(activity('CHECK_STATUS').output.output.files))\n",
+						"type": "Expression"
+					},
+					"isSequential": false,
+					"batchCount": 50,
+					"activities": [
+						{
+							"name": "IS_VALID_FILE",
+							"type": "IfCondition",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@not(empty(item()))",
+									"type": "Expression"
+								},
+								"ifTrueActivities": [
+									{
+										"name": "SINK_TO_SF_RAW_ZONE",
+										"type": "Copy",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "JsonSource",
+												"additionalColumns": [
+													{
+														"name": "COBDT",
+														"value": {
+															"value": "@variables('COB_DATE')",
+															"type": "Expression"
+														}
+													},
+													{
+														"name": "LASTUPDATETIME",
+														"value": {
+															"value": "@convertFromUtc(pipeline().TriggerTime,'Central Standard Time')",
+															"type": "Expression"
+														}
+													}
+												],
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"modifiedDatetimeStart": {
+														"value": "@pipeline().TriggerTime",
+														"type": "Expression"
+													},
+													"modifiedDatetimeEnd": {
+														"value": "@utcNow()",
+														"type": "Expression"
+													},
+													"wildcardFolderPath": "cxl",
+													"wildcardFileName": {
+														"value": "@item()",
+														"type": "Expression"
+													},
+													"enablePartitionDiscovery": false
+												},
+												"formatSettings": {
+													"type": "JsonReadSettings"
+												}
+											},
+											"sink": {
+												"type": "SnowflakeV2Sink",
+												"importSettings": {
+													"type": "SnowflakeImportCopyCommand",
+													"additionalCopyOptions": {
+														"ON_ERROR": "CONTINUE"
+													}
+												}
+											},
+											"enableStaging": true,
+											"stagingSettings": {
+												"linkedServiceName": {
+													"referenceName": "ls_azure_blob",
+													"type": "LinkedServiceReference"
+												},
+												"path": "ugcnads-dev-stage"
+											},
+											"translator": {
+												"value": "@json(pipeline().parameters.FIELDMAPPINGCONFIG)",
+												"type": "Expression"
+											}
+										},
+										"inputs": [
+											{
+												"referenceName": "CXL_JSON",
+												"type": "DatasetReference"
+											}
+										],
+										"outputs": [
+											{
+												"referenceName": "SF_DATABASE_DS",
+												"type": "DatasetReference",
+												"parameters": {
+													"DB_NAME": {
+														"value": "@pipeline().parameters.DATABASE",
+														"type": "Expression"
+													},
+													"SCHEMA_NAME": {
+														"value": "@pipeline().parameters.SCHEMA",
+														"type": "Expression"
+													},
+													"TABLE_NAME": {
+														"value": "@pipeline().parameters.TABLE",
+														"type": "Expression"
+													}
+												}
+											}
+										]
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"JSONCONFIG": {
+				"type": "string"
+			},
+			"DATABASE": {
+				"type": "string"
+			},
+			"SCHEMA": {
+				"type": "string"
+			},
+			"TABLE": {
+				"type": "string"
+			},
+			"TRUNCATE": {
+				"type": "bool"
+			},
+			"COB_DT": {
+				"type": "string"
+			},
+			"FIELDMAPPINGCONFIG": {
+				"type": "string"
+			},
+			"RUN_FOR_END_OF_DAY": {
+				"type": "bool"
+			},
+			"USE_WILDCARD_SINK": {
+				"type": "bool",
+				"defaultValue": false
+			}
+		},
+		"variables": {
+			"CXL_REQUEST": {
+				"type": "String"
+			},
+			"PROCESSSTATUSURI": {
+				"type": "String"
+			},
+			"COB_DATE": {
+				"type": "String"
+			},
+			"FILENAME": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-02-11T06:39:55Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

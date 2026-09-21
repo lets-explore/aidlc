@@ -1,0 +1,300 @@
+{
+	"name": "01-sharepoint-download",
+	"properties": {
+		"activities": [
+			{
+				"name": "GET_BEARER_TOKEN",
+				"type": "AzureFunctionActivity",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"functionName": {
+						"value": "@concat('GetAuthToken','?sharePointResource=https://graph.microsoft.com')",
+						"type": "Expression"
+					},
+					"method": "GET"
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_DurableFunc",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "SET_BEARER_TOKEN",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "GET_BEARER_TOKEN",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "BEARER_TOKEN",
+					"value": {
+						"value": "@if(contains(activity('GET_BEARER_TOKEN').output, 'result'), \n    activity('GET_BEARER_TOKEN').output.result.data.token, \n    concat('Bearer ', if(contains(activity('GET_BEARER_TOKEN').output, 'access_token'),activity('GET_BEARER_TOKEN').output.access_token, activity('GET_BEARER_TOKEN').output.token)))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "SHAREPOINT_INGESTION_FAILURE",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "SET_BEARER_TOKEN",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "GET_BEARER_TOKEN",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "PROCESS-FILE",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "VAR_TO_ARRAY",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "GET_DATA_FILE_NAMES",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": "UNHANDLED ERROR IN SHAREPOINT FILE INGESTION",
+					"errorCode": "500"
+				}
+			},
+			{
+				"name": "SET_PIPELINE_RETURN_VALUE",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "pipelineReturnValue",
+					"value": [
+						{
+							"key": "IS_SF_SINK_COMPLETED",
+							"value": {
+								"type": "Boolean",
+								"content": true
+							}
+						}
+					],
+					"setSystemVariable": true
+				}
+			},
+			{
+				"name": "PROCESS-FILE",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "VAR_TO_ARRAY",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "02-sharepoint-file-download",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"FILE_ETL_CONFIG": {
+							"value": "@pipeline().parameters.FILE_ETL_CONFIG",
+							"type": "Expression"
+						},
+						"DATA_SOURCE_NAME": {
+							"value": "@pipeline().parameters.DATA_SOURCE_NAME",
+							"type": "Expression"
+						},
+						"DATABASE": {
+							"value": "@pipeline().parameters.DATABASE",
+							"type": "Expression"
+						},
+						"SCHEMA": {
+							"value": "@pipeline().parameters.SCHEMA",
+							"type": "Expression"
+						},
+						"TABLE": {
+							"value": "@pipeline().parameters.TABLE",
+							"type": "Expression"
+						},
+						"TRUNCATE": {
+							"value": "@pipeline().parameters.TRUNCATE",
+							"type": "Expression"
+						},
+						"FILE_LIST": {
+							"value": "@variables('NEW_FILE_LIST')",
+							"type": "Expression"
+						},
+						"BEARER_TOKEN": {
+							"value": "@variables('BEARER_TOKEN')",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "GET_DATA_FILE_NAMES",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "SET_BEARER_TOKEN",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database",
+					"type": "LinkedServiceReference",
+					"parameters": {
+						"DB_NAME": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetDatabase']"
+					}
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": {
+								"value": "@concat('CALL ', json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['missing_file_query'], '(', '''', pipeline().parameters.DATA_SOURCE_NAME, '''', ',', string(pipeline().parameters.RUN_IN_LIVE_MODE), ',', string(pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL), ',', '''', json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['file_name'], '''', ',','''', pipeline().parameters.EXPLICIT_HISTORICAL_DATE_RANGE, '''', ')')",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "VAR_TO_ARRAY",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "GET_DATA_FILE_NAMES",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "NEW_FILE_LIST",
+					"value": {
+						"value": "@activity('GET_DATA_FILE_NAMES').output.resultSets[0].rows",
+						"type": "Expression"
+					}
+				}
+			}
+		],
+		"parameters": {
+			"file_download_mode": {
+				"type": "string"
+			},
+			"FILE_ETL_CONFIG": {
+				"type": "string"
+			},
+			"DATA_SOURCE_NAME": {
+				"type": "string"
+			},
+			"DATABASE": {
+				"type": "string"
+			},
+			"SCHEMA": {
+				"type": "string"
+			},
+			"TABLE": {
+				"type": "string"
+			},
+			"TRUNCATE": {
+				"type": "string"
+			},
+			"RUN_IN_LIVE_MODE": {
+				"type": "string"
+			},
+			"MAX_NUMBER_OF_DAYS_TO_PULL": {
+				"type": "string"
+			},
+			"EXPLICIT_HISTORICAL_DATE_RANGE": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"BEARER_TOKEN": {
+				"type": "String"
+			},
+			"TRANSFORM_PAYLOAD": {
+				"type": "String"
+			},
+			"JSON_FILE_NAME": {
+				"type": "String"
+			},
+			"DATABASE": {
+				"type": "String"
+			},
+			"SCHEMA": {
+				"type": "String"
+			},
+			"FILE_NAME": {
+				"type": "Array"
+			},
+			"NEW_FILE_LIST": {
+				"type": "Array"
+			}
+		},
+		"folder": {
+			"name": "Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-07-10T04:55:15Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

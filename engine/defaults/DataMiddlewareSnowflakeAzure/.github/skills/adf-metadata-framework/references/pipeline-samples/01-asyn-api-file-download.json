@@ -1,0 +1,634 @@
+{
+	"name": "01-asyn-api-file-download",
+	"properties": {
+		"activities": [
+			{
+				"name": "GET_DATA_FILE_NAMES",
+				"type": "Script",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database",
+					"type": "LinkedServiceReference",
+					"parameters": {
+						"DB_NAME": {
+							"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetDatabase']",
+							"type": "Expression"
+						}
+					}
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": {
+								"value": "@concat('CALL ', json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['missing_file_query'], '(', '''', pipeline().parameters.DATA_SOURCE_NAME, '''', ',', string(pipeline().parameters.RUN_IN_LIVE_MODE), ',', string(pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL), ',', '''', json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['file_name'], '''', ',','''', pipeline().parameters.EXPLICIT_HISTORICAL_DATE_RANGE, '''', ')')",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "SUBMIT_API_REQUEST",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "IS_AUTHENTICATION_NEEDED",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"headers": {
+						"@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['auth_cookie_name']": {
+							"value": "@variables('ASYNC_API_AUTH_TOKEN')",
+							"type": "Expression"
+						}
+					},
+					"url": {
+						"value": "@concat(json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['source_url'], activity('GET_DATA_FILE_NAMES').output.resultSets[0].rows[0].API_REQUEST_URL)",
+						"type": "Expression"
+					},
+					"connectVia": {
+						"referenceName": "ir-vnet-azure",
+						"type": "IntegrationRuntimeReference"
+					},
+					"body": " "
+				}
+			},
+			{
+				"name": "LOOP_TO_GET_API_STATUS",
+				"type": "Until",
+				"dependsOn": [
+					{
+						"activity": "SUBMIT_API_REQUEST",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@equals(activity('TRIGGER_AYNC_API_REQUEST_STATUS').output.status, 'DONE')",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "TRIGGER_AYNC_API_REQUEST_STATUS",
+							"type": "WebActivity",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"headers": {
+									"@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['auth_cookie_name']": {
+										"value": "@variables('ASYNC_API_AUTH_TOKEN')",
+										"type": "Expression"
+									}
+								},
+								"httpRequestTimeout": "00:05:00",
+								"url": {
+									"value": "@concat(\n    json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['source_url'],\n    activity('GET_DATA_FILE_NAMES').output.resultSets[0].rows[0].API_REQUEST_STATUS_URL,\n    activity('SUBMIT_API_REQUEST').output.ticketId)",
+									"type": "Expression"
+								},
+								"connectVia": {
+									"referenceName": "ir-vnet-azure",
+									"type": "IntegrationRuntimeReference"
+								}
+							}
+						},
+						{
+							"name": "CHECK_IF_API_STATUS_DONE",
+							"type": "IfCondition",
+							"dependsOn": [
+								{
+									"activity": "TRIGGER_AYNC_API_REQUEST_STATUS",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@equals(activity('TRIGGER_AYNC_API_REQUEST_STATUS').output.status, 'DONE')",
+									"type": "Expression"
+								},
+								"ifFalseActivities": [
+									{
+										"name": "WAIT_FOR_NEXT_ATTEMPT",
+										"type": "Wait",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"waitTimeInSeconds": 2
+										}
+									}
+								],
+								"ifTrueActivities": [
+									{
+										"name": "DOWNLOAD_API_RESPONSE_TO_BLOB",
+										"type": "Copy",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "BinarySource",
+												"storeSettings": {
+													"type": "HttpReadSettings",
+													"requestMethod": "GET",
+													"additionalHeaders": {
+														"value": "@concat(json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['auth_cookie_name'], \n        ': ',\n        variables('ASYNC_API_AUTH_TOKEN'))",
+														"type": "Expression"
+													},
+													"requestTimeout": ""
+												},
+												"formatSettings": {
+													"type": "BinaryReadSettings"
+												}
+											},
+											"sink": {
+												"type": "BinarySink",
+												"storeSettings": {
+													"type": "AzureBlobStorageWriteSettings",
+													"copyBehavior": "PreserveHierarchy"
+												}
+											},
+											"enableStaging": false
+										},
+										"inputs": [
+											{
+												"referenceName": "WEB_API_FILE_BINARY_DS",
+												"type": "DatasetReference",
+												"parameters": {
+													"FILE_RELATIVE_PATH": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['file_path']",
+													"FILE_NAME": {
+														"value": "@concat(activity('GET_DATA_FILE_NAMES').output.resultSets[0].rows[0].API_RESPONSE_DOWNLOAD_URL,\n    activity('SUBMIT_API_REQUEST').output.ticketId)\n",
+														"type": "Expression"
+													},
+													"API_URL": {
+														"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['source_url']\n\n",
+														"type": "Expression"
+													}
+												}
+											}
+										],
+										"outputs": [
+											{
+												"referenceName": "AZ_ETL_BLOB_BINARY",
+												"type": "DatasetReference",
+												"parameters": {
+													"SINK_FILE_NAME": {
+														"value": "@concat(    \n    activity('SUBMIT_API_REQUEST').output.ticketId,\n    '.',\n    json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['download_file_format'])",
+														"type": "Expression"
+													},
+													"SINK_DIRECTORY_NAME": {
+														"value": "@concat(\n    json(pipeline().parameters.FILE_ETL_CONFIG)['Provider'], \n    '/',\n    coalesce(json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['metadata_name'],    \n    pipeline().parameters.DATA_SOURCE_NAME))",
+														"type": "Expression"
+													}
+												}
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"timeout": "0.00:20:00"
+				}
+			},
+			{
+				"name": "COPY_CSV_TO_SNOWFLAKE",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "TRUNCATE_PRE_EXISTING_DATA",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"additionalColumns": [
+							{
+								"name": "FILENAME",
+								"value": {
+									"value": "@concat(    \n    activity('SUBMIT_API_REQUEST').output.ticketId,\n    '.',\n    json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['download_file_format'])",
+									"type": "Expression"
+								}
+							},
+							{
+								"name": "CREATEDDATETIME",
+								"value": {
+									"value": "@convertTimeZone(utcNow(),'UTC','Central Standard Time')",
+									"type": "Expression"
+								}
+							},
+							{
+								"name": "METADATANAME",
+								"value": {
+									"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['metadata_name']",
+									"type": "Expression"
+								}
+							}
+						],
+						"storeSettings": {
+							"type": "AzureBlobStorageReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings",
+							"skipLineCount": {
+								"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['skip_row_count']",
+								"type": "Expression"
+							}
+						}
+					},
+					"sink": {
+						"type": "SnowflakeV2Sink",
+						"importSettings": {
+							"type": "SnowflakeImportCopyCommand",
+							"additionalCopyOptions": {
+								"ON_ERROR": "CONTINUE"
+							}
+						}
+					},
+					"enableStaging": true,
+					"stagingSettings": {
+						"linkedServiceName": {
+							"referenceName": "ls_azure_blob",
+							"type": "LinkedServiceReference"
+						},
+						"path": "ugcnads-dev-stage"
+					},
+					"logSettings": {
+						"enableCopyActivityLog": true,
+						"copyActivityLogSettings": {
+							"logLevel": "Warning",
+							"enableReliableLogging": false
+						},
+						"logLocationSettings": {
+							"linkedServiceName": {
+								"referenceName": "ls_azure_blob",
+								"type": "LinkedServiceReference"
+							},
+							"path": "ugcnads-dev-logs"
+						}
+					},
+					"translator": {
+						"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['FieldMappingsConfig'])",
+						"type": "Expression"
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "AZ_ETL_BLOB_CSV",
+						"type": "DatasetReference",
+						"parameters": {
+							"DIRECTORY_NAME": {
+								"value": "@concat(\n    json(pipeline().parameters.FILE_ETL_CONFIG)['Provider'], \n    '/',\n    coalesce(json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['metadata_name'],    \n    pipeline().parameters.DATA_SOURCE_NAME))",
+								"type": "Expression"
+							},
+							"FILE_NAME": {
+								"value": "@concat(    \n    activity('SUBMIT_API_REQUEST').output.ticketId,\n    '.',\n    json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['download_file_format'])",
+								"type": "Expression"
+							},
+							"DELIMITER": {
+								"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['data_delimiter']",
+								"type": "Expression"
+							},
+							"FIRST_ROW_AS_HEADER": {
+								"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['first_row_header']",
+								"type": "Expression"
+							}
+						}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "SF_DATABASE_DS",
+						"type": "DatasetReference",
+						"parameters": {
+							"DB_NAME": {
+								"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetDatabase']",
+								"type": "Expression"
+							},
+							"SCHEMA_NAME": {
+								"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetSchema']",
+								"type": "Expression"
+							},
+							"TABLE_NAME": {
+								"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetTable']",
+								"type": "Expression"
+							}
+						}
+					}
+				]
+			},
+			{
+				"name": "SET_PIPELINE_RETURN_VALUE",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "COPY_CSV_TO_SNOWFLAKE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "pipelineReturnValue",
+					"value": [
+						{
+							"key": "IS_SF_SINK_COMPLETED",
+							"value": {
+								"type": "Boolean",
+								"content": true
+							}
+						}
+					],
+					"setSystemVariable": true
+				}
+			},
+			{
+				"name": "Fail",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "COPY_CSV_TO_SNOWFLAKE",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "SET_PIPELINE_RETURN_VALUE",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "LOOP_TO_GET_API_STATUS",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "SUBMIT_API_REQUEST",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "GET_DATA_FILE_NAMES",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "TRUNCATE_PRE_EXISTING_DATA",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@concat(pipeline().parameters.DATA_SOURCE_NAME,' Data Download Failed for - ',  pipeline().RunId)",
+						"type": "Expression"
+					},
+					"errorCode": "500"
+				}
+			},
+			{
+				"name": "TRUNCATE_PRE_EXISTING_DATA",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "LOOP_TO_GET_API_STATUS",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@bool(json(pipeline().parameters.FILE_ETL_CONFIG)['Truncate'])",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "TRUNCATE_SF_RAW_ZONE",
+							"type": "Script",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"linkedServiceName": {
+								"referenceName": "sf_database",
+								"type": "LinkedServiceReference",
+								"parameters": {
+									"DB_NAME": {
+										"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetDatabase']",
+										"type": "Expression"
+									}
+								}
+							},
+							"typeProperties": {
+								"scripts": [
+									{
+										"type": "Query",
+										"text": {
+											"value": "@concat('TRUNCATE ', json(pipeline().parameters.FILE_ETL_CONFIG)['TargetSchema'], '.', json(pipeline().parameters.FILE_ETL_CONFIG)['TargetTable'])",
+											"type": "Expression"
+										}
+									}
+								],
+								"scriptBlockExecutionTimeout": "02:00:00"
+							}
+						},
+						{
+							"name": "Fail1",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "TRUNCATE_SF_RAW_ZONE",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"message": {
+									"value": "@concat('FAILED TO TRUNCATE TABLE - ', json(pipeline().parameters.FILE_ETL_CONFIG)['TargetSchema'], '.', json(pipeline().parameters.FILE_ETL_CONFIG)['TargetTable'])",
+									"type": "Expression"
+								},
+								"errorCode": "500"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "IS_AUTHENTICATION_NEEDED",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "GET_DATA_FILE_NAMES",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@contains(pipeline().parameters.FILE_ETL_CONFIG,'auth_cookie_name')",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "SET_AUTH_HEADER",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "GET_AUTH_REQUEST_PAYLOAD",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "ASYNC_API_AUTH_TOKEN",
+								"value": {
+									"value": "@activity('GET_AUTH_REQUEST_PAYLOAD').output.value",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "GET_AUTH_REQUEST_PAYLOAD",
+							"type": "WebActivity",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"linkedServices": [
+									{
+										"referenceName": "ls_azure_keyvault",
+										"type": "LinkedServiceReference"
+									}
+								],
+								"relativeUrl": {
+									"value": "@concat('/SECRETS/', json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['auth-request-payload'], '?api-version=7.5')",
+									"type": "Expression"
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_azure_kv",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"DATA_SOURCE_NAME": {
+				"type": "string"
+			},
+			"FILE_ETL_CONFIG": {
+				"type": "string"
+			},
+			"RUN_IN_LIVE_MODE": {
+				"type": "string"
+			},
+			"MAX_NUMBER_OF_DAYS_TO_PULL": {
+				"type": "string"
+			},
+			"EXPLICIT_HISTORICAL_DATE_RANGE": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"ASYNC_API_AUTH_TOKEN": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-02-11T06:39:55Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

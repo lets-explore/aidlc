@@ -1,0 +1,391 @@
+{
+	"name": "02-dbt-orchestrator",
+	"properties": {
+		"activities": [
+			{
+				"name": "TRIGGER_DBT_TRANSFORMATION_FUNC",
+				"type": "AzureFunctionActivity",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"functionName": {
+						"value": "http_start",
+						"type": "Expression"
+					},
+					"body": {
+						"value": "@concat(\n'{\n      \"instanceId\" : \"', pipeline().parameters.instance_id,'\",\n      \"database\" :\"', pipeline().parameters.dbt_database,'\",\n      \"command\" : \"', pipeline().parameters.dbt_command,'\",\n      \"number_of_threads\" : \"', string(pipeline().parameters.number_of_threads),'\",\n      \"fullrefresh\" : \"', pipeline().parameters.dbt_fullrefresh,'\",\n      \"dbtRunMode\" : \"', pipeline().parameters.dbt_build_mode,'\",\n      \"specificrefresh\" : \"', string(pipeline().parameters.dbt_specificrefresh),'\"\n }'\n)",
+						"type": "Expression"
+					},
+					"method": "PUT"
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_azure_function_python",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "WAIT_UNTIL_DBT_QUEUE_IS_EMPTY",
+				"type": "Until",
+				"dependsOn": [
+					{
+						"activity": "SET_DBT_TRIGGER_STATUS",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@equals(variables('DBT_TRIGGER_STATUS'), 'True')",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "TRIGGER_DBT_RETRY_CONDITION",
+							"type": "IfCondition",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@equals(variables('DBT_TRIGGER_STATUS'), 'True')",
+									"type": "Expression"
+								},
+								"ifFalseActivities": [
+									{
+										"name": "TRIGGER_DBT_TRANSFORMATION_FUNC_RETRY",
+										"type": "AzureFunctionActivity",
+										"dependsOn": [
+											{
+												"activity": "WAIT_BEFORE_RETRY",
+												"dependencyConditions": [
+													"Completed"
+												]
+											}
+										],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"functionName": {
+												"value": "http_start",
+												"type": "Expression"
+											},
+											"body": {
+												"value": "@concat(\n'{\n      \"instanceId\" : \"', pipeline().parameters.instance_id,'\",\n      \"database\" :\"', pipeline().parameters.dbt_database,'\",\n      \"command\" : \"', pipeline().parameters.dbt_command,'\",\n      \"number_of_threads\" : \"', string(pipeline().parameters.number_of_threads),'\",\n      \"fullrefresh\" : \"', pipeline().parameters.dbt_fullrefresh,'\",\n      \"specificrefresh\" : \"', string(pipeline().parameters.dbt_specificrefresh),'\"\n }'\n)",
+												"type": "Expression"
+											},
+											"method": "PUT"
+										},
+										"linkedServiceName": {
+											"referenceName": "ls_azure_function_python",
+											"type": "LinkedServiceReference"
+										}
+									},
+									{
+										"name": "SET_DBT_TRIGGER_STATUS_ON_RETRY",
+										"type": "SetVariable",
+										"dependsOn": [
+											{
+												"activity": "TRIGGER_DBT_TRANSFORMATION_FUNC_RETRY",
+												"dependencyConditions": [
+													"Completed"
+												]
+											}
+										],
+										"policy": {
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"variableName": "DBT_TRIGGER_STATUS",
+											"value": {
+												"value": "@if(not(equals(\n        activity('TRIGGER_DBT_TRANSFORMATION_FUNC_RETRY').output.status, \n        'Waiting')),\n        'True',\n        'False')",
+												"type": "Expression"
+											}
+										}
+									},
+									{
+										"name": "WAIT_BEFORE_RETRY",
+										"type": "Wait",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"waitTimeInSeconds": 10
+										}
+									}
+								],
+								"ifTrueActivities": [
+									{
+										"name": "Set variable1",
+										"type": "SetVariable",
+										"dependsOn": [],
+										"policy": {
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"variableName": "pipelineReturnValue",
+											"value": [
+												{
+													"key": "DUMMY",
+													"value": {
+														"type": "Boolean",
+														"content": true
+													}
+												}
+											],
+											"setSystemVariable": true
+										}
+									}
+								]
+							}
+						}
+					],
+					"timeout": "0.01:00:00"
+				}
+			},
+			{
+				"name": "SET_DBT_TRIGGER_STATUS",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "TRIGGER_DBT_TRANSFORMATION_FUNC",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "DBT_TRIGGER_STATUS",
+					"value": {
+						"value": "@if(not(equals(\n        activity('TRIGGER_DBT_TRANSFORMATION_FUNC').output.status, \n        'Waiting')),\n        'True',\n        'False')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "WAIT_FOR_DBT_FLOW_COMPLETION",
+				"description": "This activity waits for the DBT Transformation flow to complete. This will keep ADF pipeline polling Azure Function to check the status of DBT MODEL.",
+				"type": "Until",
+				"dependsOn": [
+					{
+						"activity": "WAIT_UNTIL_DBT_QUEUE_IS_EMPTY",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@not(or(equals(activity('CHECK_DBT_STATUS').output.status, 'Pending'), equals(activity('CHECK_DBT_STATUS').output.status, 'Running')))",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "CHECK_IF_DBT_TRANSFORMATION_IS_COMPLETE",
+							"description": "This activity determines if the dbt transformation model is complete or not.",
+							"type": "IfCondition",
+							"dependsOn": [
+								{
+									"activity": "CHECK_DBT_STATUS",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@not(or(equals(activity('CHECK_DBT_STATUS').output.status, 'Pending'), equals(activity('CHECK_DBT_STATUS').output.status, 'Running')))\n",
+									"type": "Expression"
+								},
+								"ifTrueActivities": [
+									{
+										"name": "WAIT_FOR_DBT_TO_CATCH_UP",
+										"type": "Wait",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"waitTimeInSeconds": 5
+										}
+									}
+								]
+							}
+						},
+						{
+							"name": "CHECK_DBT_STATUS",
+							"type": "AzureFunctionActivity",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"functionName": {
+									"value": "@concat('status', \n        '/', \n        pipeline().parameters.dbt_database,\n        '/', \n        pipeline().parameters.dbt_command,\n        '/', \n        pipeline().parameters.instance_id)",
+									"type": "Expression"
+								},
+								"method": "GET"
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_azure_function_python",
+								"type": "LinkedServiceReference"
+							}
+						}
+					],
+					"timeout": "0.01:00:00"
+				}
+			},
+			{
+				"name": "DBT_FAIL",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "TRIGGER_DBT_TRANSFORMATION_FUNC",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "SET_DBT_TRIGGER_STATUS",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "WAIT_UNTIL_DBT_QUEUE_IS_EMPTY",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "WAIT_FOR_DBT_FLOW_COMPLETION",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "If Condition1",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@concat('DBT Transformation failed for dbt command - ', pipeline().parameters.dbt_command, ' Pipeline Run ID - ',  pipeline().RunId)",
+						"type": "Expression"
+					},
+					"errorCode": "500"
+				}
+			},
+			{
+				"name": "If Condition1",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "WAIT_FOR_DBT_FLOW_COMPLETION",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@and(\n    contains(activity('CHECK_DBT_STATUS').output.result, 'success'), \n    or(equals(activity('CHECK_DBT_STATUS').output.result.success, 'True True'),\n        equals(activity('CHECK_DBT_STATUS').output.result.success, 'True')))\n",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "FAIL_ON_DBT_ERROR",
+							"type": "Fail",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"message": {
+									"value": "@string(coalesce(activity('CHECK_DBT_STATUS').output.result.result, 'DBT RUN FAILED'))",
+									"type": "Expression"
+								},
+								"errorCode": "500"
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"dbt_command": {
+				"type": "string",
+				"defaultValue": "CZ_ICE_FORWARD_PRICE"
+			},
+			"dbt_database": {
+				"type": "string",
+				"defaultValue": "DB_DEV_MASTER_DATA"
+			},
+			"instance_id": {
+				"type": "string",
+				"defaultValue": "123"
+			},
+			"dbt_fullrefresh": {
+				"type": "string",
+				"defaultValue": "False"
+			},
+			"dbt_specificrefresh": {
+				"type": "int",
+				"defaultValue": 0
+			},
+			"number_of_threads": {
+				"type": "int",
+				"defaultValue": 8
+			},
+			"dbt_build_mode": {
+				"type": "string",
+				"defaultValue": "run"
+			}
+		},
+		"variables": {
+			"PROCESSSTATUSURI": {
+				"type": "String"
+			},
+			"DBT_STATUS": {
+				"type": "String"
+			},
+			"DBT_TRIGGER_STATUS": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-03-07T13:34:36Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

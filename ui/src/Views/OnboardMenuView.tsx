@@ -882,12 +882,12 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 }}
               >
                 <option value="">Select platform</option>
-                <option value="Endur">Endur</option>
-                <option value="RightAngle">RightAngle</option>
-                <option value="Allegro">Allegro</option>
-                <option value="DataMiddlewareSnowflakeAzure">Data Middleware / Snowflake / Azure Integration Services (Middleware)</option>
-                <option value="DataMiddlewareSnowflakeSnowPipe">Data Middleware / Snowflake SnowPipe Services (Middleware)</option>
+                <option value="Endur">ETRM / Endur</option>
+                <option value="RightAngle">ETRM / RightAngle</option>
+                <option value="Allegro">ETRM / Allegro</option>
+                <option value="DataMiddlewareSnowflakeAzure">Data Middleware / Snowflake / Azure Integration Services (Middleware)</option> 
                 <option value="DataMiddlewareDatabricks">Data Middleware / Databricks Declarative Pipelines(Middleware)</option>
+                <option value="DataTransformationMedallion">Data Transformation / Medallion Architecture</option>
                 <option value="Custom">Custom / Other</option>
               </select>
 

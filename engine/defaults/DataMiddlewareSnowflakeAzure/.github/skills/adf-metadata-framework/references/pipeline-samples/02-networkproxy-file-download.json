@@ -1,0 +1,334 @@
+{
+	"name": "02-networkproxy-file-download",
+	"properties": {
+		"activities": [
+			{
+				"name": "NEWTWORK_PROXY_REQUEST",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "NETWORK_PROXY_REQUEST",
+					"value": {
+						"value": "@concat(\n    '{',\n        '\"RequestId\":\"', pipeline().RunId, '\",',\n        '\"FileName\":\"', pipeline().parameters.FILE_NAME, '\",',\n        '\"DataSource\":\"', pipeline().parameters.DATA_SOURCE_NAME, '\",',\n        '\"MasterDBName\":\"', pipeline().parameters.MASTER_DB_NAME, '\",',\n        '\"UploadToBlob\":\"true\",',\n        '\"Alias\":\"', if(equals(pipeline().parameters.ALIAS, ''), pipeline().parameters.FILE_NAME, pipeline().parameters.ALIAS), '\",',\n        '\"AuthToken\":\"', pipeline().parameters.API_AUTH_TOKEN, '\"',\n    '}'\n)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "WAIT_FOR_COMPLETE",
+				"type": "Until",
+				"dependsOn": [
+					{
+						"activity": "STATUS_URI",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@not(or(equals(activity('CHECK_COMPLETION_STATUS').output.runtimeStatus, 'Pending'), equals(activity('CHECK_COMPLETION_STATUS').output.runtimeStatus, 'Running')))",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "WAIT_TIME",
+							"type": "Wait",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": 10
+							}
+						},
+						{
+							"name": "CHECK_COMPLETION_STATUS",
+							"type": "WebActivity",
+							"dependsOn": [
+								{
+									"activity": "WAIT_TIME",
+									"dependencyConditions": [
+										"Completed"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"url": {
+									"value": "@variables('PROCESS_STATUS_URI')",
+									"type": "Expression"
+								},
+								"connectVia": {
+									"referenceName": "ir-vnet-azure",
+									"type": "IntegrationRuntimeReference"
+								}
+							}
+						},
+						{
+							"name": "FUNCTION_FAILED",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "CHECK_COMPLETION_STATUS",
+									"dependencyConditions": [
+										"Failed"
+									]
+								},
+								{
+									"activity": "IF_NETWORK_PROXY_STATUS",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"message": "Function failed, Check log for errors",
+								"errorCode": "500"
+							}
+						},
+						{
+							"name": "IF_NETWORK_PROXY_STATUS",
+							"type": "IfCondition",
+							"dependsOn": [
+								{
+									"activity": "CHECK_COMPLETION_STATUS",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@equals(activity('CHECK_COMPLETION_STATUS').output.runtimeStatus, 'Completed')",
+									"type": "Expression"
+								},
+								"ifTrueActivities": [
+									{
+										"name": "SET_NETWORK_PROXY_RESPONSE",
+										"type": "SetVariable",
+										"dependsOn": [],
+										"policy": {
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"variableName": "NETWORK_PROXY_RESPONSE",
+											"value": {
+												"value": "@string(activity('CHECK_COMPLETION_STATUS').output.output)",
+												"type": "Expression"
+											}
+										}
+									}
+								]
+							}
+						}
+					],
+					"timeout": "0.03:05:00"
+				}
+			},
+			{
+				"name": "NETWORK_PROXY_FUNCTION",
+				"type": "AzureFunctionActivity",
+				"dependsOn": [
+					{
+						"activity": "NEWTWORK_PROXY_REQUEST",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"functionName": "NetworkProxyFunction",
+					"body": {
+						"value": "@variables('NETWORK_PROXY_REQUEST')",
+						"type": "Expression"
+					},
+					"method": "POST"
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_DurableFunc",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "STATUS_URI",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "NETWORK_PROXY_FUNCTION",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "PROCESS_STATUS_URI",
+					"value": {
+						"value": "@activity('NETWORK_PROXY_FUNCTION').output.statusQueryGetUri",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "FAIL",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "NEWTWORK_PROXY_REQUEST",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "NETWORK_PROXY_FUNCTION",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "WAIT_FOR_COMPLETE",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "IF_NETWORK_PROXY_RESPONSE",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@concat('NetworkProxyFunction Failed for - ',  pipeline().RunId)",
+						"type": "Expression"
+					},
+					"errorCode": "500"
+				}
+			},
+			{
+				"name": "IF_NETWORK_PROXY_RESPONSE",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "WAIT_FOR_COMPLETE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@equals(json(variables('NETWORK_PROXY_RESPONSE'))['item1'],true)",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "Fail1",
+							"type": "Fail",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"message": {
+									"value": "@string(json(variables('NETWORK_PROXY_RESPONSE'))['item2'])",
+									"type": "Expression"
+								},
+								"errorCode": "500"
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "SET_PIPELINE_STATUS",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "pipelineReturnValue",
+								"value": [
+									{
+										"key": "NETWORK_PROXY_COMPLETED",
+										"value": {
+											"type": "Boolean",
+											"content": true
+										}
+									}
+								],
+								"setSystemVariable": true
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"FILE_NAME": {
+				"type": "string"
+			},
+			"DATA_SOURCE_NAME": {
+				"type": "string"
+			},
+			"MASTER_DB_NAME": {
+				"type": "string"
+			},
+			"ALIAS": {
+				"type": "string"
+			},
+			"API_AUTH_TOKEN": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"NETWORK_PROXY_REQUEST": {
+				"type": "String"
+			},
+			"PROCESS_STATUS_URI": {
+				"type": "String"
+			},
+			"NETWORK_PROXY_RESPONSE": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2025-09-27T10:19:53Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

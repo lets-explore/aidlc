@@ -1,0 +1,240 @@
+{
+	"name": "01-sftp-file-upload",
+	"properties": {
+		"activities": [
+			{
+				"name": "FAIL",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "UPLOAD_FILE_TO_SFTP",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@concat('SFTP data upload failed for - ',  pipeline().RunId)",
+						"type": "Expression"
+					},
+					"errorCode": "500"
+				}
+			},
+			{
+				"name": "UPLOAD_FILE_TO_SFTP",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "SET_COB_DT",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [
+					{
+						"name": "Source",
+						"value": "ugcnads-dev-raw/@{json(pipeline().parameters.FILE_ETL_CONFIG).file_path}/@{'Uniper_OpenPosition_Futures_2025_11_12_EOD.CSV'}"
+					},
+					{
+						"name": "Destination",
+						"value": "@{json(pipeline().parameters.FILE_ETL_CONFIG).remote_folder_path}/@{'Uniper_OpenPosition_Futures_2025_11_12_EOD.CSV'}"
+					}
+				],
+				"typeProperties": {
+					"source": {
+						"type": "BinarySource",
+						"storeSettings": {
+							"type": "AzureBlobStorageReadSettings",
+							"recursive": false,
+							"deleteFilesAfterCompletion": false
+						},
+						"formatSettings": {
+							"type": "BinaryReadSettings"
+						}
+					},
+					"sink": {
+						"type": "BinarySink",
+						"storeSettings": {
+							"type": "SftpWriteSettings",
+							"copyBehavior": "PreserveHierarchy",
+							"operationTimeout": "01:00:00",
+							"useTempFileRename": false
+						}
+					},
+					"enableStaging": false,
+					"logSettings": {
+						"enableCopyActivityLog": true,
+						"copyActivityLogSettings": {
+							"logLevel": "Warning",
+							"enableReliableLogging": false
+						},
+						"logLocationSettings": {
+							"linkedServiceName": {
+								"referenceName": "ls_azure_blob",
+								"type": "LinkedServiceReference"
+							},
+							"path": "ugcnads-dev-logs/copyactivity-logs"
+						}
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "AZ_ETL_BLOB_BINARY",
+						"type": "DatasetReference",
+						"parameters": {
+							"SINK_FILE_NAME": {
+								"value": "@if(\n  not(pipeline().parameters.EXECUTE_SAVE_SP),\n  replace(\n    json(pipeline().parameters.FILE_ETL_CONFIG).file_name,\n    '~{yyyy_MM_dd}',\n    formatDateTime(pipeline().parameters.RUN_DATE, 'yyyy_MM_dd')\n  ),\n  replace(\n    replace(\n      json(pipeline().parameters.FILE_ETL_CONFIG).file_name,\n      '~{yyyy_MM_dd}',\n      formatDateTime(\n        variables('COB_DT'),\n        'yyyy_MM_dd'\n      )\n    ),\n    '~{Type}',\n    if(\n      equals(\n        formatDateTime(convertTimeZone(utcNow(),'UTC','Central Standard Time'), 'tt'),\n        'AM'\n      ),\n      'EOD',\n      'Intraday'\n    )\n  )\n)",
+								"type": "Expression"
+							},
+							"SINK_DIRECTORY_NAME": {
+								"value": "@json(pipeline().parameters.FILE_ETL_CONFIG).file_path",
+								"type": "Expression"
+							}
+						}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "SFTP_SSH_KEY_BINARY_DS",
+						"type": "DatasetReference",
+						"parameters": {
+							"SFTP_URL": {
+								"value": "@json(pipeline().parameters.FILE_ETL_CONFIG).url",
+								"type": "Expression"
+							},
+							"SFTP_USER": {
+								"value": "@json(pipeline().parameters.FILE_ETL_CONFIG).UserName",
+								"type": "Expression"
+							},
+							"SFTP_PWD_KV_SECRET": {
+								"value": "@json(pipeline().parameters.FILE_ETL_CONFIG).Password",
+								"type": "Expression"
+							},
+							"SFTP_FOLDER": {
+								"value": "@json(pipeline().parameters.FILE_ETL_CONFIG).remote_folder_path",
+								"type": "Expression"
+							},
+							"SFTP_FILE_NAME": {
+								"value": "@if(\n  equals(pipeline().parameters.DATA_SOURCE_NAME, 'SCILA-ICE-GASDEALS'),\n  replace(\n    json(pipeline().parameters.FILE_ETL_CONFIG).file_name,\n    '~{yyyy_MM_dd}',\n    formatDateTime(pipeline().parameters.RUN_DATE, 'yyyy_MM_dd')\n  ),\n  replace(\n    replace(\n      json(pipeline().parameters.FILE_ETL_CONFIG).file_name,\n      '~{yyyy_MM_dd}',\n      formatDateTime(\n        variables('COB_DT'),\n        'yyyy_MM_dd'\n      )\n    ),\n    '~{Type}',\n    if(\n      equals(\n        formatDateTime(convertTimeZone(utcNow(),'UTC','Central Standard Time'), 'tt'),\n        'AM'\n      ),\n      'EOD',\n      'Intraday'\n    )\n  )\n)\n",
+								"type": "Expression"
+							},
+							"SFTP_SSH_KEY": {
+								"value": "@json(pipeline().parameters.FILE_ETL_CONFIG).sftp_ssh_key",
+								"type": "Expression"
+							}
+						}
+					}
+				]
+			},
+			{
+				"name": "GET_LAST_EOD_RUN_DATE",
+				"type": "Script",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database_explicit",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": "CALL DB_DEV_ETRM.METADATA.SP_GET_CXL_LAST_EOD_DATE();"
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "SET_COB_DT",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "GET_LAST_EOD_RUN_DATE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "COB_DT",
+					"value": {
+						"value": "@formatDateTime(\nconcat(\n    substring(activity('GET_LAST_EOD_RUN_DATE').output.resultSets[0].rows[0].LAST_EOD_DATE,0,4),'-',\n    substring(activity('GET_LAST_EOD_RUN_DATE').output.resultSets[0].rows[0].LAST_EOD_DATE,4,2),'-',\n    substring(activity('GET_LAST_EOD_RUN_DATE').output.resultSets[0].rows[0].LAST_EOD_DATE,6,2)\n  )\n,'yyyy-MM-dd')",
+						"type": "Expression"
+					}
+				}
+			}
+		],
+		"parameters": {
+			"FILE_ETL_CONFIG": {
+				"type": "String"
+			},
+			"MAX_NUMBER_OF_DAYS_TO_PULL": {
+				"type": "string"
+			},
+			"DATA_SOURCE_NAME": {
+				"type": "string"
+			},
+			"RUN_IN_LIVE_MODE": {
+				"type": "string"
+			},
+			"EXPLICIT_HISTORICAL_DATE_RANGE": {
+				"type": "string"
+			},
+			"TRUNCATE": {
+				"type": "string"
+			},
+			"DATABASE": {
+				"type": "string"
+			},
+			"SCHEMA": {
+				"type": "string"
+			},
+			"TABLE": {
+				"type": "string"
+			},
+			"MASTER_DB": {
+				"type": "string"
+			},
+			"RUN_DATE": {
+				"type": "string"
+			},
+			"EXECUTE_SAVE_SP": {
+				"type": "bool"
+			}
+		},
+		"variables": {
+			"COB_DT": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-01-07T05:25:28Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

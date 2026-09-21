@@ -1,0 +1,519 @@
+{
+	"name": "01-historical_data-migration_core",
+	"properties": {
+		"activities": [
+			{
+				"name": "SET_ETL_CONFIG_VARIABLE",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "ETL_CONFIGS",
+					"value": {
+						"value": "@string(pipeline().parameters.DATA_MIGRATION_CONFIG)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "CHECK_SOURCE_TYPE",
+				"type": "Switch",
+				"dependsOn": [
+					{
+						"activity": "SET_ETL_CONFIG_VARIABLE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"on": {
+						"value": "@json(json(string(variables('ETL_CONFIGS')))['DataMigrationConfig'])['source_type']",
+						"type": "Expression"
+					},
+					"cases": [
+						{
+							"value": "SQL",
+							"activities": [
+								{
+									"name": "TRIGGER_SQL_DATA_MIGRATION_PIPELINE",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "02-sql-data-migration",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"DATA_MIGRATION_CONFIG": {
+												"value": "@json(variables('ETL_CONFIGS'))['DataMigrationConfig']",
+												"type": "Expression"
+											},
+											"FIELD_MAPPINGS_CONFIG": {
+												"value": "@json(variables('ETL_CONFIGS'))['FieldMappingsConfig']",
+												"type": "Expression"
+											},
+											"TARGET_DB": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetDatabase']",
+												"type": "Expression"
+											},
+											"TARGET_SCHEMA": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetSchema']",
+												"type": "Expression"
+											},
+											"TARGET_TABLE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetTable']",
+												"type": "Expression"
+											},
+											"SKIP_TRUNCATION": {
+												"value": "@pipeline().parameters.SKIP_TRUNCATION",
+												"type": "Expression"
+											}
+										}
+									}
+								},
+								{
+									"name": "SET_IS_SQL_TO_SF_SINK_COMPLETED",
+									"type": "SetVariable",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER_SQL_DATA_MIGRATION_PIPELINE",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "IS_SF_SINK_COMPLETED",
+										"value": {
+											"value": "@activity('TRIGGER_SQL_DATA_MIGRATION_PIPELINE').output.pipelineReturnValue.IS_SF_SINK_COMPLETED",
+											"type": "Expression"
+										}
+									}
+								},
+								{
+									"name": "FAIL_SQL_PIPELINE",
+									"type": "Fail",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER_SQL_DATA_MIGRATION_PIPELINE",
+											"dependencyConditions": [
+												"Failed"
+											]
+										},
+										{
+											"activity": "SET_IS_SQL_TO_SF_SINK_COMPLETED",
+											"dependencyConditions": [
+												"Failed"
+											]
+										}
+									],
+									"userProperties": [],
+									"typeProperties": {
+										"message": {
+											"value": "@string(activity('TRIGGER_SQL_DATA_MIGRATION_PIPELINE').output)",
+											"type": "Expression"
+										},
+										"errorCode": "500"
+									}
+								}
+							]
+						},
+						{
+							"value": "SNOWFLAKE",
+							"activities": [
+								{
+									"name": "TRIGGER_SNOWFLAKE_DATA_MIGRATION_PIPELINE",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "02-snowflake-data-migration",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"DATA_MIGRATION_CONFIG": {
+												"value": "@json(variables('ETL_CONFIGS'))['DataMigrationConfig']",
+												"type": "Expression"
+											},
+											"FIELD_MAPPINGS_CONFIG": {
+												"value": "@json(variables('ETL_CONFIGS'))['FieldMappingsConfig']",
+												"type": "Expression"
+											},
+											"TARGET_DB": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetDatabase']",
+												"type": "Expression"
+											},
+											"TARGET_SCHEMA": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetSchema']",
+												"type": "Expression"
+											},
+											"TARGET_TABLE": {
+												"value": "@json(variables('ETL_CONFIGS'))['TargetTable']",
+												"type": "Expression"
+											},
+											"SKIP_TRUNCATION": {
+												"value": "@pipeline().parameters.SKIP_TRUNCATION",
+												"type": "Expression"
+											}
+										}
+									}
+								},
+								{
+									"name": "SET_IS_SF_TO_SF_SINK_COMPLETED",
+									"type": "SetVariable",
+									"dependsOn": [
+										{
+											"activity": "TRIGGER_SNOWFLAKE_DATA_MIGRATION_PIPELINE",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "IS_SF_SINK_COMPLETED",
+										"value": {
+											"value": "@activity('TRIGGER_SNOWFLAKE_DATA_MIGRATION_PIPELINE').output.pipelineReturnValue.IS_SF_SINK_COMPLETED",
+											"type": "Expression"
+										}
+									}
+								},
+								{
+									"name": "FAIL_SNOWFLAKE_PIPELINE",
+									"type": "Fail",
+									"dependsOn": [
+										{
+											"activity": "SET_IS_SF_TO_SF_SINK_COMPLETED",
+											"dependencyConditions": [
+												"Failed"
+											]
+										}
+									],
+									"userProperties": [],
+									"typeProperties": {
+										"message": {
+											"value": "@string(activity('TRIGGER_SNOWFLAKE_DATA_MIGRATION_PIPELINE').output)",
+											"type": "Expression"
+										},
+										"errorCode": "500"
+									}
+								}
+							]
+						}
+					],
+					"defaultActivities": [
+						{
+							"name": "FAILED_SOURCE_TYPE",
+							"type": "Fail",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"message": {
+									"value": "@concat('Support not available for Source Type - ', json(json(variables('ETL_CONFIGS'))['DataMigrationConfig'])['source_type'])",
+									"type": "Expression"
+								},
+								"errorCode": "500"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "SINK_CONDITION_CHECK",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "CHECK_SOURCE_TYPE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@and(\n    not(pipeline().parameters.SKIP_DBT),\n    and(\n        bool(variables('IS_SF_SINK_COMPLETED')),\n        bool(json(json(variables('ETL_CONFIGS'))['DataMigrationConfig'])['Dbt_trigger'])))",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "DBT_STEP_SKIP",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "pipelineReturnValue",
+								"value": [
+									{
+										"key": "IS_DBT_STEP_SKIPPED",
+										"value": {
+											"type": "Boolean",
+											"content": true
+										}
+									}
+								],
+								"setSystemVariable": true
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "TRIGGER_DBT_FLOW",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "02-dbt-orchestrator",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"dbt_command": {
+										"value": "@json(variables('ETL_CONFIGS'))['DbtCommand']",
+										"type": "Expression"
+									},
+									"dbt_database": {
+										"value": "@json(variables('ETL_CONFIGS'))['TargetDatabase']",
+										"type": "Expression"
+									},
+									"instance_id": {
+										"value": "@pipeline().RunId",
+										"type": "Expression"
+									},
+									"dbt_fullrefresh": "True",
+									"dbt_specificrefresh": {
+										"value": "@json(variables('ETL_CONFIGS'))['DbtSelectiveRefreshOnly']",
+										"type": "Expression"
+									}
+								}
+							}
+						},
+						{
+							"name": "FAIL_DBT",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "TRIGGER_DBT_FLOW",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"message": {
+									"value": "@string(activity('TRIGGER_DBT_FLOW').error.message)",
+									"type": "Expression"
+								},
+								"errorCode": "500"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "SET_RETURN_VALUES",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "SINK_CONDITION_CHECK",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "pipelineReturnValue",
+					"value": [
+						{
+							"key": "IS_SF_SINK_COMPLETED",
+							"value": {
+								"type": "Expression",
+								"content": "@variables('IS_SF_SINK_COMPLETED')"
+							}
+						}
+					],
+					"setSystemVariable": true
+				}
+			},
+			{
+				"name": "LOG_RUN_SUCCESS",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "SET_RETURN_VALUES",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database_explicit",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "NonQuery",
+							"text": {
+								"value": "@concat('INSERT INTO RAW.RW_ETL_RUN_BOOK(DATASOURCEID, RUNID, RunStartDate, RunCompletionDate, SUCCESS, Details)SELECT DATASOURCE.ID,', '''', string(pipeline().RunId), '''', ', ' , '''', pipeline().TriggerTime, '''',  ', ', '''',  utcNow(),  '''', ', TRUE, ', '''', 'HISTORICAL DATA MIGRATION CONFIG', '''' ,'  FROM RAW.RW_ETL_DATA_SOURCE DATASOURCE WHERE DATASOURCE.NAME = ', '''', pipeline().parameters.DATA_SOURCE_NAME, '''')",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "FAIL_DATA_MIGRATION",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "SET_RETURN_VALUES",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "SINK_CONDITION_CHECK",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "CHECK_SOURCE_TYPE",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "SET_ETL_CONFIG_VARIABLE",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@concat('Historical Data Migration Failed for - ',  pipeline().parameters.DATA_SOURCE_NAME)",
+						"type": "Expression"
+					},
+					"errorCode": "500"
+				}
+			},
+			{
+				"name": "LOG_RUN_FAILURE",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "FAIL_DATA_MIGRATION",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database_explicit",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "NonQuery",
+							"text": {
+								"value": "@concat('INSERT INTO RAW.RW_ETL_RUN_BOOK(DATASOURCEID, RUNID, RunStartDate, RunCompletionDate, SUCCESS, Details)SELECT DATASOURCE.ID,', '''', string(pipeline().RunId), '''', ', ' , '''', pipeline().TriggerTime, '''',  ', ', '''',  utcNow(),  '''', ', TRUE, ', '''', concat('HISTORICAL DATA MIGRATION CONFIG  - ', ' Error - ', activity('FAIL_DATA_MIGRATION').output), '''' ,'  FROM RAW.RW_ETL_DATA_SOURCE DATASOURCE WHERE DATASOURCE.NAME = ', '''', pipeline().parameters.DATA_SOURCE_NAME, '''')",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			}
+		],
+		"parameters": {
+			"DATA_SOURCE_NAME": {
+				"type": "string"
+			},
+			"DATA_MIGRATION_CONFIG": {
+				"type": "string"
+			},
+			"SKIP_DBT": {
+				"type": "bool",
+				"defaultValue": false
+			},
+			"SKIP_TRUNCATION": {
+				"type": "bool",
+				"defaultValue": false
+			}
+		},
+		"variables": {
+			"ETL_CONFIGS": {
+				"type": "String"
+			},
+			"IS_SF_SINK_COMPLETED": {
+				"type": "Boolean"
+			}
+		},
+		"folder": {
+			"name": "Historical Data Migration (CutOver)/Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2025-11-01T04:53:42Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

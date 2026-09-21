@@ -1,0 +1,104 @@
+{
+	"name": "00-historical-data-migration_source_level",
+	"properties": {
+		"activities": [
+			{
+				"name": "EXTRACT_DATA_MIGRATION_DETAILS",
+				"type": "Script",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database_explicit",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": {
+								"value": "@concat(\n        'CALL RAW.SP_EXTRACT_DATA_SOURCE_HISTORICAL_DETAILS_FOR_SOURCE', \n        '(', \n        '''', \n        string(pipeline().parameters.DATA_SOURCE_NAME),\n        '''',  \n        ')'\n    )",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "TRIGGER_SOURCE_HISTORICAL_DATA_MIGRATION",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "EXTRACT_DATA_MIGRATION_DETAILS",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "01-historical_data-migration_core",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"DATA_SOURCE_NAME": {
+							"value": "@pipeline().parameters.DATA_SOURCE_NAME",
+							"type": "Expression"
+						},
+						"DATA_MIGRATION_CONFIG": {
+							"value": "@string(activity('EXTRACT_DATA_MIGRATION_DETAILS').output.resultSets[0].rows[0])",
+							"type": "Expression"
+						},
+						"SKIP_DBT": {
+							"value": "@pipeline().parameters.SKIP_DBT",
+							"type": "Expression"
+						},
+						"SKIP_TRUNCATION": {
+							"value": "@pipeline().parameters.SKIP_TRUNCATION",
+							"type": "Expression"
+						}
+					}
+				}
+			}
+		],
+		"parameters": {
+			"DATA_SOURCE_NAME": {
+				"type": "string"
+			},
+			"SKIP_DBT": {
+				"type": "bool",
+				"defaultValue": false
+			},
+			"SKIP_TRUNCATION": {
+				"type": "bool",
+				"defaultValue": false
+			}
+		},
+		"variables": {
+			"ETL_CONFIGS": {
+				"type": "String"
+			},
+			"IS_SF_SINK_COMPLETED": {
+				"type": "Boolean"
+			}
+		},
+		"folder": {
+			"name": "Historical Data Migration (CutOver)/Shared"
+		},
+		"annotations": [],
+		"lastPublishTime": "2025-11-01T04:53:42Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

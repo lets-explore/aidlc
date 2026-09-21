@@ -1,0 +1,281 @@
+{
+	"name": "01-proxy-file-download",
+	"properties": {
+		"activities": [
+			{
+				"name": "PROXY_FUNCTION",
+				"type": "AzureFunctionActivity",
+				"dependsOn": [
+					{
+						"activity": "SET_PROXY_REQUEST_PAYLOAD",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"functionName": {
+						"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JSONCONFIG'])['proxy_function']",
+						"type": "Expression"
+					},
+					"body": {
+						"value": "@variables('PROXY_REQUEST_PAYLOAD')",
+						"type": "Expression"
+					},
+					"method": "POST"
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_DurableFunc",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "SET_PROXY_REQUEST_PAYLOAD",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "PROXY_REQUEST_PAYLOAD",
+					"value": {
+						"value": "@concat(\n    '{',       \n        '\"RequestId\":\"', pipeline().RunId, '\",', \n        '\"UploadToBlob\":\"true\",',\n        '\"DataSource\":\"', pipeline().parameters.DATA_SOURCE_NAME, '\",',\n        '\"MasterDBName\":\"', pipeline().parameters.MASTER_DB_NAME, '\",',\n        '\"RunInLiveMode\":\"', string(pipeline().parameters.RUN_IN_LIVE_MODE), '\",',\n        '\"MaxDaysToDownload\":\"',string(pipeline().parameters.MAX_DAYS_TO_PULL), '\",',\n        '\"ExplicitFileNames\":\"', json(json(pipeline().parameters.FILE_ETL_CONFIG).JSONCONFIG)['file_name'], '\",',\n        '\"HistoricalDateRange\":\"', pipeline().parameters.HISTORICAL_DATE_RANGE, '\"',\n    '}'\n)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "COPY_CSV_TO_SNOWFLAKE",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "PROXY_FUNCTION",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"additionalColumns": [
+							{
+								"name": "LASTUPDATETIME",
+								"value": {
+									"value": "@convertFromUtc(pipeline().TriggerTime,'Central Standard Time')",
+									"type": "Expression"
+								}
+							},
+							{
+								"name": "METADATANAME",
+								"value": {
+									"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JSONCONFIG'])['metadata_name']",
+									"type": "Expression"
+								}
+							},
+							{
+								"name": "PRODUCTIONDATE",
+								"value": {
+									"value": "@formatDateTime(convertFromUtc(pipeline().TriggerTime,'Central Standard Time'), 'yyyy-MM-dd')",
+									"type": "Expression"
+								}
+							}
+						],
+						"storeSettings": {
+							"type": "AzureBlobStorageReadSettings",
+							"recursive": true,
+							"modifiedDatetimeStart": {
+								"value": "@pipeline().TriggerTime",
+								"type": "Expression"
+							},
+							"modifiedDatetimeEnd": {
+								"value": "@utcNow()",
+								"type": "Expression"
+							},
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings",
+							"skipLineCount": {
+								"value": "@int(\n    if(contains(json(pipeline().parameters.FILE_ETL_CONFIG)['JSONCONFIG'], 'skip_row_count'), \n    json(json(pipeline().parameters.FILE_ETL_CONFIG)['JSONCONFIG'])['skip_row_count'],\n    '0'))",
+								"type": "Expression"
+							}
+						}
+					},
+					"sink": {
+						"type": "SnowflakeV2Sink",
+						"importSettings": {
+							"type": "SnowflakeImportCopyCommand"
+						}
+					},
+					"enableStaging": true,
+					"stagingSettings": {
+						"linkedServiceName": {
+							"referenceName": "ls_azure_blob",
+							"type": "LinkedServiceReference"
+						},
+						"path": "ugcnads-dev-stage"
+					},
+					"translator": {
+						"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['FieldMappingsConfig'])",
+						"type": "Expression"
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "AZ_ETL_BLOB_CSV",
+						"type": "DatasetReference",
+						"parameters": {
+							"DIRECTORY_NAME": {
+								"value": "@replace(\njson(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['file_path'],\n'SAMPLE_FOLDER_NAME',\nconcat(json(pipeline().parameters.FILE_ETL_CONFIG)['Provider'], '/', pipeline().parameters.DATA_SOURCE_NAME)\n)",
+								"type": "Expression"
+							},
+							"FILE_NAME": {
+								"value": "@activity('PROXY_FUNCTION').output.response",
+								"type": "Expression"
+							},
+							"DELIMITER": {
+								"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JSONCONFIG'])['data_delimiter']",
+								"type": "Expression"
+							},
+							"FIRST_ROW_AS_HEADER": {
+								"value": "@json(json(pipeline().parameters.FILE_ETL_CONFIG)['JsonConfig'])['first_row_header']",
+								"type": "Expression"
+							}
+						}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "SF_DATABASE_DS",
+						"type": "DatasetReference",
+						"parameters": {
+							"DB_NAME": {
+								"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetDatabase']",
+								"type": "Expression"
+							},
+							"SCHEMA_NAME": {
+								"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetSchema']",
+								"type": "Expression"
+							},
+							"TABLE_NAME": {
+								"value": "@json(pipeline().parameters.FILE_ETL_CONFIG)['TargetTable']",
+								"type": "Expression"
+							}
+						}
+					}
+				]
+			},
+			{
+				"name": "SET_RUN_SUCCESS",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "COPY_CSV_TO_SNOWFLAKE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "pipelineReturnValue",
+					"value": [
+						{
+							"key": "IS_SF_SINK_COMPLETED",
+							"value": {
+								"type": "Boolean",
+								"content": true
+							}
+						}
+					],
+					"setSystemVariable": true
+				}
+			},
+			{
+				"name": "SET_RUN_FAILURE",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "COPY_CSV_TO_SNOWFLAKE",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "pipelineReturnValue",
+					"value": [
+						{
+							"key": "IS_SF_SINK_COMPLETED",
+							"value": {
+								"type": "Boolean",
+								"content": false
+							}
+						}
+					],
+					"setSystemVariable": true
+				}
+			}
+		],
+		"parameters": {
+			"DATA_SOURCE_NAME": {
+				"type": "string"
+			},
+			"MASTER_DB_NAME": {
+				"type": "string"
+			},
+			"RUN_IN_LIVE_MODE": {
+				"type": "bool"
+			},
+			"MAX_DAYS_TO_PULL": {
+				"type": "int"
+			},
+			"HISTORICAL_DATE_RANGE": {
+				"type": "string"
+			},
+			"FILE_ETL_CONFIG": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"PROXY_REQUEST_PAYLOAD": {
+				"type": "String"
+			},
+			"IS_SF_SINK_COMPLETED": {
+				"type": "Boolean"
+			}
+		},
+		"folder": {
+			"name": "Shared"
+		},
+		"annotations": []
+	}
+}

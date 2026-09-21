@@ -1,0 +1,420 @@
+{
+	"name": "00-marketdata-sftp-file-upload",
+	"properties": {
+		"description": "This pipeline uploads ICE gas deals to Scila SFTP server",
+		"activities": [
+			{
+				"name": "SET_ETL_CONFIG_VARIABLE",
+				"description": "This activity set the JSON variable for various source and destination related attributes, so that the dynamic pipeline can leverage those attributes.",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "EXTRACT_SOURCE_DETAILS_SF",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "ETL_CONFIGS",
+					"value": {
+						"value": "@string(activity('EXTRACT_SOURCE_DETAILS_SF').output.firstRow)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "FAIL",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "SET_ETL_CONFIG_VARIABLE",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "EXTRACT_SOURCE_DETAILS_SF",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "CALL_SAVE_SP",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "UPLOAD_TO_SFTP",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@concat('SFTP data upload failed for - ',  pipeline().parameters.DATA_SOURCE_NAME)",
+						"type": "Expression"
+					},
+					"errorCode": "500"
+				}
+			},
+			{
+				"name": "EXTRACT_SOURCE_DETAILS_SF",
+				"description": "This activity fetches the details for various source and destination related attributes, so that the dynamic pipeline can leverage those attributes.",
+				"type": "Lookup",
+				"dependsOn": [
+					{
+						"activity": "SET_MASTER_DB",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SnowflakeV2Source",
+						"query": {
+							"value": "@concat(\n        'CALL RAW.SP_EXTRACT_DATA_SOURCE_DETAILS', \n        '(', \n        '''', \n        string(pipeline().parameters.DATA_SOURCE_NAME),\n        '''',  \n        ')'\n    )",
+							"type": "Expression"
+						},
+						"exportSettings": {
+							"type": "SnowflakeExportCopyCommand"
+						}
+					},
+					"dataset": {
+						"referenceName": "SF_ETL_CONFIG_DS",
+						"type": "DatasetReference",
+						"parameters": {
+							"DB_NAME": {
+								"value": "@pipeline().globalParameters.DB_MASTER_DATA",
+								"type": "Expression"
+							}
+						}
+					}
+				}
+			},
+			{
+				"name": "LOG_RUN_SUCCESS",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "UPLOAD_TO_SFTP",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database",
+					"type": "LinkedServiceReference",
+					"parameters": {
+						"DB_NAME": {
+							"value": "@pipeline().globalParameters.DB_MASTER_DATA",
+							"type": "Expression"
+						}
+					}
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "NonQuery",
+							"text": {
+								"value": "@concat('INSERT INTO RAW.RW_ETL_RUN_BOOK(DATASOURCEID, RUNID, RunStartDate, RunCompletionDate, SUCCESS, Details)SELECT DATASOURCE.ID,', '''', string(pipeline().RunId), '''', ', ' , '''', pipeline().TriggerTime, '''',  ', ', '''',  utcNow(),  '''', ', TRUE, ', '''', concat('MISSING FILES  - ', string(variables('MISSING_FILES'))), '''' ,'  FROM RAW.RW_ETL_DATA_SOURCE DATASOURCE WHERE DATASOURCE.NAME = ', '''', pipeline().parameters.DATA_SOURCE_NAME, '''')",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "LOG_RUN_FAILURE",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "FAIL",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "sf_database",
+					"type": "LinkedServiceReference",
+					"parameters": {
+						"DB_NAME": {
+							"value": "@pipeline().globalParameters.DB_MASTER_DATA",
+							"type": "Expression"
+						}
+					}
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "NonQuery",
+							"text": {
+								"value": "@concat('INSERT INTO RAW.RW_ETL_RUN_BOOK(DATASOURCEID, RUNID, RunStartDate, RunCompletionDate, SUCCESS, Details)SELECT DATASOURCE.ID,', '''', string(pipeline().RunId), '''', ', ' , '''', pipeline().TriggerTime, '''',  ', ', '''',  utcNow(),  '''', ', TRUE, ', '''', concat('MISSING FILES  - ', string(variables('MISSING_FILES')), ' Error - ', activity('FAIL').output), '''' ,'  FROM RAW.RW_ETL_DATA_SOURCE DATASOURCE WHERE DATASOURCE.NAME = ', '''', pipeline().parameters.DATA_SOURCE_NAME, '''')",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "SET_MASTER_DB",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "MASTER_DB",
+					"value": {
+						"value": "@pipeline().globalParameters.DB_MASTER_DATA",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "CALL_SAVE_SP",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "SET_ETL_CONFIG_VARIABLE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@pipeline().parameters.EXECUTE_SAVE_SP",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "EXECUTE_SP",
+							"type": "Script",
+							"dependsOn": [
+								{
+									"activity": "GET_CONSUMER_DB_NAME",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"linkedServiceName": {
+								"referenceName": "sf_database_explicit",
+								"type": "LinkedServiceReference"
+							},
+							"typeProperties": {
+								"scripts": [
+									{
+										"type": "Query",
+										"text": {
+											"value": "@concat('CALL ', activity('GET_CONSUMER_DB_NAME').output.resultSets[0].rows[0].SP_GET_DB_NAME , '.' ,trim(string(json(json(variables('ETL_CONFIGS')).JSONCONFIG).save_sp)), '()')",
+											"type": "Expression"
+										}
+									}
+								],
+								"scriptBlockExecutionTimeout": "02:00:00"
+							}
+						},
+						{
+							"name": "GET_CONSUMER_DB_NAME",
+							"type": "Script",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"linkedServiceName": {
+								"referenceName": "sf_database_explicit",
+								"type": "LinkedServiceReference"
+							},
+							"typeProperties": {
+								"scripts": [
+									{
+										"type": "Query",
+										"text": "CALL RAW.SP_GET_DB_NAME('DB_DEV_CONSUMER');"
+									}
+								],
+								"scriptBlockExecutionTimeout": "02:00:00"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "UPLOAD_TO_SFTP",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "CALL_SAVE_SP",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@pipeline().parameters.UPLOAD_TO_SFTP",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "SFTP_FILE_UPLOAD_copy1",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "01-sftp-file-upload",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"FILE_ETL_CONFIG": {
+										"value": "@json(variables('ETL_CONFIGS'))['JsonConfig']",
+										"type": "Expression"
+									},
+									"MAX_NUMBER_OF_DAYS_TO_PULL": {
+										"value": "@pipeline().parameters.MAX_NUMBER_OF_DAYS_TO_PULL",
+										"type": "Expression"
+									},
+									"DATA_SOURCE_NAME": {
+										"value": "@pipeline().parameters.DATA_SOURCE_NAME",
+										"type": "Expression"
+									},
+									"RUN_IN_LIVE_MODE": {
+										"value": "@pipeline().parameters.RUN_IN_LIVE_MODE",
+										"type": "Expression"
+									},
+									"EXPLICIT_HISTORICAL_DATE_RANGE": {
+										"value": "@pipeline().parameters.EXPLICIT_HISTORICAL_DATE_RANGE",
+										"type": "Expression"
+									},
+									"RUN_DATE": {
+										"value": "@pipeline().parameters.RUN_DATE",
+										"type": "Expression"
+									},
+									"EXECUTE_SAVE_SP": {
+										"value": "@pipeline().parameters.EXECUTE_SAVE_SP",
+										"type": "Expression"
+									}
+								}
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"DATA_SOURCE_NAME": {
+				"type": "String"
+			},
+			"RUN_IN_LIVE_MODE": {
+				"type": "Bool",
+				"defaultValue": true
+			},
+			"MAX_NUMBER_OF_DAYS_TO_PULL": {
+				"type": "int",
+				"defaultValue": 1
+			},
+			"EXPLICIT_HISTORICAL_DATE_RANGE": {
+				"type": "string",
+				"defaultValue": " "
+			},
+			"SKIP_DBT": {
+				"type": "bool",
+				"defaultValue": false
+			},
+			"CAN_IGNORE_EMPTY_RUNS": {
+				"type": "bool",
+				"defaultValue": false
+			},
+			"RUN_DATE": {
+				"type": "string"
+			},
+			"EXECUTE_SAVE_SP": {
+				"type": "bool",
+				"defaultValue": true
+			},
+			"UPLOAD_TO_SFTP": {
+				"type": "bool",
+				"defaultValue": false
+			}
+		},
+		"variables": {
+			"ETL_CONFIGS": {
+				"type": "String"
+			},
+			"MISSING_FILES": {
+				"type": "String"
+			},
+			"MASTER_DB": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Shared"
+		},
+		"annotations": [
+			"market-data"
+		],
+		"lastPublishTime": "2026-03-23T00:05:30Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}
