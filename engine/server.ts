@@ -24,6 +24,7 @@ import { RepoPlatformService } from './services/repo-platform.service';
 import { NotificationService } from './services/notification.service';
 import { allowRoles, buildSecurityAuthPipeline } from './middleware/security-auth.middleware';
 import { buildLicenseCheckPipeline, getLicenseStatus } from './middleware/license-check.middleware';
+import { exceptionLoggingMiddleware, requestLoggingMiddleware } from './middleware/logging.middleware';
 import { AgentHarnessWrapper } from './sdkClients/agentHarnessWrapper';
 
 dotenv.config();
@@ -98,6 +99,7 @@ app.options('/{*splat}', (_req, res) => {
 });
 
 app.use(express.json({ limit: '10mb' }));
+app.use(requestLoggingMiddleware);
 app.use('/api', ...buildLicenseCheckPipeline());
 app.use('/api', ...buildSecurityAuthPipeline());
 
@@ -271,6 +273,9 @@ app.get('/{*splat}', (_req, res) => {
     }
   });
 });
+
+// Error-handling middleware must be registered last, after all routes.
+app.use(exceptionLoggingMiddleware);
 
 async function startServer() {
   app.listen(port, () => {
