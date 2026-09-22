@@ -1,8 +1,7 @@
 import {
-  AgentHarnessConstitutionSetupResult,
-  AgentHarnessConstitutionSetupResponse,
   BrownfieldStepResponse,
   AgentHarnessInitializeOptions,
+  AgentHarnessRefineInstructionsResponse,
   IAgentHarnessService
 } from './IAgentHarnessService';
 import fs from 'fs/promises';
@@ -77,25 +76,23 @@ export class CodexService implements IAgentHarnessService {
     return '';
   }
 
-  public async setupConstitution(
+  public async refineInstructions(
     repoPath: string,
     integration = 'copilot',
     _options?: AgentHarnessInitializeOptions
-  ): Promise<AgentHarnessConstitutionSetupResponse> {
+  ): Promise<AgentHarnessRefineInstructionsResponse> {
     if (!this.initialized) {
-      throw new Error('CodexService must be initialized before setupConstitution is called.');
+      throw new Error('CodexService must be initialized before refineInstructions is called.');
     }
-
-    const data: AgentHarnessConstitutionSetupResult = {
-      repoPath: repoPath,
-      integration: integration,
-      configured: false,
-      response: ''
-    };
 
     return {
       ok: true,
-      data
+      data: {
+        repoPath: repoPath,
+        integration: integration,
+        configured: false,
+        response: ''
+      }
     };
   }
 

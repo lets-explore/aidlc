@@ -1,7 +1,7 @@
 import {
-  AgentHarnessConstitutionSetupResponse,
   BrownfieldStepResponse,
   AgentHarnessInitializeOptions,
+  AgentHarnessRefineInstructionsResponse,
   IAgentHarnessService
 } from './IAgentHarnessService';
 import { CopilotClient, CopilotSession } from "@github/copilot-sdk";
@@ -285,38 +285,53 @@ export class GithubCopilotService implements IAgentHarnessService {
     }
   }
 
-  public async setupConstitution(
+  public async refineInstructions(
     repoPath: string,
     integration = 'copilot',
     _options?: AgentHarnessInitializeOptions
-  ): Promise<AgentHarnessConstitutionSetupResponse> {
-    // 1. Pass a token directly to the client instance
+  ): Promise<AgentHarnessRefineInstructionsResponse> {
     const { client, session: userSession } = await this.sessionService.createSession({
       gitHubToken: _options?.patToken ?? "",
       workingDirectory: _options?.clonedRepoPath ?? "",
       metadata: {
         module: 'onboarding',
-        activity: 'setupConstitution',
+        activity: 'refineInstructions',
         step: 'constitution'
       }
     });
-    const constitutionPrompt = "Enrich consititution by looking at architecture guidelines and patterns of the repository.";
-    const graphQueryPrompt = [
-        `/speckit.constitution ${constitutionPrompt}`
+
+    try {
+      const instructionRefinementPrompt = [
+        'Refine .github/copilot-instructions.md for this repository.',
+        '',
+        'Review every skill defined under .github/skills, and incorporate the relevant guidance from',
+        'each one: when it applies, what conventions or workflows it expects, and any tools or commands',
+        'it relies on.',
+        '',
+        'Keep the result concise, accurate to the current codebase, and organized so a coding agent can',
+        'quickly find the conventions and skills relevant to a given task. Respect the existing content:',
+        'preserve any pre-existing instructions that are still accurate, and do not delete or discard them.',
+        'Only correct or remove parts that are outdated or incorrect; merge in new guidance additively.',
+        '',
+        'Write the result to .github/copilot-instructions.md.'
       ].join('\n');
+      const graphQueryPrompt = instructionRefinementPrompt;
 
-    const result = await userSession.sendAndWait(graphQueryPrompt, 600000);
-    var content = this.extractContent(result);
+      const result = await userSession.sendAndWait(graphQueryPrompt, 600000);
+      const content = this.extractContent(result);
 
-    return {
-      ok: true,
-      data: {
-        repoPath: repoPath,
-        integration: integration,
-        configured: true,
-        response: content
-      }
-    };
+      return {
+        ok: true,
+        data: {
+          repoPath: repoPath,
+          integration: integration,
+          configured: true,
+          response: content
+        }
+      };
+    } finally {
+      await client.stop();
+    }
   }
 
   private isGraphifyInstalled(): boolean {

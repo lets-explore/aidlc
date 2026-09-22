@@ -9,43 +9,6 @@ export type AgentHarnessInitializeOptions = {
   [key: string]: unknown;
 };
 
-export type AgentHarnessConstitutionSetupError = {
-  step: 'check' | 'install' | 'init';
-  code:
-    | 'INVALID_REPO_PATH'
-    | 'UV_NOT_FOUND'
-    | 'SPECIFY_NOT_FOUND'
-    | 'INSTALL_FAILED'
-    | 'EXTENSION_INSTALL_FAILED'
-    | 'INIT_FAILED'
-    | 'COMMAND_FAILED'
-    | 'COMMAND_TIMEOUT';
-  message: string;
-  command?: string;
-  commandArgs?: string[];
-  details?: string;
-  exitCode?: number | null;
-  stdout?: string;
-  stderr?: string;
-};
-
-export type AgentHarnessConstitutionSetupResult = {
-  repoPath: string;
-  integration: string;
-  configured: boolean;
-  response: string;
-};
-
-export type AgentHarnessConstitutionSetupResponse =
-  | {
-      ok: true;
-      data: AgentHarnessConstitutionSetupResult;
-    }
-  | {
-      ok: false;
-      error: AgentHarnessConstitutionSetupError;
-    };
-
 export type BrownfieldStepResponse = {
   status: 'completed' | 'needs_input';
   message: string;
@@ -54,6 +17,28 @@ export type BrownfieldStepResponse = {
   sessionId?: string;
 };
 
+export type AgentHarnessRefineInstructionsError = {
+  message: string;
+  details?: string;
+};
+
+export type AgentHarnessRefineInstructionsResult = {
+  repoPath: string;
+  integration: string;
+  configured: boolean;
+  response: string;
+};
+
+export type AgentHarnessRefineInstructionsResponse =
+  | {
+      ok: true;
+      data: AgentHarnessRefineInstructionsResult;
+    }
+  | {
+      ok: false;
+      error: AgentHarnessRefineInstructionsError;
+    };
+
 export interface IAgentHarnessService {
   initialize(options?: AgentHarnessInitializeOptions): Promise<string>;
   graphConversation(input: string): Promise<string>;
@@ -61,7 +46,7 @@ export interface IAgentHarnessService {
   continueBrownfieldStep(sessionId: string, userAnswer: string, options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse>;
   graphify(options?: AgentHarnessInitializeOptions, includedFolders?: string[]): Promise<string>;
   runSpeckitConstitution(prompt: string, options?: AgentHarnessInitializeOptions): Promise<string>;
-  setupConstitution(repoPath: string, integration?: string, _options?: AgentHarnessInitializeOptions): Promise<AgentHarnessConstitutionSetupResponse>;
+  refineInstructions(repoPath: string, integration?: string, options?: AgentHarnessInitializeOptions): Promise<AgentHarnessRefineInstructionsResponse>;
   importExternalSkill(platform: string, fileName: string, content: string, prompt: string): Promise<string>;
   getAggregatedTokenUsage(): GithubCopilotTokenUsageAggregate;
   getTelemetryTraces(): GithubCopilotTelemetryTraces;

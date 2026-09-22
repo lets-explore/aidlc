@@ -1,7 +1,7 @@
 {
 	"name": "02-sharepoint-file-download",
 	"properties": {
-		"description": "Copy files from Uniper SharePoint to Blob storage.",
+		"description": "Copy files from SharePoint to Blob storage.",
 		"activities": [
 			{
 				"name": "PROCESSING_FILES",
@@ -333,7 +333,7 @@
 															},
 															{
 																"name": "LASTUPDATEBY",
-																"value": "UGCNA\\svc.abagent"
+																"value": ""
 															}
 														],
 														"storeSettings": {
@@ -700,7 +700,7 @@
 									"Content-Type": "application/json"
 								},
 								"url": {
-									"value": "@concat('https://graph.microsoft.com/v1.0/sites/uniper.sharepoint.com:/', item().FOLDER)",
+									"value": "@concat('https://graph.microsoft.com/v1.0/sites/sharepoint.com:/', item().FOLDER)",
 									"type": "Expression"
 								},
 								"connectVia": {

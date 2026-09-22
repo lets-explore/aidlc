@@ -1,7 +1,7 @@
 import {
   BrownfieldStepResponse,
-  AgentHarnessConstitutionSetupResponse,
   AgentHarnessInitializeOptions,
+  AgentHarnessRefineInstructionsResponse,
   IAgentHarnessService
 } from './IAgentHarnessService';
 import { CodexService } from './codexService';
@@ -77,24 +77,24 @@ export class AgentHarnessWrapper implements IAgentHarnessService {
     return this.activeService.runSpeckitConstitution(prompt, options);
   }
 
-  public async setupConstitution(
-    repoPath: string,
-    integration?: string,
-    _options?: AgentHarnessInitializeOptions
-  ): Promise<AgentHarnessConstitutionSetupResponse> {
-    if (!this.activeService) {
-      throw new Error('AgentHarnessWrapper must be initialized before setupConstitution is called.');
-    }
-
-    return this.activeService.setupConstitution(repoPath, integration, _options);
-  }
-
   public async importExternalSkill(platform: string, fileName: string, content: string, prompt: string): Promise<string> {
     if (!this.activeService) {
       throw new Error('AgentHarnessWrapper must be initialized before importExternalSkill is called.');
     }
 
     return this.activeService.importExternalSkill(platform, fileName, content, prompt);
+  }
+
+  public async refineInstructions(
+    repoPath: string,
+    integration?: string,
+    options?: AgentHarnessInitializeOptions
+  ): Promise<AgentHarnessRefineInstructionsResponse> {
+    if (!this.activeService) {
+      throw new Error('AgentHarnessWrapper must be initialized before refineInstructions is called.');
+    }
+
+    return this.activeService.refineInstructions(repoPath, integration, options);
   }
 
   private resolveService(selectedSdk: string): IAgentHarnessService {

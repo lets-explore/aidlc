@@ -299,12 +299,12 @@ export class ConfigureController {
       throw error;
     }
 
-    const promptFiles = files.filter((file) =>
-      ['.md', '.txt', '.prompt', '.prompt.md', '.instructions.md'].some((ext) => file.fileName.toLowerCase().endsWith(ext))
+    const skillFiles = files.filter(
+      (file) => file.fileName.toLowerCase() === 'skill.md' && file.relativePath.split('/').length === 2
     );
 
     const prompts = await Promise.all(
-      promptFiles.map(async (file): Promise<AgentPromptRegistryItem> => {
+      skillFiles.map(async (file): Promise<AgentPromptRegistryItem> => {
         const prompt = await fsPromises.readFile(file.absolutePath, 'utf8');
         const key = ConfigureController.getSkillFileKey(file);
         const meta = AGENT_META_BY_KEY[key];

@@ -780,7 +780,7 @@ export class InitController {
       };
 
       await agentHarnessWrapper.initialize(harnessInitializeOptions);
-      const constitutionSetupResult = await agentHarnessWrapper.setupConstitution(
+      const constitutionSetupResult = await agentHarnessWrapper.refineInstructions(
         clonePath,
         resolvedSpeckitIntegration,
         harnessInitializeOptions
