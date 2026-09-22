@@ -1,0 +1,74 @@
+# EVENT_SOURCE
+
+**Package:** `com.olf.openjvs.enums`  
+**Kind:** enum  
+**Declaration:** `public enum EVENT_SOURCE extends java.lang.Enum< EVENT_SOURCE >`
+
+No class-level description documented.
+
+## Constructors
+
+None documented.
+
+## Methods
+
+### `values`
+
+```java
+public static EVENT_SOURCE [] values()
+```
+
+Returns an array containing the constants of this enum type, in the order they are declared. This method may be used to iterate over the constants as follows: for (EVENT_SOURCE c : EVENT_SOURCE.values()) System.out.println(c);
+
+**Returns:** an array containing the constants of this enum type, in the order they are declared
+
+### `valueOf`
+
+```java
+public static EVENT_SOURCE valueOf(java.lang.String name)
+```
+
+Returns the enum constant of this type with the specified name. The string must match exactly an identifier used to declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)
+
+**Parameters**
+- name - the name of the enum constant to be returned.
+
+**Returns:** the enum constant with the specified name
+
+**Throws**
+- java.lang.IllegalArgumentException - if this enum type has no constant with the specified name
+- java.lang.NullPointerException - if the argument is null
+
+### `toInt`
+
+```java
+public final int toInt()
+```
+
+No description documented.
+
+### `jvsValue`
+
+```java
+@Deprecated public final int jvsValue()
+```
+
+Deprecated.
+
+### `fromInt`
+
+```java
+public static EVENT_SOURCE fromInt(int id)
+```
+
+No description documented.
+
+## Source examples
+
+```java
+for (EVENT_SOURCE c : EVENT_SOURCE.values()) System.out.println(c);
+```
+
+## Provenance
+
+Embedded pages: `EVENT_SOURCE.html`, `EVENT_SOURCE_1.html`

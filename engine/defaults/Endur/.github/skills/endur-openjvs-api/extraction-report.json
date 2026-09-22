@@ -1,0 +1,10 @@
+{
+  "embeddedPages": 3159,
+  "parsedPages": 2305,
+  "uniqueSymbols": 1163,
+  "constructors": 196,
+  "methods": 14452,
+  "enumConstants": 0,
+  "sourceExamples": 7455,
+  "validationErrors": []
+}

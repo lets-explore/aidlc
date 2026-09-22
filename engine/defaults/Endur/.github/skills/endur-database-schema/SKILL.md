@@ -7,6 +7,8 @@ description: "Use this skill for ENDUR database schema analysis, Oracle table in
 
 This skill helps reason about an ENDUR Oracle schema without assuming that a canonical schema dump is present locally. It is intended for analysts, developers, and SQL reviewers who need to understand transaction tables, event tables, reference data, custom views, packages, procedures, and cross-object relationships.
 
+For the extracted schema summary and canonical query patterns, load [schema.md](./references/schema.md). Use the supplied DDL catalog for exact tables and columns not summarized there.
+
 ## Source of truth
 
 Use the strongest available source in this order:
