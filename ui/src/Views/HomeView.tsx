@@ -416,7 +416,7 @@ export default function HomeView({
     },
     {
       value: String(agentsConfiguredCount),
-      label: 'Agents Active',
+      label: 'Skills Available',
       delta: agentsConfiguredCount > 0 ? '+ Active' : '+ None Configured',
       tone: agentsConfiguredCount > 0 ? 'green' : 'indigo',
       target: 'configure'
