@@ -594,6 +594,7 @@ export default function HomeView({
       return <HelpMenuView baseUrl={baseUrl} currentUserKid={currentUserKid} />;
     }
 
+
     return (
       <BuildMenuView
         baseUrl={baseUrl}

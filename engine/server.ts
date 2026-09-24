@@ -17,6 +17,7 @@ import { AdaptController } from './controllers/adapt.controller';
 import { WorkflowController } from './controllers/workflow.controller';
 import { WorkflowHistoryController } from './controllers/workflow-history.controller';
 import { ComplianceController } from './controllers/compliance.controller';
+import { AboutController } from './controllers/about.controller';
 import { PlatformStoreService } from './services/platform-store.service';
 import { WorkspaceService } from './services/workspace.service';
 import { CommandRunnerService } from './services/command-runner.service';
@@ -258,6 +259,7 @@ app.post('/api/adapt/reset', adminOnly, adaptController.resetAdaptation);
 app.post('/api/adapt/run-all', adminOnly, adaptController.runAllSteps);
 
 app.get('/api/compliance/soc', engineerOrAdmin, complianceController.getSocAssessment);
+app.get('/api/about/versions', adminOnly, AboutController.getVersions);
 
 // ============================================
 // Serve static files (React frontend)

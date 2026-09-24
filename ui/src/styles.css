@@ -3964,6 +3964,42 @@ button:disabled {
   margin: 0;
 }
 
+.about-view-card {
+  max-width: 760px;
+}
+
+.about-version-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.about-version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(174, 178, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(14, 18, 40, 0.5);
+}
+
+.about-version-label {
+  color: #d7e0ef;
+  font-weight: 700;
+}
+
+.about-version-value {
+  color: #8cf3cf;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-align: right;
+}
+
+.about-version-value.is-unavailable {
+  color: #aab3c5;
+}
+
 .configure-save-row {
   display: flex;
   align-items: center;

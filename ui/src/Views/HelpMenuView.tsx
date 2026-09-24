@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { APP_NAME, APP_NAME_TITLE_CASE, APP_URL } from '../constants/branding';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { APP_NAME, APP_NAME_TITLE_CASE } from '../constants/branding';
 
 type HelpMenuViewProps = {
   baseUrl: string;
@@ -24,6 +24,18 @@ type ComplianceResponse = {
   error?: string;
 };
 
+type VersionInfo = { version: string; available: boolean };
+type AboutVersions = { engine: VersionInfo; ui: VersionInfo; copilotCli: VersionInfo; speckit: VersionInfo; azureCli: VersionInfo };
+type AboutResponse = { ok: boolean; versions: AboutVersions; error?: string };
+
+const VERSION_ITEMS: Array<{ key: keyof AboutVersions; label: string }> = [
+  { key: 'engine', label: 'Engine' },
+  { key: 'ui', label: 'UI' },
+  { key: 'copilotCli', label: 'GitHub Copilot CLI' },
+  { key: 'speckit', label: 'Spec Kit framework' },
+  { key: 'azureCli', label: 'Azure CLI' }
+];
+
 const STATUS_LABELS: Record<ComplianceStatus, string> = {
   pass: 'Pass',
   warn: 'Needs review',
@@ -46,6 +58,10 @@ export default function HelpMenuView({ baseUrl, currentUserKid }: HelpMenuViewPr
   const [complianceLoading, setComplianceLoading] = useState(false);
   const [complianceError, setComplianceError] = useState('');
   const [complianceResult, setComplianceResult] = useState<ComplianceResponse | null>(null);
+  const [aboutExpanded, setAboutExpanded] = useState(false);
+  const [aboutLoading, setAboutLoading] = useState(false);
+  const [aboutVersions, setAboutVersions] = useState<AboutVersions | null>(null);
+  const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
 
   const faqItems = [
     {
@@ -85,6 +101,26 @@ export default function HelpMenuView({ baseUrl, currentUserKid }: HelpMenuViewPr
       answer: 'Help runs a live assessment of license integrity, role assignments, CORS policy, secret redaction, workflow audit history, telemetry, and Copilot premium-interaction quota. You can re-run the assessment or print the result to a PDF report for review.'
     }
   ];
+
+  const loadAboutVersions = useCallback(async (): Promise<void> => {
+    setAboutLoading(true);
+    try {
+      const response = await fetch(`${normalizedBaseUrl}/api/about/versions`, {
+        headers: { 'x-user-kid': currentUserKid || 'system-user' }
+      });
+      const result = (await response.json()) as AboutResponse;
+      if (!response.ok || !result.ok) throw new Error(result.error || `Request failed with status ${response.status}`);
+      setAboutVersions(result.versions);
+    } catch (error) {
+      setComplianceError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setAboutLoading(false);
+    }
+  }, [currentUserKid, normalizedBaseUrl]);
+
+  useEffect(() => {
+    if (aboutExpanded && !aboutVersions && !aboutLoading) void loadAboutVersions();
+  }, [aboutExpanded, aboutLoading, aboutVersions, loadAboutVersions]);
 
   async function loadComplianceAssessment(): Promise<void> {
     setComplianceLoading(true);
@@ -335,7 +371,33 @@ export default function HelpMenuView({ baseUrl, currentUserKid }: HelpMenuViewPr
             ) : null}
           </div>
         ) : null}
-        <a className="menu-help-link" href={APP_URL} target="_blank" rel="noreferrer">About {APP_NAME}</a>
+        <button
+          type="button"
+          className={`menu-help-link menu-help-toggle ${aboutExpanded ? 'menu-help-toggle-expanded' : ''}`}
+          onClick={() => setAboutExpanded((current) => !current)}
+          aria-expanded={aboutExpanded}
+        >
+          <span>About {APP_NAME}</span>
+          <span aria-hidden="true">{aboutExpanded ? '−' : '+'}</span>
+        </button>
+        {aboutExpanded ? (
+          <div className="menu-help-faq-panel">
+            <p className="menu-help-architecture-kicker">System information</p>
+            <div className="about-version-list" aria-label="Installed component versions">
+              {VERSION_ITEMS.map((item) => {
+                const info = aboutVersions?.[item.key];
+                return (
+                  <div className="about-version-row" key={item.key}>
+                    <span className="about-version-label">{item.label}</span>
+                    <span className={`about-version-value ${info?.available === false ? 'is-unavailable' : ''}`}>
+                      {aboutLoading ? 'Loading...' : info?.version || 'Unavailable'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
       </div>
     </section>
   );
