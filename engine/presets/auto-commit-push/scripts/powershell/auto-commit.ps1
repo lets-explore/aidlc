@@ -183,6 +183,34 @@ if (-not $enabled) {
     exit 0
 }
 
+# Keep workflow-managed folders out of repository commits. Add each entry only
+# when it is not already present so repeated workflow hooks remain idempotent.
+$gitIgnorePath = Join-Path $repoRoot ".gitignore"
+$requiredGitIgnoreEntries = @(
+    ".github/",
+    ".specify/",
+    ".speckit/"
+)
+$existingGitIgnoreEntries = if (Test-Path $gitIgnorePath) {
+    @(Get-Content -Path $gitIgnorePath)
+} else {
+    @()
+}
+$missingGitIgnoreEntries = @(
+    $requiredGitIgnoreEntries | Where-Object {
+        $entry = $_
+        -not ($existingGitIgnoreEntries | Where-Object { $_.Trim() -eq $entry })
+    }
+)
+
+if ($missingGitIgnoreEntries.Count -gt 0) {
+    if (Test-Path $gitIgnorePath) {
+        Add-Content -Path $gitIgnorePath -Value ""
+    }
+    Add-Content -Path $gitIgnorePath -Value "# Spec Kit workflow artifacts"
+    Add-Content -Path $gitIgnorePath -Value $missingGitIgnoreEntries
+}
+
 # Check if there are changes to commit
 # Relax ErrorActionPreference so CRLF warnings on stderr do not terminate.
 $savedEAP = $ErrorActionPreference

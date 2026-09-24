@@ -182,6 +182,27 @@ if [ "$_enabled" != "true" ]; then
     exit 0
 fi
 
+# Keep workflow-managed folders out of repository commits. Add each entry only
+# when it is not already present so repeated workflow hooks remain idempotent.
+_gitignore_path="$REPO_ROOT/.gitignore"
+touch "$_gitignore_path"
+_required_gitignore_entries=(
+    ".github/"
+    ".specify/"
+    ".speckit/"
+)
+_missing_gitignore_entries=()
+for _entry in "${_required_gitignore_entries[@]}"; do
+    if ! grep -Fxq "$_entry" "$_gitignore_path"; then
+        _missing_gitignore_entries+=("$_entry")
+    fi
+done
+
+if [ "${#_missing_gitignore_entries[@]}" -gt 0 ]; then
+    printf '\n# Spec Kit workflow artifacts\n' >> "$_gitignore_path"
+    printf '%s\n' "${_missing_gitignore_entries[@]}" >> "$_gitignore_path"
+fi
+
 # Check if there are changes to commit
 if git diff --quiet HEAD 2>/dev/null && git diff --cached --quiet 2>/dev/null && [ -z "$(git ls-files --others --exclude-standard 2>/dev/null)" ]; then
     echo "[specify] No changes to commit after $EVENT_NAME" >&2
