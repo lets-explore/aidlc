@@ -246,6 +246,8 @@ app.put('/api/configure/agent-prompts', adminOnly, configureController.upsertAge
 app.get('/api/configure/agent-prompts/repo', adminOnly, configureController.getRepoAgentPrompts);
 app.put('/api/configure/agent-prompts/repo', adminOnly, configureController.upsertRepoAgentPrompt);
 app.get('/api/configure/templates', adminOnly, configureController.getTemplateRegistry);
+app.get('/api/configure/git', adminOnly, configureController.getGitConfiguration);
+app.put('/api/configure/git', adminOnly, configureController.updateGitConfiguration);
 app.get('/api/configure/config-file', adminOnly, configureController.getConfigFile);
 app.get('/api/configure/quota', adminOnly, configureController.getAccountQuota);
 

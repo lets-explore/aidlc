@@ -34,8 +34,8 @@ inputs:
   syncPrompt:
     type: string
     required: false
-    prompt: "Move work item to In Progress state in Azure DevOps"
-    default: "Move work item to In Progress state in Azure DevOps"
+    prompt: "Move work item to In Progress state in Azure DevOps. If work item is not specified or not provided, then skip this step."
+    default: "Move work item to In Progress state in Azure DevOps If work item is not specified or not provided, then skip this step."
   prPrompt:
     type: string
     required: false
@@ -52,27 +52,20 @@ inputs:
 
 steps:
   - id: git-feature-before-bug-assess
-    command: speckit.git.feature
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec }}"
+    type: shell
+    run: 'copilot --prompt "/speckit-git-feature {{ inputs.spec }}" --allow-all'
 
   - id: git-commit-before-bug-assess
     type: shell
     run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 before_bug_assess"
       
   - id: azure-devops-sync-after-review-assess
-    type: command
-    command: speckit.azure-devops.sync
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.syncPrompt }}"
+    type: shell
+    run: 'copilot --prompt "/speckit-azure-devops-sync {{ inputs.syncPrompt }}" --allow-all'
 
   - id: assess
-    command: speckit.bug.assess
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec }}"
+    type: shell
+    run: 'copilot --prompt "/speckit-bug-assess {{ inputs.spec }}" --allow-all'
 
   - id: review-assess
     type: gate
@@ -85,30 +78,23 @@ steps:
     type: shell
     run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_bug_assess"
 
-  - id: git-pr-generate-after-review-assess
-    type: command
-    command: speckit.pr.generate
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.prPrompt }}"
-
   - id: fix
-    command: speckit.bug.fix
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec }}"
+    type: shell
+    run: 'copilot --prompt "/speckit-bug-fix {{ inputs.spec }}" --allow-all'
 
   - id: git-commit-after-bug-fix
     type: shell
     run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_bug_fix"
 
   - id: test
-    command: speckit.bug.test
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec }}"
+    type: shell
+    run: 'copilot --prompt "/speckit-bug-test {{ inputs.spec }}" --allow-all'
 
   - id: git-commit-after-bug-test
     type: shell
     run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_bug_test"
+
+  - id: git-pr-generate-after-bug-test
+    type: shell
+    run: 'copilot --prompt "/speckit-pr-generate {{ inputs.spec }} | {{ inputs.prPrompt }}" --allow-all'
 

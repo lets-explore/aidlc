@@ -1,0 +1,290 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+type RunStatus = 'idle' | 'created' | 'running' | 'paused' | 'completed' | 'failed' | 'aborted';
+type WorkflowLogEntry = { event: string | null; stepId: string | null; type: string | null; status: string | null; timestamp: string | null };
+type WorkflowArtifact = { name: string; path: string };
+type WorkflowDeliverables = { branchName: string | null; pullRequestUrl: string | null; artifacts: WorkflowArtifact[] };
+type WorkflowStep = { id: string };
+type WorkflowStatusPayload = {
+  ok: boolean;
+  runId?: unknown;
+  status?: unknown;
+  currentStepId?: unknown;
+  inputs?: { spec?: unknown };
+  logs?: WorkflowLogEntry[];
+  deliverables?: WorkflowDeliverables;
+  error?: string;
+};
+
+type WorkflowUiOptions = {
+  baseUrl: string;
+  currentUserKid: string;
+  workflowId: string;
+  steps: readonly WorkflowStep[];
+  workflowRunToLoad: string | null;
+  onStatusLoaded?: (result: WorkflowStatusPayload) => void;
+  onError?: (error: Error) => void;
+};
+
+const TERMINAL_RUN_STATUSES = new Set<RunStatus>(['completed', 'failed', 'aborted']);
+const EMPTY_DELIVERABLES: WorkflowDeliverables = { branchName: null, pullRequestUrl: null, artifacts: [] };
+
+function formatDuration(milliseconds: number): string {
+  const elapsedSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+  const hours = Math.floor(elapsedSeconds / 3600);
+  const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+  const seconds = elapsedSeconds % 60;
+  return [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':');
+}
+
+function formatLogElapsedTime(entries: WorkflowLogEntry[]): string {
+  const timestamps = entries.map((entry) => Date.parse(entry.timestamp || '')).filter(Number.isFinite);
+  if (timestamps.length < 2) return '00:00:00';
+  return formatDuration(Math.max(...timestamps) - Math.min(...timestamps));
+}
+
+function getRunStartTime(entries: WorkflowLogEntry[]): number | null {
+  const timestamps = entries.map((entry) => Date.parse(entry.timestamp || '')).filter(Number.isFinite);
+  return timestamps.length > 0 ? Math.min(...timestamps) : null;
+}
+
+function normalizeStatus(value: unknown): RunStatus {
+  const status = String(value ?? '').trim().toLowerCase();
+  return ['created', 'running', 'paused', 'completed', 'failed', 'aborted'].includes(status)
+    ? status as RunStatus
+    : 'idle';
+}
+
+function getStatusFromMessage(message: string): RunStatus | null {
+  try {
+    const result = JSON.parse(message) as { status?: unknown };
+    const status = normalizeStatus(result.status);
+    return status === 'idle' ? null : status;
+  } catch {
+    return null;
+  }
+}
+
+function getRunIdFromMessage(message: string): string | null {
+  try {
+    const result = JSON.parse(message) as { runId?: unknown; run_id?: unknown };
+    const value = String(result.runId ?? result.run_id ?? '').trim();
+    return value || null;
+  } catch {
+    return null;
+  }
+}
+
+function getStepIndexFromMessage(message: string, steps: readonly WorkflowStep[]): number | null {
+  try {
+    const result = JSON.parse(message) as { currentStepId?: unknown; current_step_id?: unknown };
+    const stepId = String(result.currentStepId ?? result.current_step_id ?? '').trim().toLowerCase();
+    const index = steps.findIndex((step) => step.id.toLowerCase() === stepId);
+    return index >= 0 ? index : null;
+  } catch {
+    return null;
+  }
+}
+
+export function formatWorkflowLogTimestamp(timestamp: string | null): string {
+  if (!timestamp) return '--:--:--';
+  const date = new Date(timestamp);
+  return Number.isNaN(date.getTime()) ? timestamp : date.toLocaleString();
+}
+
+export function sortWorkflowLogEntries(entries: WorkflowLogEntry[]): WorkflowLogEntry[] {
+  return [...entries].sort((left, right) => {
+    const leftTimestamp = Date.parse(left.timestamp || '') || 0;
+    const rightTimestamp = Date.parse(right.timestamp || '') || 0;
+    return rightTimestamp - leftTimestamp;
+  });
+}
+
+export function getCompletedWorkflowStepIds(entries: WorkflowLogEntry[]): Set<string> {
+  return new Set(entries
+    .filter((entry) => String(entry.event ?? '').trim().toLowerCase() === 'step_completed' && String(entry.status ?? '').trim().toLowerCase() === 'completed')
+    .map((entry) => String(entry.stepId ?? '').trim().toLowerCase())
+    .filter(Boolean));
+}
+
+export function getWorkflowIcon(
+  stepId: string,
+  brainStepIds: ReadonlySet<string>,
+  reviewStepIds: ReadonlySet<string>,
+  toolStepPrefixes: readonly string[] = ['git-', 'azure-devops', 'pr-generate']
+): { glyph: string; className: string; label: string } {
+  const normalizedStepId = stepId.toLowerCase();
+  if (brainStepIds.has(normalizedStepId)) {
+    return { glyph: '🧠', className: 'workflow-step-icon workflow-step-icon-brain', label: 'brain' };
+  }
+
+  if (reviewStepIds.has(normalizedStepId)) {
+    return { glyph: '◍', className: 'workflow-step-icon workflow-step-icon-review', label: 'review' };
+  }
+
+  if (toolStepPrefixes.some((prefix) => normalizedStepId.startsWith(prefix))) {
+    return { glyph: '🛠️', className: 'workflow-step-icon workflow-step-icon-tool', label: 'tool' };
+  }
+
+  return { glyph: '•', className: 'workflow-step-icon', label: 'step' };
+}
+
+export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, workflowRunToLoad, onStatusLoaded, onError }: WorkflowUiOptions) {
+  const [runStatus, setRunStatus] = useState<RunStatus>('idle');
+  const [runId, setRunId] = useState('');
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [clockNow, setClockNow] = useState(() => Date.now());
+  const [runLogEntries, setRunLogEntries] = useState<WorkflowLogEntry[]>([]);
+  const [deliverables, setDeliverables] = useState<WorkflowDeliverables>(EMPTY_DELIVERABLES);
+  const [selectedArtifact, setSelectedArtifact] = useState<{ name: string; markdown: string } | null>(null);
+  const [isArtifactExpanded, setIsArtifactExpanded] = useState(false);
+  const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
+  const onStatusLoadedRef = useRef(onStatusLoaded);
+  const onErrorRef = useRef(onError);
+  onStatusLoadedRef.current = onStatusLoaded;
+  onErrorRef.current = onError;
+
+  const runStartTime = getRunStartTime(runLogEntries);
+  const elapsedTime = ['created', 'running'].includes(runStatus) && runStartTime !== null
+    ? formatDuration(Math.max(0, clockNow - runStartTime))
+    : formatLogElapsedTime(runLogEntries);
+
+  async function refreshStatus(id: string): Promise<void> {
+    const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
+      body: JSON.stringify({ runId: id, workflow_id: workflowId })
+    });
+    const result = await response.json() as WorkflowStatusPayload;
+    if (!response.ok || !result.ok) throw new Error(result.error || `Request failed with status ${response.status}`);
+    const status = normalizeStatus(result.status);
+    setRunStatus(status);
+    setRunLogEntries(Array.isArray(result.logs) ? result.logs : []);
+    if (result.deliverables) setDeliverables(result.deliverables);
+    const index = steps.findIndex((step) => step.id.toLowerCase() === String(result.currentStepId ?? '').trim().toLowerCase());
+    if (index >= 0) setCurrentStepIndex(index);
+    onStatusLoadedRef.current?.(result);
+  }
+
+  async function loadWorkflow(requestedRunId = runId): Promise<void> {
+    const normalizedRunId = requestedRunId.trim();
+    if (!normalizedRunId) return;
+    try {
+      await refreshStatus(normalizedRunId);
+    } catch (error) {
+      onErrorRef.current?.(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
+  async function resumeWorkflow(verdict: 'approve' | 'reject'): Promise<void> {
+    const normalizedRunId = runId.trim();
+    if (!normalizedRunId || runStatus !== 'paused') return;
+    setRunStatus('running');
+    try {
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/resume`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
+        body: JSON.stringify({ runId: normalizedRunId, option: verdict, workflow_id: workflowId })
+      });
+      const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
+      if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
+      const status = getStatusFromMessage(result.message || '');
+      const index = getStepIndexFromMessage(result.message || '', steps);
+      if (status) setRunStatus(status);
+      if (index !== null) setCurrentStepIndex(index);
+    } catch (error) {
+      setRunStatus('paused');
+      onErrorRef.current?.(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
+  async function openArtifact(artifact: WorkflowArtifact): Promise<void> {
+    try {
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/artifact?path=${encodeURIComponent(artifact.path)}&workflow_id=${workflowId}`, {
+        headers: { 'x-user-kid': currentUserKid || 'system-user' }
+      });
+      const result = await response.json() as { ok: boolean; name?: string; markdown?: string; error?: string };
+      if (!response.ok || !result.ok) throw new Error(result.error || 'Failed to load artifact.');
+      setSelectedArtifact({ name: result.name || artifact.name, markdown: result.markdown || '' });
+      setIsArtifactExpanded(false);
+    } catch (error) {
+      onErrorRef.current?.(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
+  function resetWorkflow(): void {
+    setRunStatus('idle');
+    setRunId('');
+    setCurrentStepIndex(0);
+    setClockNow(Date.now());
+    setRunLogEntries([]);
+    setDeliverables(EMPTY_DELIVERABLES);
+    setSelectedArtifact(null);
+    setIsArtifactExpanded(false);
+  }
+
+  useEffect(() => {
+    if (!['created', 'running'].includes(runStatus) || runLogEntries.length === 0) return;
+    const intervalId = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(intervalId);
+  }, [runLogEntries.length, runStatus]);
+
+  useEffect(() => {
+    const isActive = ['created', 'running', 'paused'].includes(runStatus);
+    const isTerminal = TERMINAL_RUN_STATUSES.has(runStatus);
+    if (!runId || (!isActive && !isTerminal)) return;
+    let disposed = false;
+    const poll = async () => {
+      try {
+        if (!disposed) await refreshStatus(runId);
+      } catch {
+        // Retain the displayed state while a polling request is temporarily unavailable.
+      }
+    };
+    const initialPoll = window.setTimeout(() => { void poll(); }, isTerminal ? 1000 : 0);
+    if (isTerminal) return () => { disposed = true; window.clearTimeout(initialPoll); };
+    const intervalId = window.setInterval(() => { void poll(); }, 5000);
+    return () => { disposed = true; window.clearTimeout(initialPoll); window.clearInterval(intervalId); };
+  }, [runId, runStatus, normalizedBaseUrl, currentUserKid, workflowId]);
+
+  useEffect(() => {
+    if (!workflowRunToLoad) return;
+    setRunId(workflowRunToLoad);
+    void loadWorkflow(workflowRunToLoad);
+  }, [workflowRunToLoad]);
+
+  const sortedLogEntries = sortWorkflowLogEntries(runLogEntries);
+  const completionPercentage = Math.round((getCompletedWorkflowStepIds(runLogEntries).size / steps.length) * 100);
+
+  return {
+    runStatus,
+    setRunStatus,
+    runId,
+    setRunId,
+    currentStepIndex,
+    setCurrentStepIndex,
+    clockNow,
+    setClockNow,
+    runLogEntries,
+    setRunLogEntries,
+    deliverables,
+    selectedArtifact,
+    setSelectedArtifact,
+    isArtifactExpanded,
+    setIsArtifactExpanded,
+    elapsedTime,
+    completionPercentage,
+    sortedLogEntries,
+    refreshStatus,
+    loadWorkflow,
+    resumeWorkflow,
+    openArtifact,
+    resetWorkflow,
+    getRunIdFromMessage,
+    getStatusFromMessage,
+    getStepIndexFromMessage: (message: string) => getStepIndexFromMessage(message, steps)
+  };
+}
+
+export type { RunStatus, WorkflowArtifact, WorkflowDeliverables, WorkflowLogEntry, WorkflowStatusPayload };
+export { TERMINAL_RUN_STATUSES };

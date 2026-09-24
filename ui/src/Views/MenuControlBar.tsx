@@ -1,6 +1,6 @@
 import { APP_NAME } from '../constants/branding';
 
-export type HomeMenu = 'adapt' | 'bug-fix' | 'build' | 'constitution' | 'knowledge-graph' | 'usage' | 'history' | 'token-usage' | 'otlp-telemetry' | 'onboard' | 'configure' | 'security' | 'settings' | 'help';
+export type HomeMenu = 'adapt' | 'bug-fix' | 'build' | 'constitution' | 'knowledge-graph' | 'usage' | 'history' | 'token-usage' | 'otlp-telemetry' | 'onboard' | 'configure' | 'git-configuration' | 'security' | 'settings' | 'help';
 
 type MenuControlBarProps = {
   activeMenu: HomeMenu;
@@ -155,6 +155,7 @@ export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }:
   const utilityItems: Array<{ key: HomeMenu; label: string }> = [
     { key: 'onboard', label: `${APP_NAME} Onboarding` },
     { key: 'configure', label: 'Agent Configuration' },
+    { key: 'git-configuration', label: 'Git Configuration' },
     { key: 'security', label: 'Security' },
     { key: 'settings', label: 'App Settings' },
     { key: 'help', label: 'Help' }

@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { ChildProcess, spawn } from 'child_process';
-import { appendFile, mkdir, readFile, rm, writeFile } from 'fs/promises';
+import { appendFile, mkdir, readFile, readdir, rm, writeFile } from 'fs/promises';
 import os from 'os';
 import path from 'path';
 import { CommandHelperService } from './command-helper.service';
@@ -126,9 +126,11 @@ export class SpeckitWorkflowService {
   }
 
   private async runWorkflowCommand(args: string[]) {
+    const commandEnv = await this.getWorkflowCommandEnvironment();
     const commandResult = await this.commandHelperService.runCommand('specify', args, this.clonedRepoPath, {
       timeoutMs: 1800000,
       env: {
+        ...commandEnv,
         COPILOT_GITHUB_TOKEN: this.patToken,
         GH_TOKEN: this.patToken,
         GITHUB_TOKEN: this.patToken
@@ -150,7 +152,7 @@ export class SpeckitWorkflowService {
   private async startDetachedWorkflow(args: string[], workflowId: string, slug: string): Promise<WorkflowResult> {
     const existingRunIds = await this.getWorkflowRunIds(workflowId);
     const commandEnv = {
-      ...process.env,
+      ...(await this.getWorkflowCommandEnvironment()),
       COPILOT_GITHUB_TOKEN: this.patToken,
       GH_TOKEN: this.patToken,
       GITHUB_TOKEN: this.patToken
@@ -169,7 +171,7 @@ export class SpeckitWorkflowService {
     child.stdout?.on('data', (chunk: Buffer | string) => { stdout += chunk.toString(); });
     child.stderr?.on('data', (chunk: Buffer | string) => { stderr += chunk.toString(); });
     child.once('close', (code, signal) => {
-      void this.writeWorkflowProcessOutput(slug, this.parseProcessRunId(stdout) || runId, stdout, stderr, code, signal);
+      void this.writeWorkflowProcessOutput(workflowId, slug, this.parseProcessRunId(stdout) || runId, stdout, stderr, code, signal);
     });
 
     child.stdin?.end();
@@ -197,6 +199,54 @@ export class SpeckitWorkflowService {
     throw new Error(`Detached workflow '${workflowId}' started, but its run ID was not available yet.`);
   }
 
+  private async getWorkflowCommandEnvironment(): Promise<NodeJS.ProcessEnv> {
+    const pathKey = Object.keys(process.env).find((key) => key.toLowerCase() === 'path') || 'PATH';
+    const currentPath = process.env[pathKey] || '';
+    const candidateDirectories = [
+      path.join(os.homedir(), '.spadd', 'npm-global'),
+      path.join(process.env.APPDATA ?? '', 'npm'),
+      path.join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WinGet', 'Links')
+    ].filter((directory) => directory && directory !== '.');
+
+    try {
+      const packagesDirectory = path.join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WinGet', 'Packages');
+      const packageEntries = await readdir(packagesDirectory, { withFileTypes: true });
+      candidateDirectories.push(...packageEntries
+        .filter((entry) => entry.isDirectory() && /^GitHub\.Copilot_/i.test(entry.name))
+        .map((entry) => path.join(packagesDirectory, entry.name)));
+    } catch {
+      // The optional WinGet package directory may not exist on this machine.
+    }
+
+    const pathEntries = currentPath.split(path.delimiter).filter(Boolean);
+    const mergedPathEntries = [...candidateDirectories, ...pathEntries].filter((entry, index, entries) =>
+      entries.findIndex((candidate) => candidate.toLowerCase() === entry.toLowerCase()) === index
+    );
+
+    let azureDevOpsPat = '';
+    try {
+      const onboardingConfigPath = path.join(os.homedir(), '.spadd', '.configs', 'onboarding-config.json');
+      const onboardingConfig = JSON.parse(await readFile(onboardingConfigPath, 'utf8')) as { repositoryPat?: unknown };
+      azureDevOpsPat = String(onboardingConfig.repositoryPat ?? '').trim();
+    } catch {
+      // Azure DevOps authentication is optional for workflows that do not create PRs.
+    }
+
+    return {
+      ...process.env,
+      [pathKey]: mergedPathEntries.join(path.delimiter),
+      PYTHONUTF8: process.env.PYTHONUTF8 || '1',
+      PYTHONIOENCODING: process.env.PYTHONIOENCODING || 'utf-8',
+      LANG: process.env.LANG || 'C.UTF-8',
+      LC_ALL: process.env.LC_ALL || 'C.UTF-8',
+      NO_COLOR: process.env.NO_COLOR || '1',
+      CLICOLOR: process.env.CLICOLOR || '0',
+      FORCE_COLOR: process.env.FORCE_COLOR || '0',
+      TERM: process.env.TERM || 'dumb',
+      ...(azureDevOpsPat ? { AZURE_DEVOPS_EXT_PAT: azureDevOpsPat } : {})
+    };
+  }
+
   private async getWorkflowRunIds(workflowId: string): Promise<Set<string>> {
     try {
       const statusResult = await this.runWorkflowCommand(['workflow', 'status', '--json']);
@@ -215,10 +265,14 @@ export class SpeckitWorkflowService {
     return match?.[1] || null;
   }
 
-  private async writeWorkflowProcessOutput(slug: string, runId: string | null, stdout: string, stderr: string, code: number | null, signal: NodeJS.Signals | null): Promise<void> {
-    const bugDirectory = path.join(this.clonedRepoPath, '.specify', 'bugs', slug);
-    const outputPath = path.join(bugDirectory, 'workflow-process.log');
+  private async writeWorkflowProcessOutput(workflowId: string, slug: string, runId: string | null, stdout: string, stderr: string, code: number | null, signal: NodeJS.Signals | null): Promise<void> {
+    const outputDirectory = workflowId === 'bug'
+      ? path.join(this.clonedRepoPath, '.specify', 'bugs', slug)
+      : path.join(this.clonedRepoPath, '.specify', 'workflows', workflowId);
+    const outputPath = path.join(outputDirectory, 'workflow-process.log');
     const output = [
+      `workflow_id=${workflowId}`,
+      `run_id=${runId ?? 'unknown'}`,
       `exit_code=${code ?? 'null'}`,
       `signal=${signal ?? 'null'}`,
       '',
@@ -230,7 +284,7 @@ export class SpeckitWorkflowService {
     ].join('\n');
 
     try {
-      await mkdir(bugDirectory, { recursive: true });
+      await mkdir(outputDirectory, { recursive: true });
       await appendFile(outputPath, `${output}\n`, 'utf8');
       if (runId) {
         await this.appendWorkflowTokenUsage(runId, stdout, stderr);
@@ -259,8 +313,11 @@ export class SpeckitWorkflowService {
   }
 
   private async appendWorkflowProcessOutput(runId: string, stdout: string, stderr: string, exitCode: number | null): Promise<void> {
-    const inputsPath = path.join(this.clonedRepoPath, '.specify', 'workflows', 'runs', runId, 'inputs.json');
+    const runDirectory = path.join(this.clonedRepoPath, '.specify', 'workflows', 'runs', runId);
+    const inputsPath = path.join(runDirectory, 'inputs.json');
+    const statePath = path.join(runDirectory, 'state.json');
     let spec = '';
+    let workflowId = 'bug';
     try {
       const inputs = JSON.parse(await readFile(inputsPath, 'utf8')) as { spec?: unknown; inputs?: { spec?: unknown } };
       spec = String(inputs.inputs?.spec ?? inputs.spec ?? '');
@@ -268,9 +325,16 @@ export class SpeckitWorkflowService {
       return;
     }
 
+    try {
+      const state = JSON.parse(await readFile(statePath, 'utf8')) as { workflow_id?: unknown };
+      workflowId = String(state.workflow_id ?? '').trim() || workflowId;
+    } catch {
+      // Older runs may not have a readable state file; retain the bug path for compatibility.
+    }
+
     const slug = spec.match(/(?:^|\|\s*)slug=([^|]+)/i)?.[1]?.trim();
     if (!slug) return;
-    await this.writeWorkflowProcessOutput(slug, runId, stdout, stderr, exitCode, null);
+    await this.writeWorkflowProcessOutput(workflowId, slug, runId, stdout, stderr, exitCode, null);
   }
 
   private parseWorkflowTokenUsage(log: string, runId: string): Array<{
@@ -287,18 +351,21 @@ export class SpeckitWorkflowService {
     activity: string;
     step: string;
   }> {
-    const tokenMatches = [...log.matchAll(/Tokens\s+↑\s+([\d.]+)([kKmM]?)\s+\(([\d.]+)([kKmM]?)\s+cached,\s*([\d.]+)([kKmM]?)\s+written\)\s+•\s+↓\s+([\d.]+)([kKmM]?)\s+\(([\d.]+)([kKmM]?)\s+reasoning\)/g)];
+    const normalizedLog = log
+      .replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '')
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '');
+    const tokenMatches = [...normalizedLog.matchAll(/Tokens\s+↑\s+([\d.]+)([kKmM]?)\s+\(([\d.]+)([kKmM]?)\s+cached,\s*([\d.]+)([kKmM]?)\s+written\)\s+•\s+↓\s+([\d.]+)([kKmM]?)\s+\(([\d.]+)([kKmM]?)\s+reasoning\)/g)];
     if (tokenMatches.length === 0) return [];
 
     const toTokens = (value: string, suffix: string): number => {
       const multiplier = suffix.toLowerCase() === 'm' ? 1_000_000 : suffix.toLowerCase() === 'k' ? 1_000 : 1;
       return Math.round(Number(value) * multiplier);
     };
-    const sessionIds = [...log.matchAll(/Resume\s+copilot\s+--resume=([A-Za-z0-9-]+)/g)].map((match) => match[1]);
-    const skillSteps = [...log.matchAll(/●\s+skill\(([^)]+)\)/g)]
+    const sessionIds = [...normalizedLog.matchAll(/Resume\s+copilot\s+--resume=([A-Za-z0-9-]+)/g)].map((match) => match[1]);
+    const skillSteps = [...normalizedLog.matchAll(/●\s+skill\(([^)]+)\)/g)]
       .map((match) => match[1].trim())
       .filter(Boolean);
-    const credits = [...log.matchAll(/AI Credits\s+([\d.]+)/gi)].map((match) => Number(match[1]));
+    const credits = [...normalizedLog.matchAll(/AI Credits\s+([\d.]+)/gi)].map((match) => Number(match[1]));
 
     return tokenMatches.map((match, index) => ({
       model: 'copilot',

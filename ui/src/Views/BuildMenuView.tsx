@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useToastService } from '../services/toast.service';
+import { getCompletedWorkflowStepIds, formatWorkflowLogTimestamp, getWorkflowIcon, sortWorkflowLogEntries, useWorkflowUi } from '../services/workflow-ui.service';
 
-type RunStatus = 'idle' | 'created' | 'running' | 'paused' | 'completed' | 'failed' | 'aborted';
+const formatLogTimestamp = formatWorkflowLogTimestamp;
+
 type ConsoleEntry = { id: string; step: string; message: string; timestamp: string; level: 'info' | 'error' };
-type WorkflowLogEntry = { event: string | null; stepId: string | null; type: string | null; status: string | null; timestamp: string | null };
-type WorkflowArtifact = { name: string; path: string };
-type WorkflowDeliverables = { branchName: string | null; pullRequestUrl: string | null; artifacts: WorkflowArtifact[] };
 
 type BuildMenuViewProps = {
   baseUrl: string;
@@ -40,147 +39,41 @@ const FEATURE_WORKFLOW = [
 
 const REVIEW_GATE_STEP_IDS = new Set(['review-spec', 'review-plan']);
 
-function getBuildWorkflowIcon(step: (typeof FEATURE_WORKFLOW)[number]) {
-  const stepId = step.id.toLowerCase();
-  const brainStepIds = new Set(['specify', 'plan', 'tasks', 'implement']);
-  const reviewStepIds = new Set(['review-spec', 'review-plan']);
-  const toolStepPrefixes = ['git-', 'azure-devops', 'pr-generate'];
-
-  if (brainStepIds.has(stepId)) {
-    return { glyph: '🧠', className: 'workflow-step-icon workflow-step-icon-brain', label: 'brain' };
-  }
-
-  if (reviewStepIds.has(stepId)) {
-    return { glyph: '◍', className: 'workflow-step-icon workflow-step-icon-review', label: 'review' };
-  }
-
-  if (toolStepPrefixes.some((prefix) => stepId.startsWith(prefix))) {
-    return { glyph: '🛠️', className: 'workflow-step-icon workflow-step-icon-tool', label: 'tool' };
-  }
-
-  return { glyph: '•', className: 'workflow-step-icon', label: 'step' };
-}
-
 const timeNow = () => new Date().toTimeString().slice(0, 8);
 
-function formatLogTimestamp(timestamp: string | null): string {
-  if (!timestamp) return '--:--:--';
-  const date = new Date(timestamp);
-  return Number.isNaN(date.getTime()) ? timestamp : date.toLocaleString();
-}
-
-function sortWorkflowLogEntries(entries: WorkflowLogEntry[]): WorkflowLogEntry[] {
-  return [...entries].sort((left, right) => {
-    const leftTimestamp = Date.parse(left.timestamp || '') || 0;
-    const rightTimestamp = Date.parse(right.timestamp || '') || 0;
-    return rightTimestamp - leftTimestamp;
-  });
-}
-
-function getCompletedStageIds(entries: WorkflowLogEntry[]): Set<string> {
-  return new Set(entries
-    .filter((entry) => String(entry.event ?? '').trim().toLowerCase() === 'step_completed' && String(entry.status ?? '').trim().toLowerCase() === 'completed')
-    .map((entry) => String(entry.stepId ?? '').trim().toLowerCase())
-    .filter(Boolean));
-}
-
-function getWorkflowStatus(message: string): RunStatus | null {
-  try {
-    const result = JSON.parse(message) as { status?: unknown };
-    const status = String(result.status ?? '').trim().toLowerCase();
-    return ['created', 'running', 'paused', 'completed', 'failed', 'aborted'].includes(status)
-      ? status as RunStatus
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-function getWorkflowRunId(message: string): string | null {
-  try {
-    const result = JSON.parse(message) as { runId?: unknown };
-    const value = String(result.runId ?? '').trim();
-    return value || null;
-  } catch {
-    return null;
-  }
-}
-
-function getWorkflowStepIndex(message: string): number | null {
-  try {
-    const result = JSON.parse(message) as { currentStepId?: unknown };
-    const stepId = String(result.currentStepId ?? '').trim().toLowerCase();
-    const index = FEATURE_WORKFLOW.findIndex((step) => step.id === stepId);
-    return index >= 0 ? index : null;
-  } catch {
-    return null;
-  }
-}
-
-function formatDuration(milliseconds: number): string {
-  const elapsedSeconds = Math.max(0, Math.floor(milliseconds / 1000));
-  const hours = Math.floor(elapsedSeconds / 3600);
-  const minutes = Math.floor((elapsedSeconds % 3600) / 60);
-  const seconds = elapsedSeconds % 60;
-  return [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':');
-}
-
-function formatLogElapsedTime(entries: WorkflowLogEntry[]): string {
-  const timestamps = entries
-    .map((entry) => Date.parse(entry.timestamp || ''))
-    .filter((timestamp) => Number.isFinite(timestamp));
-  if (timestamps.length < 2) return '00:00:00';
-  return formatDuration(Math.max(...timestamps) - Math.min(...timestamps));
-}
-
-function getRunStartTime(entries: WorkflowLogEntry[]): number | null {
-  const timestamps = entries
-    .map((entry) => Date.parse(entry.timestamp || ''))
-    .filter((timestamp) => Number.isFinite(timestamp));
-  return timestamps.length > 0 ? Math.min(...timestamps) : null;
-}
+const BUILD_BRAIN_STEP_IDS = new Set(['specify', 'plan', 'tasks', 'implement']);
+const BUILD_REVIEW_STEP_IDS = new Set(['review-spec', 'review-plan']);
 
 export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, storyInputError, activeStoryNumber, selectedFeature, specLoading, setStoryNumber, onStartStoryForDevelopment, workflowRunToLoad }: BuildMenuViewProps) {
   const [specInput, setSpecInput] = useState('');
-  const [runStatus, setRunStatus] = useState<RunStatus>('idle');
-  const [runId, setRunId] = useState('');
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [clockNow, setClockNow] = useState(() => Date.now());
   const [entries, setEntries] = useState<ConsoleEntry[]>([]);
-  const [runLogEntries, setRunLogEntries] = useState<WorkflowLogEntry[]>([]);
-  const [deliverables, setDeliverables] = useState<WorkflowDeliverables>({ branchName: null, pullRequestUrl: null, artifacts: [] });
-  const [selectedArtifact, setSelectedArtifact] = useState<{ name: string; markdown: string } | null>(null);
-  const [isArtifactExpanded, setIsArtifactExpanded] = useState(false);
   const consoleEndRef = useRef<HTMLDivElement | null>(null);
-  const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
   const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });
+  const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
+  const {
+    runStatus, setRunStatus, runId, setRunId, currentStepIndex, setCurrentStepIndex,
+    runLogEntries, deliverables, selectedArtifact, setSelectedArtifact, isArtifactExpanded,
+    setIsArtifactExpanded, elapsedTime, completionPercentage,
+    loadWorkflow, resumeWorkflow, openArtifact, resetWorkflow, getRunIdFromMessage,
+    getStatusFromMessage, getStepIndexFromMessage
+  } = useWorkflowUi({
+    baseUrl,
+    currentUserKid,
+    workflowId: 'feature',
+    steps: FEATURE_WORKFLOW,
+    workflowRunToLoad,
+    onError: (error) => showErrorToast(error.message)
+  });
 
-  const completedStageIds = getCompletedStageIds(runLogEntries);
-  const completionPercentage = Math.round((completedStageIds.size / FEATURE_WORKFLOW.length) * 100);
-  const runStartTime = getRunStartTime(runLogEntries);
-  const elapsedTime = ['created', 'running'].includes(runStatus) && runStartTime !== null
-    ? formatDuration(Math.max(0, clockNow - runStartTime))
-    : formatLogElapsedTime(runLogEntries);
+  const completedStageIds = getCompletedWorkflowStepIds(runLogEntries);
 
   useEffect(() => {
     if (activeStoryNumber && !workflowRunToLoad) {
       setSpecInput((previous) => previous.trim() || activeStoryNumber);
-      setRunStatus('idle');
-      setRunId('');
-      setRunLogEntries([]);
-      setDeliverables({ branchName: null, pullRequestUrl: null, artifacts: [] });
-      setSelectedArtifact(null);
-      setIsArtifactExpanded(false);
-      setCurrentStepIndex(0);
+      resetWorkflow();
       setEntries([{ id: `created-${Date.now()}`, step: 'Control', message: `Feature workflow started for ${activeStoryNumber}.`, timestamp: timeNow(), level: 'info' }]);
     }
   }, [activeStoryNumber, workflowRunToLoad]);
-
-  useEffect(() => {
-    if (!['created', 'running'].includes(runStatus) || runLogEntries.length === 0) return;
-    const intervalId = window.setInterval(() => setClockNow(Date.now()), 1000);
-    return () => window.clearInterval(intervalId);
-  }, [runLogEntries.length, runStatus]);
 
   useEffect(() => {
     consoleEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -189,31 +82,6 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
   function addEntry(step: string, message: string, level: 'info' | 'error' = 'info'): void {
     setEntries((previous) => [...previous, { id: `${step}-${Date.now()}`, step, message, timestamp: timeNow(), level }]);
   }
-
-  async function readStatus(id: string): Promise<void> {
-    const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/status`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
-      body: JSON.stringify({ runId: id, workflow_id: 'feature' })
-    });
-    const result = await response.json() as { ok: boolean; status?: unknown; currentStepId?: unknown; logs?: WorkflowLogEntry[]; deliverables?: WorkflowDeliverables; error?: string };
-    if (!response.ok || !result.ok) throw new Error(result.error || `Request failed with status ${response.status}`);
-    const status = String(result.status ?? '').toLowerCase() as RunStatus;
-    setRunStatus(status);
-    setRunLogEntries(Array.isArray(result.logs) ? result.logs : []);
-    if (result.deliverables) setDeliverables(result.deliverables);
-    const index = FEATURE_WORKFLOW.findIndex((step) => step.id === String(result.currentStepId ?? '').toLowerCase());
-    if (index >= 0) setCurrentStepIndex(index);
-  }
-
-  useEffect(() => {
-    if (!runId || (runStatus !== 'running' && runStatus !== 'paused')) return;
-    let disposed = false;
-    const poll = async () => { try { if (!disposed) await readStatus(runId); } catch { /* retain the last displayed state */ } };
-    void poll();
-    const interval = window.setInterval(() => { void poll(); }, 5000);
-    return () => { disposed = true; window.clearInterval(interval); };
-  }, [runId, runStatus, normalizedBaseUrl, currentUserKid]);
 
   useEffect(() => {
     if (!activeStoryNumber || runStatus !== 'idle' || workflowRunToLoad) return;
@@ -227,10 +95,10 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
         const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
         if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
         addEntry('Control', result.message || 'speckit.specify started.');
-        const id = getWorkflowRunId(result.message || '');
+        const id = getRunIdFromMessage(result.message || '');
         if (id) setRunId(id);
-        setRunStatus(getWorkflowStatus(result.message || '') || 'running');
-        const step = getWorkflowStepIndex(result.message || '');
+        setRunStatus(getStatusFromMessage(result.message || '') || 'running');
+        const step = getStepIndexFromMessage(result.message || '');
         if (step !== null) setCurrentStepIndex(step);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
@@ -241,84 +109,6 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
     };
     void start();
   }, [activeStoryNumber, workflowRunToLoad]);
-
-  async function loadWorkflow(requestedRunId = runId): Promise<void> {
-    const normalizedRunId = requestedRunId.trim();
-    if (!normalizedRunId) return;
-    addEntry('Control', `Loading workflow run ${normalizedRunId}.`);
-    try {
-      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/status`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
-        body: JSON.stringify({ runId: normalizedRunId, workflow_id: 'feature' })
-      });
-      const result = await response.json() as { ok: boolean; runId?: unknown; status?: unknown; currentStepId?: unknown; logs?: WorkflowLogEntry[]; deliverables?: WorkflowDeliverables; error?: string };
-      if (!response.ok || !result.ok) throw new Error(result.error || `Request failed with status ${response.status}`);
-      const returnedStatus = String(result.status ?? '').trim().toLowerCase() as RunStatus;
-      const returnedRunId = String(result.runId ?? normalizedRunId).trim();
-      const returnedLogs = Array.isArray(result.logs) ? result.logs : [];
-      const returnedStepIndex = FEATURE_WORKFLOW.findIndex((step) => step.id === String(result.currentStepId ?? '').trim().toLowerCase());
-      setRunStatus(returnedStatus);
-      setRunId(returnedRunId);
-      setRunLogEntries(returnedLogs);
-      if (returnedStepIndex >= 0) setCurrentStepIndex(returnedStepIndex);
-      if (result.deliverables) setDeliverables(result.deliverables);
-      addEntry('Control', `Loaded workflow run ${returnedRunId} (${returnedStatus}).`);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      setRunStatus('failed');
-      addEntry('Control', message, 'error');
-      showErrorToast(message);
-    }
-  }
-
-  useEffect(() => {
-    if (!workflowRunToLoad) return;
-    setRunId(workflowRunToLoad);
-    void loadWorkflow(workflowRunToLoad);
-  }, [workflowRunToLoad]);
-
-  async function resumeWorkflow(verdict: 'approve' | 'reject'): Promise<void> {
-    const normalizedRunId = runId.trim();
-    if (!normalizedRunId || runStatus !== 'paused') return;
-
-    setRunStatus('running');
-    addEntry('Control', `${verdict === 'approve' ? 'Approving' : 'Rejecting'} the paused workflow stage.`);
-    try {
-      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/resume`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
-        body: JSON.stringify({ runId: normalizedRunId, option: verdict, workflow_id: 'feature' })
-      });
-      const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
-      if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
-      const returnedStatus = getWorkflowStatus(result.message || '');
-      const returnedStepIndex = getWorkflowStepIndex(result.message || '');
-      if (returnedStatus) setRunStatus(returnedStatus);
-      if (returnedStepIndex !== null) setCurrentStepIndex(returnedStepIndex);
-      addEntry('Control', result.message || 'Workflow resumed.');
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      setRunStatus('paused');
-      addEntry('Control', message, 'error');
-      showErrorToast(message);
-    }
-  }
-
-  async function openArtifact(item: WorkflowArtifact): Promise<void> {
-    try {
-      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/artifact?path=${encodeURIComponent(item.path)}&workflow_id=feature`, {
-        headers: { 'x-user-kid': currentUserKid || 'system-user' }
-      });
-      const result = await response.json() as { ok: boolean; name?: string; markdown?: string; error?: string };
-      if (!response.ok || !result.ok) throw new Error(result.error || 'Failed to load artifact.');
-      setSelectedArtifact({ name: result.name || item.name, markdown: result.markdown || '' });
-      setIsArtifactExpanded(false);
-    } catch (error) {
-      showErrorToast(error instanceof Error ? error.message : String(error));
-    }
-  }
-
   return (
     <main className="workflow-console bug-workflow-console">
       {Toast}
@@ -335,7 +125,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
           </section>
           {selectedFeature || specLoading ? <p className="workflow-context-note workflow-context-note-inline">{selectedFeature ? `Selected spec · ${selectedFeature.feature}` : 'Loading project context...'}</p> : null}
           <div className="workflow-left-lower">
-            <section className="workflow-steps-panel"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Execution flow</span><h2>Build stages</h2></div><span className="workflow-progress-count">{completedStageIds.size} / {FEATURE_WORKFLOW.length} steps</span></div><div className="workflow-step-list">{FEATURE_WORKFLOW.map((step, index) => { const state = completedStageIds.has(step.id) ? 'completed' : 'pending'; const active = index === currentStepIndex && (runStatus === 'created' || runStatus === 'running' || runStatus === 'paused'); const showGateActions = active && runStatus === 'paused' && REVIEW_GATE_STEP_IDS.has(step.id); const stepIcon = getBuildWorkflowIcon(step); return <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}><div className="workflow-step-marker">{state === 'completed' ? '✓' : <span className={stepIcon.className} title={stepIcon.label} aria-label={stepIcon.label}>{stepIcon.glyph}</span>}</div><div className="workflow-step-copy"><h3>{step.title}</h3><p>{step.detail}</p></div><div className="workflow-step-state">{active ? runStatus : state === 'completed' ? 'done' : 'queued'}</div>{showGateActions ? <div className="workflow-paused-actions"><button type="button" className="workflow-step-action" onClick={() => { void resumeWorkflow('approve'); }}>Approve</button><button type="button" className="workflow-step-action workflow-reject-action" onClick={() => { void resumeWorkflow('reject'); }}>Reject</button></div> : null}</div>; })}</div></section>
+            <section className="workflow-steps-panel"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Execution flow</span><h2>Build stages</h2></div><span className="workflow-progress-count">{completedStageIds.size} / {FEATURE_WORKFLOW.length} steps</span></div><div className="workflow-step-list">{FEATURE_WORKFLOW.map((step, index) => { const state = completedStageIds.has(step.id) ? 'completed' : 'pending'; const active = index === currentStepIndex && (runStatus === 'created' || runStatus === 'running' || runStatus === 'paused'); const showGateActions = active && runStatus === 'paused' && REVIEW_GATE_STEP_IDS.has(step.id); const stepIcon = getWorkflowIcon(step.id, BUILD_BRAIN_STEP_IDS, BUILD_REVIEW_STEP_IDS); return <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}><div className="workflow-step-marker">{state === 'completed' ? '✓' : <span className={stepIcon.className} title={stepIcon.label} aria-label={stepIcon.label}>{stepIcon.glyph}</span>}</div><div className="workflow-step-copy"><h3>{step.title}</h3><p>{step.detail}</p></div><div className="workflow-step-state">{active ? runStatus : state === 'completed' ? 'done' : 'queued'}</div>{showGateActions ? <div className="workflow-paused-actions"><button type="button" className="workflow-step-action" onClick={() => { void resumeWorkflow('approve'); }}>Approve</button><button type="button" className="workflow-step-action workflow-reject-action" onClick={() => { void resumeWorkflow('reject'); }}>Reject</button></div> : null}</div>; })}</div></section>
             <aside className="workflow-inspector"><section className="workflow-inspector-card"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Deliverables</span><h2>Run Artifacts</h2></div><span className="workflow-event-count">{deliverables.artifacts.length}</span></div><div className="workflow-event-list">{deliverables.branchName || deliverables.pullRequestUrl || deliverables.artifacts.length ? <><div className="workflow-event"><span className="workflow-event-dot" /><div><div className="workflow-event-meta"><strong>Git delivery</strong></div><p>Branch: {deliverables.branchName || 'Not available'}</p>{deliverables.pullRequestUrl ? <a href={deliverables.pullRequestUrl} target="_blank" rel="noreferrer">Open pull request</a> : <p>Pull request: Not available</p>}</div></div><div className="workflow-event"><span className="workflow-event-dot" /><div><div className="workflow-event-meta"><strong>Raw artifacts</strong></div>{deliverables.artifacts.length ? deliverables.artifacts.map((item) => <button type="button" className="workflow-step-action" key={item.path} onClick={() => { void openArtifact(item); }}>{item.name}</button>) : <p>No Markdown artifacts generated yet.</p>}</div></div></> : <p className="workflow-empty">Start a build to see artifacts.</p>}</div></section></aside>
           </div>
         </section>

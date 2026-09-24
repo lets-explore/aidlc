@@ -13,13 +13,13 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## Behavior
 
-This command is typically invoked as an `after_specify` hook. It:
+This command is typically invoked after a feature or bug workflow review gate. It:
 
-1. Resolves the current feature directory from `.specify/feature.json`
-2. Reads available artifacts in that directory (`spec.md`, `plan.md`, `tasks.md`, and optional checklist files)
+1. Resolves the artifact directory from `.specify/feature.json`, or from the `slug=<value>` input and `.specify/bugs/<slug>/` for bug workflows
+2. Reads feature artifacts (`spec.md`, `plan.md`, `tasks.md`, and optional checklists) or bug artifacts (`assessment.md`, `fix.md`, and `test.md`)
 3. Builds a concise, reviewer-friendly PR title and description
 4. Attempts to create a pull request in Azure DevOps using Azure CLI
-5. Falls back to printing the generated PR title/body if PR creation is not possible
+5. Reports the created PR URL, or reports the exact creation failure after printing the generated PR text
 
 ## Prerequisites
 
@@ -29,15 +29,15 @@ This command is typically invoked as an `after_specify` hook. It:
   - `az --version`
 - Verify Azure DevOps extension is available:
   - `az extension show --name azure-devops`
-- Verify CLI authentication:
-  - `az account show`
+- Verify Azure DevOps CLI access using the configured organization and project:
+   - `az devops project show --organization "https://dev.azure.com/<Organization>" --project "<Project>"`
 
-If any prerequisite is missing, do not fail hard. Generate and return PR text for manual use.
+If Git, Azure CLI, or Azure DevOps access is missing, report the prerequisite failure clearly. Do not claim that a PR was created. Azure DevOps CLI access may come from `AZURE_DEVOPS_EXT_PAT`; an interactive `az login` is not required when that environment variable is configured.
 
 ## Resolve Context
 
-1. Read `.specify/feature.json` and get `feature_directory`
-2. Read `.specify/ado-config.json` for:
+1. If `.specify/feature.json` exists, read `feature_directory`. Otherwise, resolve `slug=<value>` from the input and use `.specify/bugs/<slug>/`. For a bug workflow, never require `.specify/feature.json`.
+2. Read `.speckit/ado-config.json` (fall back to `.specify/ado-config.json`) for:
    - `Organization`
    - `Project`
 3. Resolve repository name from `origin` remote URL (Azure DevOps `_git/<repo>` segment)
@@ -50,9 +50,13 @@ If any prerequisite is missing, do not fail hard. Generate and return PR text fo
 
 ## Compose PR Title
 
-Create title from feature context, preferring this format:
+For a feature, create a title preferring this format:
 
 - `feat(spec): <short feature title>`
+
+For a bug, create a title preferring this format:
+
+- `fix(bug): <short bug title>`
 
 If user input includes a custom title, use it.
 
@@ -63,7 +67,7 @@ Generate markdown with these sections:
 1. `## Summary`
    - 2-5 bullets describing what changed
 2. `## Scope`
-   - Artifacts included (`spec.md`, `plan.md`, `tasks.md`, checklists)
+   - Artifacts included. For bugs, list `assessment.md`, `fix.md`, and `test.md`.
 3. `## Validation`
    - Checklist completion status if available
 4. `## Traceability`
@@ -91,7 +95,7 @@ az repos pr create \
 ## Graceful Degradation
 
 - If PR creation succeeds: return PR URL and ID
-- If PR creation fails: return generated title/body and exact failure reason
+- If PR creation fails: return generated title/body and exact failure reason; do not report the PR as created
 - If Git or Azure context is unavailable: return generated title/body only with warning
 
 ## Output

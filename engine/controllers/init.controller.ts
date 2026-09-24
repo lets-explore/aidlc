@@ -330,6 +330,14 @@ export class InitController {
       throw new Error('GitHub Copilot CLI was confirmed by the package manager, but its executable could not be located.');
     }
 
+    const executableDirectory = path.dirname(finalStandaloneCliPath);
+    const pathKey = Object.keys(process.env).find((key) => key.toLowerCase() === 'path') || 'PATH';
+    const currentPath = process.env[pathKey] || '';
+    const pathEntries = currentPath.split(path.delimiter).filter(Boolean);
+    if (!pathEntries.some((entry) => entry.toLowerCase() === executableDirectory.toLowerCase())) {
+      process.env[pathKey] = [executableDirectory, ...pathEntries].join(path.delimiter);
+    }
+
     const finalCheck = await InitController.commandHelperService.runCommand(finalStandaloneCliPath, ['--version']);
     if (!finalCheck.ok) {
       throw new Error(

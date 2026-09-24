@@ -3933,6 +3933,37 @@ button:disabled {
   border-radius: 8px;
 }
 
+.configure-radio-group {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin: 0;
+  border: 1px solid rgba(174, 178, 255, 0.24);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+}
+
+.configure-radio-group legend {
+  padding: 0 0.25rem;
+  color: #d7e0ef;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.configure-radio-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.configure-radio-group input[type='radio'] {
+  width: auto;
+  margin: 0;
+}
+
 .configure-save-row {
   display: flex;
   align-items: center;

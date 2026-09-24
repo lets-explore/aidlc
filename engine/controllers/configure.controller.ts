@@ -43,6 +43,16 @@ type AgentPromptRegistryItem = {
   relativePath: string;
 };
 
+type GitConfiguration = {
+  branchNumbering: 'sequential' | 'timestamp';
+  branchPrefix: string;
+  initCommitMessage: string;
+  commitStyle: 'fixed' | 'conventional';
+  autoCommitMessages: Record<string, string>;
+  sourcePath: string | null;
+  clonePath: string | null;
+};
+
 const TEMPLATE_META_BY_KEY: Record<string, { badge: string; description: string; name: string }> = {
   constitution: {
     name: 'Constitution',
@@ -114,6 +124,92 @@ export class ConfigureController {
 
       throw error;
     }
+  }
+
+  private static parseGitConfiguration(content: string): Pick<GitConfiguration, 'branchNumbering' | 'branchPrefix' | 'initCommitMessage' | 'commitStyle' | 'autoCommitMessages'> {
+    const result: Pick<GitConfiguration, 'branchNumbering' | 'branchPrefix' | 'initCommitMessage' | 'commitStyle' | 'autoCommitMessages'> = {
+      branchNumbering: 'sequential',
+      branchPrefix: '',
+      initCommitMessage: '',
+      commitStyle: 'fixed',
+      autoCommitMessages: {}
+    };
+    let inAutoCommit = false;
+    let currentAutoCommitKey = '';
+
+    for (const rawLine of content.split(/\r?\n/)) {
+      const line = rawLine.replace(/\s+#.*$/, '').trimEnd();
+      if (!line.trim() || line.trimStart().startsWith('#')) continue;
+
+      if (/^auto_commit:\s*$/.test(line.trim())) {
+        inAutoCommit = true;
+        currentAutoCommitKey = '';
+        continue;
+      }
+
+      const match = line.match(/^\s*(branch_numbering|branch_prefix|init_commit_message|commit_style):\s*(.*)$/);
+      if (match) {
+        const value = match[2].trim().replace(/^['"]|['"]$/g, '');
+        if (match[1] === 'branch_numbering' && (value === 'sequential' || value === 'timestamp')) result.branchNumbering = value;
+        if (match[1] === 'branch_prefix') result.branchPrefix = value;
+        if (match[1] === 'init_commit_message') result.initCommitMessage = value;
+        if (match[1] === 'commit_style' && (value === 'fixed' || value === 'conventional')) result.commitStyle = value;
+        inAutoCommit = false;
+        currentAutoCommitKey = '';
+        continue;
+      }
+
+      if (inAutoCommit) {
+        const sectionMatch = line.match(/^\s{2}([^:\s]+):\s*$/);
+        if (sectionMatch) {
+          currentAutoCommitKey = sectionMatch[1] === 'default' ? '' : sectionMatch[1];
+          continue;
+        }
+
+        const messageMatch = line.match(/^\s{4}message:\s*(.*)$/);
+        if (currentAutoCommitKey && messageMatch) {
+          result.autoCommitMessages[currentAutoCommitKey] = messageMatch[1].trim().replace(/^['"]|['"]$/g, '');
+        }
+      }
+    }
+
+    return result;
+  }
+
+  private static async readGitConfiguration(): Promise<GitConfiguration> {
+    const onboarding = await ConfigureController.readJsonFile<OnboardingConfig>(ConfigureController.getOnboardingConfigPath());
+    const clonePath = ConfigureController.sanitizeString(onboarding?.clonePath, '');
+    const sourcePath = clonePath ? path.join(clonePath, '.specify', 'extensions', 'git', 'git-config.yml') : null;
+    if (!sourcePath) {
+      return { branchNumbering: 'sequential', branchPrefix: '', initCommitMessage: '', commitStyle: 'fixed', autoCommitMessages: {}, sourcePath: null, clonePath: null };
+    }
+
+    try {
+      const content = await fsPromises.readFile(sourcePath, 'utf8');
+      return { ...ConfigureController.parseGitConfiguration(content), sourcePath, clonePath };
+    } catch (error: any) {
+      if (error?.code === 'ENOENT') {
+        return { branchNumbering: 'sequential', branchPrefix: '', initCommitMessage: '', commitStyle: 'fixed', autoCommitMessages: {}, sourcePath, clonePath };
+      }
+      throw error;
+    }
+  }
+
+  private static updateGitConfiguration(content: string, next: Pick<GitConfiguration, 'branchNumbering' | 'branchPrefix' | 'initCommitMessage' | 'commitStyle' | 'autoCommitMessages'>): string {
+    let updated = content.replace(/^(\s*branch_numbering:\s*).*$/m, `$1${next.branchNumbering}`);
+    updated = updated.replace(/^(\s*branch_prefix:\s*).*$/m, `$1${JSON.stringify(next.branchPrefix)}`);
+    updated = updated.replace(/^(\s*init_commit_message:\s*).*$/m, `$1${JSON.stringify(next.initCommitMessage)}`);
+    updated = updated.replace(/^(\s*commit_style:\s*).*$/m, `$1${next.commitStyle}`);
+
+    for (const [key, message] of Object.entries(next.autoCommitMessages)) {
+      const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const entryPattern = new RegExp(`(\\s{2}${escapedKey}:\\s*\\n\\s{4}enabled:[^\\n]*\\n\\s{4}message:\\s*).*$`, 'm');
+      if (entryPattern.test(updated)) {
+        updated = updated.replace(entryPattern, `$1${JSON.stringify(message)}`);
+      }
+    }
+
+    return updated;
   }
 
   private static toTitleCase(value: string): string {
@@ -757,6 +853,72 @@ export class ConfigureController {
             'Failed to load templates from cloned repository.',
             error?.message || String(error)
           );
+        }
+      },
+
+      getGitConfiguration: async (_req: Request, res: Response): Promise<void> => {
+        try {
+          res.status(200).json({ ok: true, gitConfiguration: await ConfigureController.readGitConfiguration() });
+        } catch (error: any) {
+          ConfigureController.jsonError(
+            res,
+            500,
+            'Failed to load Git configuration from cloned repository.',
+            error?.message || String(error)
+          );
+        }
+      },
+
+      updateGitConfiguration: async (req: Request, res: Response): Promise<void> => {
+        const payload = req.body as {
+          branchNumbering?: unknown;
+          branchPrefix?: unknown;
+          initCommitMessage?: unknown;
+          commitStyle?: unknown;
+          autoCommitMessages?: unknown;
+        };
+
+        const branchNumbering = String(payload.branchNumbering ?? '');
+        const branchPrefix = String(payload.branchPrefix ?? '');
+        const initCommitMessage = String(payload.initCommitMessage ?? '');
+        const commitStyle = String(payload.commitStyle ?? '');
+        if (branchNumbering !== 'sequential' && branchNumbering !== 'timestamp') {
+          ConfigureController.jsonError(res, 400, 'branchNumbering must be sequential or timestamp.');
+          return;
+        }
+        if (commitStyle !== 'fixed' && commitStyle !== 'conventional') {
+          ConfigureController.jsonError(res, 400, 'commitStyle must be fixed or conventional.');
+          return;
+        }
+        if (typeof payload.autoCommitMessages !== 'object' || payload.autoCommitMessages === null || Array.isArray(payload.autoCommitMessages)) {
+          ConfigureController.jsonError(res, 400, 'autoCommitMessages must be an object.');
+          return;
+        }
+
+        try {
+          const current = await ConfigureController.readGitConfiguration();
+          if (!current.sourcePath) {
+            ConfigureController.jsonError(res, 400, 'A cloned repository is required before saving Git configuration.');
+            return;
+          }
+
+          const autoCommitMessages = Object.fromEntries(
+            Object.entries(payload.autoCommitMessages as Record<string, unknown>)
+              .filter(([key, value]) => Object.prototype.hasOwnProperty.call(current.autoCommitMessages, key) && typeof value === 'string')
+              .map(([key, value]) => [key, String(value)])
+          );
+          const content = await fsPromises.readFile(current.sourcePath, 'utf8');
+          await fsPromises.writeFile(current.sourcePath, ConfigureController.updateGitConfiguration(content, {
+            branchNumbering,
+            branchPrefix,
+            initCommitMessage,
+            commitStyle,
+            autoCommitMessages: { ...current.autoCommitMessages, ...autoCommitMessages }
+          }), 'utf8');
+
+          res.status(200).json({ ok: true, gitConfiguration: await ConfigureController.readGitConfiguration() });
+        } catch (error: any) {
+          ConfigureController.jsonError(res, 500, 'Failed to save Git configuration.', error?.message || String(error));
         }
       },
 

@@ -5,6 +5,7 @@ import BugFixMenuView from './BugFixMenuView';
 import BuildMenuView from './BuildMenuView';
 import ConstitutionMenuView from './ConstitutionMenuView';
 import ConfigureMenuView from './ConfigureMenuView';
+import GitConfigurationMenuView from './GitConfigurationMenuView';
 import HelpMenuView from './HelpMenuView';
 import HistoryMenuView from './HistoryMenuView';
 import KnowledgeGraphView from './KnowledgeGraphView';
@@ -19,7 +20,7 @@ export type ActiveBugDetails = {
   workItemNumber: string;
   prompt: string;
   runId?: string;
-  status?: 'running' | 'paused';
+  status?: 'idle' | 'created' | 'running' | 'paused' | 'completed' | 'failed' | 'aborted';
 };
 
 type ThemeMode = 'dark' | 'light';
@@ -384,8 +385,9 @@ export default function HomeView({
     }
   }
 
-  const activeBugLabel = activeBug?.status === 'running' || activeBug?.status === 'paused'
-    ? `Bug ${activeBug.workItemNumber || 'report'}`
+  const activeBugStatus = activeBug?.status ?? '';
+  const activeBugLabel = ['created', 'running', 'paused'].includes(activeBugStatus)
+    ? `Bug ${activeBug?.workItemNumber || 'report'}`
     : '';
   const activeStoryLabel = activeBugLabel || activeStoryNumber || selectedFeature?.feature || 'None';
   const onboardingProgress = onboardingTotalSteps > 0
@@ -551,6 +553,15 @@ export default function HomeView({
     if (activeMenu === 'configure') {
       return (
         <ConfigureMenuView
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
+        />
+      );
+    }
+
+    if (activeMenu === 'git-configuration') {
+      return (
+        <GitConfigurationMenuView
           baseUrl={baseUrl}
           currentUserKid={currentUserKid}
         />
