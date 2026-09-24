@@ -108,6 +108,12 @@ function formatBucketLabel(bucketKey: string, granularity: TimelineGranularity):
   return bucketKey.slice(5);
 }
 
+function bucketStartMs(bucketKey: string, granularity: TimelineGranularity): number {
+  if (granularity === 'hours') return Date.parse(`${bucketKey}:00:00`);
+  if (granularity === 'months') return Date.parse(`${bucketKey}-01T00:00:00`);
+  return Date.parse(`${bucketKey}T00:00:00`);
+}
+
 function tryParseJsonLine(line: string): unknown | null {
   try {
     return JSON.parse(line);
@@ -187,12 +193,16 @@ export default function OtlpTelemetryView({ baseUrl, currentUserKid }: OtlpTelem
   const chartInnerWidth = chartWidth - chartPadding.left - chartPadding.right;
   const chartInnerHeight = chartHeight - chartPadding.top - chartPadding.bottom;
   const maxCount = Math.max(...bucketedRecords.map(([, lines]) => lines.length), 1);
+  const bucketTimes = bucketedRecords.map(([bucketKey]) => bucketStartMs(bucketKey, granularity));
+  const firstBucketTime = bucketTimes[0] ?? 0;
+  const lastBucketTime = bucketTimes[bucketTimes.length - 1] ?? firstBucketTime;
+  const timeRange = lastBucketTime - firstBucketTime;
 
   const points = bucketedRecords.map(([bucketKey, lines], index) => ({
     bucketKey,
     count: lines.length,
-    x: bucketedRecords.length > 1
-      ? chartPadding.left + (index / (bucketedRecords.length - 1)) * chartInnerWidth
+    x: bucketedRecords.length > 1 && timeRange > 0
+      ? chartPadding.left + ((bucketTimes[index] - firstBucketTime) / timeRange) * chartInnerWidth
       : chartPadding.left + chartInnerWidth / 2,
     y: chartPadding.top + chartInnerHeight - (lines.length / maxCount) * chartInnerHeight
   }));
@@ -250,7 +260,7 @@ export default function OtlpTelemetryView({ baseUrl, currentUserKid }: OtlpTelem
               <svg
                 className="usage-timeline-chart"
                 viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-                preserveAspectRatio="none"
+                preserveAspectRatio="xMidYMid meet"
                 role="img"
                 aria-label="OTLP events over time"
               >

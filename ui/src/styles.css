@@ -1367,7 +1367,9 @@ button:disabled {
 }
 
 .otlp-chart-wrap-fill .usage-timeline-chart {
-  height: 100%;
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 760 / 240;
 }
 
 .otlp-json-panel {
