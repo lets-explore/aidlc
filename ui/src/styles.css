@@ -6925,6 +6925,14 @@ button:disabled {
   gap: 0.5rem;
 }
 
+.workflow-failed-run-button {
+  padding: 0.55rem 0.8rem;
+  color: #071a13;
+  border: 1px solid #ffd58c;
+  background: #ffd58c;
+  font-weight: 800;
+}
+
 .knowledge-graph-frame-wrap {
   border: 1px solid rgba(174, 178, 255, 0.22);
   border-radius: 12px;

@@ -8,6 +8,7 @@ type WorkflowStep = { id: string };
 type WorkflowStatusPayload = {
   ok: boolean;
   runId?: unknown;
+  workflowId?: unknown;
   status?: unknown;
   currentStepId?: unknown;
   inputs?: { spec?: unknown };
@@ -115,7 +116,7 @@ export function getWorkflowIcon(
 ): { glyph: string; className: string; label: string } {
   const normalizedStepId = stepId.toLowerCase();
   if (brainStepIds.has(normalizedStepId)) {
-    return { glyph: '🧠', className: 'workflow-step-icon workflow-step-icon-brain', label: 'brain' };
+    return { glyph: '✦', className: 'workflow-step-icon workflow-step-icon-brain', label: 'brain' };
   }
 
   if (reviewStepIds.has(normalizedStepId)) {
@@ -123,7 +124,7 @@ export function getWorkflowIcon(
   }
 
   if (toolStepPrefixes.some((prefix) => normalizedStepId.startsWith(prefix))) {
-    return { glyph: '🛠️', className: 'workflow-step-icon workflow-step-icon-tool', label: 'tool' };
+    return { glyph: '◆', className: 'workflow-step-icon workflow-step-icon-tool', label: 'tool' };
   }
 
   return { glyph: '•', className: 'workflow-step-icon', label: 'step' };
@@ -157,6 +158,10 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
     });
     const result = await response.json() as WorkflowStatusPayload;
     if (!response.ok || !result.ok) throw new Error(result.error || `Request failed with status ${response.status}`);
+    const returnedWorkflowId = String(result.workflowId ?? '').trim().toLowerCase();
+    if (returnedWorkflowId && returnedWorkflowId !== workflowId.toLowerCase()) {
+      throw new Error(`This view can only load '${workflowId}' workflows; run '${id}' belongs to '${returnedWorkflowId}'.`);
+    }
     const status = normalizeStatus(result.status);
     setRunStatus(status);
     setRunLogEntries(Array.isArray(result.logs) ? result.logs : []);
@@ -194,6 +199,28 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
       if (index !== null) setCurrentStepIndex(index);
     } catch (error) {
       setRunStatus('paused');
+      onErrorRef.current?.(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
+  async function restartWorkflow(): Promise<void> {
+    const normalizedRunId = runId.trim();
+    if (!normalizedRunId || runStatus !== 'failed') return;
+    setRunStatus('running');
+    try {
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/restart`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
+        body: JSON.stringify({ runId: normalizedRunId, workflow_id: workflowId })
+      });
+      const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
+      if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
+      const status = getStatusFromMessage(result.message || '');
+      const index = getStepIndexFromMessage(result.message || '', steps);
+      if (status) setRunStatus(status);
+      if (index !== null) setCurrentStepIndex(index);
+    } catch (error) {
+      setRunStatus('failed');
       onErrorRef.current?.(error instanceof Error ? error : new Error(String(error)));
     }
   }
@@ -277,6 +304,7 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
     sortedLogEntries,
     refreshStatus,
     loadWorkflow,
+    restartWorkflow,
     resumeWorkflow,
     openArtifact,
     resetWorkflow,

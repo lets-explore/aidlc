@@ -442,6 +442,14 @@ export class WorkflowHistoryController {
   }
 
   public static async fetchSpecificWorkflowHistory(req: Request, res: Response): Promise<void> {
+    await WorkflowHistoryController.readSpecificWorkflowHistory(req, res);
+  }
+
+  public static async fetchSpecificWorkflowHistoryForWorkflow(req: Request, res: Response, expectedWorkflowId: string): Promise<void> {
+    await WorkflowHistoryController.readSpecificWorkflowHistory(req, res, expectedWorkflowId);
+  }
+
+  private static async readSpecificWorkflowHistory(req: Request, res: Response, expectedWorkflowId?: string): Promise<void> {
     const runId = String(req.params.runId ?? '').trim();
 
     if (!/^[A-Za-z0-9_-]+$/.test(runId)) {
@@ -453,6 +461,13 @@ export class WorkflowHistoryController {
       const runsPath = await WorkflowHistoryController.getRunsPath();
       const clonePath = await WorkflowHistoryController.getClonePath();
       const { summary, spec, slug } = await WorkflowHistoryController.readRunSummary(runsPath, runId);
+      if (expectedWorkflowId && summary.workflowId !== expectedWorkflowId) {
+        res.status(409).json({
+          ok: false,
+          error: `Workflow run '${runId}' belongs to '${summary.workflowId}', not '${expectedWorkflowId}'.`
+        });
+        return;
+      }
       const logs = await WorkflowHistoryController.readRunLog(path.join(runsPath, runId));
       const [deliverables, artifacts] = await Promise.all([
         WorkflowHistoryController.readGitDeliverables(clonePath),

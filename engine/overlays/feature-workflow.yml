@@ -87,11 +87,6 @@ steps:
     type: shell
     run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_specify"
     
-  - id: git-pr-generate-after-review-assess
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-pr-generate {{ inputs.spec }} | {{ inputs.prPrompt }}" --allow-all'
-
   - id: review-spec
     type: gate
     message: "Review the generated spec before planning."
@@ -139,3 +134,7 @@ steps:
     timeout: 600
     run: 'copilot --prompt "/speckit-azure-devops-sync {{ inputs.taskClosurePrompt }}" --allow-all'
     
+  - id: git-pr-generate-after-review-assess
+    type: shell
+    timeout: 600
+    run: 'copilot --prompt "/speckit-pr-generate {{ inputs.spec }} | {{ inputs.prPrompt }}" --allow-all'

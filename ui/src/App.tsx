@@ -123,6 +123,7 @@ function App() {
   const [activeStoryNumber, setActiveStoryNumber] = useState('');
   const [activeStoryPrompt, setActiveStoryPrompt] = useState('');
   const [activeStoryRunId, setActiveStoryRunId] = useState('');
+  const [activeStoryStatus, setActiveStoryStatus] = useState('');
   const [activeBug, setActiveBug] = useState<ActiveBugDetails | null>(null);
   const [storyInputError, setStoryInputError] = useState('');
   const [currentUserName, setCurrentUserName] = useState('System User');
@@ -257,6 +258,7 @@ function App() {
       activeStoryNumber={activeStoryNumber}
       activeStoryPrompt={activeStoryPrompt}
       activeStoryRunId={activeStoryRunId}
+      activeStoryStatus={activeStoryStatus}
       activeBug={activeBug}
       currentUserName={currentUserName}
       currentUserInitials={currentUserInitials}
@@ -270,7 +272,10 @@ function App() {
       setThemeMode={setThemeMode}
       setStoryNumber={setStoryNumber}
       onStartStoryForDevelopment={onStartStoryForDevelopment}
-      onWorkflowRunIdChange={setActiveStoryRunId}
+      onWorkflowRunIdChange={(runId, status) => {
+        setActiveStoryRunId(runId);
+        setActiveStoryStatus(status);
+      }}
       onActiveBugChange={setActiveBug}
       onMenuChange={setActiveHomeMenu}
     />

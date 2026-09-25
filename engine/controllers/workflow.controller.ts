@@ -34,7 +34,7 @@ export class WorkflowController {
     const workflowId = WorkflowController.getWorkflowId(req);
     if (!WorkflowController.validateIdentifiers(runId, workflowId, res)) return;
     req.params.runId = runId;
-    await WorkflowHistoryController.fetchSpecificWorkflowHistory(req, res);
+    await WorkflowHistoryController.fetchSpecificWorkflowHistoryForWorkflow(req, res, workflowId);
   }
 
   public static async restart(req: Request, res: Response): Promise<void> {

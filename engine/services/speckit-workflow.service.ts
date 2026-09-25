@@ -266,9 +266,7 @@ export class SpeckitWorkflowService {
   }
 
   private async writeWorkflowProcessOutput(workflowId: string, slug: string, runId: string | null, stdout: string, stderr: string, code: number | null, signal: NodeJS.Signals | null): Promise<void> {
-    const outputDirectory = workflowId === 'bug'
-      ? path.join(this.clonedRepoPath, '.specify', 'bugs', slug)
-      : path.join(this.clonedRepoPath, 'specs', slug);
+    const outputDirectory = await this.getWorkflowArtifactDirectory(workflowId, slug);
     const outputPath = path.join(outputDirectory, 'workflow-process.log');
     const output = [
       `workflow_id=${workflowId}`,
@@ -292,6 +290,27 @@ export class SpeckitWorkflowService {
     } catch {
       // Process output must not affect workflow completion or status handling.
     }
+  }
+
+  private async getWorkflowArtifactDirectory(workflowId: string, slug: string): Promise<string> {
+    if (workflowId === 'bug') {
+      return path.join(this.clonedRepoPath, '.specify', 'bugs', slug);
+    }
+
+    const specsRoot = path.resolve(this.clonedRepoPath, 'specs');
+    try {
+      const featureJsonPath = path.join(this.clonedRepoPath, '.specify', 'feature.json');
+      const feature = JSON.parse(await readFile(featureJsonPath, 'utf8')) as { feature_directory?: unknown };
+      const featureDirectory = String(feature.feature_directory ?? '').trim();
+      const resolvedFeatureDirectory = path.resolve(this.clonedRepoPath, featureDirectory);
+      if (featureDirectory && resolvedFeatureDirectory.startsWith(`${specsRoot}${path.sep}`)) {
+        return resolvedFeatureDirectory;
+      }
+    } catch {
+      // Fall back to the slug path for older or incomplete feature runs.
+    }
+
+    return path.join(specsRoot, slug);
   }
 
   private async appendWorkflowTokenUsage(runId: string, stdout: string, stderr: string): Promise<void> {

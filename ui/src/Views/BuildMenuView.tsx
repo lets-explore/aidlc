@@ -17,7 +17,7 @@ type BuildMenuViewProps = {
   specLoading: boolean;
   setStoryNumber: (value: string) => void;
   onStartStoryForDevelopment: (workItemNumber: string, prompt: string) => void;
-  onWorkflowRunIdChange: (runId: string) => void;
+  onWorkflowRunIdChange: (runId: string, status: string) => void;
   workflowRunToLoad: string | null;
 };
 
@@ -56,7 +56,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
     runStatus, setRunStatus, runId, setRunId, currentStepIndex, setCurrentStepIndex,
     runLogEntries, deliverables, selectedArtifact, setSelectedArtifact, isArtifactExpanded,
     setIsArtifactExpanded, elapsedTime, completionPercentage,
-    loadWorkflow, resumeWorkflow, openArtifact, resetWorkflow, getRunIdFromMessage,
+    loadWorkflow, restartWorkflow, resumeWorkflow, openArtifact, resetWorkflow, getRunIdFromMessage,
     getStatusFromMessage, getStepIndexFromMessage
   } = useWorkflowUi({
     baseUrl,
@@ -100,7 +100,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
         const id = getRunIdFromMessage(result.message || '');
         if (id) {
           setRunId(id);
-          onWorkflowRunIdChange(id);
+          onWorkflowRunIdChange(id, getStatusFromMessage(result.message || '') || 'running');
         }
         setRunStatus(getStatusFromMessage(result.message || '') || 'running');
         const step = getStepIndexFromMessage(result.message || '');
@@ -118,7 +118,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
     <main className="workflow-console bug-workflow-console">
       {Toast}
       <header className="workflow-console-header">
-        <div className="workflow-run-meta"><span className={`workflow-status-pill workflow-status-${runStatus}`}>{runStatus}</span><span className="workflow-run-id">{activeStoryNumber ? `build · ${activeStoryNumber}` : activeStoryPrompt ? 'prompt-only build' : 'no active build'}</span>{runId.trim() && runStatus !== 'idle' ? <span className="workflow-run-id">run · {runId.trim()}</span> : null}<span className="workflow-run-metric">Progress {completionPercentage}%</span><span className="workflow-run-metric">Elapsed {elapsedTime}</span></div>
+        <div className="workflow-run-meta"><span className={`workflow-status-pill workflow-status-${runStatus}`}>{runStatus}</span><span className="workflow-run-id">{activeStoryNumber ? `build · ${activeStoryNumber}` : activeStoryPrompt ? 'prompt-only build' : 'no active build'}</span>{runId.trim() && runStatus !== 'idle' ? <span className="workflow-run-id">run · {runId.trim()}</span> : null}<span className="workflow-run-metric">Progress {completionPercentage}%</span><span className="workflow-run-metric">Elapsed {elapsedTime}</span>{runStatus === 'failed' && runId.trim() ? <button type="button" className="workflow-failed-run-button" onClick={() => { void restartWorkflow(); }}>Resume failed run</button> : null}</div>
       </header>
       {storyInputError ? <p className="error-text workflow-error">{storyInputError}</p> : null}
       <div className="workflow-workspace bug-workspace">

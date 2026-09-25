@@ -57,7 +57,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
     runStatus, setRunStatus, runId, setRunId, currentStepIndex, setCurrentStepIndex,
     runLogEntries, deliverables, selectedArtifact, setSelectedArtifact, isArtifactExpanded,
     setIsArtifactExpanded, elapsedTime, completionPercentage,
-    loadWorkflow, resumeWorkflow, openArtifact, resetWorkflow, getRunIdFromMessage,
+    loadWorkflow, restartWorkflow, resumeWorkflow, openArtifact, resetWorkflow, getRunIdFromMessage,
     getStatusFromMessage, getStepIndexFromMessage
   } = useWorkflowUi({
     baseUrl,
@@ -162,7 +162,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
     <main className="workflow-console bug-workflow-console">
       {Toast}
       <header className="workflow-console-header">        
-        <div className="workflow-run-meta"><span className={`workflow-status-pill workflow-status-${runStatus}`}>{runStatus}</span><span className="workflow-run-id">{workItemNumber.trim() ? `bug · ${workItemNumber.trim()}` : runId.trim() && (runStatus === 'running' || runStatus === 'paused') ? 'active bug run' : 'no active bug'}</span>{runId.trim() && runStatus !== 'idle' ? <span className="workflow-run-id">run · {runId.trim()}</span> : null}<span className="workflow-run-metric">Progress {completionPercentage}%</span><span className="workflow-run-metric">Elapsed {elapsedTime}</span></div>
+        <div className="workflow-run-meta"><span className={`workflow-status-pill workflow-status-${runStatus}`}>{runStatus}</span><span className="workflow-run-id">{workItemNumber.trim() ? `bug · ${workItemNumber.trim()}` : runId.trim() && (runStatus === 'running' || runStatus === 'paused') ? 'active bug run' : 'no active bug'}</span>{runId.trim() && runStatus !== 'idle' ? <span className="workflow-run-id">run · {runId.trim()}</span> : null}<span className="workflow-run-metric">Progress {completionPercentage}%</span><span className="workflow-run-metric">Elapsed {elapsedTime}</span>{runStatus === 'failed' && runId.trim() ? <button type="button" className="workflow-failed-run-button" onClick={() => { void restartWorkflow(); }}>Resume failed run</button> : null}</div>
       </header>
       <div className="workflow-workspace bug-workspace">
         <section className="workflow-left-panel">

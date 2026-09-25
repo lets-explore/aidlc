@@ -79,6 +79,7 @@ type HomeViewProps = {
   activeStoryNumber: string;
   activeStoryPrompt: string;
   activeStoryRunId: string;
+  activeStoryStatus: string;
   activeBug: ActiveBugDetails | null;
   currentUserName: string;
   currentUserInitials: string;
@@ -92,7 +93,7 @@ type HomeViewProps = {
   setThemeMode: (theme: ThemeMode) => void;
   setStoryNumber: (value: string) => void;
   onStartStoryForDevelopment: (workItemNumber: string, prompt: string) => void;
-  onWorkflowRunIdChange: (runId: string) => void;
+  onWorkflowRunIdChange: (runId: string, status: string) => void;
   onActiveBugChange: (details: ActiveBugDetails | null) => void;
   onMenuChange: (menu: HomeMenu) => void;
 };
@@ -105,6 +106,7 @@ export default function HomeView({
   activeStoryNumber,
   activeStoryPrompt,
   activeStoryRunId,
+  activeStoryStatus,
   activeBug,
   currentUserName,
   currentUserInitials,
@@ -382,7 +384,7 @@ export default function HomeView({
         onMenuChange('bug-fix');
       } else {
         setStoryNumber(match.label);
-        onWorkflowRunIdChange(match.runId);
+        onWorkflowRunIdChange(match.runId, 'running');
         onMenuChange('build');
       }
       setSearchMessage(`Loaded ${match.kind} workflow ${match.runId}.`);
@@ -397,6 +399,7 @@ export default function HomeView({
     ? `Bug ${activeBug?.workItemNumber || activeBug?.runId || 'report'}`
     : '';
   const activeStoryLabel = activeBugLabel || activeStoryNumber || activeStoryRunId || selectedFeature?.feature || 'None';
+  const activeWorkflowRunning = ['created', 'running', 'paused'].includes(activeBugStatus) || ['created', 'running', 'paused'].includes(activeStoryStatus);
   const onboardingProgress = onboardingTotalSteps > 0
     ? onboardingCompletedSteps / onboardingTotalSteps
     : 0;
@@ -434,7 +437,7 @@ export default function HomeView({
       value: activeStoryLabel,
       label: 'Active Story',
       delta: activeStoryLabel === 'None' ? '+ Select Story' : '+ Live',
-      tone: 'indigo',
+      tone: activeWorkflowRunning ? 'green' : 'indigo',
       target: activeBugLabel ? 'bug-fix' : 'build'
     }
   ];
