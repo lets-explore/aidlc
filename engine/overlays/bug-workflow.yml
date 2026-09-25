@@ -53,6 +53,7 @@ inputs:
 steps:
   - id: git-feature-before-bug-assess
     type: shell
+    timeout: 300
     run: 'copilot --prompt "/speckit-git-feature {{ inputs.spec }}" --allow-all'
 
   - id: git-commit-before-bug-assess
@@ -61,10 +62,12 @@ steps:
       
   - id: azure-devops-sync-after-review-assess
     type: shell
+    timeout: 300
     run: 'copilot --prompt "/speckit-azure-devops-sync {{ inputs.syncPrompt }}" --allow-all'
 
   - id: assess
     type: shell
+    timeout: 300
     run: 'copilot --prompt "/speckit-bug-assess {{ inputs.spec }}" --allow-all'
 
   - id: review-assess
@@ -80,6 +83,7 @@ steps:
 
   - id: fix
     type: shell
+    timeout: 300
     run: 'copilot --prompt "/speckit-bug-fix {{ inputs.spec }}" --allow-all'
 
   - id: git-commit-after-bug-fix
@@ -88,6 +92,7 @@ steps:
 
   - id: test
     type: shell
+    timeout: 300
     run: 'copilot --prompt "/speckit-bug-test {{ inputs.spec }}" --allow-all'
 
   - id: git-commit-after-bug-test
@@ -96,5 +101,6 @@ steps:
 
   - id: git-pr-generate-after-bug-test
     type: shell
+    timeout: 300
     run: 'copilot --prompt "/speckit-pr-generate {{ inputs.spec }} | {{ inputs.prPrompt }}" --allow-all'
 

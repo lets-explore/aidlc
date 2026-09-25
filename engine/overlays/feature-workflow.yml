@@ -66,26 +66,30 @@ inputs:
 steps:
   - id: git-feature-before-feature-specify
     type: shell
+    timeout: 600
     run: 'copilot --prompt "/speckit-git-feature {{ inputs.spec }}" --allow-all'
 
   - id: git-commit-before-feature-specify
     type: shell
-    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 before_bug_assess"
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 before_specify"
       
   - id: azure-devops-sync-before-feature-specify
     type: shell
+    timeout: 600
     run: 'copilot --prompt "/speckit-azure-devops-sync {{ inputs.syncPrompt }}" --allow-all'
 
   - id: specify
     type: shell
+    timeout: 600
     run: 'copilot --prompt "/speckit-specify {{ inputs.spec }}" --allow-all'
       
   - id: git-commit-after-feature-specify
     type: shell
-    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_feature_specify"
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_specify"
     
   - id: git-pr-generate-after-review-assess
     type: shell
+    timeout: 600
     run: 'copilot --prompt "/speckit-pr-generate {{ inputs.spec }} | {{ inputs.prPrompt }}" --allow-all'
 
   - id: review-spec
@@ -97,6 +101,7 @@ steps:
 
   - id: plan
     type: shell
+    timeout: 600
     run: 'copilot --prompt "/speckit-plan {{ inputs.spec }}" --allow-all'
       
   - id: git-commit-after-plan
@@ -112,14 +117,17 @@ steps:
 
   - id: tasks
     type: shell
+    timeout: 600
     run: 'copilot --prompt "/speckit-tasks {{ inputs.spec }}" --allow-all'
       
   - id: azure-devops-sync-after-tasks
     type: shell
+    timeout: 600
     run: 'copilot --prompt "/speckit-azure-devops-sync {{ inputs.taskSyncPrompt }}" --allow-all'
 
   - id: implement
     type: shell
+    timeout: 600
     run: 'copilot --prompt "/speckit-implement {{ inputs.spec }}" --allow-all'
 
   - id: git-commit-after-implement
@@ -128,5 +136,6 @@ steps:
 
   - id: azure-devops-task-closure
     type: shell
+    timeout: 600
     run: 'copilot --prompt "/speckit-azure-devops-sync {{ inputs.taskClosurePrompt }}" --allow-all'
     

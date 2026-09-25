@@ -150,9 +150,36 @@ export class WorkflowHistoryController {
   }
 
   private static async readBugArtifacts(clonePath: string, workflowId: string, slug: string | null): Promise<WorkflowArtifact[]> {
-    if (workflowId !== 'bug') {
-      return [];
+    if (workflowId === 'feature') {
+      const specsPath = path.join(clonePath, 'specs');
+      const artifactPaths: Array<{ artifact: WorkflowArtifact; modifiedAt: number }> = [];
+      const collect = async (directory: string): Promise<void> => {
+        const entries = await fsPromises.readdir(directory, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+          if (error.code === 'ENOENT') return [];
+          throw error;
+        });
+
+        for (const entry of entries) {
+          const entryPath = path.join(directory, entry.name);
+          if (entry.isDirectory()) {
+            await collect(entryPath);
+          } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
+            const stats = await fsPromises.stat(entryPath);
+            artifactPaths.push({
+              artifact: { name: entry.name, path: path.relative(specsPath, entryPath).replace(/\\/g, '/') },
+              modifiedAt: stats.mtimeMs
+            });
+          }
+        }
+      };
+
+      await collect(specsPath);
+      return artifactPaths
+        .sort((left, right) => left.modifiedAt - right.modifiedAt || left.artifact.path.localeCompare(right.artifact.path))
+        .map((entry) => entry.artifact);
     }
+
+    if (workflowId !== 'bug') return [];
 
     const bugsPath = path.join(clonePath, '.specify', 'bugs');
     if (!slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
@@ -160,7 +187,7 @@ export class WorkflowHistoryController {
     }
 
     const workflowBugPath = path.join(bugsPath, slug);
-    const artifactPaths: WorkflowArtifact[] = [];
+    const artifactPaths: Array<{ artifact: WorkflowArtifact; modifiedAt: number }> = [];
     const collect = async (directory: string): Promise<void> => {
       const entries = await fsPromises.readdir(directory, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
         if (error.code === 'ENOENT') return [];
@@ -172,13 +199,19 @@ export class WorkflowHistoryController {
         if (entry.isDirectory()) {
           await collect(entryPath);
         } else if (entry.isFile() && (entry.name.toLowerCase().endsWith('.md') || entry.name.toLowerCase().endsWith('.log'))) {
-          artifactPaths.push({ name: entry.name, path: path.relative(bugsPath, entryPath).replace(/\\/g, '/') });
+          const stats = await fsPromises.stat(entryPath);
+          artifactPaths.push({
+            artifact: { name: entry.name, path: path.relative(bugsPath, entryPath).replace(/\\/g, '/') },
+            modifiedAt: stats.mtimeMs
+          });
         }
       }
     };
 
     await collect(workflowBugPath);
-    return artifactPaths.sort((left, right) => left.path.localeCompare(right.path));
+    return artifactPaths
+      .sort((left, right) => left.modifiedAt - right.modifiedAt || left.artifact.path.localeCompare(right.artifact.path))
+      .map((entry) => entry.artifact);
   }
 
   private static buildPullRequestUrl(remoteUrl: string, branchName: string): string | null {
@@ -452,15 +485,16 @@ export class WorkflowHistoryController {
       res.status(400).json({ ok: false, error: 'workflow_id is required and must be valid.' });
       return;
     }
-    if (!artifactPath || (path.extname(artifactPath).toLowerCase() !== '.md' && path.extname(artifactPath).toLowerCase() !== '.log')) {
+    const isFeatureWorkflow = workflowId === 'feature';
+    if (!artifactPath || (path.extname(artifactPath).toLowerCase() !== '.md' && (!isFeatureWorkflow && path.extname(artifactPath).toLowerCase() !== '.log'))) {
       res.status(400).json({ ok: false, error: 'A Markdown or log artifact path is required.' });
       return;
     }
 
     try {
-      const bugsPath = path.resolve(await WorkflowHistoryController.getClonePath(), '.specify', 'bugs');
-      const resolvedPath = path.resolve(bugsPath, artifactPath);
-      if (!resolvedPath.startsWith(`${bugsPath}${path.sep}`)) {
+      const artifactRoot = path.resolve(await WorkflowHistoryController.getClonePath(), isFeatureWorkflow ? 'specs' : path.join('.specify', 'bugs'));
+      const resolvedPath = path.resolve(artifactRoot, artifactPath);
+      if (!resolvedPath.startsWith(`${artifactRoot}${path.sep}`)) {
         res.status(400).json({ ok: false, error: 'Invalid artifact path.' });
         return;
       }
@@ -469,7 +503,7 @@ export class WorkflowHistoryController {
       res.status(200).json({ ok: true, name: path.basename(resolvedPath), markdown });
     } catch (error: any) {
       const statusCode = error?.code === 'ENOENT' ? 404 : 500;
-      res.status(statusCode).json({ ok: false, error: error?.message || 'Failed to read bug artifact.' });
+      res.status(statusCode).json({ ok: false, error: error?.message || `Failed to read ${isFeatureWorkflow ? 'feature' : 'bug'} artifact.` });
     }
   }
 }

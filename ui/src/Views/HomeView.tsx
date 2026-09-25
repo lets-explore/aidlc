@@ -77,6 +77,8 @@ type HomeViewProps = {
   storyNumber: string;
   storyInputError: string;
   activeStoryNumber: string;
+  activeStoryPrompt: string;
+  activeStoryRunId: string;
   activeBug: ActiveBugDetails | null;
   currentUserName: string;
   currentUserInitials: string;
@@ -89,7 +91,8 @@ type HomeViewProps = {
   setBaseUrl: (value: string) => void;
   setThemeMode: (theme: ThemeMode) => void;
   setStoryNumber: (value: string) => void;
-  onStartStoryForDevelopment: () => void;
+  onStartStoryForDevelopment: (workItemNumber: string, prompt: string) => void;
+  onWorkflowRunIdChange: (runId: string) => void;
   onActiveBugChange: (details: ActiveBugDetails | null) => void;
   onMenuChange: (menu: HomeMenu) => void;
 };
@@ -100,6 +103,8 @@ export default function HomeView({
   storyNumber,
   storyInputError,
   activeStoryNumber,
+  activeStoryPrompt,
+  activeStoryRunId,
   activeBug,
   currentUserName,
   currentUserInitials,
@@ -113,6 +118,7 @@ export default function HomeView({
   setThemeMode,
   setStoryNumber,
   onStartStoryForDevelopment,
+  onWorkflowRunIdChange,
   onActiveBugChange,
   onMenuChange
 }: HomeViewProps) {
@@ -376,6 +382,7 @@ export default function HomeView({
         onMenuChange('bug-fix');
       } else {
         setStoryNumber(match.label);
+        onWorkflowRunIdChange(match.runId);
         onMenuChange('build');
       }
       setSearchMessage(`Loaded ${match.kind} workflow ${match.runId}.`);
@@ -387,9 +394,9 @@ export default function HomeView({
 
   const activeBugStatus = activeBug?.status ?? '';
   const activeBugLabel = ['created', 'running', 'paused'].includes(activeBugStatus)
-    ? `Bug ${activeBug?.workItemNumber || 'report'}`
+    ? `Bug ${activeBug?.workItemNumber || activeBug?.runId || 'report'}`
     : '';
-  const activeStoryLabel = activeBugLabel || activeStoryNumber || selectedFeature?.feature || 'None';
+  const activeStoryLabel = activeBugLabel || activeStoryNumber || activeStoryRunId || selectedFeature?.feature || 'None';
   const onboardingProgress = onboardingTotalSteps > 0
     ? onboardingCompletedSteps / onboardingTotalSteps
     : 0;
@@ -471,6 +478,8 @@ export default function HomeView({
           storyNumber={storyNumber}
           storyInputError={storyInputError}
           activeStoryNumber={activeStoryNumber}
+          activeStoryPrompt={activeStoryPrompt}
+          onWorkflowRunIdChange={onWorkflowRunIdChange}
           selectedFeature={selectedFeature}
           specLoading={specLoading}
           setStoryNumber={setStoryNumber}
@@ -602,6 +611,8 @@ export default function HomeView({
         storyNumber={storyNumber}
         storyInputError={storyInputError}
         activeStoryNumber={activeStoryNumber}
+        activeStoryPrompt={activeStoryPrompt}
+        onWorkflowRunIdChange={onWorkflowRunIdChange}
         selectedFeature={selectedFeature}
         specLoading={specLoading}
         setStoryNumber={setStoryNumber}

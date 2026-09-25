@@ -11,6 +11,8 @@ type ConfigurePayload = {
   processSetup: {
     humanLoopEnabled: boolean;
     skipUserApproval: boolean;
+    bugWorkflowShellTimeoutSeconds: number;
+    featureWorkflowShellTimeoutSeconds: number;
   };
   agentPlatform: {
     agentPrompts: Record<string, string>;
@@ -60,6 +62,8 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
   const [processSetupSaved, setProcessSetupSaved] = useState(false);
   const [humanLoopEnabled, setHumanLoopEnabled] = useState(true);
   const [skipUserApproval, setSkipUserApproval] = useState(false);
+  const [bugWorkflowShellTimeoutSeconds, setBugWorkflowShellTimeoutSeconds] = useState(1800);
+  const [featureWorkflowShellTimeoutSeconds, setFeatureWorkflowShellTimeoutSeconds] = useState(1800);
   const viewRef = useRef<HTMLElement | null>(null);
   const availableHeight = useAvailableHeight(viewRef, 16);
 
@@ -117,6 +121,8 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
       const result = await request<ConfigureResponse>('/api/configure');
       setHumanLoopEnabled(result.configure.processSetup.humanLoopEnabled);
       setSkipUserApproval(result.configure.processSetup.skipUserApproval);
+      setBugWorkflowShellTimeoutSeconds(result.configure.processSetup.bugWorkflowShellTimeoutSeconds || 1800);
+      setFeatureWorkflowShellTimeoutSeconds(result.configure.processSetup.featureWorkflowShellTimeoutSeconds || 1800);
 
       setProcessSetupSaved(false);
     } catch (error) {
@@ -179,7 +185,9 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
         method: 'PUT',
         body: JSON.stringify({
           humanLoopEnabled,
-          skipUserApproval
+          skipUserApproval,
+          bugWorkflowShellTimeoutSeconds,
+          featureWorkflowShellTimeoutSeconds
         })
       });
       setProcessSetupSaved(true);
@@ -330,6 +338,38 @@ export default function ConfigureMenuView({ baseUrl, currentUserKid }: Configure
                 >
                   {humanLoopEnabled ? 'On' : 'Off'}
                 </button>
+              </div>
+
+              <div className="configure-process-row">
+                <label htmlFor="configure-bug-workflow-shell-timeout">Bug workflow step timeout (seconds)</label>
+                <input
+                  id="configure-bug-workflow-shell-timeout"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={bugWorkflowShellTimeoutSeconds}
+                  onChange={(event) => {
+                    setBugWorkflowShellTimeoutSeconds(Number(event.target.value));
+                    setProcessSetupSaved(false);
+                  }}
+                  disabled={savingConfigure || loadingConfigure}
+                />
+              </div>
+
+              <div className="configure-process-row">
+                <label htmlFor="configure-feature-workflow-shell-timeout">Feature workflow step timeout (seconds)</label>
+                <input
+                  id="configure-feature-workflow-shell-timeout"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={featureWorkflowShellTimeoutSeconds}
+                  onChange={(event) => {
+                    setFeatureWorkflowShellTimeoutSeconds(Number(event.target.value));
+                    setProcessSetupSaved(false);
+                  }}
+                  disabled={savingConfigure || loadingConfigure}
+                />
               </div>
 
               <div className="configure-save-row">

@@ -12,10 +12,12 @@ type BuildMenuViewProps = {
   storyNumber: string;
   storyInputError: string;
   activeStoryNumber: string;
+  activeStoryPrompt: string;
   selectedFeature: { feature: string; fileName: string; path: string; createdAt: string; updatedAt: string } | null;
   specLoading: boolean;
   setStoryNumber: (value: string) => void;
-  onStartStoryForDevelopment: () => void;
+  onStartStoryForDevelopment: (workItemNumber: string, prompt: string) => void;
+  onWorkflowRunIdChange: (runId: string) => void;
   workflowRunToLoad: string | null;
 };
 
@@ -44,7 +46,7 @@ const timeNow = () => new Date().toTimeString().slice(0, 8);
 const BUILD_BRAIN_STEP_IDS = new Set(['specify', 'plan', 'tasks', 'implement']);
 const BUILD_REVIEW_STEP_IDS = new Set(['review-spec', 'review-plan']);
 
-export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, storyInputError, activeStoryNumber, selectedFeature, specLoading, setStoryNumber, onStartStoryForDevelopment, workflowRunToLoad }: BuildMenuViewProps) {
+export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, storyInputError, activeStoryNumber, activeStoryPrompt, selectedFeature, specLoading, setStoryNumber, onStartStoryForDevelopment, onWorkflowRunIdChange, workflowRunToLoad }: BuildMenuViewProps) {
   const [specInput, setSpecInput] = useState('');
   const [entries, setEntries] = useState<ConsoleEntry[]>([]);
   const consoleEndRef = useRef<HTMLDivElement | null>(null);
@@ -68,12 +70,12 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
   const completedStageIds = getCompletedWorkflowStepIds(runLogEntries);
 
   useEffect(() => {
-    if (activeStoryNumber && !workflowRunToLoad) {
-      setSpecInput((previous) => previous.trim() || activeStoryNumber);
+    if ((activeStoryNumber || activeStoryPrompt) && !workflowRunToLoad) {
+      setSpecInput((previous) => previous.trim() || activeStoryPrompt || activeStoryNumber);
       resetWorkflow();
       setEntries([{ id: `created-${Date.now()}`, step: 'Control', message: `Feature workflow started for ${activeStoryNumber}.`, timestamp: timeNow(), level: 'info' }]);
     }
-  }, [activeStoryNumber, workflowRunToLoad]);
+  }, [activeStoryNumber, activeStoryPrompt, workflowRunToLoad]);
 
   useEffect(() => {
     consoleEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -84,19 +86,22 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
   }
 
   useEffect(() => {
-    if (!activeStoryNumber || runStatus !== 'idle' || workflowRunToLoad) return;
+    if ((!activeStoryNumber && !activeStoryPrompt) || runStatus !== 'idle' || workflowRunToLoad) return;
     const start = async () => {
       try {
         const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/start`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
-          body: JSON.stringify({ workItemNumber: activeStoryNumber, prompt: specInput, workflow_id: 'feature' })
+          body: JSON.stringify({ workItemNumber: activeStoryNumber, prompt: activeStoryPrompt || specInput, workflow_id: 'feature' })
         });
         const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
         if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
         addEntry('Control', result.message || 'speckit.specify started.');
         const id = getRunIdFromMessage(result.message || '');
-        if (id) setRunId(id);
+        if (id) {
+          setRunId(id);
+          onWorkflowRunIdChange(id);
+        }
         setRunStatus(getStatusFromMessage(result.message || '') || 'running');
         const step = getStepIndexFromMessage(result.message || '');
         if (step !== null) setCurrentStepIndex(step);
@@ -108,12 +113,12 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
       }
     };
     void start();
-  }, [activeStoryNumber, workflowRunToLoad]);
+  }, [activeStoryNumber, activeStoryPrompt, workflowRunToLoad]);
   return (
     <main className="workflow-console bug-workflow-console">
       {Toast}
       <header className="workflow-console-header">
-        <div className="workflow-run-meta"><span className={`workflow-status-pill workflow-status-${runStatus}`}>{runStatus}</span><span className="workflow-run-id">{activeStoryNumber ? `build · ${activeStoryNumber}` : 'no active build'}</span>{runId.trim() && runStatus !== 'idle' ? <span className="workflow-run-id">run · {runId.trim()}</span> : null}<span className="workflow-run-metric">Progress {completionPercentage}%</span><span className="workflow-run-metric">Elapsed {elapsedTime}</span></div>
+        <div className="workflow-run-meta"><span className={`workflow-status-pill workflow-status-${runStatus}`}>{runStatus}</span><span className="workflow-run-id">{activeStoryNumber ? `build · ${activeStoryNumber}` : activeStoryPrompt ? 'prompt-only build' : 'no active build'}</span>{runId.trim() && runStatus !== 'idle' ? <span className="workflow-run-id">run · {runId.trim()}</span> : null}<span className="workflow-run-metric">Progress {completionPercentage}%</span><span className="workflow-run-metric">Elapsed {elapsedTime}</span></div>
       </header>
       {storyInputError ? <p className="error-text workflow-error">{storyInputError}</p> : null}
       <div className="workflow-workspace bug-workspace">
@@ -121,7 +126,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
           <section className="workflow-input-strip bug-workflow-inputs" aria-label="Build workflow inputs">
             <div><input value={storyNumber} onChange={(event) => setStoryNumber(event.target.value)} placeholder="FEATURE-204" aria-label="Feature number" /></div>
             <div className="bug-prompt-field"><textarea value={specInput} onChange={(event) => setSpecInput(event.target.value)} placeholder="Describe what you want to build." rows={2} /></div>
-            <div className="bug-workflow-actions"><button type="button" onClick={onStartStoryForDevelopment} disabled={!storyNumber.trim()}>Start</button></div>
+            <div className="bug-workflow-actions"><button type="button" onClick={() => onStartStoryForDevelopment(storyNumber, specInput)} disabled={!storyNumber.trim() && !specInput.trim()}>Start</button></div>
           </section>
           {selectedFeature || specLoading ? <p className="workflow-context-note workflow-context-note-inline">{selectedFeature ? `Selected spec · ${selectedFeature.feature}` : 'Loading project context...'}</p> : null}
           <div className="workflow-left-lower">

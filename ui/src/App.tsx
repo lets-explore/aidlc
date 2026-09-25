@@ -121,6 +121,8 @@ function App() {
   const [, setSpecError] = useState('');
   const [storyNumber, setStoryNumber] = useState('');
   const [activeStoryNumber, setActiveStoryNumber] = useState('');
+  const [activeStoryPrompt, setActiveStoryPrompt] = useState('');
+  const [activeStoryRunId, setActiveStoryRunId] = useState('');
   const [activeBug, setActiveBug] = useState<ActiveBugDetails | null>(null);
   const [storyInputError, setStoryInputError] = useState('');
   const [currentUserName, setCurrentUserName] = useState('System User');
@@ -232,15 +234,17 @@ function App() {
     void loadSpec(selectedFeature.feature);
   }, [selectedFeature, normalizedBaseUrl, userKidReady, currentUserKid]);
 
-  function onStartStoryForDevelopment(): void {
-    const normalizedStory = storyNumber.trim();
-    if (!normalizedStory) {
-      setStoryInputError('Feature number is required.');
+  function onStartStoryForDevelopment(workItemNumber: string, prompt: string): void {
+    const normalizedStory = workItemNumber.trim();
+    const normalizedPrompt = prompt.trim();
+    if (!normalizedStory && !normalizedPrompt) {
+      setStoryInputError('Enter a feature number or describe what you want to build.');
       return;
     }
 
     setStoryInputError('');
     setActiveStoryNumber(normalizedStory);
+    setActiveStoryPrompt(normalizedPrompt);
     setStoryNumber('');
   }
 
@@ -251,6 +255,8 @@ function App() {
       storyNumber={storyNumber}
       storyInputError={storyInputError}
       activeStoryNumber={activeStoryNumber}
+      activeStoryPrompt={activeStoryPrompt}
+      activeStoryRunId={activeStoryRunId}
       activeBug={activeBug}
       currentUserName={currentUserName}
       currentUserInitials={currentUserInitials}
@@ -264,6 +270,7 @@ function App() {
       setThemeMode={setThemeMode}
       setStoryNumber={setStoryNumber}
       onStartStoryForDevelopment={onStartStoryForDevelopment}
+      onWorkflowRunIdChange={setActiveStoryRunId}
       onActiveBugChange={setActiveBug}
       onMenuChange={setActiveHomeMenu}
     />

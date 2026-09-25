@@ -199,7 +199,7 @@ for _entry in "${_required_gitignore_entries[@]}"; do
 done
 
 if [ "${#_missing_gitignore_entries[@]}" -gt 0 ]; then
-    printf '\n# Spec Kit workflow artifacts\n' >> "$_gitignore_path"
+    printf '\n# workflow artifacts\n' >> "$_gitignore_path"
     printf '%s\n' "${_missing_gitignore_entries[@]}" >> "$_gitignore_path"
 fi
 

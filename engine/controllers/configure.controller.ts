@@ -16,6 +16,8 @@ type ConfigureState = {
   processSetup: {
     humanLoopEnabled: boolean;
     skipUserApproval: boolean;
+    bugWorkflowShellTimeoutSeconds: number;
+    featureWorkflowShellTimeoutSeconds: number;
   };
   agentPlatform: {
     agentPrompts: Record<string, string>;
@@ -484,7 +486,9 @@ export class ConfigureController {
       },
       processSetup: {
         humanLoopEnabled: true,
-        skipUserApproval: false
+        skipUserApproval: false,
+        bugWorkflowShellTimeoutSeconds: 1800,
+        featureWorkflowShellTimeoutSeconds: 1800
       },
       agentPlatform: {
         agentPrompts: { ...DEFAULT_AGENT_PROMPTS }
@@ -551,7 +555,15 @@ export class ConfigureController {
       skipUserApproval:
         typeof candidate.processSetup?.skipUserApproval === 'boolean'
           ? candidate.processSetup.skipUserApproval
-          : fallback.processSetup.skipUserApproval
+          : fallback.processSetup.skipUserApproval,
+      bugWorkflowShellTimeoutSeconds: ConfigureController.sanitizePositiveInteger(
+        (candidate.processSetup as Partial<ConfigureState['processSetup']> & { workflowShellTimeoutSeconds?: unknown })?.bugWorkflowShellTimeoutSeconds
+        ?? (candidate.processSetup as { workflowShellTimeoutSeconds?: unknown })?.workflowShellTimeoutSeconds
+      ) ?? fallback.processSetup.bugWorkflowShellTimeoutSeconds,
+      featureWorkflowShellTimeoutSeconds: ConfigureController.sanitizePositiveInteger(
+        (candidate.processSetup as Partial<ConfigureState['processSetup']> & { workflowShellTimeoutSeconds?: unknown })?.featureWorkflowShellTimeoutSeconds
+        ?? (candidate.processSetup as { workflowShellTimeoutSeconds?: unknown })?.workflowShellTimeoutSeconds
+      ) ?? fallback.processSetup.featureWorkflowShellTimeoutSeconds
     };
 
     const rawPrompts = candidate.agentPlatform?.agentPrompts;
@@ -581,6 +593,43 @@ export class ConfigureController {
       },
       lastUpdated
     };
+  }
+
+  private static sanitizePositiveInteger(value: unknown): number | null {
+    const parsed = ConfigureController.sanitizeNonNegativeInteger(value);
+    return parsed !== null && parsed > 0 ? parsed : null;
+  }
+
+  private static async updateWorkflowShellTimeouts(clonePath: string, timeouts: { bug: number; feature: number }): Promise<void> {
+    for (const workflowId of ['bug', 'feature'] as const) {
+      const timeoutSeconds = timeouts[workflowId];
+      const workflowPath = path.join(clonePath, '.specify', 'workflows', workflowId, 'workflow.yml');
+      let content: string;
+      try {
+        content = await fsPromises.readFile(workflowPath, 'utf8');
+      } catch (error: any) {
+        if (error?.code === 'ENOENT') continue;
+        throw error;
+      }
+
+      const lines = content.split(/\r?\n/);
+      const updatedLines: string[] = [];
+      for (let index = 0; index < lines.length; index += 1) {
+        updatedLines.push(lines[index]);
+        if (lines[index].trim() !== 'type: shell') continue;
+
+        const nextLine = lines[index + 1] ?? '';
+        if (/^\s+timeout:\s*\d+\s*$/.test(nextLine)) {
+          updatedLines.push(nextLine.replace(/^(\s*timeout:\s*).*/, `$1${timeoutSeconds}`));
+          index += 1;
+        } else {
+          const indentation = lines[index].match(/^\s*/)?.[0] ?? '';
+          updatedLines.push(`${indentation}timeout: ${timeoutSeconds}`);
+        }
+      }
+
+      await fsPromises.writeFile(workflowPath, updatedLines.join('\n'), 'utf8');
+    }
   }
 
   private static async readState(): Promise<ConfigureState> {
@@ -717,13 +766,17 @@ export class ConfigureController {
         const payload = req.body as {
           humanLoopEnabled?: boolean;
           skipUserApproval?: boolean;
+          bugWorkflowShellTimeoutSeconds?: number | string;
+          featureWorkflowShellTimeoutSeconds?: number | string;
         };
 
-        if (typeof payload.humanLoopEnabled !== 'boolean' || typeof payload.skipUserApproval !== 'boolean') {
+        const bugWorkflowShellTimeoutSeconds = ConfigureController.sanitizePositiveInteger(payload.bugWorkflowShellTimeoutSeconds);
+        const featureWorkflowShellTimeoutSeconds = ConfigureController.sanitizePositiveInteger(payload.featureWorkflowShellTimeoutSeconds);
+        if (typeof payload.humanLoopEnabled !== 'boolean' || typeof payload.skipUserApproval !== 'boolean' || bugWorkflowShellTimeoutSeconds === null || featureWorkflowShellTimeoutSeconds === null) {
           ConfigureController.jsonError(
             res,
             400,
-            'humanLoopEnabled and skipUserApproval are required booleans.'
+            'humanLoopEnabled and skipUserApproval are required booleans; workflow timeouts must be positive integers.'
           );
           return;
         }
@@ -733,9 +786,20 @@ export class ConfigureController {
             ...state,
             processSetup: {
               humanLoopEnabled: payload.humanLoopEnabled as boolean,
-              skipUserApproval: payload.skipUserApproval as boolean
+              skipUserApproval: payload.skipUserApproval as boolean,
+              bugWorkflowShellTimeoutSeconds,
+              featureWorkflowShellTimeoutSeconds
             }
           });
+
+          const onboarding = await ConfigureController.readJsonFile<OnboardingConfig>(ConfigureController.getOnboardingConfigPath());
+          const clonePath = ConfigureController.sanitizeString(onboarding?.clonePath, '');
+          if (clonePath) {
+            await ConfigureController.updateWorkflowShellTimeouts(clonePath, {
+              bug: bugWorkflowShellTimeoutSeconds,
+              feature: featureWorkflowShellTimeoutSeconds
+            });
+          }
 
           res.status(200).json({
             ok: true,

@@ -207,7 +207,7 @@ if ($missingGitIgnoreEntries.Count -gt 0) {
     if (Test-Path $gitIgnorePath) {
         Add-Content -Path $gitIgnorePath -Value ""
     }
-    Add-Content -Path $gitIgnorePath -Value "# Spec Kit workflow artifacts"
+    Add-Content -Path $gitIgnorePath -Value "# workflow artifacts"
     Add-Content -Path $gitIgnorePath -Value $missingGitIgnoreEntries
 }
 
