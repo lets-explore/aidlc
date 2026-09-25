@@ -8,6 +8,7 @@ $engine = Join-Path $root 'engine'
 $ui = Join-Path $root 'ui'
 $staging = Join-Path $root 'release\spadd-engine'
 $archive = Join-Path $root 'release\WOCE-esgpro-ai-windows.zip'
+$tools = Join-Path $root 'release\tools'
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
   throw 'Node.js is required to build the installer.'
@@ -20,6 +21,30 @@ if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
 if (Test-Path (Split-Path $archive)) { New-Item (Split-Path $archive) -ItemType Directory -Force | Out-Null }
 if (Test-Path $archive) { Remove-Item $archive -Force }
 New-Item $staging -ItemType Directory -Force | Out-Null
+if (Test-Path $tools) { Remove-Item $tools -Recurse -Force }
+New-Item $tools -ItemType Directory -Force | Out-Null
+
+function Download-LatestToolArchive {
+  param(
+    [string]$Repository,
+    [string]$AssetPattern,
+    [string]$Destination
+  )
+
+  $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repository/releases/latest" -Headers @{ 'User-Agent' = 'spadd-installer' }
+  $asset = $release.assets | Where-Object { $_.name -match $AssetPattern } | Select-Object -First 1
+  if (-not $asset) { throw "Could not locate $AssetPattern in $Repository latest release." }
+  $archivePath = Join-Path $env:TEMP $asset.name
+  Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $archivePath -UseBasicParsing
+  New-Item $Destination -ItemType Directory -Force | Out-Null
+  Expand-Archive -Path $archivePath -DestinationPath $Destination -Force
+  Remove-Item $archivePath -Force
+}
+
+# Bundle portable, per-user tools. No MSI or machine-wide installation is used
+# on the deployment machine.
+Download-LatestToolArchive 'git-for-windows/git' 'MinGit-.*-64-bit\.zip$' (Join-Path $tools 'git')
+Download-LatestToolArchive 'astral-sh/uv' 'uv-x86_64-pc-windows-msvc\.zip$' (Join-Path $tools 'uv')
 
 Push-Location $ui
 try {
@@ -42,15 +67,31 @@ try {
   npm prune --omit=dev
 } finally { Pop-Location }
 
+$sdkPlatformPackage = Join-Path $engine 'node_modules\@github\copilot-sdk-win32-x64'
+if (-not (Test-Path (Join-Path $sdkPlatformPackage 'package.json'))) {
+  throw "GitHub Copilot SDK Windows runtime package is missing: $sdkPlatformPackage"
+}
+$stagedSdkPackageParent = Join-Path $staging 'node_modules\@github'
+New-Item $stagedSdkPackageParent -ItemType Directory -Force | Out-Null
+Copy-Item $sdkPlatformPackage $stagedSdkPackageParent -Recurse -Force
+
 Copy-Item (Join-Path $engine 'spadd-engine.exe') (Join-Path $staging 'spadd-engine.exe')
+Copy-Item (Join-Path $engine 'package.json') (Join-Path $staging 'package.json')
 if (-not $SkipNpmInstallAndSbom) {
   Copy-Item (Join-Path $engine 'sbom.cdx.json') (Join-Path $staging 'sbom.cdx.json')
   Copy-Item (Join-Path $engine 'sbom-report.md') (Join-Path $staging 'sbom-report.md')
 }
 Copy-Item (Join-Path $engine 'public') (Join-Path $staging 'public') -Recurse
-foreach ($directory in @('keys', 'overlays', 'presets')) {
+Copy-Item $tools (Join-Path $staging 'tools') -Recurse
+foreach ($directory in @('keys', 'overlays', 'presets', 'extensions', 'defaults')) {
   $source = Join-Path $engine $directory
   if (Test-Path $source) { Copy-Item $source (Join-Path $staging $directory) -Recurse }
+}
+if (-not (Test-Path (Join-Path $staging 'extensions\pr'))) {
+  throw 'The installer staging directory is missing the required extensions\pr payload.'
+}
+if (-not (Test-Path (Join-Path $staging 'defaults\constitution.md'))) {
+  throw 'The installer staging directory is missing the required defaults\constitution.md payload.'
 }
 Copy-Item (Join-Path $PSScriptRoot 'install.ps1') (Join-Path $staging 'install.ps1')
 Copy-Item (Join-Path $PSScriptRoot 'start.ps1') (Join-Path $staging 'start.ps1')

@@ -204,6 +204,8 @@ export class SpeckitWorkflowService {
     const currentPath = process.env[pathKey] || '';
     const candidateDirectories = [
       path.join(os.homedir(), '.spadd', 'npm-global'),
+      path.join(os.homedir(), '.spadd', 'tools', 'uv'),
+      path.join(os.homedir(), '.spadd', 'tools', 'uv', 'bin'),
       path.join(process.env.APPDATA ?? '', 'npm'),
       path.join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WinGet', 'Links')
     ].filter((directory) => directory && directory !== '.');

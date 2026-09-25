@@ -1,4 +1,6 @@
 import path from 'path';
+import os from 'os';
+import fs from 'fs';
 import { promises as fsPromises } from 'fs';
 import { Request, Response } from 'express';
 import { CommandHelperService } from '../services/command-helper.service';
@@ -34,11 +36,35 @@ export class AboutController {
     }
   }
 
+  private static async readSpecifyVersion(): Promise<VersionInfo> {
+    const candidates = process.platform === 'win32'
+      ? [
+          path.join(os.homedir(), '.spadd', 'tools', 'uv', 'bin', 'specify.exe'),
+          path.join(os.homedir(), '.spadd', 'tools', 'uv', 'bin', 'specify.cmd'),
+          path.join(os.homedir(), '.spadd', 'tools', 'uv', 'bin', 'specify'),
+          'specify'
+        ]
+      : ['specify'];
+
+    for (const candidate of candidates) {
+      if (path.isAbsolute(candidate) && !fs.existsSync(candidate)) {
+        continue;
+      }
+
+      const version = await AboutController.readCommandVersion(candidate, ['--version']);
+      if (version.available) {
+        return version;
+      }
+    }
+
+    return { version: 'Unavailable', available: false };
+  }
+
   public static async getVersions(_req: Request, res: Response): Promise<void> {
     const [engineVersion, copilotCli, speckit, azureCli] = await Promise.all([
       AboutController.readEngineVersion(),
       AboutController.readCommandVersion('copilot', ['--version'], (output) => output.match(/GitHub Copilot CLI\s+([^\r\n]+)/i)?.[1]?.trim() || output.split(/\r?\n/)[0].trim()),
-      AboutController.readCommandVersion('specify', ['--version']),
+      AboutController.readSpecifyVersion(),
       AboutController.readCommandVersion('az', ['version'], (output) => {
         try {
           const parsed = JSON.parse(output) as { 'azure-cli'?: unknown };

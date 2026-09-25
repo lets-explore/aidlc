@@ -39,10 +39,5 @@
     "@yao-pkg/pkg": "^6.12.1",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.9.3"
-  },
-  "pkg": {
-    "assets": [
-      "node_modules/@github/copilot-sdk-win32-x64/**/*"
-    ]
   }
 }

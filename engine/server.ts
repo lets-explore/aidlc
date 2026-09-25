@@ -99,8 +99,8 @@ app.options('/{*splat}', (_req, res) => {
   res.sendStatus(204);
 });
 
-app.use(express.json({ limit: '10mb' }));
 app.use(requestLoggingMiddleware);
+app.use(express.json({ limit: '10mb' }));
 app.use('/api', ...buildLicenseCheckPipeline());
 app.use('/api', ...buildSecurityAuthPipeline());
 

@@ -1,4 +1,5 @@
 import { APP_NAME } from '../constants/branding';
+import woceLogo from '../../woce-logo.png';
 
 export type HomeMenu = 'adapt' | 'bug-fix' | 'build' | 'constitution' | 'knowledge-graph' | 'usage' | 'history' | 'token-usage' | 'otlp-telemetry' | 'onboard' | 'configure' | 'git-configuration' | 'security' | 'settings' | 'help';
 
@@ -170,7 +171,7 @@ export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }:
   return (
     <nav className="home-menu-bar" aria-label="Home menu control bar">
       <div className="menu-brand-block">
-        <img className="menu-brand-logo-image" src="/woce-logo.png" alt={`${APP_NAME} logo for ${domainName}`} />
+        <img className="menu-brand-logo-image" src={woceLogo} alt={`${APP_NAME} logo for ${domainName}`} />
         {/* <span className="menu-brand-domain">{domainName}</span> */}
       </div>
 

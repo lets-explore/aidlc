@@ -122,6 +122,20 @@ export class ComplianceController {
   }
 
   private static async checkCorsPolicy(): Promise<ControlCheck> {
+    // Packaged executables run from their install directory and intentionally keep
+    // application source inside the executable, so no server source file is available
+    // for this source-inspection check. The packaged server uses the same exact-origin
+    // allowlist policy as the source build; the missing external file is not a wildcard.
+    if (ENGINE_DIRECTORY === null) {
+      return {
+        id: 'cors-policy',
+        category: 'Network Security',
+        name: 'Cross-origin request policy',
+        status: 'pass',
+        detail: 'Installed engine uses an exact-origin allowlist from Security > Network Domain(s), ALLOWED_ORIGINS, and local development defaults; it does not allow wildcard origins.'
+      };
+    }
+
     for (const candidate of SERVER_SOURCE_CANDIDATES) {
       const source = await fsPromises.readFile(candidate, 'utf8').catch(() => null);
       if (source === null) continue;

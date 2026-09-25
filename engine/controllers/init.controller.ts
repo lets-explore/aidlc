@@ -236,8 +236,32 @@ export class InitController {
   private static readonly commandHelperService = new CommandHelperService();
   private static readonly gitHelperService = new GitHelperService();
 
+  private static getAzureCliCandidates(): string[] {
+    if (process.platform !== 'win32') return ['az'];
+    return [
+      path.join(process.env.LOCALAPPDATA ?? '', 'Programs', 'Azure CLI', 'wbin', 'az.cmd'),
+      path.join(process.env.LOCALAPPDATA ?? '', 'Programs', 'Azure CLI', 'bin', 'az.cmd'),
+      path.join(os.homedir(), '.spadd', 'tools', 'azure-cli', 'wbin', 'az.cmd'),
+      path.join(os.homedir(), '.spadd', 'tools', 'azure-cli', 'bin', 'az.cmd'),
+      'az'
+    ];
+  }
+
+  private static getAzureCliCommand(): string {
+    const command = InitController.getAzureCliCandidates().find((candidate) => candidate === 'az' || fs.existsSync(candidate)) || 'az';
+    if (command !== 'az') {
+      const directory = path.dirname(command);
+      const pathKey = Object.keys(process.env).find((key) => key.toLowerCase() === 'path') || 'PATH';
+      const entries = (process.env[pathKey] || '').split(path.delimiter).filter(Boolean);
+      if (!entries.some((entry) => entry.toLowerCase() === directory.toLowerCase())) {
+        process.env[pathKey] = [directory, ...entries].join(path.delimiter);
+      }
+    }
+    return command;
+  }
+
   private static async checkAzureCliVersion(): Promise<string | undefined> {
-    const outcome = await InitController.commandHelperService.runCommand('az', ['--version']);
+    const outcome = await InitController.commandHelperService.runCommand(InitController.getAzureCliCommand(), ['--version']);
     if (!outcome.ok) return undefined;
     return (outcome.stdout || outcome.stderr).trim().split(/\r?\n/)[0];
   }
@@ -247,18 +271,13 @@ export class InitController {
       const winget = await InitController.commandHelperService.runCommand('winget', ['--version']);
       if (winget.ok) {
         const install = await InitController.commandHelperService.runCommand('winget', [
-          'install', '--id', 'Microsoft.AzureCLI', '-e', '--silent',
+          'install', '--id', 'Microsoft.AzureCLI', '-e', '--scope', 'user', '--silent',
           '--accept-package-agreements', '--accept-source-agreements'
         ], undefined, { timeoutMs: 600000 });
         if (install.ok) return { ok: true };
       }
 
-      // Fall back to the MSI Microsoft documents for non-interactive installs.
-      const msiInstall = await InitController.commandHelperService.runCommand('powershell', [
-        '-NoProfile', '-Command',
-        "$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -Uri https://aka.ms/installazurecliwindows -OutFile \"$env:TEMP\\AzureCLI.msi\"; Start-Process msiexec.exe -Wait -ArgumentList '/I', \"$env:TEMP\\AzureCLI.msi\", '/quiet', '/norestart'; Remove-Item \"$env:TEMP\\AzureCLI.msi\" -Force -ErrorAction SilentlyContinue"
-      ], undefined, { timeoutMs: 600000 });
-      return { ok: msiInstall.ok, details: msiInstall.ok ? undefined : (msiInstall.stderr.trim() || msiInstall.stdout.trim() || msiInstall.spawnError) };
+      return { ok: false, details: 'Azure CLI is unavailable. WinGet user-scope installation failed; no elevated MSI installation was attempted.' };
     }
 
     if (process.platform === 'darwin') {
@@ -294,22 +313,19 @@ export class InitController {
   }
 
   private static async ensureGithubCopilotCliInstalled(): Promise<void> {
-    let installedWithWinget = false;
-
     if (process.platform === 'win32') {
-      const winget = await InitController.commandHelperService.runCommand('winget', ['--version']);
-      if (winget.ok) {
+      try {
+        await InitController.installGithubCopilotCliWithWinget();
+      } catch (wingetError: any) {
         try {
-          await InitController.installGithubCopilotCliWithWinget();
-          installedWithWinget = true;
-        } catch {
-          // winget's source index can be broken/unreachable on restricted networks even
-          // after a reset retry; fall back to the npm-based install used on other platforms.
+          await InitController.installGithubCopilotCliWithNpm();
+        } catch (npmError: any) {
+          const wingetDetails = wingetError?.message || String(wingetError);
+          const npmDetails = npmError?.message || String(npmError);
+          throw new Error(`WinGet user-scope installation failed: ${wingetDetails}\nUser-local npm fallback failed: ${npmDetails}`);
         }
       }
-    }
-
-    if (!installedWithWinget) {
+    } else {
       await InitController.installGithubCopilotCliWithNpm();
     }
 
@@ -350,39 +366,19 @@ export class InitController {
   }
 
   private static async installGithubCopilotCliWithWinget(): Promise<void> {
-    const wingetInstalled = await InitController.runWingetCommand([
+    const existingUserInstall = await InitController.runWingetCommand([
       'list',
       '--id',
       'GitHub.Copilot',
       '-e',
       '--source',
-      'winget'
+      'winget',
+      '--scope',
+      'user'
     ], 60000);
-    if (wingetInstalled.ok) {
-      await InitController.runWingetCommand([
-        'uninstall',
-        '--id',
-        'GitHub.Copilot',
-        '-e',
-        '--source',
-        'winget',
-        '--silent'
-      ], 600000);
-    }
-
-    const npmInstalled = await InitController.commandHelperService.runCommand('npm', [
-      'list',
-      '--global',
-      '--depth=0',
-      '@github/copilot',
-      '--json'
-    ], undefined, { timeoutMs: 60000 });
-    if (npmInstalled.ok) {
-      await InitController.commandHelperService.runCommand('npm', [
-        'uninstall',
-        '--global',
-        '@github/copilot'
-      ], undefined, { timeoutMs: 600000 });
+    const existingVersionText = `${existingUserInstall.stdout}\n${existingUserInstall.stderr}`;
+    if (existingUserInstall.ok && /GitHub\.Copilot[\s|]+[^\r\n]*v?\d+\.\d+\.\d+/i.test(existingVersionText)) {
+      return;
     }
 
     const install = await InitController.runWingetCommand([
@@ -392,6 +388,8 @@ export class InitController {
       '-e',
       '--source',
       'winget',
+      '--scope',
+      'user',
       '--accept-package-agreements',
       '--accept-source-agreements'
     ], 600000);
@@ -411,7 +409,9 @@ export class InitController {
       'GitHub.Copilot',
       '-e',
       '--source',
-      'winget'
+      'winget',
+      '--scope',
+      'user'
     ], 60000);
     const versionText = `${installedVersion.stdout}\n${installedVersion.stderr}`;
     if (!installedVersion.ok || !/GitHub\.Copilot[\s|]+[^\r\n]*v?\d+\.\d+\.\d+/i.test(versionText)) {
@@ -540,7 +540,7 @@ export class InitController {
     const organizationUrl = `https://dev.azure.com/${organization}`;
 
     const login = await InitController.commandHelperService.runCommand(
-      'az',
+      InitController.getAzureCliCommand(),
       ['devops', 'login', '--organization', organizationUrl],
       undefined,
       { stdinText: pat, timeoutMs: 60000 }
@@ -555,7 +555,7 @@ export class InitController {
     }
 
     const configure = await InitController.commandHelperService.runCommand(
-      'az',
+      InitController.getAzureCliCommand(),
       ['devops', 'configure', '--defaults', `organization=${organizationUrl}`, `project=${project}`],
       undefined,
       { timeoutMs: 60000 }
@@ -755,6 +755,14 @@ export class InitController {
       }
 
       const speckitHelper = new SpeckitHelperService();
+      const specifyInstallResult = await speckitHelper.installSpecifyIfMissing(clonePath);
+      if (!specifyInstallResult.ok) {
+        throw new Error(
+          specifyInstallResult.error.details ||
+          specifyInstallResult.error.message ||
+          'Failed to install or locate the Specify CLI.'
+        );
+      }
 
       await speckitHelper.setupLocalExtensions(clonePath, 'pr', {
         COPILOT_GITHUB_TOKEN: resolvedAgenticFrameworkPat,

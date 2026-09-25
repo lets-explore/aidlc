@@ -148,7 +148,7 @@ export class SpeckitHelperService {
 
   public async setupLocalPresets(repoPath: string, presetName: string, env?: NodeJS.ProcessEnv): Promise<void> {
     const presetPath = path.join(this.getEngineDirectory(), 'presets', presetName);
-    const presetInfoResult = await this.commandHelperService.runCommand(
+    const presetInfoResult = await this.runCommand(
       'specify',
       ['preset', 'info', presetName],
       repoPath,
@@ -165,7 +165,7 @@ export class SpeckitHelperService {
     }
 
     if (presetInfoResult.ok) {
-      const removeResult = await this.commandHelperService.runCommand(
+      const removeResult = await this.runCommand(
         'specify',
         ['preset', 'remove', presetName],
         repoPath,
@@ -182,7 +182,7 @@ export class SpeckitHelperService {
       }
     }
 
-    const commandResult = await this.commandHelperService.runCommand(
+    const commandResult = await this.runCommand(
       'specify',
       ['preset', 'add', '--dev', presetPath, '--priority', '5'],
       repoPath,
@@ -224,7 +224,7 @@ export class SpeckitHelperService {
 
   public async setupLocalExtensions(repoPath: string, extensionName: string, env?: NodeJS.ProcessEnv): Promise<void> {
     const extensionPath = path.join(this.getEngineDirectory(), 'extensions', extensionName);
-    const listResult = await this.commandHelperService.runCommand(
+    const listResult = await this.runCommand(
       'specify',
       ['extension', 'list', '--json'],
       repoPath,
@@ -245,7 +245,7 @@ export class SpeckitHelperService {
       .test(`${listResult.stdout}\n${listResult.stderr}`);
 
     if (extensionAlreadyExists) {
-      const removeResult = await this.commandHelperService.runCommand(
+      const removeResult = await this.runCommand(
         'specify',
         ['extension', 'remove', extensionName],
         repoPath,
@@ -262,7 +262,7 @@ export class SpeckitHelperService {
       }
     }
 
-    const commandResult = await this.commandHelperService.runCommand(
+    const commandResult = await this.runCommand(
       'specify',
       ['extension', 'add', '--dev', extensionPath],
       repoPath,
@@ -286,7 +286,7 @@ export class SpeckitHelperService {
     env?: NodeJS.ProcessEnv
   ): Promise<void> {
     const workflowPath = path.join(this.getEngineDirectory(), 'overlays', workflowFileName);
-    const catalogResult = await this.commandHelperService.runCommand(
+    const catalogResult = await this.runCommand(
       'specify',
       ['workflow', 'list'],
       repoPath,
@@ -307,7 +307,7 @@ export class SpeckitHelperService {
       .test(`${catalogResult.stdout}\n${catalogResult.stderr}`);
 
     if (workflowAlreadyExists) {
-      const removeResult = await this.commandHelperService.runCommand(
+      const removeResult = await this.runCommand(
         'specify',
         ['workflow', 'remove', workflowName],
         repoPath,
@@ -324,7 +324,7 @@ export class SpeckitHelperService {
       }
     }
 
-    const commandResult = await this.commandHelperService.runCommand(
+    const commandResult = await this.runCommand(
       'specify',
       ['workflow', 'add', '--dev', workflowPath],
       repoPath,
@@ -346,6 +346,18 @@ export class SpeckitHelperService {
     if (!existing.ok) {
       return existing;
     }    
+
+    if (existing.data.exists) {
+      return {
+        ok: true,
+        data: {
+          installed: false,
+          alreadyPresent: true,
+          version: existing.data.version,
+          extensions: []
+        }
+      };
+    }
 
     const uvCheck = await this.runCommand('uv', ['--version']);
     if (!uvCheck.ok) {
@@ -780,6 +792,12 @@ export class SpeckitHelperService {
     cwd = path.resolve(os.homedir(), '.spadd'),
     options?: RunCommandOptions
   ): Promise<CommandOutcome> {
-    return this.commandHelperService.runCommand(command, args, cwd, options);
+    const userToolBin = path.join(os.homedir(), '.spadd', 'tools', 'uv', 'bin');
+    const toolPaths = process.platform === 'win32'
+      ? [path.join(os.homedir(), '.spadd', 'tools', 'git', 'cmd'), path.join(os.homedir(), '.spadd', 'tools', 'uv'), userToolBin]
+      : [];
+    const pathKey = Object.keys(process.env).find((key) => key.toLowerCase() === 'path') || 'PATH';
+    const commandEnv = { ...(options?.env || {}), UV_TOOL_BIN_DIR: userToolBin, [pathKey]: [...toolPaths, process.env[pathKey] || ''].join(path.delimiter) };
+    return this.commandHelperService.runCommand(command, args, cwd, { ...options, env: commandEnv });
   }
 }

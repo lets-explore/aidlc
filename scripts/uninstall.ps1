@@ -4,10 +4,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $installPath = [IO.Path]::GetFullPath((Join-Path $env:USERPROFILE '.spadd'))
-$taskName = 'WOCE esgpro.ai'
+$startupShortcut = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup\WOCE esgpro.ai.lnk'
 
-Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
-Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
+if (Test-Path $startupShortcut) {
+  Remove-Item $startupShortcut -Force
+}
 Get-Process -Name 'spadd-engine' -ErrorAction SilentlyContinue | Stop-Process -Force
 
 if (-not (Test-Path $installPath)) {
@@ -27,6 +28,7 @@ $appFiles = @(
   'keys',
   'overlays',
   'presets',
+  'tools',
   'license.json',
   'sbom.cdx.json',
   'start.ps1',

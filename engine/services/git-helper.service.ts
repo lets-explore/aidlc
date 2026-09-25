@@ -67,6 +67,7 @@ export class GitHelperService {
 
     const candidates = [
       discoveredPath,
+      process.platform === 'win32' ? path.join(os.homedir(), '.spadd', 'tools', 'git', 'cmd', 'git.exe') : undefined,
       process.platform === 'win32' ? path.join(process.env.ProgramFiles ?? '', 'Git', 'cmd', 'git.exe') : undefined,
       process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA ?? '', 'Programs', 'Git', 'cmd', 'git.exe') : undefined,
       'git'
