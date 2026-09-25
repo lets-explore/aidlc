@@ -285,7 +285,8 @@ export class SpeckitWorkflowService {
       await mkdir(outputDirectory, { recursive: true });
       await appendFile(outputPath, `${output}\n`, 'utf8');
       if (runId) {
-        await this.appendWorkflowTokenUsage(runId, stdout, stderr);
+        await this.appendWorkflowTokenUsageFromState(runId, workflowId);
+        await this.appendWorkflowStateOutputToProcessLog(workflowId, runId, outputPath);
       }
     } catch {
       // Process output must not affect workflow completion or status handling.
@@ -313,10 +314,57 @@ export class SpeckitWorkflowService {
     return path.join(specsRoot, slug);
   }
 
-  private async appendWorkflowTokenUsage(runId: string, stdout: string, stderr: string): Promise<void> {
-    const tokenUsage = this.parseWorkflowTokenUsage(`${stdout}\n${stderr}`, runId);
+  private async appendWorkflowTokenUsageFromState(runId: string, workflowId: string): Promise<void> {
+    const tokenUsage = await this.readWorkflowTokenUsageFromState(runId, workflowId);
     if (tokenUsage.length === 0) return;
+    await this.appendWorkflowTokenRecords(runId, tokenUsage);
+  }
 
+  private async readWorkflowTokenUsageFromState(runId: string, workflowId: string): Promise<ReturnType<SpeckitWorkflowService['parseWorkflowTokenUsage']>> {
+    try {
+      const statePath = path.join(this.clonedRepoPath, '.specify', 'workflows', 'runs', runId, 'state.json');
+      const state = JSON.parse(await readFile(statePath, 'utf8')) as { step_results?: Record<string, { output?: { stdout?: unknown; stderr?: unknown } }> };
+      return Object.entries(state.step_results ?? [])
+        .flatMap(([stepId, step]) => this.parseWorkflowTokenUsage(
+          `${String(step.output?.stdout ?? '')}\n${String(step.output?.stderr ?? '')}`,
+          runId,
+          workflowId,
+          stepId,
+          runId
+        ));
+    } catch {
+      return [];
+    }
+  }
+
+  private async appendWorkflowStateOutputToProcessLog(workflowId: string, runId: string, outputPath: string): Promise<void> {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      try {
+        const statePath = path.join(this.clonedRepoPath, '.specify', 'workflows', 'runs', runId, 'state.json');
+        const state = JSON.parse(await readFile(statePath, 'utf8')) as {
+          step_results?: Record<string, { output?: { stdout?: unknown; stderr?: unknown } }>;
+        };
+        const stateOutput = Object.entries(state.step_results ?? [])
+          .map(([stepId, step]) => [
+            `[step=${stepId}]`,
+            '[stdout]',
+            String(step.output?.stdout ?? ''),
+            '[stderr]',
+            String(step.output?.stderr ?? '')
+          ].join('\n'))
+          .join('\n\n');
+
+        if (!stateOutput.trim()) return;
+        await appendFile(outputPath, `[workflow-state-output]\n${stateOutput}\n\n`, 'utf8');
+        return;
+      } catch {
+        await new Promise<void>((resolve) => setTimeout(resolve, 500));
+      }
+    }
+  }
+
+  private async appendWorkflowTokenRecords(runId: string, tokenUsage: ReturnType<SpeckitWorkflowService['parseWorkflowTokenUsage']>): Promise<void> {
+    if (tokenUsage.length === 0) return;
     const tokenDirectory = path.join(os.homedir(), '.spadd', '.tokens');
     const tokenPath = path.join(tokenDirectory, `workflow-token-usage-${runId}.json`);
     let existingRecords: typeof tokenUsage = [];
@@ -326,9 +374,11 @@ export class SpeckitWorkflowService {
     } catch {
       // The first occurrence creates the token file.
     }
-
+    const existingKeys = new Set(existingRecords.map((record) => `${record.sessionId}:${record.step}`));
+    const newRecords = tokenUsage.filter((record) => !existingKeys.has(`${record.sessionId}:${record.step}`));
+    if (newRecords.length === 0) return;
     await mkdir(tokenDirectory, { recursive: true });
-    await writeFile(tokenPath, JSON.stringify({ version: 1, records: [...existingRecords, ...tokenUsage] }, null, 2), 'utf8');
+    await writeFile(tokenPath, JSON.stringify({ version: 1, records: [...existingRecords, ...newRecords] }, null, 2), 'utf8');
   }
 
   private async appendWorkflowProcessOutput(runId: string, stdout: string, stderr: string, exitCode: number | null): Promise<void> {
@@ -356,7 +406,7 @@ export class SpeckitWorkflowService {
     await this.writeWorkflowProcessOutput(workflowId, slug, runId, stdout, stderr, exitCode, null);
   }
 
-  private parseWorkflowTokenUsage(log: string, runId: string): Array<{
+  private parseWorkflowTokenUsage(log: string, runId: string, workflowId = 'workflow', activityOverride?: string, stepOverride?: string): Array<{
     model: string;
     inputTokens: number;
     outputTokens: number;
@@ -396,9 +446,9 @@ export class SpeckitWorkflowService {
       totalNanoAiu: Math.round((credits[index] || 0) * 1_000_000_000),
       timestamp: new Date().toISOString(),
       sessionId: sessionIds[index] || runId,
-      module: `workflow-${runId}`,
-      activity: skillSteps[index] || 'workflowExecution',
-      step: `${runId}-${index + 1}`
+      module: `${workflowId}-workflow`,
+      activity: activityOverride || skillSteps[index] || 'workflowExecution',
+      step: stepOverride || runId
     }));
   }
 
