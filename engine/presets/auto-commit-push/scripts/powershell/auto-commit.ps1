@@ -189,7 +189,8 @@ $gitIgnorePath = Join-Path $repoRoot ".gitignore"
 $requiredGitIgnoreEntries = @(
     ".github/",
     ".specify/",
-    ".speckit/"
+    ".speckit/",
+    "specs/"
 )
 $existingGitIgnoreEntries = if (Test-Path $gitIgnorePath) {
     @(Get-Content -Path $gitIgnorePath)

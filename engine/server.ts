@@ -187,6 +187,7 @@ app.get('/api/spadd/constitution/default', engineerOrAdmin, spaddController.getD
 app.post('/api/spadd/constitution', adminOnly, InitController.upsertConstitution);
 app.post('/api/spadd/integrations/repo/clone', adminOnly, InitController.upsertRepositoryConnection);
 app.get('/api/spadd/onboard/status', engineerOrAdmin, InitController.getOnboardStatus);
+app.post('/api/spadd/onboard/factory-reset', adminOnly, InitController.factoryReset);
 app.post('/api/spadd/onboard/agentic-orchestrator-sdk', adminOnly, InitController.upsertOnboardAgenticOrchestratorSdk);
 app.post('/api/spadd/onboard/graphify', adminOnly, InitController.runOnboardGraphify);
 app.post('/api/spadd/onboard/skills/import', adminOnly, InitController.importExternalSkill);

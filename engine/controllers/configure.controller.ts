@@ -632,6 +632,25 @@ export class ConfigureController {
     }
   }
 
+  private static async readWorkflowShellTimeouts(clonePath: string, fallback: ConfigureState['processSetup']): Promise<{ bug: number; feature: number }> {
+    const timeouts = { bug: fallback.bugWorkflowShellTimeoutSeconds, feature: fallback.featureWorkflowShellTimeoutSeconds };
+    if (!clonePath) return timeouts;
+
+    for (const workflowId of ['bug', 'feature'] as const) {
+      try {
+        const workflowPath = path.join(clonePath, '.specify', 'workflows', workflowId, 'workflow.yml');
+        const content = await fsPromises.readFile(workflowPath, 'utf8');
+        const match = content.match(/^\s+timeout:\s*(\d+)\s*$/m);
+        const timeout = ConfigureController.sanitizePositiveInteger(match?.[1]);
+        if (timeout !== null) timeouts[workflowId] = timeout;
+      } catch (error: any) {
+        if (error?.code !== 'ENOENT') throw error;
+      }
+    }
+
+    return timeouts;
+  }
+
   private static async readState(): Promise<ConfigureState> {
     const filePath = ConfigureController.getConfigureConfigPath();
 
@@ -689,9 +708,20 @@ export class ConfigureController {
     return {
       getConfigureState: async (_req: Request, res: Response): Promise<void> => {
         await ConfigureController.withState(res, async (state) => {
+          const onboarding = await ConfigureController.readJsonFile<OnboardingConfig>(ConfigureController.getOnboardingConfigPath());
+          const clonePath = ConfigureController.sanitizeString(onboarding?.clonePath, '');
+          const workflowTimeouts = await ConfigureController.readWorkflowShellTimeouts(clonePath, state.processSetup);
+          const configureState: ConfigureState = {
+            ...state,
+            processSetup: {
+              ...state.processSetup,
+              bugWorkflowShellTimeoutSeconds: workflowTimeouts.bug,
+              featureWorkflowShellTimeoutSeconds: workflowTimeouts.feature
+            }
+          };
           res.status(200).json({
             ok: true,
-            configure: state
+            configure: configureState
           });
         });
       },

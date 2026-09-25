@@ -268,7 +268,7 @@ export class SpeckitWorkflowService {
   private async writeWorkflowProcessOutput(workflowId: string, slug: string, runId: string | null, stdout: string, stderr: string, code: number | null, signal: NodeJS.Signals | null): Promise<void> {
     const outputDirectory = workflowId === 'bug'
       ? path.join(this.clonedRepoPath, '.specify', 'bugs', slug)
-      : path.join(this.clonedRepoPath, '.specify', 'workflows', workflowId);
+      : path.join(this.clonedRepoPath, 'specs', slug);
     const outputPath = path.join(outputDirectory, 'workflow-process.log');
     const output = [
       `workflow_id=${workflowId}`,

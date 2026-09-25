@@ -190,6 +190,7 @@ _required_gitignore_entries=(
     ".github/"
     ".specify/"
     ".speckit/"
+    "specs/"
 )
 _missing_gitignore_entries=()
 for _entry in "${_required_gitignore_entries[@]}"; do

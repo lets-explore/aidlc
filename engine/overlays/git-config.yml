@@ -36,6 +36,9 @@ auto_commit:
   before_bug_assess:
     enabled: true
     message: "[AI-DLC] Save progress before bug assessment"
+  before_specify:
+    enabled: true
+    message: "[AI-DLC] Save progress before specification"
   after_bug_assess:
     enabled: true
     message: "[AI-DLC] Save progress after bug assessment"

@@ -1050,6 +1050,39 @@ export class InitController {
     }
   }
 
+  public static async factoryReset(_req: Request, res: Response): Promise<void> {
+    try {
+      const configDirectory = path.join(os.homedir(), '.spadd', '.configs');
+      const onboardingConfigPath = InitController.getOnboardingConfigPath();
+      const onboarding = await InitController.readJsonFile<OnboardingConfig>(onboardingConfigPath);
+      const clonePath = String(onboarding?.clonePath ?? '').trim();
+      const managedRepositoriesRoot = path.resolve(os.homedir(), '.spadd', 'repos');
+
+      if (clonePath) {
+        const resolvedClonePath = path.resolve(clonePath);
+        if (resolvedClonePath !== managedRepositoriesRoot && !resolvedClonePath.startsWith(`${managedRepositoriesRoot}${path.sep}`)) {
+          res.status(400).json({ ok: false, error: 'Configured clone path is outside the managed repository directory.' });
+          return;
+        }
+        await fsPromises.rm(resolvedClonePath, { recursive: true, force: true });
+      }
+
+      const configEntries = await fsPromises.readdir(configDirectory, { withFileTypes: true }).catch((error: any) => {
+        if (error?.code === 'ENOENT') return [] as fs.Dirent[];
+        throw error;
+      });
+      for (const entry of configEntries) {
+        if (entry.isFile()) {
+          await fsPromises.rm(path.join(configDirectory, entry.name), { force: true });
+        }
+      }
+
+      res.status(200).json({ ok: true, clonePathDeleted: Boolean(clonePath), configFilesDeleted: configEntries.filter((entry) => entry.isFile()).length });
+    } catch (error: any) {
+      respondWithAgentError(res, error, 'Failed to factory reset onboarding.');
+    }
+  }
+
   public static async upsertOnboardFramework(req: Request, res: Response): Promise<void> {
     const payload = req.body as {
       framework?: string;

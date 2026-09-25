@@ -109,6 +109,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
   const [graphifyIncludedFolders, setGraphifyIncludedFolders] = useState('');
   const [frameworkConfigured, setFrameworkConfigured] = useState(false);
   const [technologyPlatformConfigured, setTechnologyPlatformConfigured] = useState(false);
+  const [factoryResetting, setFactoryResetting] = useState(false);
   const { showErrorToast, showInfoToast, Toast } = useToastService({ durationMs: 5000, className: 'security-toast' });
   const viewRef = useRef<HTMLElement | null>(null);
   const availableHeight = useAvailableHeight(viewRef, 16);
@@ -209,6 +210,43 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       setRepoIndexed(false);
     }
   }, []);
+
+  const factoryReset = useCallback(async (): Promise<void> => {
+    const confirmed = window.confirm('Factory reset will delete the cloned repository and onboarding configuration files. This cannot be undone. Continue?');
+    if (!confirmed) return;
+
+    setFactoryResetting(true);
+    try {
+      await request('/api/spadd/onboard/factory-reset', { method: 'POST' });
+      setAzureDevOpsOrganization('');
+      setAzureDevOpsProject('');
+      setAzureDevOpsAreaPath('');
+      setAzureDevOpsConnected(false);
+      setRepoProvider('');
+      setRepoUrl('');
+      setRepoBranch('main');
+      setRepoPat('');
+      setRepoConnected(false);
+      setRepoCloned(false);
+      setCodingAgent('');
+      setAgenticFrameworkPat('');
+      setOrchestratorConfigured(false);
+      setAgenticFrameworkPatConfigured(false);
+      setFramework('');
+      setFrameworkConfigured(false);
+      setCtrmPlatform('');
+      setCtrmVersion('');
+      setTechnologyPlatformConfigured(false);
+      setRepoIndexed(false);
+      setExternalSkills([]);
+      setGraphifyIncludedFolders('');
+      showInfoToast('Factory reset completed.');
+    } catch (error) {
+      showErrorToast(error instanceof Error ? error.message : String(error));
+    } finally {
+      setFactoryResetting(false);
+    }
+  }, [request, showErrorToast, showInfoToast]);
 
   const connectAzureDevOps = useCallback(async (): Promise<void> => {
     const nextOrganization = azureDevOpsOrganization.trim();
@@ -997,6 +1035,19 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 disabled={graphifyingCodebase}
               >
                 {graphifyingCodebase ? 'Graphifying' : repoIndexed ? 'Graphified' : 'Graphify'}
+              </button>
+            </div>
+          </div>
+
+          <div className="menu-view-card onboard-step-panel onboard-danger-panel">
+            <div className="onboard-step-header">
+              <h4>Factory Reset</h4>
+              <span className="onboard-step-status onboard-danger-status">Destructive</span>
+            </div>
+            <p className="onboard-check-detail">Deletes the managed cloned repository and onboarding configuration files.</p>
+            <div className="onboard-toggle-row">
+              <button type="button" className="onboard-danger-button" onClick={() => { void factoryReset(); }} disabled={factoryResetting}>
+                {factoryResetting ? 'Resetting...' : 'Factory Reset'}
               </button>
             </div>
           </div>

@@ -38,13 +38,13 @@ inputs:
   taskSyncPrompt:
     type: string
     required: false
-    prompt: "Create Azure DevOps tasks (as children of the parent work item) for each planned item, and assign all the tasks in New state"
-    default: "Create Azure DevOps tasks (as children of the parent work item) for each planned item, and assign all the tasks in New state"
+    prompt: "Create Azure DevOps tasks (as children of the parent work item) for each planned item, and assign all the tasks in New state. If work item is not specified or not provided, then skip this step."
+    default: "Create Azure DevOps tasks (as children of the parent work item) for each planned item, and assign all the tasks in New state. If work item is not specified or not provided, then skip this step."
   taskClosurePrompt:
     type: string
     required: false
-    prompt: "Close Azure DevOps tasks (ones created as part of the planning step) for each completed item"
-    default: "Close Azure DevOps tasks (ones created as part of the planning step) for each completed item"
+    prompt: "Close Azure DevOps tasks (ones created as part of the planning step) for each completed item.If work item is not specified or not provided, then skip this step."
+    default: "Close Azure DevOps tasks (ones created as part of the planning step) for each completed item.If work item is not specified or not provided, then skip this step."
   prPrompt:
     type: string
     required: false
