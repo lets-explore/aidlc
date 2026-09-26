@@ -99,7 +99,9 @@ function main() {
     fs.readFileSync(privateKeyPath, 'utf8')
   ).toString('base64');
 
-  const outPath = path.resolve(args.out || path.join(__dirname, '..', 'license.json'));
+  const licensedToSlug = licensedTo.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'client';
+  const defaultFileName = `${licensedToSlug}-woce.license`;
+  const outPath = path.resolve(args.out || path.join(__dirname, '..', defaultFileName));
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, `${JSON.stringify({ payload, signature }, null, 2)}\n`);
 

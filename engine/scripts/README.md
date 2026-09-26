@@ -5,7 +5,7 @@ Scripts for issuing offline licenses verified by [`engine/middleware/license-che
 | Script | Purpose | Run by |
 | --- | --- | --- |
 | `generate-license-keys.js` | Creates the RSA signing keypair | Release/security owner, once per key rotation |
-| `sign-license.js` | Issues a signed `license.json` for a customer | Whoever fulfils license orders |
+| `sign-license.js` | Issues a signed `<client>-woce.license` for a customer | Whoever fulfils license orders |
 
 ## How it works
 
@@ -51,7 +51,7 @@ Options:
 | `--expires-at <iso>` | — | Explicit ISO-8601 expiry; overrides `--days` |
 | `--license-id <id>` | `LIC-<timestamp>` | Stable identifier for your records |
 | `--key <path>` | `engine/keys/license-private-key.pem` | Private key location |
-| `--out <path>` | `engine/license.json` | Output file |
+| `--out <path>` | `engine/<licensed-to-slug>-woce.license` | Output file |
 
 Produces:
 
@@ -71,18 +71,21 @@ Produces:
 
 `product` is fixed to `spadd-aidlc`; a license signed for another product is rejected.
 
+### Generate from GitHub Actions
+
+Add the PEM contents of the signing private key as the repository Actions secret `LICENSE_SIGNING_PRIVATE_KEY`. Then run **Actions → Generate Customer License**, enter the customer name, edition, and validity in days, and download the generated `<client>-woce.license` artifact from the completed workflow run. The artifact is retained for 30 days. The private key is written only to the runner's temporary directory and removed at the end of the job.
+
 ## 3. Deliver to the customer
 
-The public key ships with the product. Only `license.json` is sent to the customer — it is signed, not secret, so email/portal delivery is fine.
+The public key ships with the product. Only the signed `<client>-woce.license` file is sent to the customer — it is signed, not secret, so email/portal delivery is fine.
 
 Where the customer puts it, in resolution order:
 
 1. Path in the `SPADD_LICENSE_FILE` environment variable
-2. `<install-dir>/license.json` — next to the executable (**on-prem binary installs**)
-3. `<install-dir>/config/license.json`
-4. `<app>/license.json` — i.e. `/app/license.json` (**Docker**, usually a read-only bind mount)
-5. `<cwd>/license.json`
-6. `~/.spadd/.configs/license.json` (**source/service installs**)
+2. Any `*.license` file next to the executable (**on-prem binary installs**)
+3. Any `*.license` file in `<install-dir>/config`
+4. Any `*.license` file in the engine directory (**including Docker `/app`**)
+5. Any `*.license` file in `~/.spadd/.configs` (**source/service installs**)
 
 Signature verification is cached by file mtime, so a renewal file dropped in place is picked up without a restart. Expiry is re-checked on every request.
 
@@ -90,7 +93,7 @@ Signature verification is cached by file mtime, so a renewal file dropped in pla
 
 ```powershell
 cd engine
-node -e "const fs=require('fs');const {verify}=require('crypto');const c=v=>v===null||typeof v!=='object'?JSON.stringify(v===undefined?null:v):Array.isArray(v)?'['+v.map(c).join(',')+']':'{'+Object.entries(v).filter(([,x])=>x!==undefined).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,x])=>JSON.stringify(k)+':'+c(x)).join(',')+'}';const f=JSON.parse(fs.readFileSync('license.json','utf8'));console.log('valid:',verify('RSA-SHA256',Buffer.from(c(f.payload),'utf8'),fs.readFileSync('keys/license-public-key.pem','utf8'),Buffer.from(f.signature,'base64')));"
+node -e "const fs=require('fs');const {verify}=require('crypto');const c=v=>v===null||typeof v!=='object'?JSON.stringify(v===undefined?null:v):Array.isArray(v)?'['+v.map(c).join(',')+']':'{'+Object.entries(v).filter(([,x])=>x!==undefined).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,x])=>JSON.stringify(k)+':'+c(x)).join(',')+'}';const f=JSON.parse(fs.readFileSync('acme-corp-woce.license','utf8'));console.log('valid:',verify('RSA-SHA256',Buffer.from(c(f.payload),'utf8'),fs.readFileSync('keys/license-public-key.pem','utf8'),Buffer.from(f.signature,'base64')));"
 ```
 
 The engine also exposes `GET /api/license`, which is exempt from the licence check and reports current status.

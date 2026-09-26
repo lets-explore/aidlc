@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import HomeView from './Views/HomeView';
 import type { ActiveBugDetails } from './Views/HomeView';
 import type { HomeMenu } from './Views/MenuControlBar';
+import { getDefaultEngineBaseUrl } from './services/engine-url.service';
 
 type ThemeMode = 'dark' | 'light';
 const THEME_STORAGE_KEY = 'etrm-theme-mode';
@@ -106,7 +107,7 @@ async function getInitialUserKid(baseUrl: string): Promise<string> {
 
 function App() {
   const [activeHomeMenu, setActiveHomeMenu] = useState<HomeMenu>('build');
-  const [baseUrl, setBaseUrl] = useState('http://localhost:3000');
+  const [baseUrl, setBaseUrl] = useState(getDefaultEngineBaseUrl);
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
     if (typeof window === 'undefined') {
       return 'dark';

@@ -1,0 +1,93 @@
+name: Generate Customer License
+
+on:
+  workflow_dispatch:
+    inputs:
+      licensed_to:
+        description: Customer or organization name to include in the signed license
+        type: string
+        required: true
+      edition:
+        description: License edition
+        type: choice
+        options:
+          - standard
+          - enterprise
+        default: standard
+        required: true
+      validity_days:
+        description: Number of days the license remains valid
+        type: number
+        default: 365
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    name: Sign and publish license artifact
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Prepare signing key
+        env:
+          LICENSE_SIGNING_PRIVATE_KEY: ${{ secrets.LICENSE_SIGNING_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${LICENSE_SIGNING_PRIVATE_KEY:-}" ]]; then
+            echo '::error::Add the LICENSE_SIGNING_PRIVATE_KEY repository Actions secret.'
+            exit 1
+          fi
+
+          key_path="$RUNNER_TEMP/license-private-key.pem"
+          printf '%s\n' "$LICENSE_SIGNING_PRIVATE_KEY" > "$key_path"
+          chmod 600 "$key_path"
+          echo "LICENSE_SIGNING_KEY_PATH=$key_path" >> "$GITHUB_ENV"
+          unset LICENSE_SIGNING_PRIVATE_KEY
+
+      - name: Generate signed license
+        id: generate
+        working-directory: engine
+        env:
+          LICENSED_TO: ${{ inputs.licensed_to }}
+          LICENSE_EDITION: ${{ inputs.edition }}
+          VALIDITY_DAYS: ${{ inputs.validity_days }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$VALIDITY_DAYS" =~ ^[1-9][0-9]*$ ]]; then
+            echo '::error::Validity days must be a positive whole number.'
+            exit 1
+          fi
+
+          client_slug="$(node -e 'const name = process.argv[1] || ""; process.stdout.write(name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "client");' "$LICENSED_TO")"
+          license_path="$RUNNER_TEMP/${client_slug}-woce.license"
+          node scripts/sign-license.js \
+            --licensed-to "$LICENSED_TO" \
+            --edition "$LICENSE_EDITION" \
+            --days "$VALIDITY_DAYS" \
+            --key "$LICENSE_SIGNING_KEY_PATH" \
+            --out "$license_path"
+
+          echo "license_path=$license_path" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=${client_slug}-woce-license" >> "$GITHUB_OUTPUT"
+
+      - name: Upload downloadable license
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.generate.outputs.artifact_name }}
+          path: ${{ steps.generate.outputs.license_path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/license-private-key.pem"

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useToastService } from '../services/toast.service';
 import { APP_NAME_TITLE_CASE } from '../constants/branding';
+import { resolveEngineBaseUrl } from '../services/engine-url.service';
 
 type ThemeMode = 'dark' | 'light';
 
@@ -68,7 +69,7 @@ export default function SettingsMenuView({ baseUrl, currentUserKid, setBaseUrl, 
 
     try {
       const result = await request<SettingsResponse>('/api/settings');
-      const nextBaseUrl = result.settings.baseUrl || baseUrl;
+      const nextBaseUrl = resolveEngineBaseUrl(result.settings.baseUrl, baseUrl);
       const nextTheme = result.settings.themeMode || themeMode;
 
       setDraftBaseUrl(nextBaseUrl);

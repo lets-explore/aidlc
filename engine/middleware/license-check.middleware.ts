@@ -43,12 +43,25 @@ function getEngineDirectory(): string {
 function getLicenseFileCandidates(): string[] {
   const configured = String(process.env.SPADD_LICENSE_FILE ?? '').trim();
   const engineDirectory = getEngineDirectory();
+  const licenseDirectories = new Set([
+    path.dirname(process.execPath),
+    engineDirectory,
+    path.join(engineDirectory, 'config'),
+    path.join(os.homedir(), '.spadd', '.configs')
+  ]);
+  const discoveredLicenses = Array.from(licenseDirectories).flatMap((directory) => {
+    try {
+      return fs.readdirSync(directory, { withFileTypes: true })
+        .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.license'))
+        .map((entry) => path.join(directory, entry.name));
+    } catch {
+      return [];
+    }
+  });
 
   return [
     configured,
-    path.join(engineDirectory, 'license.json'),
-    path.join(engineDirectory, 'config', 'license.json'),
-    path.join(os.homedir(), '.spadd', '.configs', 'license.json')
+    ...discoveredLicenses
   ].filter(Boolean);
 }
 
