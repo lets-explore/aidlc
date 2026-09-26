@@ -54,7 +54,7 @@ release\WOCE-esgpro-ai-windows.zip
 
 Each release package includes `sbom.cdx.json` and `sbom-report.md`, a human-readable CycloneDX report for the production engine dependencies.
 
-Licenses are intentionally excluded from build artifacts. After installation, deploy the customer-specific signed `license.json` separately beside `spadd-engine.exe` in `%USERPROFILE%\.spadd`.
+The proprietary platform terms are included as `LICENSE` in the release archive and installed at `%USERPROFILE%\.spadd\LICENSE`. The customer-specific signed `license.json` is intentionally excluded from build artifacts and must be deployed separately beside `spadd-engine.exe` in `%USERPROFILE%\.spadd`.
 
 For a local build using already-installed dependencies without running npm installs or generating an SBOM, use:
 

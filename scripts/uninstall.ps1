@@ -24,6 +24,7 @@ if ($RemoveUserData) {
 
 $appFiles = @(
   'spadd-engine.exe',
+  'LICENSE',
   'public',
   'keys',
   'overlays',

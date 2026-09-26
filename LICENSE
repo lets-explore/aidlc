@@ -1,21 +1,40 @@
-MIT License
+PROPRIETARY SOFTWARE LICENSE
 
-Copyright (c) 2026 SpaddAI
+Copyright (c) 2026 SpaddAI. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This software platform, including its source code, executable files,
+documentation, configuration, and related materials (the "Platform"), is
+proprietary and confidential to SpaddAI unless a separate written agreement
+states otherwise.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+No permission or license is granted by possession, receipt, or access to the
+Platform. Use is permitted only to the individual or organization expressly
+authorized by SpaddAI under a valid written license or other written agreement,
+and only within the scope and duration of that authorization.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Without prior written authorization from SpaddAI, you must not, and must not
+permit another person to:
+
+- copy, publish, disclose, distribute, transfer, sell, rent, sublicense, or
+  otherwise share the Platform or any substantial part of it;
+- provide access to the Platform to any person who is not an authorized user
+  under the applicable written agreement;
+- use the Platform outside the scope of the applicable authorization, including
+  after that authorization expires or is terminated;
+- remove or alter proprietary notices, or bypass license checks, access
+  controls, or other usage restrictions; or
+- modify, adapt, or create derivative works from the Platform, except where the
+  applicable written agreement or mandatory law expressly permits it.
+
+All rights not expressly granted in a written agreement are reserved by
+SpaddAI. Upon expiration or termination of authorization, use must stop and
+copies of the Platform must be returned or destroyed as required by the
+applicable agreement.
+
+Components identified as third-party software are governed by their respective
+licenses. This notice does not replace or restrict those third-party licenses.
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE PLATFORM IS PROVIDED "AS IS",
+WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED. SPADDAI WILL NOT BE LIABLE
+FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES ARISING
+FROM USE OF THE PLATFORM, EXCEPT WHERE SUCH LIMITATION IS PROHIBITED BY LAW.

@@ -82,6 +82,7 @@ Copy-Item $sdkPlatformPackage $stagedSdkPackageParent -Recurse -Force
 
 Copy-Item (Join-Path $engine 'spadd-engine.exe') (Join-Path $staging 'spadd-engine.exe')
 Copy-Item (Join-Path $engine 'package.json') (Join-Path $staging 'package.json')
+Copy-Item (Join-Path $root 'LICENSE') (Join-Path $staging 'LICENSE')
 if (-not $SkipNpmInstallAndSbom) {
   Copy-Item (Join-Path $engine 'sbom.cdx.json') (Join-Path $staging 'sbom.cdx.json')
   Copy-Item (Join-Path $engine 'sbom-report.md') (Join-Path $staging 'sbom-report.md')
