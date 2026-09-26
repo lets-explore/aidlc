@@ -59,6 +59,11 @@ Copy-Item (Join-Path $ui 'dist') $public -Recurse
 Push-Location $engine
 try {
   if (-not $SkipNpmInstallAndSbom) { npm ci }
+  foreach ($directory in @('defaults', 'extensions', 'overlays', 'presets')) {
+    if (-not (Test-Path (Join-Path $engine $directory))) {
+      throw "Required executable asset directory is missing: engine\$directory"
+    }
+  }
   npm run build:binary
   if (-not $SkipNpmInstallAndSbom) {
     npm run sbom
@@ -83,16 +88,10 @@ if (-not $SkipNpmInstallAndSbom) {
 }
 Copy-Item (Join-Path $engine 'public') (Join-Path $staging 'public') -Recurse
 Copy-Item $tools (Join-Path $staging 'tools') -Recurse
-foreach ($directory in @('keys', 'overlays', 'presets', 'extensions', 'defaults')) {
-  $source = Join-Path $engine $directory
-  if (Test-Path $source) { Copy-Item $source (Join-Path $staging $directory) -Recurse }
-}
-if (-not (Test-Path (Join-Path $staging 'extensions\pr'))) {
-  throw 'The installer staging directory is missing the required extensions\pr payload.'
-}
-if (-not (Test-Path (Join-Path $staging 'defaults\constitution.md'))) {
-  throw 'The installer staging directory is missing the required defaults\constitution.md payload.'
-}
+Copy-Item (Join-Path $engine 'keys') (Join-Path $staging 'keys') -Recurse
+Copy-Item (Join-Path $engine 'extensions') (Join-Path $staging 'extensions') -Recurse
+Copy-Item (Join-Path $engine 'overlays') (Join-Path $staging 'overlays') -Recurse
+Copy-Item (Join-Path $engine 'presets') (Join-Path $staging 'presets') -Recurse
 Copy-Item (Join-Path $PSScriptRoot 'install.ps1') (Join-Path $staging 'install.ps1')
 Copy-Item (Join-Path $PSScriptRoot 'start.ps1') (Join-Path $staging 'start.ps1')
 Copy-Item (Join-Path $PSScriptRoot 'uninstall.ps1') (Join-Path $staging 'uninstall.ps1')

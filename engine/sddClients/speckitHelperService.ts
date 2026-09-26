@@ -135,10 +135,6 @@ export class SpeckitHelperService {
   }
 
   private getEngineDirectory(): string {
-    if (path.dirname(process.execPath) === process.cwd()) {
-      return process.cwd();
-    }
-
     const normalizedDirectory = path.normalize(__dirname).toLowerCase();
     const distClientSuffix = path.normalize(path.join('dist', 'sddClients')).toLowerCase();
     return normalizedDirectory.endsWith(distClientSuffix)
@@ -146,8 +142,15 @@ export class SpeckitHelperService {
       : path.resolve(__dirname, '..');
   }
 
+  private getExternalResourcePath(directory: string, resourceName: string): string {
+    const executableResourcePath = path.join(path.dirname(process.execPath), directory, resourceName);
+    return fs.existsSync(executableResourcePath)
+      ? executableResourcePath
+      : path.join(this.getEngineDirectory(), directory, resourceName);
+  }
+
   public async setupLocalPresets(repoPath: string, presetName: string, env?: NodeJS.ProcessEnv): Promise<void> {
-    const presetPath = path.join(this.getEngineDirectory(), 'presets', presetName);
+    const presetPath = this.getExternalResourcePath('presets', presetName);
     const presetInfoResult = await this.runCommand(
       'specify',
       ['preset', 'info', presetName],
@@ -223,7 +226,7 @@ export class SpeckitHelperService {
   }
 
   public async setupLocalExtensions(repoPath: string, extensionName: string, env?: NodeJS.ProcessEnv): Promise<void> {
-    const extensionPath = path.join(this.getEngineDirectory(), 'extensions', extensionName);
+    const extensionPath = this.getExternalResourcePath('extensions', extensionName);
     const listResult = await this.runCommand(
       'specify',
       ['extension', 'list', '--json'],
@@ -285,7 +288,7 @@ export class SpeckitHelperService {
     workflowFileName: string,
     env?: NodeJS.ProcessEnv
   ): Promise<void> {
-    const workflowPath = path.join(this.getEngineDirectory(), 'overlays', workflowFileName);
+    const workflowPath = this.getExternalResourcePath('overlays', workflowFileName);
     const catalogResult = await this.runCommand(
       'specify',
       ['workflow', 'list'],

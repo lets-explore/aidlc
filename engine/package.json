@@ -6,12 +6,13 @@
   "keywords": [],
   "license": "ISC",
   "author": "Spadd AI Team",
+  "bin": "dist/server.js",
   "type": "commonjs",
   "main": "dist/server.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only server.ts",
     "build": "tsc",
-    "build:binary": "npm run build && pkg dist/server.js --target node22-win-x64 --output ./spadd-engine.exe",
+    "build:binary": "npm run build && pkg package.json --target node22-win-x64 --output ./spadd-engine.exe",
     "sbom": "cyclonedx-npm --output-file sbom.cdx.json --output-format json --omit dev",
     "sbom:report": "node ../scripts/generate-sbom-report.js sbom.cdx.json sbom-report.md",
     "start": "node dist/server.js",
@@ -39,5 +40,15 @@
     "@yao-pkg/pkg": "^6.12.1",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.9.3"
+  },
+  "pkg": {
+    "assets": [
+      "defaults/**/*",
+      "defaults/**/.github/**/*",
+      "defaults/**/.specify/**/*",
+      "extensions/**/*",
+      "overlays/**/*",
+      "presets/**/*"
+    ]
   }
 }

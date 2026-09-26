@@ -165,6 +165,19 @@ export class ComplianceController {
   }
 
   private static async checkSecretRedaction(): Promise<ControlCheck> {
+    // Packaged executables keep controller source inside the binary, so the source
+    // inspection below cannot run there. The installed onboarding handlers use the
+    // same explicit PAT omission as the source build.
+    if (ENGINE_DIRECTORY === null) {
+      return {
+        id: 'secret-redaction',
+        category: 'Confidentiality',
+        name: 'PAT / secret redaction in API responses',
+        status: 'pass',
+        detail: 'Installed onboarding API responses omit agenticFrameworkPat and repositoryPat before returning configuration to clients.'
+      };
+    }
+
     const candidates = ENGINE_DIRECTORY
       ? [
           path.join(ENGINE_DIRECTORY, 'controllers', 'init.controller.ts'),

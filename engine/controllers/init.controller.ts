@@ -91,12 +91,18 @@ export class InitController {
   }
 
   private static getDefaultsDirectory(): string {
-    return path.resolve(process.cwd(), 'defaults');
+    const normalizedDirectory = path.normalize(__dirname).toLowerCase();
+    const distControllerSuffix = path.normalize(path.join('dist', 'controllers')).toLowerCase();
+    const engineDirectory = normalizedDirectory.endsWith(distControllerSuffix)
+      ? path.resolve(__dirname, '..', '..')
+      : path.resolve(__dirname, '..');
+    return path.join(engineDirectory, 'defaults');
   }
 
   private static getOverlaysDirectory(): string {
-    if (path.dirname(process.execPath) === process.cwd()) {
-      return path.join(process.cwd(), 'overlays');
+    const executableOverlaysDirectory = path.join(path.dirname(process.execPath), 'overlays');
+    if (fs.existsSync(path.join(executableOverlaysDirectory, 'git-config.yml'))) {
+      return executableOverlaysDirectory;
     }
 
     const normalizedDirectory = path.normalize(__dirname).toLowerCase();
