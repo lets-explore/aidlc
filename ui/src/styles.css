@@ -1078,6 +1078,13 @@ button:disabled {
   font-size: 0.78rem;
 }
 
+.usage-time-range-control input {
+  width: 12rem;
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.78rem;
+}
+
 .usage-quota-progress-track {
   flex: 1;
   min-width: 60px;

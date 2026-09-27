@@ -57,6 +57,7 @@ export type GithubCopilotTokenUsageRecord = GithubCopilotTokenUsageEvent & {
   module: string;
   activity: string;
   step: string;
+  workflowRunId?: string;
 };
 
 type GithubCopilotTokenUsageFile = {
@@ -122,9 +123,13 @@ export class GithubCopilotSessionService {
         const usageFile = GithubCopilotSessionService.readTokenUsageFile(
           path.join(GithubCopilotSessionService.tokenUsageDirectory, fileName)
         );
+        const workflowRunId = fileName.startsWith('workflow-token-usage-') && fileName.endsWith('.json')
+          ? fileName.slice('workflow-token-usage-'.length, -'.json'.length)
+          : undefined;
 
         for (const record of usageFile.records) {
-          aggregate.records.push(record);
+          const aggregatedRecord = workflowRunId ? { ...record, workflowRunId } : record;
+          aggregate.records.push(aggregatedRecord);
           GithubCopilotSessionService.addUsage(aggregate.totals, record);
 
           const moduleUsage = aggregate.byModule[record.module] ?? GithubCopilotSessionService.createEmptyUsage();

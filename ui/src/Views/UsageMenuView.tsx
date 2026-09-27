@@ -19,6 +19,7 @@ type TokenUsageRecord = TokenUsage & {
   module: string;
   activity: string;
   step: string;
+  workflowRunId?: string;
 };
 
 type TokenUsageResponse = {
@@ -62,6 +63,7 @@ type TimelineMetric = 'tokens' | 'credits';
 
 type TimeRangePreset =
   | 'all'
+  | 'workflow'
   | 'yesterday'
   | 'currentWeek'
   | 'lastWeek'
@@ -73,6 +75,7 @@ type TimeRangePreset =
 
 const TIME_RANGE_PRESET_LABELS: Record<TimeRangePreset, string> = {
   all: 'All time',
+  workflow: 'Workflow',
   yesterday: 'Yesterday',
   currentWeek: 'Current Week',
   lastWeek: 'Last Week',
@@ -246,6 +249,7 @@ export default function UsageMenuView({ baseUrl, currentUserKid }: UsageMenuView
   const [timelineGranularity, setTimelineGranularity] = useState<TimelineGranularity>('days');
   const [timelineMetric, setTimelineMetric] = useState<TimelineMetric>('tokens');
   const [timeRangePreset, setTimeRangePreset] = useState<TimeRangePreset>('all');
+  const [workflowRunId, setWorkflowRunId] = useState('');
   const [premiumQuota, setPremiumQuota] = useState<AccountQuotaSnapshot | null>(null);
   const [loadingQuota, setLoadingQuota] = useState(false);
   const [quotaError, setQuotaError] = useState('');
@@ -325,18 +329,20 @@ export default function UsageMenuView({ baseUrl, currentUserKid }: UsageMenuView
 
   const filteredRecords = useMemo(() => {
     const { start, end } = getTimeRangeBounds(timeRangePreset, new Date());
-    if (!start && !end) {
-      return usage.records;
-    }
-
     return usage.records.filter((record) => {
+      if (timeRangePreset === 'workflow') {
+        const requestedRunId = workflowRunId.trim().toLowerCase();
+        if (!requestedRunId || record.workflowRunId?.toLowerCase() !== requestedRunId) return false;
+      }
+
+      if (!start && !end) return true;
       const timestamp = new Date(record.timestamp).getTime();
       if (Number.isNaN(timestamp)) return false;
       if (start && timestamp < start.getTime()) return false;
       if (end && timestamp >= end.getTime()) return false;
       return true;
     });
-  }, [usage.records, timeRangePreset]);
+  }, [usage.records, timeRangePreset, workflowRunId]);
 
   const filteredAggregate = useMemo(() => aggregateRecords(filteredRecords), [filteredRecords]);
   const filteredTotals = filteredAggregate.totals;
@@ -496,6 +502,19 @@ export default function UsageMenuView({ baseUrl, currentUserKid }: UsageMenuView
                 <option key={preset} value={preset}>{TIME_RANGE_PRESET_LABELS[preset]}</option>
               ))}
             </select>
+            {timeRangePreset === 'workflow' ? (
+              <>
+                <label htmlFor="usage-workflow-run-id" className="usage-muted">Run ID</label>
+                <input
+                  id="usage-workflow-run-id"
+                  type="text"
+                  value={workflowRunId}
+                  onChange={(event) => setWorkflowRunId(event.target.value)}
+                  placeholder="Workflow run ID"
+                  aria-label="Filter by workflow run ID"
+                />
+              </>
+            ) : null}
           </div>
           <button type="button" onClick={() => void loadUsage()} disabled={loading}>
             {loading ? 'Loading...' : 'Refresh'}

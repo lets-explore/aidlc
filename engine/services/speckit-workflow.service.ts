@@ -21,6 +21,21 @@ type WorkflowResult = {
   error?: string;
 };
 
+type WorkflowTokenUsageRecord = {
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  reasoningTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+  totalNanoAiu: number;
+  timestamp: string;
+  sessionId: string;
+  module: string;
+  activity: string;
+  step: string;
+};
+
 export class SpeckitWorkflowService {
   private static readonly detachedProcesses = new Map<string, ChildProcess>();
   private readonly commandHelperService: CommandHelperService;
@@ -322,21 +337,149 @@ export class SpeckitWorkflowService {
     await this.appendWorkflowTokenRecords(runId, tokenUsage);
   }
 
-  private async readWorkflowTokenUsageFromState(runId: string, workflowId: string): Promise<ReturnType<SpeckitWorkflowService['parseWorkflowTokenUsage']>> {
+  private async readWorkflowTokenUsageFromState(runId: string, workflowId: string): Promise<WorkflowTokenUsageRecord[]> {
     try {
       const statePath = path.join(this.clonedRepoPath, '.specify', 'workflows', 'runs', runId, 'state.json');
-      const state = JSON.parse(await readFile(statePath, 'utf8')) as { step_results?: Record<string, { output?: { stdout?: unknown; stderr?: unknown } }> };
-      return Object.entries(state.step_results ?? [])
-        .flatMap(([stepId, step]) => this.parseWorkflowTokenUsage(
-          `${String(step.output?.stdout ?? '')}\n${String(step.output?.stderr ?? '')}`,
-          runId,
-          workflowId,
-          stepId,
-          runId
-        ));
+      const state = JSON.parse(await readFile(statePath, 'utf8')) as {
+        step_results?: Record<string, { output?: { stdout?: unknown; stderr?: unknown } }>;
+      };
+      const records: WorkflowTokenUsageRecord[] = [];
+
+      for (const [stepId, step] of Object.entries(state.step_results ?? {})) {
+        const output = `${String(step.output?.stdout ?? '')}\n${String(step.output?.stderr ?? '')}`;
+        const fallbackRecords = this.parseWorkflowTokenUsage(output, runId, workflowId, stepId, runId);
+        const sessionIds = [...new Set(
+          [...output.matchAll(/Resume\s+copilot\s+--resume=([A-Za-z0-9-]+)/g)].map((match) => match[1])
+        )];
+
+        if (sessionIds.length === 0) {
+          records.push(...fallbackRecords);
+          continue;
+        }
+
+        for (const sessionId of sessionIds) {
+          const copilotSessionRecords = await this.readWorkflowTokenUsageFromCopilotSessionMemory(
+            sessionId,
+            workflowId,
+            stepId,
+            output
+          );
+          if (copilotSessionRecords) {
+            records.push(...copilotSessionRecords);
+          } else {
+            records.push(...fallbackRecords.filter((record) => record.sessionId === sessionId));
+          }
+        }
+      }
+
+      return records;
     } catch {
       return [];
     }
+  }
+
+  private async readWorkflowTokenUsageFromCopilotSessionMemory(
+    sessionId: string,
+    workflowId: string,
+    stepId: string,
+    stepOutput: string
+  ): Promise<WorkflowTokenUsageRecord[] | null> {
+    const eventsPath = path.join(os.homedir(), '.copilot', 'session-state', sessionId, 'events.jsonl');
+    let eventsContent: string;
+    try {
+      eventsContent = await readFile(eventsPath, 'utf8');
+    } catch {
+      return null;
+    }
+
+    let shutdownData: Record<string, unknown> | null = null;
+    let shutdownTimestamp: string | undefined;
+    for (const line of eventsContent.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      try {
+        const event = JSON.parse(line) as { type?: unknown; timestamp?: unknown; data?: unknown };
+        if (event.type === 'session.shutdown' && event.data && typeof event.data === 'object') {
+          shutdownData = event.data as Record<string, unknown>;
+          shutdownTimestamp = typeof event.timestamp === 'string' ? event.timestamp : undefined;
+        }
+      } catch {
+        // Ignore malformed or partial JSONL lines.
+      }
+    }
+    if (!shutdownData) return null;
+
+    const modelMetrics = shutdownData.modelMetrics;
+    const metrics = modelMetrics && typeof modelMetrics === 'object'
+      ? Object.entries(modelMetrics as Record<string, unknown>)
+      : [];
+    const tokenDetails = shutdownData.tokenDetails && typeof shutdownData.tokenDetails === 'object'
+      ? shutdownData.tokenDetails as Record<string, unknown>
+      : {};
+    const toCount = (value: unknown): number => {
+      const count = Number(value);
+      return Number.isFinite(count) && count >= 0 ? Math.round(count) : 0;
+    };
+    const detailCount = (key: string): number => {
+      const detail = tokenDetails[key];
+      return detail && typeof detail === 'object'
+        ? toCount((detail as Record<string, unknown>).tokenCount)
+        : 0;
+    };
+    const skillNames = [...stepOutput.matchAll(/●\s+skill\(([^)]+)\)/g)].map((match) => match[1].trim());
+    const activity = skillNames[skillNames.length - 1] || 'workflowExecution';
+    const timestamp = shutdownTimestamp && !Number.isNaN(Date.parse(shutdownTimestamp))
+      ? new Date(shutdownTimestamp).toISOString()
+      : new Date().toISOString();
+
+    if (metrics.length === 0) {
+      const model = String(shutdownData.currentModel ?? '').trim();
+      const inputTokens = detailCount('input');
+      const outputTokens = detailCount('output');
+      if (!model || inputTokens + outputTokens + detailCount('cache_read') + detailCount('cache_write') === 0) {
+        return null;
+      }
+      return [{
+        model,
+        inputTokens,
+        outputTokens,
+        reasoningTokens: 0,
+        cacheReadTokens: detailCount('cache_read'),
+        cacheWriteTokens: detailCount('cache_write'),
+        totalNanoAiu: toCount(shutdownData.totalNanoAiu),
+        timestamp,
+        sessionId,
+        module: `${workflowId}-workflow`,
+        activity,
+        step: stepId
+      }];
+    }
+
+    const records = metrics.flatMap(([model, rawMetrics]) => {
+      if (!rawMetrics || typeof rawMetrics !== 'object') return [];
+      const metric = rawMetrics as Record<string, unknown>;
+      const usage = metric.usage && typeof metric.usage === 'object'
+        ? metric.usage as Record<string, unknown>
+        : {};
+      const record: WorkflowTokenUsageRecord = {
+        model,
+        inputTokens: toCount(usage.inputTokens),
+        outputTokens: toCount(usage.outputTokens),
+        reasoningTokens: toCount(usage.reasoningTokens),
+        cacheReadTokens: toCount(usage.cacheReadTokens),
+        cacheWriteTokens: toCount(usage.cacheWriteTokens),
+        totalNanoAiu: toCount(metric.totalNanoAiu),
+        timestamp,
+        sessionId,
+        module: `${workflowId}-workflow`,
+        activity,
+        step: stepId
+      };
+      return record.inputTokens + record.outputTokens + record.reasoningTokens + record.cacheReadTokens + record.cacheWriteTokens > 0
+        ? [record]
+        : [];
+    });
+
+    return records.length > 0 ? records : null;
   }
 
   private async appendWorkflowStateOutputToProcessLog(workflowId: string, runId: string, outputPath: string): Promise<void> {
@@ -376,8 +519,8 @@ export class SpeckitWorkflowService {
     } catch {
       // The first occurrence creates the token file.
     }
-    const existingKeys = new Set(existingRecords.map((record) => `${record.sessionId}:${record.step}`));
-    const newRecords = tokenUsage.filter((record) => !existingKeys.has(`${record.sessionId}:${record.step}`));
+    const existingKeys = new Set(existingRecords.map((record) => `${record.sessionId}:${record.step}:${record.model}`));
+    const newRecords = tokenUsage.filter((record) => !existingKeys.has(`${record.sessionId}:${record.step}:${record.model}`));
     if (newRecords.length === 0) return;
     await mkdir(tokenDirectory, { recursive: true });
     await writeFile(tokenPath, JSON.stringify({ version: 1, records: [...existingRecords, ...newRecords] }, null, 2), 'utf8');
@@ -408,20 +551,7 @@ export class SpeckitWorkflowService {
     await this.writeWorkflowProcessOutput(workflowId, slug, runId, stdout, stderr, exitCode, null);
   }
 
-  private parseWorkflowTokenUsage(log: string, runId: string, workflowId = 'workflow', activityOverride?: string, stepOverride?: string): Array<{
-    model: string;
-    inputTokens: number;
-    outputTokens: number;
-    reasoningTokens: number;
-    cacheReadTokens: number;
-    cacheWriteTokens: number;
-    totalNanoAiu: number;
-    timestamp: string;
-    sessionId: string;
-    module: string;
-    activity: string;
-    step: string;
-  }> {
+  private parseWorkflowTokenUsage(log: string, runId: string, workflowId = 'workflow', activityOverride?: string, stepOverride?: string): WorkflowTokenUsageRecord[] {
     const normalizedLog = log
       .replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '')
       .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '');
