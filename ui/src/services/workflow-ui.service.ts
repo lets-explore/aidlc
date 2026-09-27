@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 type RunStatus = 'idle' | 'created' | 'running' | 'paused' | 'completed' | 'failed' | 'aborted';
 type WorkflowLogEntry = { event: string | null; stepId: string | null; type: string | null; status: string | null; timestamp: string | null };
 type WorkflowArtifact = { name: string; path: string };
+export type WorkflowClarification = { id: string; artifactPath: string; artifactName: string; question: string };
 type WorkflowDeliverables = { branchName: string | null; pullRequestUrl: string | null; artifacts: WorkflowArtifact[] };
 type WorkflowStep = { id: string };
 type WorkflowStatusPayload = {
@@ -12,6 +13,7 @@ type WorkflowStatusPayload = {
   status?: unknown;
   currentStepId?: unknown;
   inputs?: { spec?: unknown };
+  clarifications?: WorkflowClarification[];
   logs?: WorkflowLogEntry[];
   deliverables?: WorkflowDeliverables;
   error?: string;
@@ -136,6 +138,8 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const [runLogEntries, setRunLogEntries] = useState<WorkflowLogEntry[]>([]);
+  const [clarifications, setClarifications] = useState<WorkflowClarification[]>([]);
+  const [clarificationAnswers, setClarificationAnswers] = useState<Record<string, string>>({});
   const [deliverables, setDeliverables] = useState<WorkflowDeliverables>(EMPTY_DELIVERABLES);
   const [selectedArtifact, setSelectedArtifact] = useState<{ name: string; markdown: string } | null>(null);
   const [isArtifactExpanded, setIsArtifactExpanded] = useState(false);
@@ -165,6 +169,12 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
     const status = normalizeStatus(result.status);
     setRunStatus(status);
     setRunLogEntries(Array.isArray(result.logs) ? result.logs : []);
+    const nextClarifications = Array.isArray(result.clarifications) ? result.clarifications : [];
+    setClarifications(nextClarifications);
+    const clarificationIds = new Set(nextClarifications.map((question) => question.id));
+    setClarificationAnswers((previous) => Object.fromEntries(
+      Object.entries(previous).filter(([questionId]) => clarificationIds.has(questionId))
+    ));
     if (result.deliverables) setDeliverables(result.deliverables);
     const index = steps.findIndex((step) => step.id.toLowerCase() === String(result.currentStepId ?? '').trim().toLowerCase());
     if (index >= 0) setCurrentStepIndex(index);
@@ -184,12 +194,19 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
   async function resumeWorkflow(verdict: 'approve' | 'reject'): Promise<void> {
     const normalizedRunId = runId.trim();
     if (!normalizedRunId || runStatus !== 'paused') return;
+    const answers = clarifications
+      .map((question) => ({ questionId: question.id, answer: clarificationAnswers[question.id] || '' }))
+      .filter((item) => item.answer.trim());
+    if (verdict === 'approve' && clarifications.some((question) => !clarificationAnswers[question.id]?.trim())) {
+      onErrorRef.current?.(new Error('Answer every open clarification question before approving this review.'));
+      return;
+    }
     setRunStatus('running');
     try {
       const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/resume`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
-        body: JSON.stringify({ runId: normalizedRunId, option: verdict, workflow_id: workflowId })
+        body: JSON.stringify({ runId: normalizedRunId, option: verdict, workflow_id: workflowId, clarificationAnswers: answers })
       });
       const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
@@ -294,6 +311,11 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
     setClockNow,
     runLogEntries,
     setRunLogEntries,
+    clarifications,
+    clarificationAnswers,
+    setClarificationAnswer: (questionId: string, answer: string) => {
+      setClarificationAnswers((previous) => ({ ...previous, [questionId]: answer }));
+    },
     deliverables,
     selectedArtifact,
     setSelectedArtifact,

@@ -55,19 +55,36 @@ export class WorkflowController {
   public static async resume(req: Request, res: Response): Promise<void> {
     const runId = WorkflowController.getRunId(req);
     const workflowId = WorkflowController.getWorkflowId(req);
-    const verdict = String((req.body as { option?: unknown }).option ?? '').trim().toLowerCase();
+    const payload = req.body as { option?: unknown; clarificationAnswers?: unknown };
+    const verdict = String(payload.option ?? '').trim().toLowerCase();
     if (!WorkflowController.validateIdentifiers(runId, workflowId, res)) return;
     if (verdict !== 'approve' && verdict !== 'reject') {
       res.status(400).json({ ok: false, error: 'option must be approve or reject.' });
       return;
     }
+    if (payload.clarificationAnswers !== undefined && !Array.isArray(payload.clarificationAnswers)) {
+      res.status(400).json({ ok: false, error: 'clarificationAnswers must be an array.' });
+      return;
+    }
+
+    const clarificationAnswers = (payload.clarificationAnswers ?? []).flatMap((answer: unknown) => {
+      if (!answer || typeof answer !== 'object') return [];
+      const item = answer as { questionId?: unknown; answer?: unknown };
+      if (typeof item.questionId !== 'string' || typeof item.answer !== 'string') return [];
+      return [{ questionId: item.questionId, answer: item.answer }];
+    });
+    if (clarificationAnswers.length !== ((payload.clarificationAnswers as unknown[] | undefined) ?? []).length) {
+      res.status(400).json({ ok: false, error: 'Each clarification answer requires a questionId and answer.' });
+      return;
+    }
 
     try {
+      await WorkflowHistoryController.applyClarificationAnswers(runId, workflowId, clarificationAnswers, verdict === 'approve');
       const workflowService = await WorkflowController.createWorkflowService();
       const result = await workflowService.resumeFlow(runId, verdict);
       res.status(200).json({ ok: true, workflow_id: workflowId, ...result, executedAt: new Date().toISOString() });
     } catch (error: any) {
-      const statusCode = error?.code === 'ENOENT' ? 400 : 500;
+      const statusCode = error?.statusCode ?? (error?.code === 'ENOENT' ? 400 : 500);
       res.status(statusCode).json({ ok: false, error: 'Failed to resume workflow.', details: error?.message || String(error) });
     }
   }

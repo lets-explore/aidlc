@@ -4,7 +4,7 @@ workflow:
   name: "Full SDD Cycle"
   version: "1.0.0"
   author: "Spadd"
-  description: "Runs specify → plan → tasks → implement with review gates"
+  description: "Runs specify → clarify → plan → checklist → tasks → analyze → implement → converge with review gates"
 
 requires:
   # 0.8.5 is the first release with engine-side resolution of the
@@ -12,13 +12,9 @@ requires:
   # as a literal integration key and fail at dispatch.
   speckit_version: ">=0.8.5"
   integrations:
-    # The four commands below (specify, plan, tasks, implement) are core
-    # spec-kit commands provided by every integration. The list here is an
-    # advisory, non-exhaustive compatibility hint following the documented
-    # ``any: [...]`` schema -- it is NOT a closed set. The workflow runs
-    # against any integration the project was initialized with, including
-    # ones not listed below, as long as that integration provides the four
-    # core commands referenced in ``steps``.
+    # This workflow uses Spec Kit's core SDD commands plus clarify,
+    # checklist, analyze, and converge. This list is advisory and
+    # non-exhaustive following the documented ``any: [...]`` schema.
     any:
       - "claude"
       - "copilot"
@@ -82,11 +78,12 @@ steps:
     type: shell
     timeout: 600
     run: 'copilot --prompt "/speckit-specify {{ inputs.spec }}" --allow-all'
-      
-  - id: git-commit-after-feature-specify
+
+  - id: clarify
     type: shell
-    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_specify"
-    
+    timeout: 600
+    run: 'copilot --prompt "/speckit-clarify {{ inputs.spec }}" --allow-all'
+      
   - id: review-spec
     type: gate
     message: "Review the generated spec before planning."
@@ -94,10 +91,19 @@ steps:
     on_reject: abort
     verdict_input: verdict
 
+  - id: git-commit-after-feature-specify
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_specify"
+    
   - id: plan
     type: shell
     timeout: 600
     run: 'copilot --prompt "/speckit-plan {{ inputs.spec }}" --allow-all'
+
+  - id: checklist
+    type: shell
+    timeout: 600
+    run: 'copilot --prompt "/speckit-checklist {{ inputs.spec }}" --allow-all'
       
   - id: git-commit-after-plan
     type: shell
@@ -114,6 +120,11 @@ steps:
     type: shell
     timeout: 600
     run: 'copilot --prompt "/speckit-tasks {{ inputs.spec }}" --allow-all'
+
+  - id: analyze
+    type: shell
+    timeout: 600
+    run: 'copilot --prompt "/speckit-analyze {{ inputs.spec }}" --allow-all'
       
   - id: azure-devops-sync-after-tasks
     type: shell
@@ -124,6 +135,11 @@ steps:
     type: shell
     timeout: 600
     run: 'copilot --prompt "/speckit-implement {{ inputs.spec }}" --allow-all'
+
+  - id: converge
+    type: shell
+    timeout: 600
+    run: 'copilot --prompt "/speckit-converge {{ inputs.spec }}" --allow-all'
 
   - id: git-commit-after-implement
     type: shell

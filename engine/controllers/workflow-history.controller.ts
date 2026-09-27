@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { promises as fsPromises } from 'fs';
+import { createHash } from 'crypto';
 import os from 'os';
 import path from 'path';
 import { CommandHelperService } from '../services/command-helper.service';
@@ -63,6 +64,20 @@ type WorkflowSearchMatch = {
   runId: string | null;
   label: string;
   updatedAt: string | null;
+};
+
+export type WorkflowClarification = {
+  id: string;
+  lineNumber?: number;
+  source: 'artifact' | 'clarify-log';
+  artifactPath: string;
+  artifactName: string;
+  question: string;
+};
+
+export type WorkflowClarificationAnswer = {
+  questionId: string;
+  answer: string;
 };
 
 export class WorkflowHistoryController {
@@ -266,6 +281,313 @@ export class WorkflowHistoryController {
       spec,
       slug: WorkflowHistoryController.getSlug(spec, inputs)
     };
+  }
+
+  private static async getClarificationArtifactRoot(clonePath: string, workflowId: string, slug: string | null): Promise<string | null> {
+    if (workflowId === 'bug') {
+      if (!slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) return null;
+      return path.join(clonePath, '.specify', 'bugs', slug);
+    }
+
+    if (workflowId !== 'feature') return null;
+
+    const specsRoot = path.resolve(clonePath, 'specs');
+    const featureConfig = await WorkflowHistoryController.readJsonIfPresent<{ feature_directory?: unknown }>(
+      path.join(clonePath, '.specify', 'feature.json')
+    );
+    const featureDirectory = String(featureConfig?.feature_directory ?? '').trim();
+    if (featureDirectory) {
+      const resolvedFeatureDirectory = path.resolve(clonePath, featureDirectory);
+      const relativeFeatureDirectory = path.relative(specsRoot, resolvedFeatureDirectory);
+      if (relativeFeatureDirectory && !relativeFeatureDirectory.startsWith('..') && !path.isAbsolute(relativeFeatureDirectory)) {
+        return resolvedFeatureDirectory;
+      }
+    }
+
+    return slug && /^[a-z0-9][a-z0-9-]*$/.test(slug) ? path.join(specsRoot, slug) : null;
+  }
+
+  private static async readOpenClarificationsFromArtifacts(artifactRoot: string): Promise<WorkflowClarification[]> {
+    const questions: WorkflowClarification[] = [];
+    const visit = async (directory: string): Promise<void> => {
+      const entries = await fsPromises.readdir(directory, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return [];
+        throw error;
+      });
+
+      for (const entry of entries) {
+        const filePath = path.join(directory, entry.name);
+        if (entry.isDirectory()) {
+          await visit(filePath);
+          continue;
+        }
+        if (!entry.isFile() || path.extname(entry.name).toLowerCase() !== '.md') continue;
+
+        const content = await fsPromises.readFile(filePath, 'utf8');
+        const lines = content.split(/\r?\n/);
+        const artifactPath = path.relative(artifactRoot, filePath).replace(/\\/g, '/');
+        lines.forEach((line, index) => {
+          const match = line.match(/\[NEEDS CLARIFICATION:\s*([^\]]+)\]/i);
+          const id = `${artifactPath}#${index + 1}`;
+          if (!match || lines[index + 1]?.trim() === WorkflowHistoryController.getClarificationAnswerMarker()) return;
+          questions.push({
+            id,
+            lineNumber: index + 1,
+            source: 'artifact',
+            artifactPath,
+            artifactName: path.basename(filePath),
+            question: match[1].trim()
+          });
+        });
+      }
+    };
+
+    await visit(artifactRoot);
+    return questions;
+  }
+
+  private static getWorkflowClarificationAnswerMarker(questionId: string): string {
+    return `<!-- SPADD-WORKFLOW-CLARIFICATION-ANSWER:${questionId} -->`;
+  }
+
+  private static async readOpenClarificationsFromLogs(artifactRoot: string): Promise<WorkflowClarification[]> {
+    const logPath = path.join(artifactRoot, 'workflow-process.log');
+    let logContent: string;
+    try {
+      logContent = await fsPromises.readFile(logPath, 'utf8');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+      throw error;
+    }
+
+    const clarifyStdout: string[] = [];
+    const lines = logContent.split(/\r?\n/);
+    for (let index = 0; index < lines.length; index += 1) {
+      if (lines[index].trim() !== '[step=clarify]') continue;
+      if (lines[index + 1]?.trim() !== '[stdout]') continue;
+
+      const outputLines: string[] = [];
+      for (index += 2; index < lines.length; index += 1) {
+        if (lines[index].trim() === '[stderr]' || /^\[step=[^\]]+\]$/.test(lines[index].trim())) break;
+        outputLines.push(lines[index]);
+      }
+      clarifyStdout.push(outputLines.join('\n'));
+    }
+
+    const specPath = path.join(artifactRoot, 'spec.md');
+    const specContent = await fsPromises.readFile(specPath, 'utf8').catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return '';
+      throw error;
+    });
+    const answeredIds = new Set(
+      [...specContent.matchAll(/<!-- SPADD-WORKFLOW-CLARIFICATION-ANSWER:([a-f0-9]{16}) -->/g)].map((match) => match[1])
+    );
+    const questionsByText = new Map<string, WorkflowClarification>();
+
+    for (const output of clarifyStdout) {
+      for (const line of output.split(/\r?\n/)) {
+        const match = line.match(/^\s*(?:[-*]\s*)?\*\*Question:\*\*\s*(.+\?)\s*(?:\([^)]+\))?\s*$/i);
+        if (!match) continue;
+        const question = match[1].trim();
+        const normalizedQuestion = question.replace(/\s+/g, ' ').toLowerCase();
+        if (!questionsByText.has(normalizedQuestion)) {
+          const id = createHash('sha256').update(normalizedQuestion).digest('hex').slice(0, 16);
+          questionsByText.set(normalizedQuestion, {
+            id,
+            source: 'clarify-log',
+            artifactPath: 'spec.md',
+            artifactName: 'spec.md',
+            question
+          });
+        }
+      }
+    }
+
+    return [...questionsByText.values()].filter((question) => !answeredIds.has(question.id));
+  }
+
+  private static getClarificationAnswerMarker(): string {
+    return '<!-- SPADD-CLARIFICATION-ANSWER -->';
+  }
+
+  private static async appendFeatureClarificationAnswers(
+    artifactRoot: string,
+    questions: WorkflowClarification[],
+    answersById: Map<string, string>
+  ): Promise<void> {
+    const specPath = path.resolve(artifactRoot, 'spec.md');
+    if (!specPath.startsWith(`${path.resolve(artifactRoot)}${path.sep}`)) {
+      throw new Error('Invalid feature specification path.');
+    }
+
+    let content: string;
+    try {
+      content = await fsPromises.readFile(specPath, 'utf8');
+    } catch (error) {
+      const missingSpec = new Error('Feature spec.md was not found; clarification answers were not saved.') as Error & { statusCode?: number };
+      missingSpec.statusCode = (error as NodeJS.ErrnoException).code === 'ENOENT' ? 409 : 500;
+      throw missingSpec;
+    }
+
+    const newline = content.includes('\r\n') ? '\r\n' : '\n';
+    const lines = content.split(/\r?\n/);
+    let sectionIndex = lines.findIndex((line) => /^##\s+Clarifications\s*$/i.test(line));
+    if (sectionIndex < 0) {
+      while (lines.length > 0 && !lines[lines.length - 1].trim()) lines.pop();
+      if (lines.length > 0) lines.push('', '');
+      lines.push('## Clarifications');
+      sectionIndex = lines.length - 1;
+    }
+
+    let sectionEnd = lines.findIndex((line, index) => index > sectionIndex && /^##\s+/.test(line));
+    if (sectionEnd < 0) sectionEnd = lines.length;
+
+    const date = new Date().toISOString().slice(0, 10);
+    const additions: string[] = [];
+    for (const question of questions) {
+      const answer = answersById.get(question.id);
+      if (!answer) continue;
+      const answerLines = answer.split(/\r?\n/);
+      additions.push(
+        `- Q: ${question.question} → A: ${answerLines[0]}`,
+        ...answerLines.slice(1).map((line) => `  ${line}`),
+        `  ${WorkflowHistoryController.getWorkflowClarificationAnswerMarker(question.id)}`
+      );
+    }
+    if (additions.length === 0) return;
+
+    let sessionIndex = -1;
+    for (let index = sectionIndex + 1; index < sectionEnd; index += 1) {
+      if (lines[index].trim() === `### Session ${date}`) sessionIndex = index;
+    }
+
+    let insertIndex: number;
+    if (sessionIndex < 0) {
+      const sessionPrefix = sectionEnd > sectionIndex + 1 && lines[sectionEnd - 1]?.trim() ? [''] : [];
+      sessionPrefix.push(`### Session ${date}`, '');
+      lines.splice(sectionEnd, 0, ...sessionPrefix);
+      insertIndex = sectionEnd + sessionPrefix.length;
+    } else {
+      insertIndex = sectionEnd;
+      for (let index = sessionIndex + 1; index < sectionEnd; index += 1) {
+        if (/^#{1,3}\s+/.test(lines[index])) {
+          insertIndex = index;
+          break;
+        }
+      }
+    }
+
+    if (insertIndex > 0 && lines[insertIndex - 1]?.trim()) {
+      lines.splice(insertIndex, 0, '');
+      insertIndex += 1;
+    }
+    lines.splice(insertIndex, 0, ...additions);
+    await fsPromises.writeFile(specPath, lines.join(newline), 'utf8');
+  }
+
+  public static async applyClarificationAnswers(
+    runId: string,
+    workflowId: string,
+    answers: WorkflowClarificationAnswer[],
+    requireAllAnswers: boolean
+  ): Promise<void> {
+    const runsPath = await WorkflowHistoryController.getRunsPath();
+    const clonePath = await WorkflowHistoryController.getClonePath();
+    const { summary, slug } = await WorkflowHistoryController.readRunSummary(runsPath, runId);
+    if (summary.workflowId !== workflowId || summary.status !== 'paused') {
+      const error = new Error('Clarification answers can only be submitted to a paused run of the selected workflow.') as Error & { statusCode?: number };
+      error.statusCode = 409;
+      throw error;
+    }
+
+    const artifactRoot = await WorkflowHistoryController.getClarificationArtifactRoot(clonePath, workflowId, slug);
+    const questions = artifactRoot
+      ? workflowId === 'feature'
+        ? await WorkflowHistoryController.readOpenClarificationsFromLogs(artifactRoot)
+        : await WorkflowHistoryController.readOpenClarificationsFromArtifacts(artifactRoot)
+      : [];
+    const questionById = new Map(questions.map((question) => [question.id, question]));
+    const answerById = new Map<string, string>();
+
+    for (const item of answers) {
+      const answer = String(item.answer ?? '').trim();
+      if (!questionById.has(item.questionId)) {
+        const error = new Error(`Clarification question '${item.questionId}' is no longer open. Refresh the workflow status and try again.`) as Error & { statusCode?: number };
+        error.statusCode = 409;
+        throw error;
+      }
+      if (answer.length > 20000) {
+        const error = new Error('Clarification answers must be 20,000 characters or fewer.') as Error & { statusCode?: number };
+        error.statusCode = 400;
+        throw error;
+      }
+      if (answer) answerById.set(item.questionId, answer);
+    }
+
+    if (requireAllAnswers && questions.some((question) => !answerById.has(question.id))) {
+      const error = new Error('Answer every open clarification question before approving this review.') as Error & { statusCode?: number };
+      error.statusCode = 400;
+      throw error;
+    }
+
+    if (!artifactRoot || answerById.size === 0) return;
+
+    if (workflowId === 'feature') {
+      await WorkflowHistoryController.appendFeatureClarificationAnswers(artifactRoot, questions, answerById);
+      return;
+    }
+
+    const answersByArtifact = new Map<string, WorkflowClarification[]>();
+    for (const question of questions) {
+      if (!answerById.has(question.id)) continue;
+      const artifactQuestions = answersByArtifact.get(question.artifactPath) ?? [];
+      artifactQuestions.push(question);
+      answersByArtifact.set(question.artifactPath, artifactQuestions);
+    }
+
+    for (const [artifactPath, artifactQuestions] of answersByArtifact) {
+      const filePath = path.resolve(artifactRoot, artifactPath);
+      if (!filePath.startsWith(`${path.resolve(artifactRoot)}${path.sep}`)) {
+        throw new Error('Invalid clarification artifact path.');
+      }
+      const content = await fsPromises.readFile(filePath, 'utf8');
+      const newline = content.includes('\r\n') ? '\r\n' : '\n';
+      const lines = content.split(/\r?\n/);
+      const pendingAnswers = artifactQuestions.map((question) => {
+        const expectedLineIndex = (question.lineNumber ?? 0) - 1;
+        const matchesQuestion = (lineIndex: number): boolean => {
+          const match = lines[lineIndex]?.match(/\[NEEDS CLARIFICATION:\s*([^\]]+)\]/i);
+          return Boolean(match && match[1].trim() === question.question);
+        };
+        const lineIndex = matchesQuestion(expectedLineIndex)
+          ? expectedLineIndex
+          : lines.findIndex((line, index) => matchesQuestion(index) && line.includes(question.question));
+        return { question, lineIndex, answer: answerById.get(question.id) };
+      });
+
+      if (pendingAnswers.some((item) => item.lineIndex < 0 || !item.answer)) {
+        const invalidQuestion = pendingAnswers.find((item) => item.lineIndex < 0 || !item.answer)!.question;
+        const error = new Error(`Clarification question '${invalidQuestion.id}' changed while the review was open.`) as Error & { statusCode?: number };
+        error.statusCode = 409;
+        throw error;
+      }
+
+      for (const { question, lineIndex, answer } of pendingAnswers.sort((left, right) => right.lineIndex - left.lineIndex)) {
+        const line = lines[lineIndex];
+        if (line === undefined || !/\[NEEDS CLARIFICATION:\s*[^\]]+\]/i.test(line)) {
+          const error = new Error(`Clarification question '${question.id}' changed while the review was open.`) as Error & { statusCode?: number };
+          error.statusCode = 409;
+          throw error;
+        }
+        const indent = line.match(/^\s*/)?.[0] ?? '';
+        const timestamp = new Date().toISOString();
+        const responseLines = answer!.split(/\r?\n/).map((answerLine, index) =>
+          `${indent}> ${index === 0 ? `**User response (${timestamp}):** ` : ''}${answerLine.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}`
+        );
+        lines.splice(lineIndex + 1, 0, `${indent}${WorkflowHistoryController.getClarificationAnswerMarker()}`, ...responseLines);
+      }
+      await fsPromises.writeFile(filePath, lines.join(newline), 'utf8');
+    }
   }
 
   private static matchesSearch(value: string, query: string): boolean {
@@ -473,6 +795,14 @@ export class WorkflowHistoryController {
         WorkflowHistoryController.readGitDeliverables(clonePath),
         WorkflowHistoryController.readBugArtifacts(clonePath, summary.workflowId, slug)
       ]);
+      const clarificationRoot = summary.status === 'paused'
+        ? await WorkflowHistoryController.getClarificationArtifactRoot(clonePath, summary.workflowId, slug)
+        : null;
+      const clarifications = clarificationRoot
+        ? summary.workflowId === 'feature'
+          ? await WorkflowHistoryController.readOpenClarificationsFromLogs(clarificationRoot)
+          : await WorkflowHistoryController.readOpenClarificationsFromArtifacts(clarificationRoot)
+        : [];
 
       res.status(200).json({
         ok: true,
@@ -485,7 +815,8 @@ export class WorkflowHistoryController {
         currentStepId: summary.currentStepId,
         error: summary.error,
         logs,
-        deliverables: { ...deliverables, artifacts }
+        deliverables: { ...deliverables, artifacts },
+        clarifications
       });
     } catch (error: any) {
       const statusCode = error?.code === 'ENOENT' ? 404 : 500;

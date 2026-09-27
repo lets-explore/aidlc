@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ActiveBugDetails } from './HomeView';
 import { useToastService } from '../services/toast.service';
 import MarkdownViewer from '../components/MarkdownViewer';
+import WorkflowClarificationForm from '../components/WorkflowClarificationForm';
 import { getCompletedWorkflowStepIds, formatWorkflowLogTimestamp, getWorkflowIcon, sortWorkflowLogEntries, useWorkflowUi } from '../services/workflow-ui.service';
 
 const formatLogTimestamp = formatWorkflowLogTimestamp;
@@ -56,7 +57,8 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
   const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
   const {
     runStatus, setRunStatus, runId, setRunId, currentStepIndex, setCurrentStepIndex,
-    runLogEntries, deliverables, selectedArtifact, setSelectedArtifact, isArtifactExpanded,
+    runLogEntries, clarifications, clarificationAnswers, setClarificationAnswer,
+    deliverables, selectedArtifact, setSelectedArtifact, isArtifactExpanded,
     setIsArtifactExpanded, elapsedTime, completionPercentage,
     loadWorkflow, restartWorkflow, resumeWorkflow, openArtifact, resetWorkflow, getRunIdFromMessage,
     getStatusFromMessage, getStepIndexFromMessage
@@ -88,6 +90,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
 
   const canExecute = Boolean(workItemNumber.trim() || prompt.trim());
   const completedStageIds = getCompletedWorkflowStepIds(runLogEntries);
+  const hasUnansweredClarifications = clarifications.some((question) => !clarificationAnswers[question.id]?.trim());
   const completedCount = completedStageIds.size || stepStates.filter((state) => state === 'completed').length;
   const currentStep = BUG_WORKFLOW[currentStepIndex];
 
@@ -173,8 +176,39 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
             <div className="bug-workflow-actions"><button type="button" onClick={startWorkflow} disabled={!canExecute || runStatus === 'running' || runStatus === 'paused'}>{runStatus === 'running' ? 'Restart' : 'Start'}</button></div>
           </section>
           <div className="workflow-left-lower">
-            <section className="workflow-steps-panel"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Execution flow</span><h2>Bug stages</h2></div><span className="workflow-progress-count">{completedCount} / {BUG_WORKFLOW.length} steps</span></div><div className="workflow-step-list">{BUG_WORKFLOW.map((step, index) => { const state = completedStageIds.has(step.id) ? 'completed' : stepStates[index]; const active = index === currentStepIndex && (runStatus === 'created' || runStatus === 'running' || runStatus === 'paused'); const showGateActions = active && runStatus === 'paused' && REVIEW_GATE_STEP_IDS.has(step.id); const stepIcon = getWorkflowIcon(step.id, BUG_BRAIN_STEP_IDS, BUG_REVIEW_STEP_IDS); return <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}><div className="workflow-step-marker">{state === 'completed' ? '✓' : <span className={stepIcon.className} title={stepIcon.label} aria-label={stepIcon.label}>{stepIcon.glyph}</span>}</div><div className="workflow-step-copy"><h3>{step.title}</h3><p>{step.detail}</p></div><div className="workflow-step-state">{active ? runStatus : state === 'completed' ? 'done' : 'queued'}</div>{showGateActions ? <div className="workflow-paused-actions"><button type="button" className="workflow-step-action" onClick={() => { void resumeWorkflow('approve'); }}>Approve</button><button type="button" className="workflow-step-action workflow-reject-action" onClick={() => { void resumeWorkflow('reject'); }}>Reject</button></div> : null}</div>; })}</div></section>
-            <aside className="workflow-inspector"><section className="workflow-inspector-card"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Deliverables</span><h2>Run Artifacts</h2></div><span className="workflow-event-count">{deliverables.artifacts.length}</span></div><div className="workflow-event-list">{deliverables.branchName || deliverables.pullRequestUrl || deliverables.artifacts.length ? <><div className="workflow-event"><span className="workflow-event-dot" /><div><div className="workflow-event-meta"><strong>Git delivery</strong></div><p>Branch: {deliverables.branchName || 'Not available'}</p>{deliverables.pullRequestUrl ? <a href={deliverables.pullRequestUrl} target="_blank" rel="noreferrer">Open pull request</a> : <p>Pull request: Not available</p>}</div></div><div className="workflow-event"><span className="workflow-event-dot" /><div><div className="workflow-event-meta"><strong>Raw artifacts</strong></div>{deliverables.artifacts.length ? deliverables.artifacts.map((artifact) => <button type="button" className="workflow-step-action" key={artifact.path} onClick={() => { void openArtifact(artifact); }}>{artifact.name}</button>) : <p>No Markdown artifacts generated yet.</p>}</div></div></> : <p className="workflow-empty">Start a bug workflow to see artifacts.</p>}</div></section></aside>
+            <section className="workflow-steps-panel"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Execution flow</span><h2>Bug stages</h2></div><span className="workflow-progress-count">{completedCount} / {BUG_WORKFLOW.length} steps</span></div><div className="workflow-step-list">{BUG_WORKFLOW.map((step, index) => { const state = completedStageIds.has(step.id) ? 'completed' : stepStates[index]; const active = index === currentStepIndex && (runStatus === 'created' || runStatus === 'running' || runStatus === 'paused'); const showGateActions = active && runStatus === 'paused' && REVIEW_GATE_STEP_IDS.has(step.id); const stepIcon = getWorkflowIcon(step.id, BUG_BRAIN_STEP_IDS, BUG_REVIEW_STEP_IDS); return <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}><div className="workflow-step-marker">{state === 'completed' ? '✓' : <span className={stepIcon.className} title={stepIcon.label} aria-label={stepIcon.label}>{stepIcon.glyph}</span>}</div><div className="workflow-step-copy"><h3>{step.title}</h3><p>{step.detail}</p></div><div className="workflow-step-state">{active ? runStatus : state === 'completed' ? 'done' : 'queued'}</div>{showGateActions ? <div className="workflow-paused-actions"><button type="button" className="workflow-step-action" onClick={() => { void resumeWorkflow('approve'); }} disabled={hasUnansweredClarifications}>Approve</button><button type="button" className="workflow-step-action workflow-reject-action" onClick={() => { void resumeWorkflow('reject'); }}>Reject</button></div> : null}</div>; })}</div></section>
+            <aside className="workflow-inspector">
+              <section className="workflow-inspector-card workflow-deliverables-card">
+                <div className="workflow-panel-heading">
+                  <div><span className="workflow-section-kicker">Deliverables</span><h2>Run Artifacts</h2></div>
+                  <span className="workflow-event-count">{deliverables.artifacts.length}</span>
+                </div>
+                <div className="workflow-event-list">
+                  {deliverables.branchName || deliverables.pullRequestUrl || deliverables.artifacts.length ? (
+                    <>
+                      <div className="workflow-event">
+                        <span className="workflow-event-dot" />
+                        <div>
+                          <div className="workflow-event-meta"><strong>Git delivery</strong></div>
+                          <p>Branch: {deliverables.branchName || 'Not available'}</p>
+                          {deliverables.pullRequestUrl ? <a href={deliverables.pullRequestUrl} target="_blank" rel="noreferrer">Open pull request</a> : <p>Pull request: Not available</p>}
+                        </div>
+                      </div>
+                      <div className="workflow-event">
+                        <span className="workflow-event-dot" />
+                        <div>
+                          <div className="workflow-event-meta"><strong>Raw artifacts</strong></div>
+                          {deliverables.artifacts.length ? deliverables.artifacts.map((artifact) => (
+                            <button type="button" className="workflow-step-action" key={artifact.path} onClick={() => { void openArtifact(artifact); }}>{artifact.name}</button>
+                          )) : <p>No Markdown artifacts generated yet.</p>}
+                        </div>
+                      </div>
+                    </>
+                  ) : <p className="workflow-empty">Start a bug workflow to see artifacts.</p>}
+                </div>
+                {runStatus === 'paused' ? <WorkflowClarificationForm questions={clarifications} answers={clarificationAnswers} onAnswerChange={setClarificationAnswer} /> : null}
+              </section>
+            </aside>
           </div>
         </section>
         <section className="workflow-right-panel"><section className="workflow-restart-panel"><div className="workflow-restart-form"><input value={runId} onChange={(event) => setRunId(event.target.value)} placeholder="Run ID" aria-label="Workflow run ID" /><button type="button" onClick={() => { void loadWorkflow(); }} disabled={!runId.trim()}>Load workflow</button></div></section><section className="workflow-live-console" aria-label="Live bug workflow console"><div className="workflow-console-toolbar"><div><span className="workflow-section-kicker">Live output</span><h2>Bug console</h2></div><div className="workflow-console-stream-state"><span className={`workflow-console-pulse ${runStatus === 'running' ? 'is-streaming' : ''}`} />{runStatus === 'running' ? 'streaming' : runStatus === 'paused' ? 'held' : 'standby'}<span className="workflow-console-separator" />{runLogEntries.length} events</div></div><div className="workflow-console-screen" role="log" aria-live="polite">{runLogEntries.length ? sortWorkflowLogEntries(runLogEntries).map((entry, index) => <div className="workflow-log-line" key={`${entry.timestamp || 'unknown'}-${entry.event || 'event'}-${index}`}><span className="workflow-log-time">{formatLogTimestamp(entry.timestamp)}</span><span className="workflow-log-prefix">{entry.type || 'event'}</span><span className="workflow-log-message">event={entry.event || 'unknown'} step_id={entry.stepId || 'none'} type={entry.type || 'unknown'}</span></div>) : <div className="workflow-console-placeholder">Workflow log entries will appear here.</div>}<div ref={consoleEndRef} /></div></section></section>
