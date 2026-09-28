@@ -680,6 +680,19 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
               </div>
             ))}
           </div>
+
+          <div className="onboard-danger-panel">
+            <div className="onboard-step-header">
+              <h4>Factory Reset</h4>
+              <span className="onboard-step-status onboard-danger-status">Destructive</span>
+            </div>
+            <p className="onboard-check-detail">Deletes the managed cloned repository and onboarding configuration files.</p>
+            <div className="onboard-toggle-row">
+              <button type="button" className="onboard-danger-button" onClick={() => { void factoryReset(); }} disabled={factoryResetting}>
+                {factoryResetting ? 'Resetting...' : 'Factory Reset'}
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="onboard-control-stack">
@@ -1039,18 +1052,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
             </div>
           </div>
 
-          <div className="menu-view-card onboard-step-panel onboard-danger-panel">
-            <div className="onboard-step-header">
-              <h4>Factory Reset</h4>
-              <span className="onboard-step-status onboard-danger-status">Destructive</span>
-            </div>
-            <p className="onboard-check-detail">Deletes the managed cloned repository and onboarding configuration files.</p>
-            <div className="onboard-toggle-row">
-              <button type="button" className="onboard-danger-button" onClick={() => { void factoryReset(); }} disabled={factoryResetting}>
-                {factoryResetting ? 'Resetting...' : 'Factory Reset'}
-              </button>
-            </div>
-          </div>
         </div>
 
       </div>

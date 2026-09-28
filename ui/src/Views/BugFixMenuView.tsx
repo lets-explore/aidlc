@@ -19,7 +19,7 @@ type BugFixMenuViewProps = {
 };
 
 const BUG_WORKFLOW = [
-  { id: 'git-feature-before-bug-assess', command: 'speckit.git.feature', title: 'Create Bug Branch', detail: 'Create the Git feature branch for the bug workflow.' },
+  { id: 'git-feature-before-bug-assess', command: 'speckit.git.feature', title: 'Create Bug Branch', detail: 'Create the Git branch for the bug workflow.' },
   { id: 'git-commit-before-bug-assess', command: 'speckit.git.commit', title: 'Commit Before Assessment', detail: 'Commit the repository state before assessment.' },
   { id: 'azure-devops-sync-after-review-assess', command: 'speckit.azure-devops.sync', title: 'Sync Azure DevOps', detail: 'Move the work item into the appropriate Azure DevOps state.' },  
   { id: 'assess', command: 'speckit.bug.assess', title: 'Root Cause Analysis', detail: 'Triage the report, locate the cause, and propose remediation.' },  
