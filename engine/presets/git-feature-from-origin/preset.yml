@@ -1,0 +1,33 @@
+schema_version: "1.0"
+
+preset:
+  id: git-feature-from-origin
+  name: "Git Feature from Origin"
+  version: "1.0.0"
+  description: "Create feature branches from the latest fetched origin branch"
+  author: Spadd
+  tags:
+    - git
+    - branching
+    - origin
+
+requires:
+  speckit_version: ">=1.0.12"
+  extensions:
+    - id: git
+      required: true
+
+provides:
+  templates:
+    - type: command
+      name: speckit.git.feature
+      file: commands/speckit.git.feature.md
+      strategy: replace
+    - type: script
+      name: git-feature-from-origin-powershell
+      file: scripts/powershell/create-new-feature-branch-from-origin.ps1
+      strategy: replace
+    - type: script
+      name: git-feature-from-origin-bash
+      file: scripts/bash/create-new-feature-branch-from-origin.sh
+      strategy: replace

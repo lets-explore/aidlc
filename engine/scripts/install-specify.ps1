@@ -33,7 +33,7 @@ try {
   }
 
   Write-Info "Installing/upgrading specify-cli to pinned release via uv tool install --upgrade..."
-  uv tool install --upgrade specify-cli --from "git+https://github.com/github/spec-kit.git@v0.9.0"
+  uv tool install --upgrade specify-cli --from "git+https://github.com/github/spec-kit.git@v1.0.12"
   if ($LASTEXITCODE -ne 0) {
     Write-Info "uv command failed with exit code $LASTEXITCODE. Skipping failure by design."
     exit 0

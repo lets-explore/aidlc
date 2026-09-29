@@ -2,15 +2,13 @@ schema_version: "1.0"
 workflow:
   id: "feature"
   name: "Full SDD Cycle"
-  version: "1.0.0"
+  version: "1.0.1"
   author: "Spadd"
   description: "Runs specify → clarify → plan → checklist → tasks → analyze → implement → converge with review gates"
 
 requires:
-  # 0.8.5 is the first release with engine-side resolution of the
-  # ``integration: "auto"`` default. Older versions would treat "auto"
-  # as a literal integration key and fail at dispatch.
-  speckit_version: ">=0.8.5"
+  # v1.0.12 persists command-step stdout/stderr for SPADD's workflow log.
+  speckit_version: ">=1.0.12"
   integrations:
     # This workflow uses Spec Kit's core SDD commands plus clarify,
     # checklist, analyze, and converge. This list is advisory and
@@ -50,6 +48,19 @@ inputs:
     type: string
     default: "auto"
     prompt: "Integration to use (e.g. claude, copilot, gemini; 'auto' uses the project's initialized integration)"
+  reasoningModel:
+    type: string
+    default: "auto"
+    prompt: "Model for specification, planning, and analysis"
+  codingModel:
+    type: string
+    default: "auto"
+    prompt: "Model for implementation"
+  fastModel:
+    type: string
+    default: "claude-haiku-4.5"
+    enum: ["claude-haiku-4.5", "gpt-5-mini", "auto"]
+    prompt: "Model for routine repository and delivery tasks"
   scope:
     type: string
     default: "full"
@@ -61,28 +72,40 @@ inputs:
 
 steps:
   - id: git-feature-before-feature-specify
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-git-feature {{ inputs.spec }}" --allow-all'
+    type: command
+    command: speckit.git.feature
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.fastModel }}"
+    input:
+      args: "{{ inputs.spec }}"
 
   - id: git-commit-before-feature-specify
     type: shell
     run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 before_specify"
       
   - id: azure-devops-sync-before-feature-specify
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-azure-devops-sync {{ inputs.syncPrompt }}" --allow-all'
+    type: command
+    command: speckit.azure-devops.sync
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.fastModel }}"
+    input:
+      args: "{{ inputs.syncPrompt }}"
 
   - id: specify
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-specify {{ inputs.spec }}" --allow-all'
+    type: command
+    command: speckit.specify
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.reasoningModel }}"
+    input:
+      args: "{{ inputs.spec }}"
 
   - id: clarify
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-clarify {{ inputs.spec }}" --allow-all'
+    type: command
+    command: speckit.clarify
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.reasoningModel }}"
+    input:
+      args: "{{ inputs.spec }}"
       
   - id: review-spec
     type: gate
@@ -96,14 +119,20 @@ steps:
     run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_specify"
     
   - id: plan
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-plan {{ inputs.spec }}" --allow-all'
+    type: command
+    command: speckit.plan
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.reasoningModel }}"
+    input:
+      args: "{{ inputs.spec }}"
 
   - id: checklist
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-checklist {{ inputs.spec }}" --allow-all'
+    type: command
+    command: speckit.checklist
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.reasoningModel }}"
+    input:
+      args: "{{ inputs.spec }}"
       
   - id: git-commit-after-plan
     type: shell
@@ -117,40 +146,61 @@ steps:
     verdict_input: verdict
 
   - id: tasks
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-tasks {{ inputs.spec }}" --allow-all'
+    type: command
+    command: speckit.tasks
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.reasoningModel }}"
+    input:
+      args: "{{ inputs.spec }}"
 
   - id: analyze
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-analyze {{ inputs.spec }}" --allow-all'
+    type: command
+    command: speckit.analyze
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.reasoningModel }}"
+    input:
+      args: "{{ inputs.spec }}"
       
   - id: azure-devops-sync-after-tasks
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-azure-devops-sync {{ inputs.taskSyncPrompt }}" --allow-all'
+    type: command
+    command: speckit.azure-devops.sync
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.fastModel }}"
+    input:
+      args: "{{ inputs.taskSyncPrompt }}"
 
   - id: implement
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-implement {{ inputs.spec }}" --allow-all'
+    type: command
+    command: speckit.implement
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.codingModel }}"
+    input:
+      args: "{{ inputs.spec }}"
 
   - id: converge
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-converge {{ inputs.spec }}" --allow-all'
+    type: command
+    command: speckit.converge
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.reasoningModel }}"
+    input:
+      args: "{{ inputs.spec }}"
 
   - id: git-commit-after-implement
     type: shell
     run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_implement"
 
   - id: azure-devops-task-closure
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-azure-devops-sync {{ inputs.taskClosurePrompt }}" --allow-all'
+    type: command
+    command: speckit.azure-devops.sync
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.fastModel }}"
+    input:
+      args: "{{ inputs.taskClosurePrompt }}"
     
   - id: git-pr-generate-after-review-assess
-    type: shell
-    timeout: 600
-    run: 'copilot --prompt "/speckit-pr-generate {{ inputs.spec }} | {{ inputs.prPrompt }}" --allow-all'
+    type: command
+    command: speckit.pr.generate
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.fastModel }}"
+    input:
+      args: "{{ inputs.spec }} | {{ inputs.prPrompt }}"

@@ -239,6 +239,10 @@ export class SpeckitWorkflowService {
     const mergedPathEntries = [...candidateDirectories, ...pathEntries].filter((entry, index, entries) =>
       entries.findIndex((candidate) => candidate.toLowerCase() === entry.toLowerCase()) === index
     );
+    const copilotShimDirectory = await this.ensureCopilotCommandShim(mergedPathEntries);
+    const workflowPathEntries = copilotShimDirectory
+      ? [copilotShimDirectory, ...mergedPathEntries.filter((entry) => entry.toLowerCase() !== copilotShimDirectory.toLowerCase())]
+      : mergedPathEntries;
 
     let azureDevOpsPat = '';
     try {
@@ -251,7 +255,7 @@ export class SpeckitWorkflowService {
 
     return {
       ...process.env,
-      [pathKey]: mergedPathEntries.join(path.delimiter),
+      [pathKey]: workflowPathEntries.join(path.delimiter),
       PYTHONUTF8: process.env.PYTHONUTF8 || '1',
       PYTHONIOENCODING: process.env.PYTHONIOENCODING || 'utf-8',
       LANG: process.env.LANG || 'C.UTF-8',
@@ -262,6 +266,46 @@ export class SpeckitWorkflowService {
       TERM: process.env.TERM || 'dumb',
       ...(azureDevOpsPat ? { AZURE_DEVOPS_EXT_PAT: azureDevOpsPat } : {})
     };
+  }
+
+  private async ensureCopilotCommandShim(pathEntries: string[]): Promise<string | null> {
+    if (process.platform !== 'win32') return null;
+
+    for (const directory of pathEntries) {
+      try {
+        const entries = await readdir(directory);
+        if (entries.some((entry) => entry.toLowerCase() === 'copilot.cmd')) return null;
+      } catch {
+        // Ignore unavailable PATH entries.
+      }
+    }
+
+    let executablePath = '';
+    for (const executableName of ['copilot.exe', 'copilot.bat']) {
+      for (const directory of pathEntries) {
+        try {
+          const entries = await readdir(directory);
+          const match = entries.find((entry) => entry.toLowerCase() === executableName);
+          if (match) {
+            executablePath = path.join(directory, match);
+            break;
+          }
+        } catch {
+          // Ignore unavailable PATH entries.
+        }
+      }
+      if (executablePath) break;
+    }
+    if (!executablePath) return null;
+
+    const shimDirectory = path.join(os.homedir(), '.spadd', 'tools', 'copilot-cli-shim');
+    const shimPath = path.join(shimDirectory, 'copilot.cmd');
+    const invocation = path.extname(executablePath).toLowerCase() === '.bat'
+      ? `call "${executablePath}" %*`
+      : `"${executablePath}" %*`;
+    await mkdir(shimDirectory, { recursive: true });
+    await writeFile(shimPath, `@echo off\r\n${invocation}\r\nexit /b %ERRORLEVEL%\r\n`, 'utf8');
+    return shimDirectory;
   }
 
   private async getWorkflowRunIds(workflowId: string): Promise<Set<string>> {
@@ -302,8 +346,8 @@ export class SpeckitWorkflowService {
       await mkdir(outputDirectory, { recursive: true });
       await appendFile(outputPath, `${output}\n`, 'utf8');
       if (runId) {
-        await this.appendWorkflowTokenUsageFromState(runId, workflowId);
         await this.appendWorkflowStateOutputToProcessLog(workflowId, runId, outputPath);
+        await this.appendWorkflowTokenUsageFromState(runId, workflowId);
       }
     } catch {
       // Process output must not affect workflow completion or status handling.
@@ -339,15 +383,71 @@ export class SpeckitWorkflowService {
 
   private async readWorkflowTokenUsageFromState(runId: string, workflowId: string): Promise<WorkflowTokenUsageRecord[]> {
     try {
-      const statePath = path.join(this.clonedRepoPath, '.specify', 'workflows', 'runs', runId, 'state.json');
-      const state = JSON.parse(await readFile(statePath, 'utf8')) as {
-        step_results?: Record<string, { output?: { stdout?: unknown; stderr?: unknown } }>;
+      const runDirectory = path.join(this.clonedRepoPath, '.specify', 'workflows', 'runs', runId);
+      const inputs = JSON.parse(await readFile(path.join(runDirectory, 'inputs.json'), 'utf8')) as {
+        spec?: unknown;
+        inputs?: { spec?: unknown };
       };
+      const spec = String(inputs.inputs?.spec ?? inputs.spec ?? '');
+      const slug = spec.match(/(?:^|\|\s*)slug=([^|]+)/i)?.[1]?.trim();
+      if (!slug) return [];
+
+      const artifactDirectory = await this.getWorkflowArtifactDirectory(workflowId, slug);
+      const processLogPaths = workflowId === 'bug'
+        ? [
+            path.join(this.clonedRepoPath, '.specify', 'workflows', 'bugs', slug, 'workflow-process.log'),
+            path.join(artifactDirectory, 'workflow-process.log')
+          ]
+        : [path.join(artifactDirectory, 'workflow-process.log')];
+      let processLog = '';
+      for (const processLogPath of processLogPaths) {
+        try {
+          processLog = await readFile(processLogPath, 'utf8');
+          if (processLog) break;
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+        }
+      }
+      if (!processLog) return [];
+
+      const statePath = path.join(runDirectory, 'state.json');
+      const state = JSON.parse(await readFile(statePath, 'utf8')) as {
+        current_step_id?: unknown;
+        step_results?: Record<string, { output?: { command?: unknown; prompt?: unknown } }>;
+      };
+      const stepIdsBySkillName = new Map<string, string[]>();
+      for (const [stepId, step] of Object.entries(state.step_results ?? {})) {
+        const command = typeof step.output?.command === 'string' ? step.output.command : '';
+        const prompt = typeof step.output?.prompt === 'string' ? step.output.prompt : '';
+        const invocation = command || prompt;
+        const skillMatch = invocation.match(/(?:^|[\s/])(speckit(?:[.-][A-Za-z0-9_-]+)+)/i);
+        if (!skillMatch) continue;
+
+        const skillName = skillMatch[1].toLowerCase().replace(/\./g, '-');
+        const matchingSteps = stepIdsBySkillName.get(skillName) ?? [];
+        matchingSteps.push(stepId);
+        stepIdsBySkillName.set(skillName, matchingSteps);
+      }
+
+      const skillOccurrences = new Map<string, number>();
+      const skillMarkers = [...processLog.matchAll(/●\s+skill\(([^)]+)\)/g)];
       const records: WorkflowTokenUsageRecord[] = [];
 
-      for (const [stepId, step] of Object.entries(state.step_results ?? {})) {
-        const output = `${String(step.output?.stdout ?? '')}\n${String(step.output?.stderr ?? '')}`;
-        const fallbackRecords = this.parseWorkflowTokenUsage(output, runId, workflowId, stepId, runId);
+      for (let markerIndex = 0; markerIndex < skillMarkers.length; markerIndex += 1) {
+        const marker = skillMarkers[markerIndex];
+        const skillName = marker[1].trim().toLowerCase().replace(/\./g, '-');
+        const matchingSteps = stepIdsBySkillName.get(skillName) ?? [];
+        const occurrence = skillOccurrences.get(skillName) ?? 0;
+        skillOccurrences.set(skillName, occurrence + 1);
+        const workflowStepId = matchingSteps.length > 0
+          ? matchingSteps[Math.min(occurrence, matchingSteps.length - 1)]
+          : String(state.current_step_id ?? '').trim() || skillName || runId;
+        const segmentStart = (marker.index ?? 0) + marker[0].length;
+        const segmentEnd = skillMarkers[markerIndex + 1]?.index ?? processLog.length;
+        const output = processLog.slice(segmentStart, segmentEnd);
+        if (!/Tokens\s+↑\s+[\d.]+/i.test(output)) continue;
+
+        const fallbackRecords = this.parseWorkflowTokenUsage(output, runId, workflowId, workflowStepId, runId);
         const sessionIds = [...new Set(
           [...output.matchAll(/Resume\s+copilot\s+--resume=([A-Za-z0-9-]+)/g)].map((match) => match[1])
         )];
@@ -361,8 +461,9 @@ export class SpeckitWorkflowService {
           const copilotSessionRecords = await this.readWorkflowTokenUsageFromCopilotSessionMemory(
             sessionId,
             workflowId,
-            stepId,
-            output
+            workflowStepId,
+            output,
+            workflowStepId
           );
           if (copilotSessionRecords) {
             records.push(...copilotSessionRecords);
@@ -382,7 +483,8 @@ export class SpeckitWorkflowService {
     sessionId: string,
     workflowId: string,
     stepId: string,
-    stepOutput: string
+    stepOutput: string,
+    activityOverride?: string
   ): Promise<WorkflowTokenUsageRecord[] | null> {
     const eventsPath = path.join(os.homedir(), '.copilot', 'session-state', sessionId, 'events.jsonl');
     let eventsContent: string;
@@ -426,7 +528,7 @@ export class SpeckitWorkflowService {
         : 0;
     };
     const skillNames = [...stepOutput.matchAll(/●\s+skill\(([^)]+)\)/g)].map((match) => match[1].trim());
-    const activity = skillNames[skillNames.length - 1] || 'workflowExecution';
+    const activity = activityOverride || skillNames[skillNames.length - 1] || 'workflowExecution';
     const timestamp = shutdownTimestamp && !Number.isNaN(Date.parse(shutdownTimestamp))
       ? new Date(shutdownTimestamp).toISOString()
       : new Date().toISOString();
