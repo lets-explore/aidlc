@@ -25,8 +25,43 @@ function renderMarkdownInline(value: string): ReactNode[] {
   });
 }
 
+function normalizeCollapsedTableRows(content: string): string[] {
+  const sourceLines = content.split(/\r?\n/);
+  const lines: string[] = [];
+  let inCodeBlock = false;
+
+  for (const line of sourceLines) {
+    if (line.trim().startsWith('```')) {
+      inCodeBlock = !inCodeBlock;
+      lines.push(line);
+      continue;
+    }
+
+    if (!inCodeBlock && /\|\s*:?-{3,}:?\s*\|/.test(line) && /\|[ \t]+\|/.test(line)) {
+      lines.push(...line.replace(/\|[ \t]+\|/g, '|\n|').split(/\r?\n/));
+      continue;
+    }
+
+    lines.push(line);
+  }
+
+  return lines;
+}
+
+function parseTableCells(line: string): string[] {
+  let normalized = line.trim();
+  if (normalized.startsWith('|')) normalized = normalized.slice(1);
+  if (normalized.endsWith('|')) normalized = normalized.slice(0, -1);
+  return normalized.split('|').map((cell) => cell.trim().replace(/\\\|/g, '|'));
+}
+
+function isTableSeparator(line: string): boolean {
+  const cells = parseTableCells(line);
+  return cells.length > 1 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+}
+
 export default function MarkdownViewer({ content }: { content: string }) {
-  const lines = content.split(/\r?\n/);
+  const lines = normalizeCollapsedTableRows(content);
   const blocks: ReactNode[] = [];
   let paragraph: string[] = [];
   let list: string[] = [];
@@ -47,7 +82,8 @@ export default function MarkdownViewer({ content }: { content: string }) {
     }
   };
 
-  lines.forEach((line) => {
+  for (let lineIndex = 0; lineIndex < lines.length;) {
+    const line = lines[lineIndex];
     if (line.trim().startsWith('```')) {
       flushParagraph();
       flushList();
@@ -56,12 +92,14 @@ export default function MarkdownViewer({ content }: { content: string }) {
         blocks.push(<pre key={`code-${blocks.length}`}><code>{code.join('\n')}</code></pre>);
         code = [];
       }
-      return;
+      lineIndex += 1;
+      continue;
     }
 
     if (inCodeBlock) {
       code.push(line);
-      return;
+      lineIndex += 1;
+      continue;
     }
 
     const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
@@ -70,24 +108,73 @@ export default function MarkdownViewer({ content }: { content: string }) {
       flushList();
       const Heading = `h${headingMatch[1].length}` as 'h1' | 'h2' | 'h3' | 'h4';
       blocks.push(<Heading key={`heading-${blocks.length}`}>{renderMarkdownInline(headingMatch[2])}</Heading>);
-      return;
+      lineIndex += 1;
+      continue;
+    }
+
+    if (lineIndex + 1 < lines.length && line.includes('|') && isTableSeparator(lines[lineIndex + 1])) {
+      flushParagraph();
+      flushList();
+      const headers = parseTableCells(line);
+      const alignments = parseTableCells(lines[lineIndex + 1]).map((cell) => {
+        if (cell.startsWith(':') && cell.endsWith(':')) return 'center';
+        if (cell.endsWith(':')) return 'right';
+        return 'left';
+      });
+      const rows: string[][] = [];
+      lineIndex += 2;
+      while (lineIndex < lines.length && lines[lineIndex].includes('|') && lines[lineIndex].trim()) {
+        rows.push(parseTableCells(lines[lineIndex]));
+        lineIndex += 1;
+      }
+
+      blocks.push(
+        <div className="adapt-response-table-wrap" key={`table-${blocks.length}`} role="region" aria-label="Markdown table" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                {headers.map((header, index) => (
+                  <th key={index} scope="col" style={{ textAlign: alignments[index] ?? 'left' }}>
+                    {renderMarkdownInline(header)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {headers.map((_, cellIndex) => (
+                    <td key={cellIndex} style={{ textAlign: alignments[cellIndex] ?? 'left' }}>
+                      {renderMarkdownInline(row[cellIndex] ?? '')}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      continue;
     }
 
     const listMatch = line.match(/^\s*[-*]\s+(.+)$/);
     if (listMatch) {
       flushParagraph();
       list.push(listMatch[1]);
-      return;
+      lineIndex += 1;
+      continue;
     }
 
     if (!line.trim()) {
       flushParagraph();
       flushList();
-      return;
+      lineIndex += 1;
+      continue;
     }
 
     paragraph.push(line.trim());
-  });
+    lineIndex += 1;
+  }
 
   flushParagraph();
   flushList();

@@ -1,0 +1,39 @@
+schema_version: "1.0"
+
+extension:
+  id: spectest
+  name: "Spec Test"
+  version: "1.0.1"
+  description: "Generate test plans and scaffolds, map requirement coverage, and find testing gaps"
+  author: Spadd
+  license: MIT
+
+requires:
+  speckit_version: ">=1.0.12"
+
+provides:
+  commands:
+    - name: speckit.spectest.generate
+      file: commands/speckit.spectest.generate.md
+      description: "Generate non-destructive test scaffolds from specification requirements"
+    - name: speckit.spectest.coverage
+      file: commands/speckit.spectest.coverage.md
+      description: "Map specification requirements to existing tests"
+    - name: speckit.spectest.gaps
+      file: commands/speckit.spectest.gaps.md
+      description: "Identify specification requirements without test coverage"
+    - name: speckit.spectest.plan
+      file: commands/speckit.spectest.plan.md
+      description: "Generate a structured test plan from specification artifacts"
+
+hooks:
+  after_implement:
+    command: speckit.spectest.gaps
+    optional: true
+    prompt: "Check for untested specification requirements?"
+    description: "Identify requirements without test coverage after implementation"
+
+tags:
+  - testing
+  - test-generation
+  - coverage

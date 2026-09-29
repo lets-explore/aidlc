@@ -35,10 +35,6 @@ type OnboardStatusResponse = {
       codingAgent: string;
       agenticFrameworkPatConfigured: boolean;
     };
-    frameworkSetup: {
-      done: boolean;
-      framework: string;
-    };
     technologyPlatform: {
       done: boolean;
       ctrmPlatform: string;
@@ -89,7 +85,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
   const [repoPat, setRepoPat] = useState('');
   const [repoConnected, setRepoConnected] = useState(false);
   const [connectingRepo, setConnectingRepo] = useState(false);
-  const [framework, setFramework] = useState('');
   const [ctrmPlatform, setCtrmPlatform] = useState('');
   const [ctrmVersion, setCtrmVersion] = useState('');
   const [codingAgent, setCodingAgent] = useState('');
@@ -99,7 +94,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
   const [orchestratorConfigured, setOrchestratorConfigured] = useState(false);
   const [agenticFrameworkPatConfigured, setAgenticFrameworkPatConfigured] = useState(false);
   const [initializingAgenticSdk, setInitializingAgenticSdk] = useState(false);
-  const [initializingFrameworkSetup, setInitializingFrameworkSetup] = useState(false);
   const [initializingTechnologyPlatform, setInitializingTechnologyPlatform] = useState(false);
   const [graphifyingCodebase, setGraphifyingCodebase] = useState(false);
   const [importingSkill, setImportingSkill] = useState(false);
@@ -107,7 +101,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
   const [skillImportPrompt, setSkillImportPrompt] = useState('');
   const [externalSkills, setExternalSkills] = useState<string[]>([]);
   const [graphifyIncludedFolders, setGraphifyIncludedFolders] = useState('');
-  const [frameworkConfigured, setFrameworkConfigured] = useState(false);
   const [technologyPlatformConfigured, setTechnologyPlatformConfigured] = useState(false);
   const [factoryResetting, setFactoryResetting] = useState(false);
   const { showErrorToast, showInfoToast, Toast } = useToastService({ durationMs: 5000, className: 'security-toast' });
@@ -168,11 +161,9 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
         setOrchestratorConfigured(onboarding.agenticOrchestratorSdk.done);
         setAgenticFrameworkPatConfigured(onboarding.agenticOrchestratorSdk.agenticFrameworkPatConfigured);
         setRepoIndexed(onboarding.indexCodebase.done);
-        setFramework(onboarding.frameworkSetup.framework);
         setCtrmPlatform(onboarding.technologyPlatform.ctrmPlatform);
         setCtrmVersion(onboarding.technologyPlatform.ctrmVersion);
         setCodingAgent(onboarding.agenticOrchestratorSdk.codingAgent);
-        setFrameworkConfigured(onboarding.frameworkSetup.done);
         setTechnologyPlatformConfigured(onboarding.technologyPlatform.done);
         setGraphifyIncludedFolders(onboarding.indexCodebase.graphifyIncludedFolders.join(', '));
         setExternalSkills(Array.isArray(onboarding.externalSkills) ? onboarding.externalSkills : []);
@@ -196,17 +187,12 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
     }
 
     if (stepNumber <= 3) {
-      setFrameworkConfigured(false);
-      setFramework('');
-    }
-
-    if (stepNumber <= 4) {
       setTechnologyPlatformConfigured(false);
       setCtrmPlatform('');
       setCtrmVersion('');
     }
 
-    if (stepNumber <= 5) {
+    if (stepNumber <= 4) {
       setRepoIndexed(false);
     }
   }, []);
@@ -232,8 +218,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       setAgenticFrameworkPat('');
       setOrchestratorConfigured(false);
       setAgenticFrameworkPatConfigured(false);
-      setFramework('');
-      setFrameworkConfigured(false);
       setCtrmPlatform('');
       setCtrmVersion('');
       setTechnologyPlatformConfigured(false);
@@ -361,31 +345,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       setInitializingAgenticSdk(false);
     }
   }, [agenticFrameworkPat, codingAgent, request, showErrorToast, showInfoToast]);
-
-  const saveFrameworkSetup = useCallback(async (): Promise<void> => {
-    if (!framework) {
-      return;
-    }
-
-    setInitializingFrameworkSetup(true);
-
-    try {
-      await request('/api/spadd/onboard/framework', {
-        method: 'POST',
-        body: JSON.stringify({
-          framework
-        })
-      });
-
-      setFrameworkConfigured(true);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showErrorToast(message);
-      setFrameworkConfigured(false);
-    } finally {
-      setInitializingFrameworkSetup(false);
-    }
-  }, [framework, request, showErrorToast]);
 
   const saveTechnologyPlatform = useCallback(async (): Promise<void> => {
     const nextCtrmPlatform = ctrmPlatform.trim();
@@ -559,19 +518,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       },
       {
         id: 4,
-        title: 'SDD Framework Setup',
-        detail: framework ? framework : 'Speckit, Kiro, Superpowers or OpenSpec.',
-        done: frameworkConfigured,
-        icon: (
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M8 2l5.5 3L8 8 2.5 5 8 2z" />
-            <path d="M2.5 8.5L8 11.5l5.5-3" />
-            <path d="M2.5 11.5L8 14.5l5.5-3" />
-          </svg>
-        )
-      },
-      {
-        id: 5,
         title: 'Technology Platform',
         detail: ctrmPlatform
           ? ctrmVersion
@@ -587,7 +533,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
         )
       },
       {
-        id: 6,
+        id: 5,
         title: 'Index Code Repository',
         detail: 'Build code index for efficient and faster code evaluation.',
         done: repoIndexed,
@@ -609,8 +555,6 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       codingAgent,
       ctrmPlatform,
       ctrmVersion,
-      framework,
-      frameworkConfigured,
       orchestratorConfigured,
       repoConnected,
       repoCloned,
@@ -641,7 +585,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
           <div className="onboard-checklist-header">
             <div>
               <p className="onboard-caption">Onboarding Checklist</p>
-              <h3>Get Ready In 6 Steps</h3>
+              <h3>Get Ready In 5 Steps</h3>
 
         
               <p className="onboard-progress-text">
@@ -881,44 +825,9 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
 
           <div className="menu-view-card onboard-step-panel">
             <div className="onboard-step-header">
-              <h4>Step 4: Setup Spec Driven Development Framework</h4>
+              <h4>Step 4: Setup Technology Platform</h4>
               <span className={`onboard-step-status ${step(4).done ? 'onboard-step-status-done' : ''}`}>
                 {step(4).done ? 'DONE' : 'Pending'}
-              </span>
-            </div>
-            <div className="onboard-input-grid">
-              <label htmlFor="onboard-framework">Spec Driven Framework</label>
-              <select
-                id="onboard-framework"
-                value={framework}
-                onChange={(event) => {
-                  setFramework(event.target.value);
-                  setFrameworkConfigured(false);
-                  resetSubsequentSteps(4);
-                }}
-              >
-                <option value="">Select framework</option>
-                <option value="GitHub Speckit">GitHub Speckit</option>
-              </select>
-
-              <div className="onboard-toggle-row">
-                <button
-                  type="button"
-                  onClick={() => { void saveFrameworkSetup(); }}
-                  disabled={!framework || initializingFrameworkSetup}
-                >
-                  {initializingFrameworkSetup ? 'Initializing' : frameworkConfigured ? 'Initialized' : 'Initialize'}
-                </button>
-              </div>
-            </div>
-
-          </div>
-
-          <div className="menu-view-card onboard-step-panel">
-            <div className="onboard-step-header">
-              <h4>Step 5: Setup Technology Platform</h4>
-              <span className={`onboard-step-status ${step(5).done ? 'onboard-step-status-done' : ''}`}>
-                {step(5).done ? 'DONE' : 'Pending'}
               </span>
             </div>
             <div className="onboard-input-grid">
@@ -929,7 +838,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 onChange={(event) => {
                   setCtrmPlatform(event.target.value);
                   setTechnologyPlatformConfigured(false);
-                  resetSubsequentSteps(5);
+                  resetSubsequentSteps(4);
                 }}
               >
                 <option value="">Select platform</option>
@@ -1023,9 +932,9 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
 
           <div className="menu-view-card onboard-step-panel">
             <div className="onboard-step-header">
-              <h4>Step 6: Graphify Code Repository</h4>
-              <span className={`onboard-step-status ${step(6).done ? 'onboard-step-status-done' : ''}`}>
-                {step(6).done ? 'DONE' : 'Pending'}
+              <h4>Step 5: Graphify Code Repository</h4>
+              <span className={`onboard-step-status ${step(5).done ? 'onboard-step-status-done' : ''}`}>
+                {step(5).done ? 'DONE' : 'Pending'}
               </span>
             </div>
             <div className="onboard-input-grid">

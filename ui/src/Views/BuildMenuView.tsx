@@ -7,6 +7,43 @@ import { getCompletedWorkflowStepIds, formatWorkflowLogTimestamp, getWorkflowIco
 const formatLogTimestamp = formatWorkflowLogTimestamp;
 
 type ConsoleEntry = { id: string; step: string; message: string; timestamp: string; level: 'info' | 'error' };
+type WorkflowArtifact = { name: string; path: string };
+type WorkflowArtifactGroup = { title: string; artifacts: WorkflowArtifact[] };
+
+const ARTIFACT_GROUP_TITLES = [
+  'Business Design',
+  'User Story Breakdown',
+  'Testing',
+  'Implementation'
+] as const;
+
+function groupMarkdownArtifacts(artifacts: readonly WorkflowArtifact[]): WorkflowArtifactGroup[] {
+  const groupedArtifacts = new Map<string, WorkflowArtifact[]>(ARTIFACT_GROUP_TITLES.map((title) => [title, []]));
+
+  for (const artifact of artifacts) {
+    const artifactPath = artifact.path.replace(/\\/g, '/');
+    const fileName = artifactPath.split('/').pop()?.toLowerCase() || artifact.name.toLowerCase();
+    if (!fileName.endsWith('.md')) continue;
+
+    const groupTitle = fileName === 'spec.md' || fileName === 'requirements.md'
+      ? 'Business Design'
+      : ['plan.md', 'research.md', 'data-model.md', 'tasks.md'].includes(fileName)
+        ? 'User Story Breakdown'
+        : fileName === 'test-plan.md'
+          ? 'Testing'
+          : 'Implementation';
+    groupedArtifacts.get(groupTitle)?.push(artifact);
+  }
+
+  return ARTIFACT_GROUP_TITLES.flatMap((title) => {
+    const grouped = groupedArtifacts.get(title) ?? [];
+    if (grouped.length === 0) return [];
+    return [{
+      title,
+      artifacts: grouped.sort((left, right) => left.path.localeCompare(right.path, undefined, { numeric: true, sensitivity: 'base' }))
+    }];
+  });
+}
 
 type BuildMenuViewProps = {
   baseUrl: string;
@@ -40,6 +77,7 @@ const FEATURE_WORKFLOW = [
   { id: 'azure-devops-sync-after-tasks', command: 'speckit.azure-devops.sync', title: 'Sync Azure DevOps Tasks', detail: 'Create Azure DevOps tasks for each planned item.' },
   { id: 'implement', command: 'speckit.implement', title: 'Implement', detail: 'Apply the approved tasks to the codebase.' },
   { id: 'converge', command: 'speckit.converge', title: 'Converge', detail: 'Verify implementation completeness against the artifacts.' },
+  { id: 'test', command: 'speckit.spectest.plan', title: 'Test Plan', detail: 'Generate the test plan (and test cases) against the implemented spec.' },
   { id: 'git-commit-after-implement', command: 'speckit.git.commit', title: 'Commit Implementation', detail: 'Commit the implementation artifacts.' },
   { id: 'azure-devops-task-closure', command: 'speckit.azure-devops.sync', title: 'Close Azure DevOps Tasks', detail: 'Close Azure DevOps tasks for each completed item.' },
   { id: 'git-pr-generate-after-review-assess', command: 'speckit.pr.generate', title: 'Generate PR', detail: 'Generate pull request content from the specification artifacts.' }
@@ -76,6 +114,8 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
 
   const completedStageIds = getCompletedWorkflowStepIds(runLogEntries);
   const hasUnansweredClarifications = clarifications.some((question) => !clarificationAnswers[question.id]?.trim());
+  const artifactGroups = groupMarkdownArtifacts(deliverables.artifacts);
+  const markdownArtifactCount = artifactGroups.reduce((count, group) => count + group.artifacts.length, 0);
 
   useEffect(() => {
     if ((activeStoryNumber || activeStoryPrompt) && !workflowRunToLoad) {
@@ -143,10 +183,10 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
               <section className="workflow-inspector-card workflow-deliverables-card">
                 <div className="workflow-panel-heading">
                   <div><span className="workflow-section-kicker">Deliverables</span><h2>Run Artifacts</h2></div>
-                  <span className="workflow-event-count">{deliverables.artifacts.length}</span>
+                  <span className="workflow-event-count">{markdownArtifactCount}</span>
                 </div>
                 <div className="workflow-event-list">
-                  {deliverables.branchName || deliverables.pullRequestUrl || deliverables.artifacts.length ? (
+                  {deliverables.branchName || deliverables.pullRequestUrl || markdownArtifactCount ? (
                     <>
                       <div className="workflow-event">
                         <span className="workflow-event-dot" />
@@ -160,9 +200,18 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
                         <span className="workflow-event-dot" />
                         <div>
                           <div className="workflow-event-meta"><strong>Raw artifacts</strong></div>
-                          {deliverables.artifacts.length ? deliverables.artifacts.map((item) => (
-                            <button type="button" className="workflow-step-action" key={item.path} onClick={() => { void openArtifact(item); }}>{item.name}</button>
-                          )) : <p>No Markdown artifacts generated yet.</p>}
+                          {artifactGroups.length ? (
+                            <div className="workflow-artifact-groups">
+                              {artifactGroups.map((group) => (
+                                <section className="workflow-artifact-group" key={group.title} aria-label={group.title}>
+                                  <h3>{group.title}</h3>
+                                  {group.artifacts.map((item) => (
+                                    <button type="button" className="workflow-step-action" key={item.path} onClick={() => { void openArtifact(item); }}>{item.name}</button>
+                                  ))}
+                                </section>
+                              ))}
+                            </div>
+                          ) : <p>No Markdown artifacts generated yet.</p>}
                         </div>
                       </div>
                     </>

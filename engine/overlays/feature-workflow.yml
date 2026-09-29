@@ -185,6 +185,14 @@ steps:
     input:
       args: "{{ inputs.spec }}"
 
+  - id: test
+    type: command
+    command: speckit.spectest.plan
+    integration: "{{ inputs.integration }}"
+    model: "{{ inputs.reasoningModel }}"
+    input:
+      args: "{{ inputs.spec }}"
+
   - id: git-commit-after-implement
     type: shell
     run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_implement"

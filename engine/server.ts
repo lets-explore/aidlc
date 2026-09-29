@@ -194,7 +194,6 @@ app.post('/api/spadd/onboard/skills/import', adminOnly, InitController.importExt
 app.get('/api/spadd/onboard/graphify/graph.html', engineerOrAdmin, InitController.getOnboardGraphHtml);
 app.post('/api/spadd/onboard/graphify/chat', engineerOrAdmin, InitController.runOnboardGraphifyChat);
 app.post('/api/spadd/onboard/technology-platform', adminOnly, InitController.upsertOnboardTechnologyPlatform);
-app.post('/api/spadd/onboard/framework', adminOnly, InitController.upsertOnboardFramework);
 app.get('/api/spadd/integrations/azure-devops/config', engineerOrAdmin, spaddController.getAzureDevOpsConnection);
 app.post('/api/spadd/integrations/azure-devops/config', adminOnly, InitController.upsertAzureDevOpsConnection);
 app.get('/api/spadd/features', engineerOrAdmin, spaddController.listFeatures);

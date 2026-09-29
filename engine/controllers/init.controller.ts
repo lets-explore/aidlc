@@ -614,10 +614,6 @@ export class InitController {
       codingAgent: string;
       agenticFrameworkPatConfigured: boolean;
     };
-    frameworkSetup: {
-      done: boolean;
-      framework: string;
-    };
     technologyPlatform: {
       done: boolean;
       ctrmPlatform: string;
@@ -659,7 +655,6 @@ export class InitController {
       }
     }
 
-    const framework = String(onboardingConfig.framework ?? '').trim();
     const codingAgent = String(onboardingConfig.codingAgent ?? '').trim();
     const agenticFrameworkPat = String(onboardingConfig.agenticFrameworkPat ?? '').trim();
     const ctrmPlatform = String(onboardingConfig.ctrmPlatform ?? '').trim();
@@ -677,7 +672,6 @@ export class InitController {
       cloneRepoDone,
       Boolean(codingAgent) && Boolean(agenticFrameworkPat),
       Boolean(ctrmPlatform),
-      Boolean(framework),
       Boolean(indexedAt)
     ];
 
@@ -699,10 +693,6 @@ export class InitController {
         codingAgent,
         agenticFrameworkPatConfigured: Boolean(agenticFrameworkPat)
       },
-      frameworkSetup: {
-        done: Boolean(framework),
-        framework
-      },
       technologyPlatform: {
         done: Boolean(ctrmPlatform),
         ctrmPlatform,
@@ -716,7 +706,7 @@ export class InitController {
       },
       externalSkills,
       completedSteps: steps.filter(Boolean).length,
-      totalSteps: 6
+      totalSteps: 5
     };
   }
 
@@ -1103,102 +1093,46 @@ export class InitController {
     }
   }
 
-  public static async upsertOnboardFramework(req: Request, res: Response): Promise<void> {
-    const payload = req.body as {
-      framework?: string;
-      codingAgent?: string;
+  private static async upsertOnboardFramework(
+    clonePath: string,
+    codingAgent: string,
+    agenticFrameworkPat: string,
+    agentHarnessWrapper: AgentHarnessWrapper
+  ): Promise<void> {
+    if (!clonePath) {
+      throw new Error('Repository must be cloned before Speckit initialization.');
+    }
+
+    const resolvedSpeckitIntegration = codingAgent.toLowerCase();
+    const speckitHelper = new SpeckitHelperService();
+    const speckitResult = await speckitHelper.ensureSpecifyAndInit(clonePath, resolvedSpeckitIntegration);
+    if (!speckitResult.ok) {
+      throw new Error(
+        speckitResult.error.details ||
+        speckitResult.error.message ||
+        'Failed to initialize Speckit for onboarding.'
+      );
+    }
+
+    await speckitHelper.setupLocalExtensions(clonePath, 'spectest', {
+      COPILOT_GITHUB_TOKEN: agenticFrameworkPat,
+      GH_TOKEN: agenticFrameworkPat,
+      GITHUB_TOKEN: agenticFrameworkPat
+    });
+
+    const harnessInitializeOptions = {
+      agentFrameworkSdk: codingAgent,
+      patToken: agenticFrameworkPat,
+      clonedRepoPath: clonePath
     };
-
-    const framework = String(payload.framework ?? '').trim();
-    const codingAgent = String(payload.codingAgent ?? '').trim();
-
-    if (!framework && !codingAgent) {
-      res.status(400).json({
-        ok: false,
-        error: 'framework or codingAgent is required.'
-      });
-      return;
-    }
-
-    const configPath = InitController.getOnboardingConfigPath();
-
-    try {
-      const currentConfig = (await InitController.readJsonFile<OnboardingConfig>(configPath)) || {};
-      const resolvedSpeckitIntegration = (String(currentConfig.codingAgent ?? '').trim() || 'copilot').toLowerCase();
-
-      if (framework.toLowerCase().includes('speckit')) {
-        const clonePath = String(currentConfig.clonePath ?? '').trim();
-
-        if (!clonePath) {
-          res.status(400).json({
-            ok: false,
-            error: 'Repository must be cloned before Speckit initialization.'
-          });
-          return;
-        }
-
-        const speckitHelper = new SpeckitHelperService();
-        const speckitResult = await speckitHelper.ensureSpecifyAndInit(clonePath, resolvedSpeckitIntegration);
-
-        if (!speckitResult.ok) {
-          const statusCode = speckitResult.error.code === 'INVALID_REPO_PATH' ? 400 : 500;
-          res.status(statusCode).json({
-            ok: false,
-            error: 'Failed to initialize Speckit for onboarding framework.',
-            command: speckitResult.error.command,
-            commandArgs: speckitResult.error.commandArgs,
-            speckit: speckitResult.error
-          });
-          return;
-        }
-
-        const agentHarnessWrapper = new AgentHarnessWrapper();
-        const harnessInitializeOptions = {
-          agentFrameworkSdk: resolvedSpeckitIntegration,
-          patToken: String(currentConfig.agenticFrameworkPat ?? '').trim(),
-          clonedRepoPath: clonePath
-        };
-        await agentHarnessWrapper.initialize(harnessInitializeOptions);
-        await speckitHelper.runWithoutLocalPreset(
-          clonePath,
-          'auto-commit-push',
-          () => agentHarnessWrapper.runSpeckitConstitution(
-            SPECKIT_CONSTITUTION_PROMPT,
-            harnessInitializeOptions
-          )
-        );
-      }
-
-      const fileExisted = fs.existsSync(configPath);
-      const { agenticFrameworkPat: _agenticFrameworkPat, repositoryPat: _repositoryPat, ...responseConfig } = currentConfig;
-      const config = {
-        ...currentConfig,
-        ...(framework ? { framework } : {}),
-        ...(codingAgent ? { codingAgent } : {}),
-        speckitIntegration: resolvedSpeckitIntegration,
-        lastUpdated: new Date().toISOString()
-      };
-
-      await InitController.writeJsonFile(configPath, config);
-
-      res.status(fileExisted ? 200 : 201).json({
-        ok: true,
-        action: fileExisted ? 'updated' : 'created',
-        path: configPath,
-        config: {
-          ...responseConfig,
-          ...(framework ? { framework } : {}),
-          ...(codingAgent ? { codingAgent } : {}),
-          lastUpdated: config.lastUpdated
-        }
-      });
-    } catch (error: any) {
-      res.status(500).json({
-        ok: false,
-        error: 'Failed to save onboarding framework config.',
-        details: error?.message || String(error)
-      });
-    }
+    await speckitHelper.runWithoutLocalPreset(
+      clonePath,
+      'auto-commit-push',
+      () => agentHarnessWrapper.runSpeckitConstitution(
+        SPECKIT_CONSTITUTION_PROMPT,
+        harnessInitializeOptions
+      )
+    );
   }
 
   public static async upsertOnboardAgenticOrchestratorSdk(req: Request, res: Response): Promise<void> {
@@ -1224,6 +1158,15 @@ export class InitController {
       const fileExisted = fs.existsSync(configPath);
       const currentConfig = (await InitController.readJsonFile<OnboardingConfig>(configPath)) || {};
       const { agenticFrameworkPat: _existingAgenticFrameworkPat, repositoryPat: _repositoryPat, ...responseConfig } = currentConfig;
+      const clonePath = String(currentConfig.clonePath ?? '').trim();
+
+      if (!clonePath) {
+        res.status(400).json({
+          ok: false,
+          error: 'Repository must be cloned before initializing the agentic SDK.'
+        });
+        return;
+      }
 
       if (codingAgent.toLowerCase() === 'copilot') {
         await InitController.ensureGithubCopilotCliInstalled();
@@ -1233,14 +1176,22 @@ export class InitController {
       const initializeResponse = await agentHarnessWrapper.initialize({
         agentFrameworkSdk: codingAgent,
         patToken: agenticFrameworkPat,
-        clonedRepoPath: String(currentConfig.clonePath ?? '').trim(),
+        clonedRepoPath: clonePath,
         runCopilotInitializationPrompt: true
       });
+      await InitController.upsertOnboardFramework(
+        clonePath,
+        codingAgent,
+        agenticFrameworkPat,
+        agentHarnessWrapper
+      );
 
       const config = {
         ...currentConfig,
+        framework: 'GitHub Speckit',
         codingAgent,
         agenticFrameworkPat,
+        speckitIntegration: codingAgent.toLowerCase(),
         lastUpdated: new Date().toISOString()
       };
 
