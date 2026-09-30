@@ -5,9 +5,9 @@ description: "Use this skill for ENDUR database schema analysis, Oracle table in
 
 # ENDUR Database Schema
 
-This skill helps reason about an ENDUR Oracle schema without assuming that a canonical schema dump is present locally. It is intended for analysts, developers, and SQL reviewers who need to understand transaction tables, event tables, reference data, custom views, packages, procedures, and cross-object relationships.
+This skill helps reason about the supplied ENDUR Oracle schema while avoiding assumptions that the target deployment is identical. It is intended for analysts, developers, and SQL reviewers who need to understand transaction tables, event tables, reference data, custom views, packages, procedures, and cross-object relationships.
 
-For the extracted schema summary and canonical query patterns, load [schema.md](./references/schema.md). Use the supplied DDL catalog for exact tables and columns not summarized there.
+Load [schema.md](./references/schema.md) for the navigable schema overview, query patterns, and the complete supplied DDL catalog embedded at the end of the same file. This is the authoritative source for exact definitions from the supplied catalog.
 
 ## Source of truth
 
@@ -20,14 +20,14 @@ Never assume the database owner is `ENDUR`. Preserve the owner used by the DDL o
 
 ## Canonical table catalog
 
-When a canonical table catalog is supplied with the workspace, treat it as the complete schema inventory for this skill. The supplied catalog contains unique `CREATE TABLE` objects, including the complete `ENDUR.*` table names and column definitions. Every table defined in the catalog is in scope for schema analysis; do not claim that a table is unmapped merely because it is not repeated in this `SKILL.md`.
+The complete supplied schema catalog is embedded in [schema.md](./references/schema.md). Treat its `CREATE TABLE` definitions, including the `ENDUR.*` owners, columns, types, defaults, nullability, constraints, and supporting DDL present in the source, as the authority. Every table defined in the catalog is in scope; do not claim that a table is unmapped merely because it is not repeated in this `SKILL.md`.
 
 Use the catalog progressively:
 
-1. Search the supplied catalog for the exact `CREATE TABLE` definition before describing a table or column.
+1. Search `references/schema.md` for the exact `CREATE TABLE` definition in its complete DDL block before describing a table or column. Example in PowerShell: `Select-String -Path references/schema.md -Pattern 'CREATE TABLE ENDUR\.AB_TRAN' -Context 0,80`.
 2. Preserve the owner shown by the DDL, including `ENDUR` where the catalog explicitly uses it.
 3. Use the column definitions, defaults, and nullability from the catalog rather than inferred usage in JVS/AVS.
-4. Use repository SQL and scripts to add usage context, joins, and business meaning; label those as observed usage when they are not defined by the DDL.
+4. Use [schema.md](./references/schema.md) for exact DDL, navigation, common entity families, and conservative query patterns. Use repository SQL and scripts to add usage context, joins, and business meaning; label those as observed usage when they are not defined by the DDL.
 5. Treat similarly named history, BCP, H, view, and user-extension tables as distinct objects and verify each independently.
 
 Important catalog families include:
@@ -88,7 +88,7 @@ When writing or reviewing SQL:
 
 - Do not infer undocumented columns, keys, owners, or relationships from API docs, query usage, or naming alone.
 - Do not treat API_Documentation.html as schema training material.
-- When the canonical schema is external, optional, or unavailable, state that clearly and identify which local artifact supports each claim.
+- When the target deployment may differ from the supplied canonical schema, state that clearly and identify which artifact supports each claim.
 - Treat the entity guide below as conditional reference knowledge, not proof that those objects exist in the active database.
 
 ## Conditional product-entity guide
