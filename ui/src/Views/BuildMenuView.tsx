@@ -23,7 +23,6 @@ function groupMarkdownArtifacts(artifacts: readonly WorkflowArtifact[]): Workflo
   for (const artifact of artifacts) {
     const artifactPath = artifact.path.replace(/\\/g, '/');
     const fileName = artifactPath.split('/').pop()?.toLowerCase() || artifact.name.toLowerCase();
-    if (!fileName.endsWith('.md')) continue;
 
     const groupTitle = fileName === 'spec.md' || fileName === 'requirements.md'
       ? 'Business Design'

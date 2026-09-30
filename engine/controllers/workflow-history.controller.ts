@@ -178,7 +178,7 @@ export class WorkflowHistoryController {
           const entryPath = path.join(directory, entry.name);
           if (entry.isDirectory()) {
             await collect(entryPath);
-          } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
+          } else if (entry.isFile() && (entry.name.toLowerCase().endsWith('.md') || entry.name.toLowerCase().endsWith('.log'))) {
             const stats = await fsPromises.stat(entryPath);
             artifactPaths.push({
               artifact: { name: entry.name, path: path.relative(specsPath, entryPath).replace(/\\/g, '/') },
