@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOTES_LIST`
+- `NOTES_NUMBER`
+- `NOTES_RICH_TEXT`
+- `NOTES_TEXT`
+- `NOTES_TIME`
+
 ## Constructors
 
 None documented.

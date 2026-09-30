@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DATA_SERIES_NUM_DISPLAY_MODES`
+- `DS_DISPLAY_MODE_QUANTITY`
+- `DS_DISPLAY_MODE_RATE`
+
 ## Constructors
 
 None documented.

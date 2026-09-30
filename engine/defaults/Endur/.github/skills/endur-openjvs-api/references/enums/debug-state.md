@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DEBUG_ACTIVE`
+- `DEBUG_INACTIVE`
+
 ## Constructors
 
 None documented.

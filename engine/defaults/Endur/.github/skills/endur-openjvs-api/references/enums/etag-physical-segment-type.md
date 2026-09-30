@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ETAG_PHYSICAL_SEGMENT_TYPE_ERROR`
+- `ETAG_PHYSICAL_SEGMENT_TYPE_GENERATION`
+- `ETAG_PHYSICAL_SEGMENT_TYPE_LOAD`
+- `ETAG_PHYSICAL_SEGMENT_TYPE_TRANSMISSION`
+
 ## Constructors
 
 None documented.

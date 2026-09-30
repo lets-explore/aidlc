@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RECON_COL_MATCH_STATUS_MATCHED`
+- `RECON_COL_MATCH_STATUS_NUM_TYPES`
+- `RECON_COL_MATCH_STATUS_UNMATCHED`
+- `RECON_COL_MATCH_STATUS_WITHINTOLERANCE`
+
 ## Constructors
 
 None documented.

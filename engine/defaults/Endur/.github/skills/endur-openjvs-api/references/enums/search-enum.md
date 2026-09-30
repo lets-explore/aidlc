@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FIRST_IN_GROUP`
+- `LAST_IN_GROUP`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COMMA_SEP`
+- `NUM_TABLE_SEP_ENUM`
+- `SPACE_SEP`
+
 ## Constructors
 
 None documented.

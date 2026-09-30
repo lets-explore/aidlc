@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PWR_INCREMENT_NAME_COL`
+- `PWR_INCREMENT_SECONDS_COL`
+- `PWR_INCREMENT_TYPE_COL`
+
 ## Constructors
 
 None documented.

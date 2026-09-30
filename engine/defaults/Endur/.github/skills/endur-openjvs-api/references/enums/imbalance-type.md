@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IGNORE_IMBALANCE`
+- `NEGATIVE_IMBALANCE`
+- `POSITIVE_IMBALANCE`
+- `POSITIVE_NEGATIVE_IMBALANCE`
+
 ## Constructors
 
 None documented.

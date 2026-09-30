@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INTERP_STUB_BACK`
+- `INTERP_STUB_FRONT`
+- `INTERP_STUB_FRONT_BACK`
+- `INTERP_STUB_NONE`
+
 ## Constructors
 
 None documented.

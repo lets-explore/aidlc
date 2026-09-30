@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TK_ARG_NAME_COL`
+- `TK_ARG_SELECT_TYPE_COL`
+- `TK_ARG_TYPE_COL`
+- `TK_ARG_VALUE_COL`
+
 ## Constructors
 
 None documented.

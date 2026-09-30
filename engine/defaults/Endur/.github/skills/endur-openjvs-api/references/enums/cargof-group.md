@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CARGOF_GROUP_CARGO`
+- `CARGOF_GROUP_CARGO_INFO`
+- `CARGOF_GROUP_LAST`
+- `CARGOF_GROUP_NONE`
+
 ## Constructors
 
 None documented.

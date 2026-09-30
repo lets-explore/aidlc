@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ANNUITY_ERROR`
+- `ANNUITY_OFF`
+- `ANNUITY_ON`
+- `NUM_ANNUITY_ENUM`
+
 ## Constructors
 
 None documented.

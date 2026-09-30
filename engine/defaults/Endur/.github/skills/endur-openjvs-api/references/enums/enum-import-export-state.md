@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IES_EXPORT`
+- `IES_IMPORT`
+- `IES_NONE`
+
 ## Constructors
 
 None documented.

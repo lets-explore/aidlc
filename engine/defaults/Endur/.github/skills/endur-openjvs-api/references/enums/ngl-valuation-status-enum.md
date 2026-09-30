@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NGL_VALUATION_STATUS_ACTUAL`
+- `NGL_VALUATION_STATUS_ESTIMATED_FOM`
+- `NGL_VALUATION_STATUS_MID_MONTH_CHANGE`
+- `NGL_VALUATION_STATUS_NEW`
+- `NGL_VALUATION_STATUS_PLANT_ACTUAL`
+
 ## Constructors
 
 None documented.

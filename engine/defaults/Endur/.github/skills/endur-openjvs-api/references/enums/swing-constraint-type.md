@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SWING_CONSTRAINT_TYPE_BOTH`
+- `SWING_CONSTRAINT_TYPE_DEF`
+- `SWING_CONSTRAINT_TYPE_INC`
+
 ## Constructors
 
 None documented.

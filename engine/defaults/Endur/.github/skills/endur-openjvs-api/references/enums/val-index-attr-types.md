@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_VAL_INDEX_ATTRIBUTES`
+- `VAL_INDEX_ADJ_DEF`
+- `VAL_INDEX_DAILY_PRC_RANGE`
+
 ## Constructors
 
 None documented.

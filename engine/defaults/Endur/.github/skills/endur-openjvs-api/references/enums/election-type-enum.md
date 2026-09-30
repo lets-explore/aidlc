@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ELECTION_TYPE_ACTUAL`
+- `ELECTION_TYPE_DAILY`
+- `ELECTION_TYPE_MONTHLY`
+- `ELECTION_TYPE_PROD_EST`
+- `ELECTION_TYPE_RESERVE_EST`
+- `ELECTION_TYPE_SAME_DAY`
+
 ## Constructors
 
 None documented.

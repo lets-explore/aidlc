@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CARGO_STATUS_DELETED`
+- `CARGO_STATUS_MATURED`
+- `CARGO_STATUS_PENDING`
+- `NUM_CARGO_STATUS`
+
 ## Constructors
 
 None documented.

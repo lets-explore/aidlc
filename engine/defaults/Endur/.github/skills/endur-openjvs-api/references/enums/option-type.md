@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OPTION_TYPE_AMERICAN`
+- `OPTION_TYPE_BERMUDAN`
+- `OPTION_TYPE_EUROPEAN`
+
 ## Constructors
 
 None documented.

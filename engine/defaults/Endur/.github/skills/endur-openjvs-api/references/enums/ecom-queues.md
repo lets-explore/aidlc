@@ -6,6 +6,19 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ECOM_ALL_QUEUES`
+- `ECOM_CACHE_ENGINE_QUEUE`
+- `ECOM_CLUSTER_QUEUE`
+- `ECOM_CONTROL_QUEUE`
+- `ECOM_DEFAULT_QUEUE`
+- `ECOM_HIGH_PRIORITY_QUEUE`
+- `ECOM_HP_QUEUE`
+- `ECOM_SYNC_DRAIN_QUEUE`
+- `ECOM_SYNC_QUEUE`
+- `ECOM_TIMER_QUEUE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OUTPUT_VIEWER_AVS_REPORT`
+- `OUTPUT_VIEWER_CRYSTAL_REPORT`
+- `OUTPUT_VIEWER_SHELL`
+
 ## Constructors
 
 None documented.

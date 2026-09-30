@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MTS_MSG_DIRECTION_INBOUND`
+- `MTS_MSG_DIRECTION_OUTBOUND`
+
 ## Constructors
 
 None documented.

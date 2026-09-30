@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PS_SPOT_VIEW_TYPE_NON_SPOT`
+- `PS_SPOT_VIEW_TYPE_SPOT`
+
 ## Constructors
 
 None documented.

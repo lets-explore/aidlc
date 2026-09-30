@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_DEFAULT_RATE_UNIT_CDR`
+- `IDX_DEFAULT_RATE_UNIT_MDR`
+- `IDX_DEFAULT_RATE_UNIT_SDA`
+- `IDX_DEFAULT_RATE_UNIT_SDR`
+
 ## Constructors
 
 None documented.

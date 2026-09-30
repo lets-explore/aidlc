@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `USER_RES_OP_AGGREGATE`
+- `USER_RES_OP_CALCULATE`
+- `USER_RES_OP_DWEXTRACT`
+- `USER_RES_OP_FINALIZE_AGGREGATE`
+- `USER_RES_OP_FORMAT`
+- `USER_RES_OP_KEY_INFO`
+- `USER_RES_OP_MEASURE_INFO`
+
 ## Constructors
 
 None documented.

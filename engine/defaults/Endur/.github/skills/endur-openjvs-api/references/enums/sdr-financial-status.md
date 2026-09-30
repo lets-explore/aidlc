@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SDR_FINANCIAL_STATUS_FINANCIAL`
+- `SDR_FINANCIAL_STATUS_NON_FINANCIAL`
+- `SDR_FINANCIAL_STATUS_UNKNOWN`
+
 ## Constructors
 
 None documented.

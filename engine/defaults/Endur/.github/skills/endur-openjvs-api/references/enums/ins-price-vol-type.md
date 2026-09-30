@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `VOL_TYPE_CORRELATION`
+- `VOL_TYPE_FINANCIAL`
+- `VOL_TYPE_MAX`
+- `VOL_TYPE_MAX_AVG`
+- `VOL_TYPE_MIN`
+- `VOL_TYPE_MIN_AVG`
+- `VOL_TYPE_PHYSICAL`
+- `VOL_TYPE_SPREAD`
+
 ## Constructors
 
 None documented.

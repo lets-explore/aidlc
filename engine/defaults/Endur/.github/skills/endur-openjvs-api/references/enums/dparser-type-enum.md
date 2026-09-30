@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DPARSER_TYPE_ALL`
+- `DPARSER_TYPE_SCRIPT`
+- `DPARSER_TYPE_SPECIAL`
+- `NUM_DPARSER_TYPES`
+- `PHONY_DPARSER_TYPE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,19 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOM_CYCLE_EVE`
+- `NOM_CYCLE_ID1`
+- `NOM_CYCLE_ID2`
+- `NOM_CYCLE_ID3`
+- `NOM_CYCLE_IDL`
+- `NOM_CYCLE_NONE`
+- `NOM_CYCLE_POST`
+- `NOM_CYCLE_RETRO`
+- `NOM_CYCLE_TD8`
+- `NOM_CYCLE_TIM`
+
 ## Constructors
 
 None documented.

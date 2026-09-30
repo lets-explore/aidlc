@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TABLE_VIEWER_DEFAULT`
+- `TABLE_VIEWER_DOT_NET`
+- `TABLE_VIEWER_LEGACY`
+
 ## Constructors
 
 None documented.

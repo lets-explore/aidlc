@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PERSONNEL_AUTHORIZED_STATUS`
+- `PERSONNEL_PENDING_STATUS`
+- `PERSONNEL_SUSPENDED_STATUS`
+
 ## Constructors
 
 None documented.

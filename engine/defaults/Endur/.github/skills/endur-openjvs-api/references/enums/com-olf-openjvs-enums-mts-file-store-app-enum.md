@@ -1,10 +1,20 @@
-# MTS_FILE_STORE_TYPE_ENUM
+# MTS_FILE_STORE_APP_ENUM
 
-**Package:** `com.olf.openjvs.enums.mts`  
+**Package:** `com.olf.openjvs.enums`  
 **Kind:** enum  
-**Declaration:** `public enum MTS_FILE_STORE_TYPE_ENUM extends java.lang.Enum< MTS_FILE_STORE_TYPE_ENUM >`
+**Declaration:** `public enum MTS_FILE_STORE_APP_ENUM extends java.lang.Enum< MTS_FILE_STORE_APP_ENUM >`
 
 No class-level description documented.
+
+## Constants
+
+- `MTS_FILE_STORE_APP_BAI2_STMT`
+- `MTS_FILE_STORE_APP_MANUAL_ENTRY`
+- `MTS_FILE_STORE_APP_MTS_PARSER`
+- `MTS_FILE_STORE_APP_SWIFT_CASH_ADVICE`
+- `MTS_FILE_STORE_APP_SWIFT_COMMON_MSG`
+- `MTS_FILE_STORE_APP_SWIFT_STMT`
+- `MTS_FILE_STORE_APP_UNKNOWN`
 
 ## Constructors
 
@@ -15,17 +25,17 @@ None documented.
 ### `values`
 
 ```java
-public static MTS_FILE_STORE_TYPE_ENUM [] values()
+public static MTS_FILE_STORE_APP_ENUM [] values()
 ```
 
-Returns an array containing the constants of this enum type, in the order they are declared. This method may be used to iterate over the constants as follows: for (MTS_FILE_STORE_TYPE_ENUM c : MTS_FILE_STORE_TYPE_ENUM.values()) System.out.println(c);
+Returns an array containing the constants of this enum type, in the order they are declared. This method may be used to iterate over the constants as follows: for (MTS_FILE_STORE_APP_ENUM c : MTS_FILE_STORE_APP_ENUM.values()) System.out.println(c);
 
 **Returns:** an array containing the constants of this enum type, in the order they are declared
 
 ### `valueOf`
 
 ```java
-public static MTS_FILE_STORE_TYPE_ENUM valueOf(java.lang.String name)
+public static MTS_FILE_STORE_APP_ENUM valueOf(java.lang.String name)
 ```
 
 Returns the enum constant of this type with the specified name. The string must match exactly an identifier used to declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)
@@ -62,7 +72,7 @@ Gets the integer representation of the enumeration
 ### `fromInt`
 
 ```java
-public static MTS_FILE_STORE_TYPE_ENUM fromInt(int id)
+public static MTS_FILE_STORE_APP_ENUM fromInt(int id)
 ```
 
 Gets the enumeration equivalent of the integer value
@@ -75,9 +85,9 @@ Gets the enumeration equivalent of the integer value
 ## Source examples
 
 ```java
-for (MTS_FILE_STORE_TYPE_ENUM c : MTS_FILE_STORE_TYPE_ENUM.values()) System.out.println(c);
+for (MTS_FILE_STORE_APP_ENUM c : MTS_FILE_STORE_APP_ENUM.values()) System.out.println(c);
 ```
 
 ## Provenance
 
-Embedded pages: `MTS_FILE_STORE_TYPE_ENUM_1.html`, `MTS_FILE_STORE_TYPE_ENUM_3.html`
+Embedded pages: `MTS_FILE_STORE_APP_ENUM.html`, `MTS_FILE_STORE_APP_ENUM_2.html`

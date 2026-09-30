@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MDO_MSGTYPE_IMAGE`
+- `MDO_MSGTYPE_NODATA`
+- `MDO_MSGTYPE_UPDATE`
+
 ## Constructors
 
 None documented.

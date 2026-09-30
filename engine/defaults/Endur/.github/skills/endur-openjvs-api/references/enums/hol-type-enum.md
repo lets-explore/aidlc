@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `HOLTYPE_ERROR`
+- `HOLTYPE_NORMAL`
+- `HOLTYPE_RESET`
+- `NUM_HOL_TYPE_ENUM`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_SEVERITY_UNIT_PERCENT`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,54 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DebugType_ACCOUNTING`
+- `DebugType_BACKOFFICE`
+- `DebugType_BLAST`
+- `DebugType_CALL_NOTICE`
+- `DebugType_COMM_SUBTA`
+- `DebugType_CONNEX`
+- `DebugType_CREDIT_RISK`
+- `DebugType_DATA_SERIES`
+- `DebugType_DEAL_INTEGRITY_CHECK`
+- `DebugType_DEAL_PRICING`
+- `DebugType_DIR_SERVICES`
+- `DebugType_ENV_VAR`
+- `DebugType_EXTENSIONS`
+- `DebugType_GAS_PIPELINE_EDI`
+- `DebugType_GRID_SERVICES`
+- `DebugType_INDEX_MARKETS`
+- `DebugType_INTEX`
+- `DebugType_LICENSING`
+- `DebugType_MASTER_CENTRAL`
+- `DebugType_MQ`
+- `DebugType_NOM_BOOKING`
+- `DebugType_OM_PLUGIN`
+- `DebugType_OP_SRV`
+- `DebugType_OPENCOMPONENT`
+- `DebugType_POWER_AGM`
+- `DebugType_PRINTING`
+- `DebugType_PROCESS_CONTROL`
+- `DebugType_PRODSERV`
+- `DebugType_QUERY_INFO`
+- `DebugType_QUERY_RAF`
+- `DebugType_RECONCILIATION`
+- `DebugType_RTPE`
+- `DebugType_SCHEDULING`
+- `DebugType_SECURITY`
+- `DebugType_SERVICES_MGR`
+- `DebugType_SIM_CACHE`
+- `DebugType_SIM_RST`
+- `DebugType_STATIC_DATA`
+- `DebugType_TASK_SCHEDULER`
+- `DebugType_TBL_PROC`
+- `DebugType_TPM`
+- `DebugType_TRAN_LOAD`
+- `DebugType_TRAN_PROC`
+- `DebugType_TRANF`
+- `DebugType_USER_INTERFACE`
+
 ## Constructors
 
 None documented.

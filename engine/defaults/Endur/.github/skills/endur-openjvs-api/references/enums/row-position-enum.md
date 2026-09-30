@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_ROW_POSITION`
+- `ROW_ABOVE`
+- `ROW_BELOW`
+- `ROW_BOTH`
+- `ROW_NONE`
+
 ## Constructors
 
 None documented.

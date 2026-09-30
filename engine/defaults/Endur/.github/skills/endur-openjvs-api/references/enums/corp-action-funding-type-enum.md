@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CORP_ACTION_FUNDING_TYPE_ISSUER_BASED`
+- `CORP_ACTION_FUNDING_TYPE_MARKET_BASED`
+
 ## Constructors
 
 None documented.

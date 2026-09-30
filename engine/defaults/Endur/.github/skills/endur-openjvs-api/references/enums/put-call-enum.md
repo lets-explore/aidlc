@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CALL`
+- `NO_PUT_OR_CALL`
+- `NUM_PUT_CALL_ENUM`
+- `PUT`
+
 ## Constructors
 
 None documented.

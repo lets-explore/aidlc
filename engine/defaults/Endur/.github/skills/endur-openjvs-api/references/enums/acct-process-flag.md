@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACCT_PROCESS_FLAG_DO_NOT_RUN`
+- `ACCT_PROCESS_FLAG_RUN_AT_END`
+- `ACCT_PROCESS_FLAG_RUN_FOR_EACH_SEQ`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AUTHORIZED_DMM_AUTHORIZATION_STATUS`
+- `NONE_DMM_AUTHORIZATION_STATUS`
+- `NOT_AUTHORIZED_DMM_AUTHORIZATION_STATUS`
+- `PENDING_DMM_AUTHORIZATION_STATUS`
+
 ## Constructors
 
 None documented.

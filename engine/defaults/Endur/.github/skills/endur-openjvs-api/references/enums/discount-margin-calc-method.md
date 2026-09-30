@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DISC_MARGIN_CALC_METHOD_DISCOUNT_FRB`
+- `DISC_MARGIN_CALC_METHOD_ISMA_GDP`
+- `DISC_MARGIN_CALC_METHOD_SPREAD_YIELD`
+- `DISC_MARGIN_CALC_METHOD_UST_FRN`
+
 ## Constructors
 
 None documented.

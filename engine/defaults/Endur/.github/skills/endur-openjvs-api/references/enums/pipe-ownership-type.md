@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PIPE_OWNERSHIP_TYPE_OFF_SYSTEM`
+- `PIPE_OWNERSHIP_TYPE_ON_SYSTEM`
+
 ## Constructors
 
 None documented.

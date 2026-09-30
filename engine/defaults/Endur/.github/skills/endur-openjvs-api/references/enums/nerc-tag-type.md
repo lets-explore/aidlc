@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NERC_REQUEST_NEW_TAG`
+- `NERC_REQUEST_PROFILE_CHANGE`
+- `NUM_NERC_TAG_TYPES`
+
 ## Constructors
 
 None documented.

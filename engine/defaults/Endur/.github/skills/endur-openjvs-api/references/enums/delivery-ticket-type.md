@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DELIVERY_TICKET_TYPE_ADJUSTMENT`
+- `DELIVERY_TICKET_TYPE_CORRECTION`
+- `DELIVERY_TICKET_TYPE_NEW`
+
 ## Constructors
 
 None documented.

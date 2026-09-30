@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FILE_OBJECT_LINK_TYPE_BLOB`
+- `FILE_OBJECT_LINK_TYPE_FILE`
+- `FILE_OBJECT_LINK_TYPE_UNKNOWN`
+- `FILE_OBJECT_LINK_TYPE_URL`
+
 ## Constructors
 
 None documented.

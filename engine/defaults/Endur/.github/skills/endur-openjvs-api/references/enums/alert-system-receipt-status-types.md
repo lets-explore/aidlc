@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RECEIPT_ALL`
+- `RECEIPT_CLOSED`
+- `RECEIPT_OPEN`
+- `RECEIPT_READ`
+- `RECEIPT_REASSIGNED`
+- `RECEIPT_UNREAD`
+
 ## Constructors
 
 None documented.

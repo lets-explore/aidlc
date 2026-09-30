@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GPT_INP_FORM_PRICE`
+- `GPT_INP_FORM_RATE`
+- `GPT_INP_FORM_RATIO`
+- `GPT_INP_FORM_SPREAD`
+- `NUM_GPT_INP_FORM`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NET_GROSS_GROSS`
+- `NET_GROSS_NET`
+
 ## Constructors
 
 None documented.

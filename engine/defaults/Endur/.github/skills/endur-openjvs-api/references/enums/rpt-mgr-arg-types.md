@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RPT_MGR_ARG_TYPE_TABLE`
+- `RPT_MGR_ARG_TYPE_XML`
+
 ## Constructors
 
 None documented.

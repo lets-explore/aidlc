@@ -6,6 +6,23 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ReportingPredefinedScreen_BalancesSummary`
+- `ReportingPredefinedScreen_BusinessUnitBalanceDetailsByCurrency`
+- `ReportingPredefinedScreen_BusinessUnitForecastBalancesByBank`
+- `ReportingPredefinedScreen_BusinessUnitForecastDetails`
+- `ReportingPredefinedScreen_BusinessUnitViewByBank_DEPRECATED`
+- `ReportingPredefinedScreen_BusinessUnitViewByCashFlowType_DEPRECATED`
+- `ReportingPredefinedScreen_CashManagementView_DEPRECATED`
+- `ReportingPredefinedScreen_CashPositionView_DEPRECATED`
+- `ReportingPredefinedScreen_CashPositionViewByBusinessUnit`
+- `ReportingPredefinedScreen_CashPositionViewByPool`
+- `ReportingPredefinedScreen_None`
+- `ReportingPredefinedScreen_PartyGroupBalanceDetailsByCurrency`
+- `ReportingPredefinedScreen_PartyGroupForecastDetails`
+- `ReportingPredefinedScreen_TransactionsView`
+
 ## Constructors
 
 None documented.

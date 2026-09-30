@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FXRC_WITH_INTERP`
+- `FXRC_WITHOUT_INTERP`
+
 ## Constructors
 
 None documented.

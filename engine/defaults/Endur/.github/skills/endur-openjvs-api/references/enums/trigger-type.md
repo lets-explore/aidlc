@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TRIGGER_TYPE_BASIS`
+- `TRIGGER_TYPE_FIXED`
+
 ## Constructors
 
 None documented.

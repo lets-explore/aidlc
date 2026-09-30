@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `VC_CONTEXT_ANY`
+- `VC_CONTEXT_POS_PAGE_DETAILS`
+- `VC_CONTEXT_SERVICES_MANAGER_WINDOW`
+- `VC_CONTEXT_TABLE_SELECT_PICKLIST`
+
 ## Constructors
 
 None documented.

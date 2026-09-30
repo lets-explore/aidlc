@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DEBUG_TABLE`
+- `ENVIRONMENT_VARIABLES_TABLE`
+- `LOAD_PROCESS_TABLE`
+- `LOADED_TRADE_SOURCES_HPA`
+- `MARKET_MANAGEMENT_TABLE`
+- `MASTER_PING_INFO_TABLE`
+- `MISSING_LOAD_FROM_MASTER_ENUM`
+- `REMOTE_STATUS_OBJECT_TABLE`
+
 ## Constructors
 
 None documented.

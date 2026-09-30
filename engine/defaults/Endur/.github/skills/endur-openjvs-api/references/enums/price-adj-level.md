@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PRICE_ADJ_LEVEL_DELIVERY`
+- `PRICE_ADJ_LEVEL_DELIVERY_TICKET`
+- `PRICE_ADJ_LEVEL_PARCEL`
+- `PRICE_ADJ_LEVEL_PROFILE`
+- `PRICE_ADJ_LEVEL_SCHEDULE`
+
 ## Constructors
 
 None documented.

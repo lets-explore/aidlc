@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DTP_DISPLAY_STRING_DOUBLE`
+- `DTP_DISPLAY_STRING_NONE`
+- `DTP_DISPLAY_STRING_TRIPLE`
+
 ## Constructors
 
 None documented.

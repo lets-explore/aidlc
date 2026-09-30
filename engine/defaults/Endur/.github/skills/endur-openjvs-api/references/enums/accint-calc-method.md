@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AICM_AVG_CMP_CURRENT_RESETS`
+- `AICM_AVG_CMP_WITH_LAST_KNOWN`
+- `AICM_AVG_CURRENT_RESETS`
+- `AICM_DAY_COUNT_RATIO`
+- `AICM_STANDARD`
+- `AICM_ZERO_COUPON`
+
 ## Constructors
 
 None documented.

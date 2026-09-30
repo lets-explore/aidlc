@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_VALUE_STATUS_ENUM`
+- `VALUE_DISRUPTED`
+- `VALUE_ERROR`
+- `VALUE_FIXED`
+- `VALUE_FREEZE`
+- `VALUE_KNOWN`
+- `VALUE_SUPPRESS_EVENT`
+- `VALUE_UNKNOWN`
+
 ## Constructors
 
 None documented.

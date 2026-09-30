@@ -1,10 +1,16 @@
-# INPUT_FILE_STATUS_ENUM
+# SCRIPT_PANEL_REFRESH_ENUM
 
 **Package:** `com.olf.openjvs.enums`  
 **Kind:** enum  
-**Declaration:** `public enum INPUT_FILE_STATUS_ENUM extends java.lang.Enum< INPUT_FILE_STATUS_ENUM >`
+**Declaration:** `public enum SCRIPT_PANEL_REFRESH_ENUM extends java.lang.Enum< SCRIPT_PANEL_REFRESH_ENUM >`
 
 No class-level description documented.
+
+## Constants
+
+- `SCRIPT_PANEL_REFRESH_ALL`
+- `SCRIPT_PANEL_REFRESH_CELL`
+- `SCRIPT_PANEL_REFRESH_PANEL`
 
 ## Constructors
 
@@ -15,17 +21,17 @@ None documented.
 ### `values`
 
 ```java
-public static INPUT_FILE_STATUS_ENUM [] values()
+public static SCRIPT_PANEL_REFRESH_ENUM [] values()
 ```
 
-Returns an array containing the constants of this enum type, in the order they are declared. This method may be used to iterate over the constants as follows: for (INPUT_FILE_STATUS_ENUM c : INPUT_FILE_STATUS_ENUM.values()) System.out.println(c);
+Returns an array containing the constants of this enum type, in the order they are declared. This method may be used to iterate over the constants as follows: for (SCRIPT_PANEL_REFRESH_ENUM c : SCRIPT_PANEL_REFRESH_ENUM.values()) System.out.println(c);
 
 **Returns:** an array containing the constants of this enum type, in the order they are declared
 
 ### `valueOf`
 
 ```java
-public static INPUT_FILE_STATUS_ENUM valueOf(java.lang.String name)
+public static SCRIPT_PANEL_REFRESH_ENUM valueOf(java.lang.String name)
 ```
 
 Returns the enum constant of this type with the specified name. The string must match exactly an identifier used to declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)
@@ -58,7 +64,7 @@ Deprecated.
 ### `fromInt`
 
 ```java
-public static INPUT_FILE_STATUS_ENUM fromInt(int id)
+public static SCRIPT_PANEL_REFRESH_ENUM fromInt(int id)
 ```
 
 No description documented.
@@ -66,9 +72,9 @@ No description documented.
 ## Source examples
 
 ```java
-for (INPUT_FILE_STATUS_ENUM c : INPUT_FILE_STATUS_ENUM.values()) System.out.println(c);
+for (SCRIPT_PANEL_REFRESH_ENUM c : SCRIPT_PANEL_REFRESH_ENUM.values()) System.out.println(c);
 ```
 
 ## Provenance
 
-Embedded pages: `INPUT_FILE_STATUS_ENUM_1.html`, `INPUT_FILE_STATUS_ENUM_3.html`
+Embedded pages: `SCRIPT_PANEL_REFRESH_ENUM.html`, `SCRIPT_PANEL_REFRESH_ENUM_1.html`

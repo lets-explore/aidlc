@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ECOM_EVENT_IO`
+- `ECOM_EVENT_MSG`
+- `ECOM_EVENT_TIMER`
+- `ECOM_EVENT_UNKNOWN`
+- `ECOM_EVENT_USER`
+
 ## Constructors
 
 None documented.

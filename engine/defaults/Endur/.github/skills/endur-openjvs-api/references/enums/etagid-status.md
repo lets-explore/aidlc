@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ETAGID_STATUS_CHANGED`
+- `ETAGID_STATUS_CONFIRMED`
+- `ETAGID_STATUS_DONE`
+- `ETAGID_STATUS_PENDING`
+- `ETAGID_STATUS_UNKNOWN`
+- `ETAGID_STATUS_UNLINK`
+- `ETAGID_STATUS_UNSUBMITTED`
+
 ## Constructors
 
 None documented.

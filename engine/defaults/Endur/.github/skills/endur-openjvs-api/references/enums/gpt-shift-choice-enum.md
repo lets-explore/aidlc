@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SHIFT_EFFECTIVE_INPUT`
+- `SHIFT_NONE`
+- `SHIFT_NUM`
+- `SHIFT_RAW_INPUT`
+
 ## Constructors
 
 None documented.

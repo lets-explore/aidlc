@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `POST_PROCESS_ACTIVITY_DONT_RUN_FOR_DEAL`
+- `POST_PROCESS_ACTIVITY_INVALID`
+- `POST_PROCESS_ACTIVITY_NONE`
+
 ## Constructors
 
 None documented.

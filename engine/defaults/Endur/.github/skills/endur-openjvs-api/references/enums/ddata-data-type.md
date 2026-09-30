@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DDATA_DATA_TYPE_DATE`
+- `DDATA_DATA_TYPE_DATETIME`
+- `DDATA_DATA_TYPE_DOUBLE`
+- `DDATA_DATA_TYPE_INT`
+- `DDATA_DATA_TYPE_NUM_TYPES`
+- `DDATA_DATA_TYPE_STRING`
+
 ## Constructors
 
 None documented.

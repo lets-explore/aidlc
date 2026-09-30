@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PERF_RUN_TYPE_BATCH`
+- `PERF_RUN_TYPE_BATCH_DEAL_RECAST`
+- `PERF_RUN_TYPE_BENCHMARK_IMPORT`
+- `PERF_RUN_TYPE_DEAL_RECAST`
+- `PERF_RUN_TYPE_PORTFOLIO`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TRAN_PARTY_TABLE_ACTION_ADDED`
+- `TRAN_PARTY_TABLE_ACTION_DELETED`
+- `TRAN_PARTY_TABLE_ACTION_MODIFIED`
+- `TRAN_PARTY_TABLE_ACTION_NONE`
+- `TRAN_PARTY_TABLE_ACTION_NUM_ACTIONS`
+
 ## Constructors
 
 None documented.

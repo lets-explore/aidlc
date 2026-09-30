@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BUMP_TYPE_ADD`
+- `BUMP_TYPE_EXPONENTIAL`
+- `BUMP_TYPE_MULTIPLY`
+- `NUM_BUMP_TYPE`
+
 ## Constructors
 
 None documented.

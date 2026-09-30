@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INPUT_FILE_APP_BAI2_STMT`
+- `INPUT_FILE_APP_MANUAL_ENTRY`
+- `INPUT_FILE_APP_MTS_PARSER`
+- `INPUT_FILE_APP_SWIFT_CASH_ADVICE`
+- `INPUT_FILE_APP_SWIFT_COMMON_MSG`
+- `INPUT_FILE_APP_SWIFT_STMT`
+- `INPUT_FILE_APP_UNKNOWN`
+
 ## Constructors
 
 None documented.

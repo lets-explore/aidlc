@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AVS_TASK_SCRIPT_ID_COLUMN`
+- `AVS_TASK_SCRIPT_NAME_COLUMN`
+- `AVS_TASK_SCRIPT_TYPE_COLUMN`
+
 ## Constructors
 
 None documented.

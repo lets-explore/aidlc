@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MCVAR_DECOMP_METHOD_CHOLESKY`
+- `MCVAR_DECOMP_METHOD_EIGENVALUE`
+- `MCVAR_DECOMP_METHOD_SINGULAR_VALUE`
+- `NUM_MCVAR_DECOMP_METHOD`
+
 ## Constructors
 
 None documented.

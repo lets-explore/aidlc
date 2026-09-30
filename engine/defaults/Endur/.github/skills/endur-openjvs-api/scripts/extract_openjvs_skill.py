@@ -2,9 +2,11 @@
 """Exhaustively decompose a combined OpenJVS Javadoc HTML file into a Copilot skill."""
 from pathlib import Path
 from bs4 import BeautifulSoup
-import argparse, re, json, shutil, zipfile, html
+from collections import Counter
+import importlib.util
+import argparse, re, json, zipfile, html
 
-NAV_PREFIXES=('allclasses-','package-','index-','constant-values','deprecated-list','help-doc','overview-','stylesheet','script')
+NAV_PREFIXES=('allclasses-','package-','index-','constant-values','deprecated-list','help-doc','overview-')
 def slug(s):
     s=re.sub(r'([a-z0-9])([A-Z])',r'\1-\2',s).lower()
     return re.sub(r'[^a-z0-9]+','-',s).strip('-') or 'symbol'
@@ -43,6 +45,33 @@ def split_pages(soup):
             nodes.append(str(n))
         pages.append((clean(h.get_text()),BeautifulSoup(''.join(nodes),'html.parser')))
     return pages
+
+def extract_enum_constants(node):
+    constants=[]
+    tables=[]
+    for table in node.find_all('table'):
+        caption=table.find('caption')
+        label=' '.join((str(table.get('summary','')),clean(caption.get_text(' ')) if caption else '')).lower()
+        if 'enum constant' in label:
+            tables.append(table)
+    anchor=node.find('a',attrs={'name':'enum.constant.summary'}) or node.find(id='enum.constant.summary')
+    if anchor:
+        table=anchor.find_next('table')
+        if table and table not in tables:
+            tables.append(table)
+    for container in node.select('.enumConstantSummary, #enum-constant-summary'):
+        links=container.select('.memberNameLink a') or container.find_all('a')
+        for link in links:
+            name=clean(link.get_text(' ',strip=True))
+            if re.fullmatch(r'[A-Za-z_$][\w$]*',name) and name not in constants:
+                constants.append(name)
+    for table in tables:
+        links=table.select('.memberNameLink a') or table.find_all('a')
+        for link in links:
+            name=clean(link.get_text(' ',strip=True))
+            if re.fullmatch(r'[A-Za-z_$][\w$]*',name) and name not in constants:
+                constants.append(name)
+    return constants
 
 def parse_page(filename,node):
     base=re.sub(r'_\d+(?=\.html$)','',filename,flags=re.I)
@@ -84,9 +113,7 @@ def parse_page(filename,node):
         rec={'name':clean(h4.get_text()),'signature':sig,'description':detail,'parameters':params,'returns':returns,'throws':throws,'tags':tags}
         (constructors if rec['name']==name else methods).append(rec)
     if kind=='enum':
-        for a in node.select('.enumConstantSummary .memberNameLink, #enum.constant.summary ~ * .memberNameLink'):
-            v=clean(a.get_text())
-            if v and v not in constants:constants.append(v)
+        constants=extract_enum_constants(node)
     return {'name':name,'kind':kind,'package':pkg,'declaration':declaration,'description':desc,'sourcePages':[filename],
             'constructors':constructors,'methods':methods,'constants':constants,'examples':list(dict.fromkeys(examples))}
 
@@ -125,42 +152,100 @@ def md_symbol(x):
     else: lines+=['## Source examples','','No source example documented.','']
     lines += ['## Provenance','',f"Embedded pages: {', '.join(f'`{p}`' for p in x['sourcePages'])}",'']
     return '\n'.join(lines)
+
+def skill_markdown():
+    return '''---
+name: endur-openjvs-api
+description: "Use when authoring, reviewing, or debugging Endur OpenJVS (JVS) code and exact vendor API details are needed: types, overload signatures, enum constants, exceptions, callbacks, metadata, or documented examples. Not for general Java or database-schema questions."
+---
+# Endur OpenJVS API
+
+Use this skill as exact OpenJVS vendor documentation, not as a general Java guide.
+
+## Progressive lookup
+
+1. For a known type or member, search `references/symbol-map.json` for `Type` or `Type.member` and follow its `reference` path.
+2. If the symbol is unknown or ambiguous, use `references/index.md` to choose one domain, then search that domain file for candidate names and resolve the chosen symbol in the map.
+3. If the same type name exists in multiple packages, use the package-qualified map key `package.Type` or `package.Type.member`.
+4. Open only the routed file under `references/apis/` or `references/enums/`. Do not load the full symbol map, all domains, or all API pages into context.
+
+## Use the reference
+
+- Match the exact overload using its full signature, ordered parameters, and return type; do not merge overloads or invent members.
+- For enums, use the enum reference for documented constants and methods.
+- Preserve documented exceptions, version/privilege/ownership/deprecation tags, and source examples. Distinguish undocumented details from verified API facts.
+- If a symbol is not indexed, report that limitation instead of guessing; search a nearby documented type only when it directly clarifies the request.
+'''
+
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('html');ap.add_argument('--out',default='endur-openjvs-api-complete');a=ap.parse_args()
     src=Path(a.html);out=Path(a.out)
-    if out.exists():shutil.rmtree(out)
-    raw=src.read_text(encoding='utf-8',errors='ignore');soup=BeautifulSoup(raw,'html.parser')
+    zp=out.with_suffix('.zip')
+    if out.exists() or zp.exists():raise SystemExit(f'Output path already exists; choose a new --out path: {out}')
+    raw=src.read_text(encoding='utf-8',errors='ignore')
+    parser='lxml' if importlib.util.find_spec('lxml') else 'html.parser'
+    soup=BeautifulSoup(raw,parser)
     pages=split_pages(soup); parsed=[x for f,n in pages if (x:=parse_page(f,n))]
     symbols=merge(parsed)
     for d in ['references/apis','references/enums','references/domains','references/concepts','scripts']: (out/d).mkdir(parents=True,exist_ok=True)
     sm={};domains={};coverage=[]
+    name_counts=Counter(x['name'] for x in symbols)
+    base_path_counts=Counter(('enums' if x['kind']=='enum' else 'apis',slug(x['name'])) for x in symbols)
+    reference_by_symbol={};path_owners={}
+    for x in symbols:
+        folder='enums' if x['kind']=='enum' else 'apis'
+        stem=slug(x['name'])
+        if base_path_counts[(folder,stem)]>1: stem=f'{slug(x["package"])}-{stem}'
+        rel=f'references/{folder}/{stem}.md'
+        owner=path_owners.get(rel)
+        current=(x['package'],x['name'])
+        if owner and owner!=current: raise ValueError(f'reference path collision: {rel} for {owner} and {current}')
+        path_owners[rel]=current
+        reference_by_symbol[current]=rel
+    def add_route(key,route):
+        existing=sm.get(key)
+        if existing and existing!=route: raise ValueError(f'ambiguous symbol-map key: {key}')
+        sm[key]=route
     for x in symbols:
         d=domain(x['name'],x['package'],x['description']);domains.setdefault(d,[]).append(x)
-        folder='enums' if x['kind']=='enum' else 'apis';rel=f'references/{folder}/{slug(x["name"])}.md'
+        rel=reference_by_symbol[(x['package'],x['name'])]
         (out/rel).write_text(md_symbol(x),encoding='utf-8')
-        sm[x['name']]={'reference':rel,'domain':d,'kind':x['kind']}
+        route={'reference':rel,'domain':d,'kind':x['kind'],'package':x['package']}
+        qualified_name=f'{x["package"]}.{x["name"]}' if x['package'] else x['name']
+        add_route(qualified_name,route)
+        if name_counts[x['name']]==1: add_route(x['name'],route)
         for r in x['constructors']+x['methods']:
-            sm[f"{x['name']}.{r['name']}"]={'reference':rel,'domain':d,'kind':'callable'}
-        coverage.append({'symbol':x['name'],'package':x['package'],'sourcePages':x['sourcePages'],'constructors':len(x['constructors']),'methods':len(x['methods']),'constants':len(x['constants']),'examples':len(x['examples']),'status':'complete'})
+            callable_route={**route,'kind':'callable'}
+            add_route(f'{qualified_name}.{r["name"]}',callable_route)
+            if name_counts[x['name']]==1: add_route(f"{x['name']}.{r['name']}",callable_route)
+        coverage.append({'symbol':x['name'],'package':x['package'],'reference':rel,'sourcePages':x['sourcePages'],'constructors':len(x['constructors']),'methods':len(x['methods']),'constants':len(x['constants']),'examples':len(x['examples']),'status':'complete'})
     for d,vals in sorted(domains.items()):
-        lines=[f'# {d.replace("-"," ").title()}','']+[f"- [{x['name']}](../{'enums' if x['kind']=='enum' else 'apis'}/{slug(x['name'])}.md) - {len(x['constructors'])} constructor(s), {len(x['methods'])} method(s), {len(x['constants'])} constant(s)" for x in sorted(vals,key=lambda z:z['name'].lower())]
+        lines=[f'# {d.replace("-"," ").title()}','']+[f"- [{x['name']}](../{reference_by_symbol[(x['package'],x['name'])].split('/',1)[1]}) - {len(x['constructors'])} constructor(s), {len(x['methods'])} method(s), {len(x['constants'])} constant(s)" for x in sorted(vals,key=lambda z:(z['name'].lower(),z['package'].lower()))]
         (out/f'references/domains/{d}.md').write_text('\n'.join(lines)+'\n')
     (out/'references/symbol-map.json').write_text(json.dumps(sm,indent=2,sort_keys=True))
     (out/'references/coverage.json').write_text(json.dumps(coverage,indent=2))
     (out/'references/index.md').write_text('# Reference index\n\n'+'\n'.join(f'- [{d.replace("-"," ").title()}](domains/{d}.md)' for d in sorted(domains))+'\n')
-    (out/'SKILL.md').write_text('''---\nname: endur-openjvs-api\ndescription: Exact OpenJVS API, enum, exception, callback, signature, metadata, and source-example lookup.\n---\n# Endur OpenJVS API\n1. Resolve the symbol in `references/symbol-map.json`.\n2. Open only the routed reference.\n3. Copy exact signatures. Never merge overloads or invent members.\n4. Preserve return types, ordered parameters, exceptions, versions, privileges, ownership, and deprecation.\n5. Use source examples only when present; otherwise state that none is documented.\n''')
-    report={'embeddedPages':len(pages),'parsedPages':len(parsed),'uniqueSymbols':len(symbols),'constructors':sum(len(x['constructors']) for x in symbols),'methods':sum(len(x['methods']) for x in symbols),'enumConstants':sum(len(x['constants']) for x in symbols),'sourceExamples':sum(len(x['examples']) for x in symbols)}
+    (out/'SKILL.md').write_text(skill_markdown(),encoding='utf-8')
+    report={'parser':parser,'embeddedPages':len(pages),'parsedPages':len(parsed),'uniqueSymbols':len(symbols),'constructors':sum(len(x['constructors']) for x in symbols),'methods':sum(len(x['methods']) for x in symbols),'enumConstants':sum(len(x['constants']) for x in symbols),'sourceExamples':sum(len(x['examples']) for x in symbols)}
     (out/'extraction-report.json').write_text(json.dumps(report,indent=2))
     # Strict source/output validation
     errors=[]
     for c in coverage:
-        r=out/sm[c['symbol']]['reference']
+        r=out/c['reference']
         if not r.exists():errors.append('missing '+c['symbol'])
         txt=r.read_text()
         if txt.count('```java') < c['constructors']+c['methods']+c['examples']:errors.append('declaration/example loss '+c['symbol'])
+    for x in symbols:
+        rel=reference_by_symbol[(x['package'],x['name'])]
+        txt=(out/rel).read_text()
+        for member in x['constructors']+x['methods']:
+            if member['signature'] not in txt:errors.append(f"signature loss {x['package']}.{x['name']}.{member['name']}: {member['signature']}")
+        for constant in x['constants']:
+            if f'- `{constant}`' not in txt:errors.append(f'constant loss {x["package"]}.{x["name"]}.{constant}')
+    for key,route in sm.items():
+        if not (out/route['reference']).is_file():errors.append('missing symbol-map route '+key)
     report['validationErrors']=errors;(out/'extraction-report.json').write_text(json.dumps(report,indent=2))
     if errors:raise SystemExit('\n'.join(errors[:20]))
-    zp=out.with_suffix('.zip')
     with zipfile.ZipFile(zp,'w',zipfile.ZIP_DEFLATED) as z:
         for f in out.rglob('*'):
             if f.is_file():z.write(f,f.relative_to(out.parent))

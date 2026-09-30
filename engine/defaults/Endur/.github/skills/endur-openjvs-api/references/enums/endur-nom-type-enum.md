@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ENDUR_NOM_TYPE_CMOTION`
+- `ENDUR_NOM_TYPE_GMOTION`
+- `ENDUR_NOM_TYPE_GMOTION_HOURLY_DNU`
+- `ENDUR_NOM_TYPE_NONE`
+
 ## Constructors
 
 None documented.

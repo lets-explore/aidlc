@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartTimeMeasurement_Day`
+- `ChartTimeMeasurement_Hour`
+- `ChartTimeMeasurement_Minute`
+- `ChartTimeMeasurement_Month`
+- `ChartTimeMeasurement_None`
+- `ChartTimeMeasurement_Second`
+- `ChartTimeMeasurement_Year`
+
 ## Constructors
 
 None documented.

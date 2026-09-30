@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PPA_APPROVAL_ACTION_APPROVE`
+- `PPA_APPROVAL_ACTION_IGNORE`
+- `PPA_APPROVAL_ACTION_PENDING`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_STATUS_CUSTOM`
+- `IDX_STATUS_OFFICIAL`
+- `IDX_STATUS_TEMPLATE`
+- `IDX_STATUS_UNKNOWN`
+
 ## Constructors
 
 None documented.

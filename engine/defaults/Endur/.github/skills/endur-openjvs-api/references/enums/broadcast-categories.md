@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CHANNEL`
+- `PERSON`
+
 ## Constructors
 
 None documented.

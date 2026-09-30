@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INS_PERPETUAL`
+- `INS_SHARED`
+- `INS_UNIQUE`
+- `NUM_INS_CLASS_ENUM`
+
 ## Constructors
 
 None documented.

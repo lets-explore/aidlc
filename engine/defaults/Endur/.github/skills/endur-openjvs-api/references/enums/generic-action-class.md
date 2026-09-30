@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GenericActionClass_CMOTION_CREATION`
+- `GenericActionClass_CMOTION_WORKSHEET`
+- `GenericActionClass_ILLEGAL`
+- `GenericActionClass_NOM`
+- `GenericActionClass_NONE`
+- `GenericActionClass_TRAN`
+
 ## Constructors
 
 None documented.

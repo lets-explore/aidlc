@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CONFIRMATION`
+- `SETTLEMENT`
+
 ## Constructors
 
 None documented.

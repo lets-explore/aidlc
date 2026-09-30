@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BASE_BILLION`
+- `BASE_MILLION`
+- `BASE_NONE`
+- `BASE_THOUSAND`
+- `NOTNL_BASE`
+- `NUM_COL_FORMAT_BASE`
+
 ## Constructors
 
 None documented.

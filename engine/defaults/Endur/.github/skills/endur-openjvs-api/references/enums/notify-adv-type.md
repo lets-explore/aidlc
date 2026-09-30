@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOTIFY_ADV_ALL`
+- `NOTIFY_ADV_ERROR`
+- `NOTIFY_ADV_INFO`
+- `NOTIFY_ADV_WARN`
+
 ## Constructors
 
 None documented.

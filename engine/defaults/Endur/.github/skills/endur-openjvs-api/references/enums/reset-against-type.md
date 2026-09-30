@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RESET_AGAINST_TYPE_CAL`
+- `RESET_AGAINST_TYPE_GBD`
+- `RESET_AGAINST_TYPE_MON`
+
 ## Constructors
 
 None documented.

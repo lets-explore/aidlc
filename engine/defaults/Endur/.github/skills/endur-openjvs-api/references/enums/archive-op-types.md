@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AOT_NUM_ARCHIVE_OP_TYPES`
+- `AOT_PROD_TO_ARCHIVE`
+- `AOT_PURGE_FROM_ARCHIVE`
+- `AOT_PURGE_FROM_PROD`
+- `AOT_RECOVER_FROM_ARCHIVE`
+
 ## Constructors
 
 None documented.

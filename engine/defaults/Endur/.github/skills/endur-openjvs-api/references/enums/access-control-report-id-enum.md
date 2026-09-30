@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACCESS_CONTROL_REPORT_ID_NONE`
+- `INDEX_REPORT_AC_PROFILE`
+- `INDEX_REPORT_SECGROUP_BY_CTRLGROUP`
+- `INDEX_REPORT_SECGROUP_BY_INDEX`
+- `INDEX_REPORT_USERS_BY_CTLGROUP`
+- `INDEX_REPORT_USERS_BY_INDEX`
+
 ## Constructors
 
 None documented.

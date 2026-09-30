@@ -6,6 +6,22 @@
 
 No class-level description documented.
 
+## Constants
+
+- `HDR_CUSIP`
+- `HDR_INS_NUM`
+- `HDR_ISIN`
+- `HDR_MARKET_CONV`
+- `HDR_MDO_FORMULA_FORMULA`
+- `HDR_MDO_FORMULA_LEN`
+- `HDR_MDO_FORMULA_MPROGRAM`
+- `HDR_MDO_ID`
+- `HDR_MDO_WRAPPER`
+- `HDR_NUM_PARAM_REC`
+- `HDR_PRICING_MODEL_ID`
+- `HDR_TICKER`
+- `NUM_HDR_FIELDS`
+
 ## Constructors
 
 None documented.

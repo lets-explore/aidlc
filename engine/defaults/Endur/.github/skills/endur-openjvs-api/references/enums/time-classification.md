@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TIME_CLASSIFICATION_ATF`
+- `TIME_CLASSIFICATION_BLANK`
+- `TIME_CLASSIFICATION_FAILED`
+- `TIME_CLASSIFICATION_LATE`
+- `TIME_CLASSIFICATION_ONTIME`
+
 ## Constructors
 
 None documented.

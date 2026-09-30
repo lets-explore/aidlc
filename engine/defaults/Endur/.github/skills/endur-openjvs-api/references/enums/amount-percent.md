@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AMOUNT_PERCENT_AMOUNT`
+- `AMOUNT_PERCENT_PERCENT`
+- `AMOUNT_PERCENT_PRICE_PERCENT`
+
 ## Constructors
 
 None documented.

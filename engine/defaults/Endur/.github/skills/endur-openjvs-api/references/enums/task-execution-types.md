@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EXECUTE_AS_DEFINED_BY_TASK`
+- `EXECUTE_AS_SERVER`
+- `EXECUTE_AS_USER`
+
 ## Constructors
 
 None documented.

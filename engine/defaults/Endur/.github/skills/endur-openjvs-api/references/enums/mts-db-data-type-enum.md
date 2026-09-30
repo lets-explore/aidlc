@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MTS_DB_DATA_TYPE_DATE`
+- `MTS_DB_DATA_TYPE_DATE_TIME`
+- `MTS_DB_DATA_TYPE_DOUBLE`
+- `MTS_DB_DATA_TYPE_INTEGER`
+- `MTS_DB_DATA_TYPE_INVALID`
+- `MTS_DB_DATA_TYPE_LONG`
+- `MTS_DB_DATA_TYPE_STRING`
+
 ## Constructors
 
 None documented.

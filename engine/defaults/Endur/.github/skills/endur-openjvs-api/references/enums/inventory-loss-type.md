@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INVENTORY_LOSS_AVG_DAILY_BALANCE`
+- `INVENTORY_LOSS_ENDING_BALANCE`
+- `INVENTORY_LOSS_MAX_BALANCE`
+- `INVENTORY_LOSS_MIN_BALANCE`
+- `INVENTORY_LOSS_NONE`
+
 ## Constructors
 
 None documented.

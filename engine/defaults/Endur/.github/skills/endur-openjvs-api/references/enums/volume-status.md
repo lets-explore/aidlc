@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `VOLUME_STATUS_ACTUAL`
+- `VOLUME_STATUS_NONE`
+- `VOLUME_STATUS_SCHEDULED`
+- `VOLUME_STATUS_UNSCHEDULED`
+
 ## Constructors
 
 None documented.

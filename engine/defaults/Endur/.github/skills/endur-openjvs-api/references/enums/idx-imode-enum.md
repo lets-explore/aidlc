@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_IMODE_CBM`
+- `IDX_IMODE_CLUSTER`
+- `IDX_IMODE_INDIVIDUAL`
+- `IDX_IMODE_LISTING`
+
 ## Constructors
 
 None documented.

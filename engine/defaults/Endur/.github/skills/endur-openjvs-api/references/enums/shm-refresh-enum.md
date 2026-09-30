@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SHM_ASYNC_REFRESH`
+- `SHM_SYNC_REFRESH`
+
 ## Constructors
 
 None documented.

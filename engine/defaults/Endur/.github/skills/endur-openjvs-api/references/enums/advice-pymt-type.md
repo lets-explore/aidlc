@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ADVICE`
+- `PAYMENT`
+
 ## Constructors
 
 None documented.

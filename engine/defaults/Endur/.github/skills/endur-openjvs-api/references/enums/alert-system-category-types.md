@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ALERT_AGREEMENT`
+- `ALERT_CORPORATE_ACTIONS`
+- `ALERT_CREDIT_RISK_EXCESSION`
+- `ALERT_INDEX`
+- `ALERT_NOMINATION`
+- `ALERT_ORGANIZATION`
+- `ALERT_TRANSACTION`
+
 ## Constructors
 
 None documented.

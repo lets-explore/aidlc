@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PARTY_MIXED_ID_USED_FOR_APM`
+
 ## Constructors
 
 None documented.

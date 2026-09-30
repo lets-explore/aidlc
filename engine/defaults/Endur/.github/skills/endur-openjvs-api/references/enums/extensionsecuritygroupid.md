@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EXTENSION_SECURITY_GROUP_ID_NONE`
+
 ## Constructors
 
 None documented.

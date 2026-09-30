@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ASK_MULTI_SELECT`
+- `ASK_SINGLE_SELECT`
+
 ## Constructors
 
 None documented.

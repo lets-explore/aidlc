@@ -6,6 +6,18 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACTION_CREDIT_EVENT`
+- `ACTION_EXERCISE`
+- `ACTION_EXPIRE`
+- `ACTION_FIX_FINAL_PRICE`
+- `ACTION_KNOCK_IN`
+- `ACTION_KNOCK_OUT`
+- `ACTION_NONE`
+- `ACTION_NUM_OPTION_EXERCISE_ACTIONS_PLUS_ONE`
+- `ACTION_START_VAL`
+
 ## Constructors
 
 None documented.

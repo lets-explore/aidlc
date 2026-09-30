@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FEE_SOURCE_TYPE_KEYED`
+- `FEE_SOURCE_TYPE_LOOKUP`
+- `FEE_SOURCE_TYPE_PROFILE`
+- `FEE_SOURCE_TYPE_SYSTEM`
+
 ## Constructors
 
 None documented.

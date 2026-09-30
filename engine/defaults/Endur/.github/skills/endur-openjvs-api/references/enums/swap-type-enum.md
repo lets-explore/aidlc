@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FIXED_FIXED_SWAP`
+- `FIXED_FLOAT_SWAP`
+- `FLOAT_FIXED_SWAP`
+- `FLOAT_FLOAT_SWAP`
+
 ## Constructors
 
 None documented.

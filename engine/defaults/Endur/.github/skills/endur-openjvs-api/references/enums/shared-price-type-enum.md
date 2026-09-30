@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SHARED_PRICE_TYPE_ALL_IN`
+- `SHARED_PRICE_TYPE_FLAT`
+
 ## Constructors
 
 None documented.

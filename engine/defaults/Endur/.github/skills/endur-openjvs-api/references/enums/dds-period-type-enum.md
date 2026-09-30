@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DDS_PERIOD_TYPE_ALL`
+- `DDS_PERIOD_TYPE_ANY`
+- `DDS_PERIOD_TYPE_BACK`
+- `DDS_PERIOD_TYPE_EVEN`
+- `DDS_PERIOD_TYPE_FRONT`
+- `DDS_PERIOD_TYPE_ODD`
+- `DDS_PERIOD_TYPE_UNK`
+
 ## Constructors
 
 None documented.

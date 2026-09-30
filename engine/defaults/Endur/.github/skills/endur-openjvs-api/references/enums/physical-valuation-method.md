@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FLOW_IS_CONSUMED`
+- `FLOW_TO_INVENTORY`
+- `PARCEL_VALUE_UNTIL_MOVEMENT`
+- `PARCEL_VALUE_UNTIL_MOVEMENT_EOD`
+- `PHYSICAL_VALUE_UNTIL_CLOSED`
+- `PRIOR_VALUE_TO_ZERO`
+- `PRIOR_VALUE_TO_ZERO_AND_ROLL_TO_INVENTORY`
+- `STANDARD`
+
 ## Constructors
 
 None documented.

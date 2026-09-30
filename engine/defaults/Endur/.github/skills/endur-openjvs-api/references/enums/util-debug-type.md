@@ -6,6 +6,22 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DebugType_ALL`
+- `DebugType_BCOM`
+- `DebugType_BINSTREAM`
+- `DebugType_CE`
+- `DebugType_DB`
+- `DebugType_DLL_LOAD`
+- `DebugType_ECOM`
+- `DebugType_ELOG`
+- `DebugType_FOUNDATION`
+- `DebugType_GENERAL`
+- `DebugType_GRID_SCHEDULER`
+- `DebugType_IMP_EXP`
+- `DebugType_SECURITY_`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,20 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MTS_BAI_STD_CODES_0`
+- `MTS_BAI_STD_CODES_100`
+- `MTS_BAI_STD_CODES_1000`
+- `MTS_BAI_STD_CODES_399`
+- `MTS_BAI_STD_CODES_400`
+- `MTS_BAI_STD_CODES_699`
+- `MTS_BAI_STD_CODES_700`
+- `MTS_BAI_STD_CODES_890`
+- `MTS_BAI_STD_CODES_900`
+- `MTS_BAI_STD_CODES_920`
+- `MTS_BAI_STD_CODES_960`
+
 ## Constructors
 
 None documented.

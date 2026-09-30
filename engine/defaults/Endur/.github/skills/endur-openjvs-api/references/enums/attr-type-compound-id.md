@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COMPOUND_TYPE_COMPOUND`
+- `COMPOUND_TYPE_NORMAL`
+- `MAX_ATTR_TYPE_COMPOUND_ID`
+
 ## Constructors
 
 None documented.

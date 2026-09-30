@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_UNDERLYING_PX_METHOD`
+- `UNDERLYING_PX_METHOD_PV`
+- `UNDERLYING_PX_METHOD_PV_UNIT`
+- `UNDERLYING_PX_METHOD_RAW`
+- `UNDERLYING_PX_METHOD_YIELD`
+- `UNDERLYING_PX_METHOD_YIELD_TO_PRICE`
+
 ## Constructors
 
 None documented.

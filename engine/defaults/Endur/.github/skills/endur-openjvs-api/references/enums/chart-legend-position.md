@@ -6,6 +6,18 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartLegendPosition_Bottom`
+- `ChartLegendPosition_BottomLeft`
+- `ChartLegendPosition_BottomRight`
+- `ChartLegendPosition_Left`
+- `ChartLegendPosition_None`
+- `ChartLegendPosition_Right`
+- `ChartLegendPosition_Top`
+- `ChartLegendPosition_TopLeft`
+- `ChartLegendPosition_TopRight`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PRICE_TIER_TYPE_PERCENTAGE`
+- `PRICE_TIER_TYPE_VOLUMETRIC`
+
 ## Constructors
 
 None documented.

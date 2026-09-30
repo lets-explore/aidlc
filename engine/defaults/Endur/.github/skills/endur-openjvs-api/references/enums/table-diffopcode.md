@@ -6,6 +6,20 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TABLE_DiffNumOpcodes`
+- `TABLE_DiffOpcodeCellUpdate_DATETIME`
+- `TABLE_DiffOpcodeCellUpdate_DOUBLE`
+- `TABLE_DiffOpcodeCellUpdate_INT`
+- `TABLE_DiffOpcodeCellUpdate_STRING`
+- `TABLE_DiffOpcodeColUpdateFormat`
+- `TABLE_DiffOpcodeDeleteCol`
+- `TABLE_DiffOpcodeDeleteRow`
+- `TABLE_DiffOpcodeInsertCol`
+- `TABLE_DiffOpcodeInsertRow`
+- `TABLE_DiffOpcodeNewImage`
+
 ## Constructors
 
 None documented.

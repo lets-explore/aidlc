@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EVENT_SOURCE_TYPE_INDEX`
+- `EVENT_SOURCE_TYPE_INSTRUMENT`
+- `EVENT_SOURCE_TYPE_PARTY`
+- `EVENT_SOURCE_TYPE_TRANSACTION`
+
 ## Constructors
 
 None documented.

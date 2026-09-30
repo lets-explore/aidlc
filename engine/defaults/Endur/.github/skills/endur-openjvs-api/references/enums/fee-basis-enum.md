@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FEE_BASIS_CDAY`
+- `FEE_BASIS_GBD`
+- `FEE_BASIS_WEEK`
+
 ## Constructors
 
 None documented.

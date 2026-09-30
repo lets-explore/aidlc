@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `HELPID_DSD_DASHBOARD_DATASET_DEF_WIN`
+- `HELPID_DSD_DASHBOARD_DATASOURCE_WIN`
+- `HELPID_DSD_DASHBOARD_DESIGNER_WIN`
+- `HELPID_DSD_DASHBOARD_MGMT_WIN`
+
 ## Constructors
 
 None documented.

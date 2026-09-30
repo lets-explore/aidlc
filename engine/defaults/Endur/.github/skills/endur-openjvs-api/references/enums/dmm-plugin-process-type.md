@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NONE_DMM_PLUGIN_PROCESS_TYPE`
+- `POST_PROCESS_DMM_PLUGIN_PROCESS_TYPE`
+- `PRE_PROCESS_DMM_PLUGIN_PROCESS_TYPE`
+- `STANDARD_PROCESS_DMM_PLUGIN_PROCESS_TYPE`
+
 ## Constructors
 
 None documented.

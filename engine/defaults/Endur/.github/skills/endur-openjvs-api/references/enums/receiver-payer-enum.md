@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_RECEIVER_PAYER_ENUM`
+- `PAYER`
+- `RECEIVER`
+
 ## Constructors
 
 None documented.

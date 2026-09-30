@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ADT_DPA_RULE_PURGE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NGL_PROCESS_STATUS_BACK_TO_BACK`
+- `NGL_PROCESS_STATUS_FAIL`
+- `NGL_PROCESS_STATUS_INITIALIZED`
+- `NGL_PROCESS_STATUS_NEW`
+- `NGL_PROCESS_STATUS_PENDING`
+- `NGL_PROCESS_STATUS_PROCESSED`
+
 ## Constructors
 
 None documented.

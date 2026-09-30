@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `KEEP_WHOLE_TYPE_BOTH`
+- `KEEP_WHOLE_TYPE_DEF`
+- `KEEP_WHOLE_TYPE_INC`
+
 ## Constructors
 
 None documented.

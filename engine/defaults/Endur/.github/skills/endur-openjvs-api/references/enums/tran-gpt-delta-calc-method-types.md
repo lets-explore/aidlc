@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TRAN_GPT_DELTA_CALC_METHOD_COLLAPSE_DF`
+- `TRAN_GPT_DELTA_CALC_METHOD_EXPAND_DF`
+- `TRAN_GPT_DELTA_CALC_METHOD_EXPAND_PROFILE_CASHFLOWS`
+
 ## Constructors
 
 None documented.

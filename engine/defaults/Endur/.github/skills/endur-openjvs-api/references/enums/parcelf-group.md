@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PARCELF_GROUP_CONSTRAINTS`
+- `PARCELF_GROUP_DTC`
+- `PARCELF_GROUP_LAST`
+- `PARCELF_GROUP_NONE`
+- `PARCELF_GROUP_PARCEL`
+- `PARCELF_GROUP_PARCEL_INFO`
+
 ## Constructors
 
 None documented.

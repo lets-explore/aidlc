@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ROLLTYPE_BACKWARD`
+- `ROLLTYPE_BACKWARD_MERGE`
+- `ROLLTYPE_FORWARD`
+- `ROLLTYPE_FORWARD_MERGE`
+- `ROLLTYPE_MERGE`
+- `ROLLTYPE_NORMAL`
+
 ## Constructors
 
 None documented.

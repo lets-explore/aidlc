@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DBTYPE_MSSQL`
+- `DBTYPE_MSSQLU`
+- `DBTYPE_ORACLE`
+- `DBTYPE_SYBASE`
+- `DBTYPE_TYPE_NOT_SET`
+
 ## Constructors
 
 None documented.

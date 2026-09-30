@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MTS_DR_CR_TYPE_CREDIT`
+- `MTS_DR_CR_TYPE_DEBIT`
+- `MTS_DR_CR_TYPE_REVERSE_CREDIT`
+- `MTS_DR_CR_TYPE_REVERSE_DEBIT`
+
 ## Constructors
 
 None documented.

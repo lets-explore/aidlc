@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FX_CONV_REVERSE`
+- `FX_CONV_STANDARD`
+- `FX_CONV_UNDEFINED`
+
 ## Constructors
 
 None documented.

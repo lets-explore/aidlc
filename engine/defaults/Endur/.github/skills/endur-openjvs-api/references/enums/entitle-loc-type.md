@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ENTITLE_LOC_TYPE_ALL`
+- `ENTITLE_LOC_TYPE_METER`
+- `ENTITLE_LOC_TYPE_METER_GROUP`
+- `ENTITLE_LOC_TYPE_ZONE`
+
 ## Constructors
 
 None documented.

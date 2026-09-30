@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACCOUNT_NUMBER_TYPE_IBAN`
+- `ACCOUNT_NUMBER_TYPE_NA`
+
 ## Constructors
 
 None documented.

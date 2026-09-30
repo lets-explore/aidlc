@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ASK_BOOLEAN`
+- `ASK_DATE`
+- `ASK_DOUBLE`
+- `ASK_FILENAME`
+- `ASK_INT`
+- `ASK_INT64`
+- `ASK_NUM_TEXT_DATA_TYPES`
+- `ASK_STRING`
+
 ## Constructors
 
 None documented.

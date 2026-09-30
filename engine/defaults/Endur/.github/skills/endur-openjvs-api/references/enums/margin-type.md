@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MARGIN_TYPE_DAILY`
+- `MARGIN_TYPE_NONE`
+- `NUM_MARGIN_TYPE`
+
 ## Constructors
 
 None documented.

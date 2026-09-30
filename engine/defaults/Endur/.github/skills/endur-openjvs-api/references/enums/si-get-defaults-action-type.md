@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_SI_GET_DEFAULTS_ACTION_TYPE`
+- `SI_GET_DEFAULTS_EVENT_PROCESSING`
+- `SI_GET_DEFAULTS_NONE`
+- `SI_GET_DEFAULTS_TRAN_PROCESSING`
+- `SI_GET_DEFAULTS_VIEW_SETTLEMENT_INSTRUCTIONS`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ALRTW_CUSTOMBUTTONS`
+- `ALRTW_OK`
+- `ALRTW_OKCANCEL`
+- `ALRTW_YESALLNO`
+- `ALRTW_YESNO`
+- `ALRTW_YESNOCANCEL`
+- `ALRTW_YESNOWITHDEFAULT`
+- `NUM_ALRTW_TYPES`
+
 ## Constructors
 
 None documented.

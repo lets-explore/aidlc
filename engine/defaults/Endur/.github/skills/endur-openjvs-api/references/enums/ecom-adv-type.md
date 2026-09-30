@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ECOM_ADV_ALL`
+- `ECOM_ADV_ERROR`
+- `ECOM_ADV_INFO`
+- `ECOM_ADV_UNREACHABLE_TRANSPORT`
+- `ECOM_ADV_WARN`
+
 ## Constructors
 
 None documented.

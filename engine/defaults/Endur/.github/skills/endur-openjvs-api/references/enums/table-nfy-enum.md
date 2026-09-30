@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_TABLE_NFY_ENUM`
+- `TABLE_ADD_COL_NFY`
+- `TABLE_COPY_CELL_NFY`
+- `TABLE_DELETE_CELL_NFY`
+- `TABLE_DISPLAY_CELL_NFY`
+- `TABLE_PRINT_CELL_NFY`
+- `TABLE_SORT_CELL_NFY`
+
 ## Constructors
 
 None documented.

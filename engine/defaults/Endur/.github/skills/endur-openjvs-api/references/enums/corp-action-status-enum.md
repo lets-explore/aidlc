@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CORP_ACTION_STATUS_CANCELLED`
+- `CORP_ACTION_STATUS_PROPOSED`
+- `CORP_ACTION_STATUS_VALIDATED`
+
 ## Constructors
 
 None documented.

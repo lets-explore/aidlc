@@ -6,6 +6,20 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RC_AT_MATURITY`
+- `RC_CALENDAR_DAY`
+- `RC_EOM`
+- `RC_FRN`
+- `RC_IMM`
+- `RC_IMM_CDS`
+- `RC_IMM_COMMONWEALTH`
+- `RC_NORMAL`
+- `RC_NORMAL_CDS`
+- `RC_NORMAL_NO_EOM`
+- `RC_RESET_DAYS`
+
 ## Constructors
 
 None documented.

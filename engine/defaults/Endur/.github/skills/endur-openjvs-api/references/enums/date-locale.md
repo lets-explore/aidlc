@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DATE_LOCALE_ASIA`
+- `DATE_LOCALE_DEFAULT`
+- `DATE_LOCALE_EUROPE`
+- `DATE_LOCALE_US`
+
 ## Constructors
 
 None documented.

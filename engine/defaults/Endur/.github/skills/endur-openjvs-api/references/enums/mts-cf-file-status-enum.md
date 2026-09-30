@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MTS_CF_FILE_STATUS_AUTH_PENDING`
+- `MTS_CF_FILE_STATUS_AUTHORIZED`
+- `MTS_CF_FILE_STATUS_DELETED`
+- `MTS_CF_FILE_STATUS_DISABLED`
+- `MTS_CF_FILE_STATUS_NONE`
+- `MTS_CF_FILE_STATUS_PENDING`
+
 ## Constructors
 
 None documented.

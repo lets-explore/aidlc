@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DO_APPEND`
+- `DO_CLEAN`
+- `DO_DELETE`
+
 ## Constructors
 
 None documented.

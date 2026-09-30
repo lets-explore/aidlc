@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NGL_CONTRACT_OPTION_SOURCE_PA`
+- `NGL_CONTRACT_OPTION_SOURCE_PLANT`
+
 ## Constructors
 
 None documented.

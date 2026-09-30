@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COL_JUSTIFY_CENTER`
+- `COL_JUSTIFY_LEFT`
+- `COL_JUSTIFY_RIGHT`
+- `NUM_JUSTIFY_ENUM`
+
 ## Constructors
 
 None documented.

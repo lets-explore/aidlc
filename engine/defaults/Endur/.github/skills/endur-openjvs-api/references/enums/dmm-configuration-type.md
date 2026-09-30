@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DMM_DMM_CONFIGURATION_TYPE`
+- `DMM_TEMPLATE_DMM_CONFIGURATION_TYPE`
+- `NONE_DMM_CONFIGURATION_TYPE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BATCH_PROCESS`
+- `DEAL_PROCESS`
+- `NOM_PROCESS`
+- `SPLIT_PROCESS`
+
 ## Constructors
 
 None documented.

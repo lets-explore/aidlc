@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ASSET_SWAP_PT_NONE`
+- `ASSET_SWAP_PT_NUM_PREMIUM_TREATMENTS`
+- `ASSET_SWAP_PT_PREMIUM_CASHFLOW`
+- `ASSET_SWAP_PT_PREMIUM_CASHFLOW_IN_NOTNL_XCHG`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PS_ENTITLEMENT_TYPE_OVERRIDING_INTEREST`
+- `PS_ENTITLEMENT_TYPE_ROYALTY_IN_KIND_INTEREST`
+- `PS_ENTITLEMENT_TYPE_ROYALTY_INTEREST`
+- `PS_ENTITLEMENT_TYPE_WORKING_INTEREST`
+
 ## Constructors
 
 None documented.

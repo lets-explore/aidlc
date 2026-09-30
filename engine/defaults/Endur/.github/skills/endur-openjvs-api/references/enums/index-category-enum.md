@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDXCAT_FORWARD_CURVE`
+- `IDXCAT_PRICE_LOOKUP`
+- `IDXCAT_SUPER_INDEX`
+- `IDXCAT_YIELD_CURVE`
+- `NUM_INDEX_CATEGORY_ENUM`
+
 ## Constructors
 
 None documented.

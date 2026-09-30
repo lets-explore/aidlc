@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_RESET_RATE_METHOD`
+- `RESET_RATE_METHOD_AVG`
+- `RESET_RATE_METHOD_NORMAL`
+
 ## Constructors
 
 None documented.

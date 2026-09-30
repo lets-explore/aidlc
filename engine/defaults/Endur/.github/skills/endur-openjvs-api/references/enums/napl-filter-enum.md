@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NAPL_FILTER_APPLIED`
+- `NAPL_FILTER_BOTH`
+- `NAPL_FILTER_POSITION`
+
 ## Constructors
 
 None documented.

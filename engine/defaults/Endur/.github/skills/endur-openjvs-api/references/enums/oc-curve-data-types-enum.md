@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_CURVE_INPUT_DATA`
+- `OC_CURVE_OUTPUT_DATA`
+
 ## Constructors
 
 None documented.

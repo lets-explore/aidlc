@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PIVOT_CREATE_TOTAL_COL_FIRST`
+- `PIVOT_CREATE_TOTAL_COL_LAST`
+- `PIVOT_CREATE_TOTAL_COL_NONE`
+- `PIVOT_CREATE_TOTAL_COL_ONE`
+
 ## Constructors
 
 None documented.

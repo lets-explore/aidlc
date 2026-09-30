@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RSK_SCRIPT_RETURN_DEALS_FILTERED`
+- `RSK_SCRIPT_RETURN_FAIL`
+- `RSK_SCRIPT_RETURN_PARDON_BLOCK`
+- `RSK_SCRIPT_RETURN_SUCCEED`
+
 ## Constructors
 
 None documented.

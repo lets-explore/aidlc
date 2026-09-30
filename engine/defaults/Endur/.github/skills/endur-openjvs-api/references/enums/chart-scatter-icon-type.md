@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartScatterIconType_Circle`
+- `ChartScatterIconType_Diamond`
+- `ChartScatterIconType_Plus`
+- `ChartScatterIconType_Square`
+- `ChartScatterIconType_Triangle`
+- `ChartScatterIconType_UpsideDownTriangle`
+- `ChartScatterIconType_X`
+
 ## Constructors
 
 None documented.

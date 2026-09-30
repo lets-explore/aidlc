@@ -6,6 +6,21 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_YCF`
+- `YCF_ANNUAL`
+- `YCF_ANNUAL_364_360`
+- `YCF_DAILY_1_360`
+- `YCF_MONTHLY`
+- `YCF_MONTHLY_28_360`
+- `YCF_NONE`
+- `YCF_QUARTERLY`
+- `YCF_QUARTERLY_91_360`
+- `YCF_SEMI_ANNUAL`
+- `YCF_SEMI_ANNUAL_182_360`
+- `YCF_WEEKLY_7_360`
+
 ## Constructors
 
 None documented.

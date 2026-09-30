@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DIGITAL_RANGE_ACCRUAL_TYPE_DIGITAL`
+- `DIGITAL_RANGE_ACCRUAL_TYPE_NORMAL`
+- `DIGITAL_RANGE_ACCRUAL_TYPE_RANGE_ACCRUAL`
+- `MAX_ATTR_TYPE_DIGITAL_RANGE_ACCRUAL_ID`
+
 ## Constructors
 
 None documented.

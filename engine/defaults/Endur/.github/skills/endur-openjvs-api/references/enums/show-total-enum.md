@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SHOW_ABSOLUTE`
+- `SHOW_ALGEBRAIC`
+- `SHOW_BLANK`
+
 ## Constructors
 
 None documented.

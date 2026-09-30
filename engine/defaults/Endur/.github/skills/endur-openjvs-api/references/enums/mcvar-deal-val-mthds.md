@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MCVAR_DEAL_VAL_MTHD_DELTA`
+- `MCVAR_DEAL_VAL_MTHD_DELTA_CROSS_GAMMA`
+- `MCVAR_DEAL_VAL_MTHD_DELTA_GAMMA`
+- `MCVAR_DEAL_VAL_MTHD_FULL`
+- `MCVAR_NUM_DEAL_VAL_MTHDS`
+
 ## Constructors
 
 None documented.

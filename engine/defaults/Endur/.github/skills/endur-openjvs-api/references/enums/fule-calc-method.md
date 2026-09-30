@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FUEL_CALC_METHOD_CRUDE_NON_STANDARD`
+- `FUEL_CALC_METHOD_CRUDE_STANDARD`
+- `FUEL_CALC_METHOD_NON_STANDARD`
+- `FUEL_CALC_METHOD_STANDARD`
+
 ## Constructors
 
 None documented.

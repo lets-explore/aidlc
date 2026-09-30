@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `VAR_PARAM_CORR_MATRIX_TYPE`
+- `VAR_PARAM_INPUT_SCALE`
+- `VAR_PARAM_ONLY_NEEDED_IDX`
+- `VAR_PARAM_OUTPUT_SCALE`
+- `VAR_PARAM_RESULT_CONF_INTVL`
+- `VAR_PARAM_SUMMARY_GROUP`
+- `VAR_PARAM_VAR_IDX_VOL_SENS`
+- `VAR_PARAM_VAR_MTHD`
+
 ## Constructors
 
 None documented.

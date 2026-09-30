@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `UDW_FIX_HORIZONTAL_NONE`
+- `UDW_FIX_LEFT_AND_RIGHT`
+- `UDW_FIX_LEFT_AND_WIDTH`
+- `UDW_FIX_LEFT_ONLY`
+- `UDW_FIX_RIGHT_AND_WIDTH`
+- `UDW_FIX_RIGHT_ONLY`
+- `UDW_FIX_WIDTH_ONLY`
+
 ## Constructors
 
 None documented.

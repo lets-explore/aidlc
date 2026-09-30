@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PERF_DAY_WT_METHOD_END_OF_DAY`
+- `PERF_DAY_WT_METHOD_MID_DAY`
+- `PERF_DAY_WT_METHOD_START_OF_DAY`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,23 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DE_DATE`
+- `DE_EVENT_NUM`
+- `DE_IMPACTS_MOVEMENT_DATE_FLAG`
+- `DE_IMPACTS_PAYMENT_DATE_FLAG`
+- `DE_IMPACTS_PRICING_FLAG`
+- `DE_IMPACTS_TICKET_DATE_FLAG`
+- `DE_IMPACTS_TRANSFER_DATE_FLAG`
+- `DE_LAST_UPDATE`
+- `DE_SOURCE_ID`
+- `DE_SOURCE_TYPE`
+- `DE_STATUS`
+- `DE_SYMDATE`
+- `DE_TYPE`
+- `DE_USER_ID`
+
 ## Constructors
 
 None documented.

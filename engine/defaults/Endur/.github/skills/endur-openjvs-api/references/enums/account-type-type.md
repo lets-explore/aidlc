@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACCOUNT_TYPE_INTERNAL_NOSTRO`
+- `ACCOUNT_TYPE_INTERNAL_VOSTRO`
+- `ACCOUNT_TYPE_NOSTRO`
+- `ACCOUNT_TYPE_VOSTRO`
+- `ACCOUNT_TYPE_VOSTRO_MULTI`
+
 ## Constructors
 
 None documented.

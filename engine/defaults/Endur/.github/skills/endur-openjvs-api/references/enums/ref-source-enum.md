@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `REF_SOURCE_MANUAL`
+- `REF_SOURCE_NONE`
+
 ## Constructors
 
 None documented.

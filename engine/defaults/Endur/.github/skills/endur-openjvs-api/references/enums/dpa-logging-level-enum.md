@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DPA_LOGGING_DISABLED`
+- `DPA_LOGGING_HIGH`
+- `DPA_LOGGING_LOW`
+- `DPA_LOGGING_MEDIUM`
+
 ## Constructors
 
 None documented.

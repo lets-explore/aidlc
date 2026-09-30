@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RESETF_GROUP_ADD_ACTION_DELETE`
+- `RESETF_GROUP_ADD_ACTION_REMOVE_NODE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_PS_SATURATION_TYPES`
+- `PS_SATURATION_TYPE_DRY`
+- `PS_SATURATION_TYPE_SATURATED`
+
 ## Constructors
 
 None documented.

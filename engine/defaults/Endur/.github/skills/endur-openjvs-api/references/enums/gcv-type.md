@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GCV_TYPE_ALLOCATED`
+- `GCV_TYPE_CONTRACTUAL`
+- `GCV_TYPE_DEFAULT`
+- `GCV_TYPE_FINAL`
+- `GCV_TYPE_FORECASTED`
+- `GCV_TYPE_NUM_TYPES`
+- `GCV_TYPE_REPLACEMENT`
+
 ## Constructors
 
 None documented.

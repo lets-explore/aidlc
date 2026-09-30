@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SEARCH_ERROR`
+- `SEARCH_NOT_FOUND`
+
 ## Constructors
 
 None documented.

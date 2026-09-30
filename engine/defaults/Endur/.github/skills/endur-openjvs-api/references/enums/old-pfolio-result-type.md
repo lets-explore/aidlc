@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PARTIAL_VALUE_AT_RISK_RESULT`
+- `SUM_VALUE_AT_RISK_RESULT`
+
 ## Constructors
 
 None documented.

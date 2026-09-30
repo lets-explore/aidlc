@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GPT_PRIORITY_EIGHT`
+- `GPT_PRIORITY_FIVE`
+- `GPT_PRIORITY_FOUR`
+- `GPT_PRIORITY_ONE`
+- `GPT_PRIORITY_SEVEN`
+- `GPT_PRIORITY_SIX`
+- `GPT_PRIORITY_THREE`
+- `GPT_PRIORITY_TWO`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CORPF_GROUP_CORP_ACTION`
+- `CORPF_GROUP_CORP_ACTION_AUDIT`
+- `CORPF_GROUP_CORP_ACTION_FIELD`
+- `CORPF_GROUP_LAST`
+- `CORPF_GROUP_NONE`
+
 ## Constructors
 
 None documented.

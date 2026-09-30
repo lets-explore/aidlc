@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CASH_XFER_FROM_ACCOUNT`
+- `CASH_XFER_FROM_LINKED_ACCOUNT`
+- `CASH_XFER_PASSTHRU_ACCOUNT`
+- `CASH_XFER_TO_ACCOUNT`
+- `CASH_XFER_TO_LINKED_ACCOUNT`
+- `NUM_CASH_XFER_COMPONENT_TYPES`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EXTENSION_SECURITY_ACCESS_TYPE_APPLICATION`
+- `EXTENSION_SECURITY_ACCESS_TYPE_NONE`
+- `EXTENSION_SECURITY_ACCESS_TYPE_SCRIPT`
+
 ## Constructors
 
 None documented.

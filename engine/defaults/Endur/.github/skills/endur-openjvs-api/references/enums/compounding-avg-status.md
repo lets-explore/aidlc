@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AVG_ONLY`
+- `AVG_THEN_COMP`
+- `COMP_AVG_ERROR`
+- `COMP_AVG_NONE`
+- `COMP_ONLY`
+- `COMP_THEN_AVG`
+
 ## Constructors
 
 None documented.

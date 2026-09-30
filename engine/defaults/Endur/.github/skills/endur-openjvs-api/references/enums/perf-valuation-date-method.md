@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PERF_VALUATION_DATE_METHOD_TRADE_DATE`
+- `PERF_VALUATION_DATE_METHOD_VALUE_DATE`
+
 ## Constructors
 
 None documented.

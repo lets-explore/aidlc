@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PERF_ROR_METHOD_DIETZ`
+- `PERF_ROR_METHOD_IRR`
+- `PERF_ROR_METHOD_MOD_DIETZ`
+- `PERF_ROR_METHOD_TRUE_DAILY`
+
 ## Constructors
 
 None documented.

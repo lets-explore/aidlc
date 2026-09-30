@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SWAPTION_VOL_LOOKUP_AVG_PYMT_VOLS`
+- `SWAPTION_VOL_LOOKUP_CORR_VOL`
+- `SWAPTION_VOL_LOOKUP_SIMPLE`
+
 ## Constructors
 
 None documented.

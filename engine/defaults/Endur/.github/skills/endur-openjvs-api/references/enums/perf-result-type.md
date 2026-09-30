@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ROR_MODIFIED_DIETZ_RESULT_TYPE`
+- `WT_CASHFLOW_RESULT_TYPE`
+
 ## Constructors
 
 None documented.

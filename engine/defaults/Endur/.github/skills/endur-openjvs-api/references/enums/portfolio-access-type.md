@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PORTFOLIO_ACCESS_TYPE_READ_ONLY`
+- `PORTFOLIO_ACCESS_TYPE_WRITE`
+
 ## Constructors
 
 None documented.

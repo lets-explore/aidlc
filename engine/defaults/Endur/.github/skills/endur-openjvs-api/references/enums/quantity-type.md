@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `QUANTITY_TYPE_FIXED`
+- `QUANTITY_TYPE_FORMULA`
+
 ## Constructors
 
 None documented.

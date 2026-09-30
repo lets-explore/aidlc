@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartPieBreakType_All`
+- `ChartPieBreakType_Alternating`
+- `ChartPieBreakType_None`
+- `ChartPieBreakType_Others`
+
 ## Constructors
 
 None documented.

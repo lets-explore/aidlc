@@ -1,10 +1,11 @@
 {
+  "parser": "lxml",
   "embeddedPages": 3159,
-  "parsedPages": 2305,
-  "uniqueSymbols": 1163,
-  "constructors": 196,
-  "methods": 14452,
-  "enumConstants": 0,
-  "sourceExamples": 7455,
+  "parsedPages": 2327,
+  "uniqueSymbols": 1174,
+  "constructors": 198,
+  "methods": 14504,
+  "enumConstants": 21533,
+  "sourceExamples": 7464,
   "validationErrors": []
 }

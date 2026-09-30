@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PIVOT_SETUP_CONTEXT_ANY`
+- `PIVOT_SETUP_CONTEXT_BT`
+- `PIVOT_SETUP_CONTEXT_GPP`
+- `PIVOT_SETUP_CONTEXT_PPD`
+- `PIVOT_SETUP_CONTEXT_RS`
+- `PIVOT_SETUP_CONTEXT_TV`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,21 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACCOUNTING_MANAGER_SIM_TYPE`
+- `AMD_SIM_TYPE`
+- `ARE_SIM_TYPE`
+- `BNCHMRK_SIM_TYPE`
+- `BOD_SIM_TYPE`
+- `CORRECTIVE_ACCOUNTING_SIM_TYPE`
+- `EOD_SIM_TYPE`
+- `GEN_SIM_TYPE`
+- `INTRA_DAY_SIM_TYPE`
+- `NT_SIM_TYPE`
+- `NUM_SIM_TYPE`
+- `P_EOD_SIM_TYPE`
+
 ## Constructors
 
 None documented.

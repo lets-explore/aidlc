@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TAX_TYPE_MANUAL`
+- `TAX_TYPE_USER_DEFINED`
+- `TAX_TYPE_VALUE`
+- `TAX_TYPE_VOLUME`
+
 ## Constructors
 
 None documented.

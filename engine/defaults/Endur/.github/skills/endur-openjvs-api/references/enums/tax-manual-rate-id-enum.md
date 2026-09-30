@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TAX_MANUAL_RATE_ID`
+
 ## Constructors
 
 None documented.

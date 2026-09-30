@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACS_ENTRY_STATUS_AUTHORIZED`
+- `ACS_ENTRY_STATUS_BLOCKED`
+- `ACS_ENTRY_STATUS_DELETED`
+- `ACS_ENTRY_STATUS_NONE`
+- `ACS_ENTRY_STATUS_PENDING`
+- `ACS_ENTRY_STATUS_POSTED`
+- `ACS_ENTRY_STATUS_REVERSED`
+- `ACS_ENTRY_STATUS_TEMPLATE`
+
 ## Constructors
 
 None documented.

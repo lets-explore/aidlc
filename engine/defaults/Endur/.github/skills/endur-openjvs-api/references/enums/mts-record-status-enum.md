@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MTS_RECORD_STATUS_ARCHIVED`
+- `MTS_RECORD_STATUS_DELETED`
+- `MTS_RECORD_STATUS_INACTIVE`
+- `MTS_RECORD_STATUS_LOADED`
+- `MTS_RECORD_STATUS_MANUAL`
+- `MTS_RECORD_STATUS_PURGED`
+
 ## Constructors
 
 None documented.

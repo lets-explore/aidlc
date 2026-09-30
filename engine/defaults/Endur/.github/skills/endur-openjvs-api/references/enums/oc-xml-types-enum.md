@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ERROR_MSG_ACT`
+- `REQUEST_XML`
+- `RESPONSE_XML`
+
 ## Constructors
 
 None documented.

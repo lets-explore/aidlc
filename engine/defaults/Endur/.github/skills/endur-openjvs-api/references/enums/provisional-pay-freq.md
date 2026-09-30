@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PROV_PAY_FREQ_MONTHLY`
+- `PROV_PAY_FREQ_QUARTERLY`
+
 ## Constructors
 
 None documented.

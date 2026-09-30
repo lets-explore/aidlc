@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BONDFUT_CTD_AS_SPECIFIED`
+- `BONDFUT_CTD_IMPLIED_REPO_RATE`
+
 ## Constructors
 
 None documented.

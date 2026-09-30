@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ETAGID_TYPE_CAPACITY`
+- `ETAGID_TYPE_DYNAMIC`
+- `ETAGID_TYPE_EMERGENCY`
+- `ETAGID_TYPE_LOSS_SUPPLY`
+- `ETAGID_TYPE_NORMAL`
+- `ETAGID_TYPE_PSEDUO_TIE`
+- `ETAGID_TYPE_RECALLABLE`
+- `ETAGID_TYPE_UNKNOWN`
+
 ## Constructors
 
 None documented.

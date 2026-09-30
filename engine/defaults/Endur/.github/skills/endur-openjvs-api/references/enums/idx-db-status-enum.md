@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_DB_STATUS_AMENDED`
+- `IDX_DB_STATUS_AMENDED_CANCELLED`
+- `IDX_DB_STATUS_AMENDED_NEW`
+- `IDX_DB_STATUS_DELETED`
+- `IDX_DB_STATUS_NONE`
+- `IDX_DB_STATUS_NOT_SAVED`
+- `IDX_DB_STATUS_NUM_STATUS`
+- `IDX_DB_STATUS_VALIDATED`
+
 ## Constructors
 
 None documented.

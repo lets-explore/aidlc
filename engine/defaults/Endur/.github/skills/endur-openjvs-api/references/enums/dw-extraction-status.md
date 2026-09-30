@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DW_EXTRACTION_FAILED`
+- `DW_EXTRACTION_FINISHED`
+- `DW_EXTRACTION_PURGE_FAILED`
+- `DW_EXTRACTION_PURGE_FINISHED`
+- `DW_EXTRACTION_PURGE_STARTED`
+- `DW_EXTRACTION_STARTED`
+
 ## Constructors
 
 None documented.

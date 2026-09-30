@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GLOBAL_RATE_MATRIX_STATUS_AUTHORIZED`
+- `GLOBAL_RATE_MATRIX_STATUS_DELETED`
+- `GLOBAL_RATE_MATRIX_STATUS_PROPOSED`
+
 ## Constructors
 
 None documented.

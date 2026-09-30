@@ -6,6 +6,23 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_UNIT_BARREL`
+- `IDX_UNIT_CURRENCY`
+- `IDX_UNIT_GALLON`
+- `IDX_UNIT_GIGAJ`
+- `IDX_UNIT_MAX_SYSTEM_DEFINED`
+- `IDX_UNIT_MAX_USER_DEFINED`
+- `IDX_UNIT_MCUBICFT`
+- `IDX_UNIT_METRIC_TON`
+- `IDX_UNIT_MIN_SYSTEM_DEFINED`
+- `IDX_UNIT_MMBTU`
+- `IDX_UNIT_MWHR`
+- `IDX_UNIT_NUM_UNITS`
+- `IDX_UNIT_SECURITIES`
+- `IDX_UNIT_SHARE`
+
 ## Constructors
 
 None documented.

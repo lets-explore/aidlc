@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOT_QUERYED`
+- `QUERYED`
+
 ## Constructors
 
 None documented.

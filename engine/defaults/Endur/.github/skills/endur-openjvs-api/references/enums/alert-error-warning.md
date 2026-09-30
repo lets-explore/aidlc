@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ALERT_ERROR`
+- `ALERT_NONE`
+- `ALERT_WARNING`
+
 ## Constructors
 
 None documented.

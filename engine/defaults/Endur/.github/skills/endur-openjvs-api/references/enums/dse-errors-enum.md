@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DSE_ERR_DATE_AFTER_DSE`
+- `DSE_ERR_DATE_BEFORE_DSE`
+- `DSE_ERR_DATE_GENERAL_ERROR`
+
 ## Constructors
 
 None documented.

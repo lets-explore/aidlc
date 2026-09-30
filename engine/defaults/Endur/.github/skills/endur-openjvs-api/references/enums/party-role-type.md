@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AGREEMENT_ROLE`
+- `CREDIT_OFFSET_ROLE`
+- `CREDIT_ROLE`
+- `NUM_PARTY_ROLE`
+- `PR_NA`
+- `PR_NONE`
+- `SETTLEMENT_ROLE`
+
 ## Constructors
 
 None documented.

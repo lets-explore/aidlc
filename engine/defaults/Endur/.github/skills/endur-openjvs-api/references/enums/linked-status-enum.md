@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COMPLETELY_UNLINKED`
+- `FULLY_LINKED`
+- `PARTIALLY_LINKED`
+
 ## Constructors
 
 None documented.

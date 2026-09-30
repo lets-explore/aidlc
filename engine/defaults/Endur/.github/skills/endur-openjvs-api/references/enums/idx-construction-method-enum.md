@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_CON_STANDARD`
+- `IDX_CON_SWAP_OVERNIGHT_INHERITANCE`
+- `IDX_CONSTRUCTION_METHOD_STANDARD`
+- `NUM_IDX_CON`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TRANF_ALERT_TYPE_OK`
+- `TRANF_ALERT_TYPE_OK_CANCEL`
+- `TRANF_ALERT_TYPE_PROMPT_WARNING`
+- `TRANF_ALERT_TYPE_YES_ALL_NO`
+- `TRANF_ALERT_TYPE_YES_NO`
+- `TRANF_ALERT_TYPE_YES_NO_CANCEL`
+
 ## Constructors
 
 None documented.

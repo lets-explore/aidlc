@@ -6,6 +6,24 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TableEventType_AdvisoryRowLimitChange`
+- `TableEventType_CellChange`
+- `TableEventType_ColCellChange`
+- `TableEventType_ColChange`
+- `TableEventType_ColDataChange`
+- `TableEventType_ColsAdded`
+- `TableEventType_ColsDeleted`
+- `TableEventType_Illegal`
+- `TableEventType_None`
+- `TableEventType_RowChange`
+- `TableEventType_RowDataChange`
+- `TableEventType_RowMoved`
+- `TableEventType_RowsAdded`
+- `TableEventType_RowsDeleted`
+- `TableEventType_TableChange`
+
 ## Constructors
 
 None documented.

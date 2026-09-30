@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MTS_RECORD_TYPE_INTRA_DAY`
+- `MTS_RECORD_TYPE_PRIOR_DAY`
+
 ## Constructors
 
 None documented.

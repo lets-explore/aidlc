@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACCOUNT_CLASS_DEFINED_ON_SI`
+- `ACCOUNT_CLASS_NONE`
+
 ## Constructors
 
 None documented.

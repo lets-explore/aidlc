@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EVENT_EXPLODE_BATCH_TYPE_BATCHED`
+- `EVENT_EXPLODE_BATCH_TYPE_NON_BATCHED`
+- `NUM_EVENT_EXPLODE_BATCH_TYPE`
+
 ## Constructors
 
 None documented.

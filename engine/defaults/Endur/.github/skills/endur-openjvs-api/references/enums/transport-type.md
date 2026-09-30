@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TRANSPORT_TYPE_DELIVERY`
+- `TRANSPORT_TYPE_RECEIPT`
+
 ## Constructors
 
 None documented.

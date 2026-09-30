@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_COMPONENT_BASIS`
+- `IDX_COMPONENT_FIXED_PX`
+- `IDX_COMPONENT_LOC_DIFF`
+- `IDX_COMPONENT_MARGIN`
+- `IDX_COMPONENT_OTHER`
+- `IDX_COMPONENT_PHYS_PREM`
+- `IDX_COMPONENT_TRANSPORT`
+
 ## Constructors
 
 None documented.

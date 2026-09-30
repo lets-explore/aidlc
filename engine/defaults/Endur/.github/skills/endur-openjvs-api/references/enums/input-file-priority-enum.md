@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INPUT_FILE_PRIORITY_HIGH`
+- `INPUT_FILE_PRIORITY_LOW`
+- `INPUT_FILE_PRIORITY_MEDIUM`
+- `INPUT_FILE_PRIORITY_UNKNOWN`
+
 ## Constructors
 
 None documented.

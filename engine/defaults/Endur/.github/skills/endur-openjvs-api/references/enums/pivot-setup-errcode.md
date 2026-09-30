@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PIVOT_ERR_BAD_INPUT_TABLE`
+- `PIVOT_ERR_BAD_PIVOT_TABLE`
+- `PIVOT_ERR_INIT_FAILED`
+- `PIVOT_ERR_NONE`
+- `PIVOT_ERR_TOO_MANY_PIVOT_DATA_COLS`
+- `PIVOT_ERR_TOO_MANY_PIVOT_ROW_COLS`
+- `PIVOT_OK`
+
 ## Constructors
 
 None documented.

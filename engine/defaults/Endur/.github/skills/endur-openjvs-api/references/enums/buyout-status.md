@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BUYOUT_STATUS_ACTIVE`
+- `BUYOUT_STATUS_INACTIVE`
+- `NUM_BUYOUT_STATUS`
+
 ## Constructors
 
 None documented.

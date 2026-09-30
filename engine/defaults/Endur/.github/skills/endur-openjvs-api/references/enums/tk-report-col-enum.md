@@ -6,6 +6,18 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TK_EXE_NAME_COL`
+- `TK_INPUT_PARAM_COL`
+- `TK_OUTPUT_PARAM_COL`
+- `TK_QUERY_ID_COL`
+- `TK_REPORT_ID_COL`
+- `TK_REPORT_NAME_COL`
+- `TK_RETURNT_FLAG_COL`
+- `TK_RETURNT_PARAM_COL`
+- `TK_TRADER_NAME_COL`
+
 ## Constructors
 
 None documented.

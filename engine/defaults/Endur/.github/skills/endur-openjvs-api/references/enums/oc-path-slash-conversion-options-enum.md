@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CONVERT_SLASHES_BYPASS`
+- `CONVERT_SLASHES_FOR_OS`
+
 ## Constructors
 
 None documented.

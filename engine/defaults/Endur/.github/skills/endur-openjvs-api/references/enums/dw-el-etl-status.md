@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DW_ETL_EXPORT_FAILED`
+- `DW_ETL_EXPORT_FINISHED`
+- `DW_ETL_EXPORT_STARTED`
+- `DW_ETL_EXPORT_WAITING`
+
 ## Constructors
 
 None documented.

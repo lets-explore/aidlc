@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SYB_RETURN_APP_FAILURE`
+- `SYB_RETURN_DB_FATAL_ERROR`
+- `SYB_RETURN_DB_RETRYABLE_ERROR`
+- `SYB_RETURN_SUCCEED`
+
 ## Constructors
 
 None documented.

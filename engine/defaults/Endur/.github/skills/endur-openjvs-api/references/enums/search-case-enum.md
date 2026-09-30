@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CASE_INSENSITIVE`
+- `CASE_SENSITIVE`
+
 ## Constructors
 
 None documented.

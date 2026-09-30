@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ALLOCATION_STATUS_ALLOCATED`
+- `ALLOCATION_STATUS_PENDING`
+- `ALLOCATION_STATUS_REALLOCATE`
+
 ## Constructors
 
 None documented.

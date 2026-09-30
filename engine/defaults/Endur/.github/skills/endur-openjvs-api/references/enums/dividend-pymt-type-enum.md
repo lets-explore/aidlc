@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DIVIDEND_PYMT_TYPE_DIVIDEND_PAYMENT_DATE`
+- `DIVIDEND_PYMT_TYPE_EQUITY_PAYMENT_DATE`
+
 ## Constructors
 
 None documented.

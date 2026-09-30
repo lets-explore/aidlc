@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartScatterIconSize_Auto`
+- `ChartScatterIconSize_Large`
+- `ChartScatterIconSize_Medium`
+- `ChartScatterIconSize_Small`
+
 ## Constructors
 
 None documented.

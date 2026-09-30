@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `VOLUME_CALC_TYPE_ACTUAL`
+- `VOLUME_CALC_TYPE_AVERAGE`
+- `VOLUME_CALC_TYPE_NONE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SHARED_CASH_TRANSFER_TYPE_AUTO`
+- `SHARED_CASH_TRANSFER_TYPE_MANUAL`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GEN_TABLE_MATRIX_ID1`
+- `GEN_TABLE_MATRIX_ID2`
+- `GEN_TABLE_MATRIX_LABEL1`
+- `GEN_TABLE_MATRIX_LABEL2`
+- `GEN_TABLE_MATRIX_VALUE`
+
 ## Constructors
 
 None documented.

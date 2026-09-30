@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACS_DEFAULT_REGION`
+- `ACS_PROCESS_GROUP_GBL_DEFAULT`
+- `ACS_PROCESS_GROUP_GBL_MANUAL_ENTRIES`
+
 ## Constructors
 
 None documented.

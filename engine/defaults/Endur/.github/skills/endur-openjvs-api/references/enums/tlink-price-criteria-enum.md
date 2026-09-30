@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TLINK_PRICE_DAILY`
+- `TLINK_PRICE_MONTHLY`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DebugType_DPA`
+
 ## Constructors
 
 None documented.

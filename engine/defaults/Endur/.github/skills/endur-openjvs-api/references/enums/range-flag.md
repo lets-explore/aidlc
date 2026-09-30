@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ALL_IN_RANGE`
+- `ALL_NON_ZERO_IN_RANGE`
+- `CURRENT_IN_RANGE`
+- `FIRST_IN_RANGE`
+- `LAST_IN_RANGE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,18 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TRAN_CURRENCY_ID_COL`
+- `TRAN_DEAL_LEG_COL`
+- `TRAN_DEAL_NUM_COL`
+- `TRAN_DISC_IDX_COL`
+- `TRAN_INS_NUM_COL`
+- `TRAN_INS_TYPE_COL`
+- `TRAN_PARAM_ID_COL`
+- `TRAN_PROJ_IDX_COL`
+- `TRAN_RESULTS`
+
 ## Constructors
 
 None documented.

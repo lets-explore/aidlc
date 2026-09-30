@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `STLDOC_USERDATA_GENDATA`
+- `STLDOC_USERDATA_NUM_TYPES`
+- `STLDOC_USERDATA_PRICINGDTL`
+- `STLDOC_USERDATA_SCHEDULEDTL`
+- `STLDOC_USERDATA_XML`
+
 ## Constructors
 
 None documented.

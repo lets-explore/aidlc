@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOTNL_TYPE_FIXED`
+- `NOTNL_TYPE_VARIABLE`
+
 ## Constructors
 
 None documented.

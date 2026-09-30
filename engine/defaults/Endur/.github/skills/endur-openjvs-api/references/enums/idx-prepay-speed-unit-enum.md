@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_PREPAY_SPEED_UNIT_ABS`
+- `IDX_PREPAY_SPEED_UNIT_CPP`
+- `IDX_PREPAY_SPEED_UNIT_CPR`
+- `IDX_PREPAY_SPEED_UNIT_CPY`
+- `IDX_PREPAY_SPEED_UNIT_ONP`
+- `IDX_PREPAY_SPEED_UNIT_PSA`
+- `IDX_PREPAY_SPEED_UNIT_SMM`
+
 ## Constructors
 
 None documented.

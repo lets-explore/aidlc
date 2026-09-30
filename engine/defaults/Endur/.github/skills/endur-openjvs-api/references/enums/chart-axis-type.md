@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartAxisType_None`
+- `ChartAxisType_X`
+- `ChartAxisType_X2`
+- `ChartAxisType_Y`
+- `ChartAxisType_Y2`
+- `ChartAxisType_Z`
+- `ChartAxisType_Z2`
+
 ## Constructors
 
 None documented.

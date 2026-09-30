@@ -6,6 +6,20 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GPT_INP_FORMAT_100_MINUS_RATE`
+- `GPT_INP_FORMAT_128TH`
+- `GPT_INP_FORMAT_32ND`
+- `GPT_INP_FORMAT_64TH`
+- `GPT_INP_FORMAT_BPS`
+- `GPT_INP_FORMAT_DECIMAL`
+- `GPT_INP_FORMAT_INTEGER`
+- `GPT_INP_FORMAT_JULIAN`
+- `GPT_INP_FORMAT_PERCENT`
+- `GPT_INP_FORMAT_TEN`
+- `GPT_INP_FORMAT_THOUSAND`
+
 ## Constructors
 
 None documented.

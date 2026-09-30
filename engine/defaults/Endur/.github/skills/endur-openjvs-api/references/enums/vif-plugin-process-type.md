@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NONE_VIF_PLUGIN_PROCESS_TYPE`
+- `POST_PROCESS_VIF_PLUGIN_PROCESS_TYPE`
+- `PRE_PROCESS_VIF_PLUGIN_PROCESS_TYPE`
+- `STANDARD_PROCESS_VIF_PLUGIN_PROCESS_TYPE`
+
 ## Constructors
 
 None documented.

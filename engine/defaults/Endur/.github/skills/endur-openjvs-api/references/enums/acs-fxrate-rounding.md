@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACS_FXRATE_ROUNDING_ROUND_DOWN`
+- `ACS_FXRATE_ROUNDING_ROUND_UP`
+- `ACS_FXRATE_ROUNDING_TRUNCATE`
+
 ## Constructors
 
 None documented.

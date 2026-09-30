@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CONTINUOUS`
+- `CUMULATIVE`
+
 ## Constructors
 
 None documented.

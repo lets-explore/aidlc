@@ -6,6 +6,19 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DS_CALENDAR_DAY`
+- `DS_FOLLOW`
+- `DS_LME`
+- `DS_MOD_FOLLOW`
+- `DS_MOD_PRECEDING`
+- `DS_MOD_WEEKEND`
+- `DS_NONE`
+- `DS_PRECEDING`
+- `DS_WEEKEND_SPLIT`
+- `DS_WEEKEND_SPLIT_KOREAN`
+
 ## Constructors
 
 None documented.

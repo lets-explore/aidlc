@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TpmPayloadTypeGet`
+- `TpmPayloadTypeInvalid`
+- `TpmPayloadTypeNewRow`
+- `TpmPayloadTypeRowUnselected`
+- `TpmPayloadTypeSave`
+- `TpmPayloadTypeUpdate`
+
 ## Constructors
 
 None documented.

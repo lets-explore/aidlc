@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `J_LOGON`
+- `NUM_AB_SERVER_MSG_TYPES`
+
 ## Constructors
 
 None documented.

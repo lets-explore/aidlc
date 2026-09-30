@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartFontStyle_Bold`
+- `ChartFontStyle_Italic`
+- `ChartFontStyle_Regular`
+- `ChartFontStyle_Strikeout`
+- `ChartFontStyle_Underline`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COG_FXCALC_USE_FIXED_DATE_SPOT_HISTORICAL`
+- `COG_FXCALC_USE_FIXED_DATE_SPOT_ONLY`
+- `COG_FXCALC_USE_NOM_DATE_SPOT_HISTORICAL`
+
 ## Constructors
 
 None documented.

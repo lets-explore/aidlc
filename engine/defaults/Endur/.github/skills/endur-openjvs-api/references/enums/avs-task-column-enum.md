@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AVS_TASK_DESCRIPTION_COLUMN`
+- `AVS_TASK_ID_COLUMN`
+- `AVS_TASK_NAME_COLUMN`
+- `AVS_TASK_REPEAT_INTERVAL_COLUMN`
+- `AVS_TASK_START_TIME_COLUMN`
+- `AVS_TASK_UNTIL_TIME_COLUMN`
+
 ## Constructors
 
 None documented.

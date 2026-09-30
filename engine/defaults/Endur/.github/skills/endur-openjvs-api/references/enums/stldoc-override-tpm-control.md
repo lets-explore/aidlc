@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `STLDOC_OVERRIDE_TPM_CONTROL_ABORT`
+- `STLDOC_OVERRIDE_TPM_CONTROL_NOABORT`
+- `STLDOC_OVERRIDE_TPM_CONTROL_NONE`
+
 ## Constructors
 
 None documented.

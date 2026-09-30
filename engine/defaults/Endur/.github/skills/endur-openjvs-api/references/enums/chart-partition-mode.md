@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartPartitionMode_Auto`
+- `ChartPartitionMode_Custom`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CFLOW_SOURCE_BUYOUT`
+- `CFLOW_SOURCE_CALL`
+- `CFLOW_SOURCE_CORP_ACTION`
+- `CFLOW_SOURCE_CREDIT_DEFAULT`
+- `CFLOW_SOURCE_DEAL`
+- `CFLOW_SOURCE_NONE`
+- `CFLOW_SOURCE_OPTION_EXERCISE`
+- `CFLOW_SOURCE_PROJECTED`
+
 ## Constructors
 
 None documented.

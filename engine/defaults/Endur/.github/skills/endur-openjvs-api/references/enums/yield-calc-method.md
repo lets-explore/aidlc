@@ -6,6 +6,26 @@
 
 No class-level description documented.
 
+## Constants
+
+- `YCM_AVERAGE`
+- `YCM_BRAZILIAN_LTN`
+- `YCM_BRAZILIAN_NTN`
+- `YCM_BTPS_TRUE`
+- `YCM_CHILEAN_BOND`
+- `YCM_FINAL_TRUE`
+- `YCM_JPY_SIMPLE`
+- `YCM_LINEAR_INTERPOLATION`
+- `YCM_MONEY_MARKET`
+- `YCM_NONE`
+- `YCM_SIMPLE_TO_NEXT`
+- `YCM_STAND_AMORT`
+- `YCM_STANDARD`
+- `YCM_TRUE`
+- `YCM_TRUE_PERIOD`
+- `YCM_TRUE_PERIOD_FIXED`
+- `YCM_UK_ILB_STOCK`
+
 ## Constructors
 
 None documented.

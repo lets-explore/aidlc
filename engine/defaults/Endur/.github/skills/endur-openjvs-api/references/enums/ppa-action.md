@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PPA_ACTION_BLOCK_MODS`
+- `PPA_ACTION_GENERATE_PPA`
+- `PPA_ACTION_NONE`
+
 ## Constructors
 
 None documented.

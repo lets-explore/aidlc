@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GEN_DISC_IDX`
+- `GEN_INS_TYPE`
+- `GEN_PROJ_IDX`
+- `GEN_RESULT_TABLE`
+- `GEN_RESULT_TYPE`
+
 ## Constructors
 
 None documented.

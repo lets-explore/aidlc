@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IMBALANCE_PERIOD_CONTRACT`
+- `IMBALANCE_PERIOD_DAILY`
+- `IMBALANCE_PERIOD_HOURLY`
+- `IMBALANCE_PERIOD_MONTHLY`
+- `IMBALANCE_PERIOD_NONE`
+- `IMBALANCE_PERIOD_YEARLY`
+
 ## Constructors
 
 None documented.

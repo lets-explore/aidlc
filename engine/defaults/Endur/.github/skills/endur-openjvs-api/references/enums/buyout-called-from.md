@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BUYOUT_FROM_GENERIC_BLOTTER`
+- `BUYOUT_FROM_TRADE_BLOTTER`
+- `BUYOUT_FROM_TRADER_DESKTOP`
+- `BUYOUT_FROM_TRANSACTION`
+
 ## Constructors
 
 None documented.

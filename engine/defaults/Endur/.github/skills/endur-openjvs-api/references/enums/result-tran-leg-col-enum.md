@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TRAN_DEAL_PDC_COL`
+- `TRAN_LEG_CURRENCY_ID_COL`
+- `TRAN_LEG_PARAM_ID_COL`
+- `TRAN_LEG_RESULTS`
+
 ## Constructors
 
 None documented.

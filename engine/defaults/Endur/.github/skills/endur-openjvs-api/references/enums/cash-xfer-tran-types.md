@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CASH_XFER_FROM_LINKED_TO_TRAN`
+- `CASH_XFER_FROM_PASSTHRU_TRAN`
+- `CASH_XFER_FROM_TO_LINKED_TRAN`
+- `CASH_XFER_FROM_TO_OFFSET_INS_TRAN`
+- `CASH_XFER_FROM_TO_TRAN`
+- `CASH_XFER_PASSTHRU_TO_TRAN`
+
 ## Constructors
 
 None documented.

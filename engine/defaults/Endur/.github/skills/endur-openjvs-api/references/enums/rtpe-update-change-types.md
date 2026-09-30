@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RTPE_UPDATE_COL_NAME_CHANGE`
+- `RTPE_UPDATE_COL_TABLE_CHANGE`
+
 ## Constructors
 
 None documented.

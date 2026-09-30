@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PRICING_LEVEL_DEAL`
+- `PRICING_LEVEL_LOCATION`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FC_SIMPLE_YIELD_NONE`
+- `FC_SIMPLE_YIELD_NORMAL`
+- `FC_SIMPLE_YIELD_SIMPLE`
+- `FC_SIMPLE_YIELD_SIMPLE_MAT`
+
 ## Constructors
 
 None documented.

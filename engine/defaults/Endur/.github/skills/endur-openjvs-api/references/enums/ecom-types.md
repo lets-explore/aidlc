@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ECOM_CMS`
+- `ECOM_DEFAULT`
+- `ECOM_IPC`
+- `ECOM_LBM`
+- `ECOM_RV`
+- `ECOM_SPREAD`
+- `ECOM_UNKNOWN`
+
 ## Constructors
 
 None documented.

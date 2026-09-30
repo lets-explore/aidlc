@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_RESET_CALC_TYPE_ENUM`
+- `RESETCALC_AVG`
+- `RESETCALC_BEVR`
+- `RESETCALC_CMP`
+- `RESETCALC_COMD`
+- `RESETCALC_ERROR`
+- `RESETCALC_FUNC`
+- `RESETCALC_LOCR`
+
 ## Constructors
 
 None documented.

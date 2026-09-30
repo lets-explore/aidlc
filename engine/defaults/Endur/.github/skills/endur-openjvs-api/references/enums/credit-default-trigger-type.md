@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CREDIT_DEFAULT_TRIGGER_TYPE_ANY`
+- `CREDIT_DEFAULT_TRIGGER_TYPE_NONE`
+- `CREDIT_DEFAULT_TRIGGER_TYPE_SPECIFIC`
+
 ## Constructors
 
 None documented.

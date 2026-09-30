@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOVATION_FROM_GENERIC_BLOTTER`
+- `NOVATION_FROM_TRADE_BLOTTER`
+- `NOVATION_FROM_TRADER_DESKTOP`
+- `NOVATION_FROM_TRANSACTION`
+
 ## Constructors
 
 None documented.

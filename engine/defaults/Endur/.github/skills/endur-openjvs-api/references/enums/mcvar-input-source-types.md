@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MCVAR_INPUT_SOURCE_FILE`
+- `MCVAR_INPUT_SOURCE_QUASI_RANDOM`
+- `MCVAR_INPUT_SOURCE_RANDOM`
+- `MCVAR_INPUT_SOURCE_SAVED_DATASET`
+- `NUM_MCVAR_INPUT_SOURCE_TYPES`
+
 ## Constructors
 
 None documented.

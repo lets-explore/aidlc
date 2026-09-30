@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ENTITLEMENT_RECEIPT_TYPE_GROSS`
+- `ENTITLEMENT_RECEIPT_TYPE_NET`
+
 ## Constructors
 
 None documented.

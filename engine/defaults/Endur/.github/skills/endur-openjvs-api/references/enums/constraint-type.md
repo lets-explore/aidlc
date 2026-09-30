@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CONSTRAINT_TYPE_CAPACITY`
+- `CONSTRAINT_TYPE_DURATION`
+- `CONSTRAINT_TYPE_ENERGY`
+- `CONSTRAINT_TYPE_LIFTINGS`
+- `CONSTRAINT_TYPE_TIME_BLOCK`
+- `CONSTRAINT_TYPE_TOLERANCE`
+
 ## Constructors
 
 None documented.

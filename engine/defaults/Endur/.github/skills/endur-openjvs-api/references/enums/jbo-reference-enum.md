@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CPLIB_OPENJVS_REFERENCE`
+- `CPLIB_SCRIPT_REFERENCE`
+- `JBO_SCRIPT_REFERENCE`
+- `JVS_SCRIPT_REFERENCE`
+- `NET_STUB_REFERENCE`
+- `NON_JBO_SCRIPT`
+- `NVS_SCRIPT_REFERENCE`
+
 ## Constructors
 
 None documented.

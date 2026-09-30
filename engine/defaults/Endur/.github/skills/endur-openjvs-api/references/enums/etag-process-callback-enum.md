@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ETAG_PROCESS_CB_NONE`
+- `ETAG_PROCESS_NUM_CB`
+
 ## Constructors
 
 None documented.

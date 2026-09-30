@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_ROW_TYPE_ENUM`
+- `ROW_DATA`
+- `ROW_GROUP_HDR`
+- `ROW_GROUP_SUM`
+- `ROW_HDR`
+- `ROW_SUM`
+- `ROW_TITLE`
+
 ## Constructors
 
 None documented.

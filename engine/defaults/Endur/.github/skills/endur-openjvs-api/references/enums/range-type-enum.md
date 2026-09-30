@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RANGE_TYPE_DISCHARGE`
+- `RANGE_TYPE_LOAD`
+- `RANGE_TYPE_NONE`
+
 ## Constructors
 
 None documented.

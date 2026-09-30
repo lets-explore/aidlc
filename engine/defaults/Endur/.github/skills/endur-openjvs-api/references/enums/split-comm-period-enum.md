@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SPLIT_COMM_ANNUAL`
+- `SPLIT_COMM_MONTHLY`
+- `SPLIT_COMM_QUARTERLY`
+- `SPLIT_COMM_SEMI_ANNUAL`
+- `SPLIT_COMM_WEEKLY`
+
 ## Constructors
 
 None documented.

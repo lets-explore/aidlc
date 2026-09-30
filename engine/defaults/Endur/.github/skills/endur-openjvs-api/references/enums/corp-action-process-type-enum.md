@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CORP_ACTION_PROCESS_TYPE_MANDATORY`
+- `CORP_ACTION_PROCESS_TYPE_MANDATORY_WITH_OPTIONS`
+- `CORP_ACTION_PROCESS_TYPE_VOLUNTARY`
+
 ## Constructors
 
 None documented.

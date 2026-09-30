@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AMR_IMPORT_EXPORT_CURRENT_VERSION`
+- `AMR_IMPORT_EXPORT_VERSION_1`
+- `AMR_IMPORT_EXPORT_VERSION_20`
+- `AMR_IMPORT_EXPORT_VERSION_30`
+- `AMR_IMPORT_EXPORT_VERSION_40`
+- `AMR_IMPORT_EXPORT_VERSION_50`
+
 ## Constructors
 
 None documented.

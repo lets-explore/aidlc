@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_ACT_DATA_FORMAT_MAX_ENUM`
+- `OC_ACT_DATA_FORMAT_NONE`
+- `OC_ACT_DATA_FORMAT_OBJECT`
+- `OC_ACT_DATA_FORMAT_STRING`
+- `OC_ACT_DATA_FORMAT_TABLE`
+- `OC_ACT_DATA_FORMAT_TABLE_TO_XML`
+- `OC_ACT_DATA_FORMAT_XML`
+
 ## Constructors
 
 None documented.

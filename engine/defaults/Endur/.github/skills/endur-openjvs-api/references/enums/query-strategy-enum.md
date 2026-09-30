@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `QUERY_AUTOLOAD`
+- `QUERY_DEFAULT`
+- `QUERY_LOCKED`
+- `QUERY_NORMAL`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NERC_PRODUCT_TYPE_GENERATION`
+- `NERC_PRODUCT_TYPE_LOAD`
+- `NERC_PRODUCT_TYPE_TRANSMISSION`
+- `NERC_PRODUCT_TYPE_UNKNOWN`
+- `NUM_NERC_PRODUCT_TYPES`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartParameterType_DateTime`
+- `ChartParameterType_Float`
+- `ChartParameterType_Hpa`
+- `ChartParameterType_Integer`
+- `ChartParameterType_Invalid`
+- `ChartParameterType_String`
+
 ## Constructors
 
 None documented.

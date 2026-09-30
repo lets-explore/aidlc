@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BUY`
+- `NUM_BUY_SELL_ENUM`
+- `SELL`
+
 ## Constructors
 
 None documented.

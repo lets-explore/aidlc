@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `REVAL_HRZN_PV_DATE_TO_CURRENT`
+- `REVAL_HRZN_PV_DATE_TO_SCENARIO`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AUTO_GENERATE_SIDE_ANY`
+- `AUTO_GENERATE_SIDE_INJECTION_ONLY`
+- `AUTO_GENERATE_SIDE_NONE`
+- `AUTO_GENERATE_SIDE_WITHDRAWAL_ONLY`
+
 ## Constructors
 
 None documented.

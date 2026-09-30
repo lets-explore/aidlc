@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PRIMARY_DISC_IDX`
+- `PRIMARY_PROJ_IDX`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `UPG_OPT_DB`
+- `UPG_OPT_RPT`
+- `UPG_OPT_RPT_DB`
+- `UPG_OPT_SHOW_ALRTW`
+- `UPG_OPT_SKIP_INS_ON_ERROR`
+
 ## Constructors
 
 None documented.

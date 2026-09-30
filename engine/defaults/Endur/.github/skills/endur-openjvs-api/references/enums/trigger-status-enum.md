@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COMM_TRIGGER_STATUS_FIXED`
+- `COMM_TRIGGER_STATUS_FLOAT`
+- `COMM_TRIGGER_STATUS_NA`
+- `COMM_TRIGGER_STATUS_POSTED`
+- `NUM_TRIGGER_STATUS_ENUM`
+
 ## Constructors
 
 None documented.

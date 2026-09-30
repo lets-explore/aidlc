@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RESETHO_ALL`
+- `RESETHO_LME`
+- `RESETHO_RD`
+- `RESETHO_SPECIFIC`
+
 ## Constructors
 
 None documented.

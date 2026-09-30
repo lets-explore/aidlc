@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `REQUEST_A_VESSEL`
+- `VESSEL_NONE`
+- `VESSEL_RECEIVE_FAILED`
+- `VESSEL_RECEIVED`
+- `VESSEL_REQUEST_FAILED`
+- `VESSEL_REQUEST_SENT`
+- `VESSEL_UPDATE_CARGO`
+
 ## Constructors
 
 None documented.

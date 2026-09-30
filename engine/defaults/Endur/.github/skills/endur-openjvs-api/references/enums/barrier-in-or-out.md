@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BARRIER_IN`
+- `BARRIER_OUT`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ALL_PAYMENTS_IN_LIST`
+- `ALL_PHYSCASH_IN_LIST`
+- `ALL_PROFILE_IN_LIST`
+- `ALL_RESET_IN_LIST`
+- `CURRENT_PAYMENTS_IN_LIST`
+- `CURRENT_PHYSCASH_IN_LIST`
+- `CURRENT_PROFILE_IN_LIST`
+- `CURRENT_RESET_IN_LIST`
+
 ## Constructors
 
 None documented.

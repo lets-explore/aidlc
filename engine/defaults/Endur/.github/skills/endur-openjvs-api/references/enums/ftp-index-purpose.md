@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GOV`
+- `GROSS`
+- `NET`
+- `SWAP`
+
 ## Constructors
 
 None documented.

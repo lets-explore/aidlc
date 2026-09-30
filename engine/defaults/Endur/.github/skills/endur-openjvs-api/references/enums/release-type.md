@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RELEASE_TYPE_ADJUSTMENT`
+- `RELEASE_TYPE_CAPACITY_RELEASE`
+- `RELEASE_TYPE_SEGMENTATION`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PROFILE_MOD_ACCT_DATE`
+- `PROFILE_MOD_DELETE_ROW`
+- `PROFILE_MOD_END_DATE`
+- `PROFILE_MOD_MERGE_ROWS`
+- `PROFILE_MOD_PYMT_DATE`
+- `PROFILE_MOD_SPLIT_ROW`
+- `PROFILE_MOD_START_DATE`
+
 ## Constructors
 
 None documented.

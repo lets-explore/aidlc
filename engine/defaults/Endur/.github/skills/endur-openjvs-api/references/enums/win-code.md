@@ -6,6 +6,23 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ASSIGN_WIN_CODE`
+- `BUYOUT_WIN_CODE`
+- `F_VIEWER_WIN_CODE`
+- `FX_TRAN_WIN_CODE`
+- `IDX_INPUT_WIN_CODE`
+- `MAPPING_WIN_CODE`
+- `MKTDATA_WIN_CODE`
+- `NOVATION_WIN_CODE`
+- `PMATRIX_WIN_CODE`
+- `PRICING_WIN_CODE`
+- `SCENARIO_WIN_CODE`
+- `SENS_WIN_CODE`
+- `SPOTFX_WIN_CODE`
+- `STATUS_WIN_CODE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FRIDAY`
+- `MONDAY`
+- `SATURDAY`
+- `SUNDAY`
+- `THURSDAY`
+- `TUESDAY`
+- `WEDNESDAY`
+
 ## Constructors
 
 None documented.

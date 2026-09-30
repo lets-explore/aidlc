@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GEO_FORMAT_DEG_DIR`
+- `GEO_FORMAT_DEG_MIN_DIR`
+- `GEO_FORMAT_DEG_MIN_SEC_DIR`
+- `GEO_FORMAT_DIR_DEG`
+- `GEO_FORMAT_DIR_DEG_MIN`
+- `GEO_FORMAT_DIR_DEG_MIN_SEC`
+
 ## Constructors
 
 None documented.

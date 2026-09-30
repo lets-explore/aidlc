@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_UNIQUE_METHOD_BLOCK_ID`
+- `OC_UNIQUE_METHOD_NA_ID`
+- `OC_UNIQUE_METHOD_OLD_DATA_ID`
+- `OC_UNIQUE_METHOD_RERUN_ID`
+
 ## Constructors
 
 None documented.

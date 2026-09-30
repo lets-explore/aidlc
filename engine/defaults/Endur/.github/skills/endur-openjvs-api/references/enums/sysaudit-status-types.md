@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SA_STAT_FAILURE`
+- `SA_STAT_SUCCESS`
+
 ## Constructors
 
 None documented.

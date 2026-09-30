@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TIME_UNIT_DAYS`
+- `TIME_UNIT_HOURS`
+- `TIME_UNIT_MINUTES`
+- `TIME_UNIT_MONTHS`
+- `TIME_UNIT_SECONDS`
+- `TIME_UNIT_WEEKS`
+
 ## Constructors
 
 None documented.

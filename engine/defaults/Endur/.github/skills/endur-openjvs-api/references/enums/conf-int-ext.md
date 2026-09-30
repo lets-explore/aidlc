@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EXTERNAL`
+- `INTERNAL`
+
 ## Constructors
 
 None documented.

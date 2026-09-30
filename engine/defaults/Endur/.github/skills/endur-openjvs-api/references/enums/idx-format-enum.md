@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_FORMAT_ANN_ZERO_RATE`
+- `IDX_FORMAT_AVG_RATE`
+- `IDX_FORMAT_DF`
+- `IDX_FORMAT_NUM`
+- `IDX_FORMAT_PRICE`
+- `IDX_FORMAT_RATIO`
+- `IDX_FORMAT_SURVIVAL`
+- `IDX_FORMAT_ZERO_RATE`
+
 ## Constructors
 
 None documented.

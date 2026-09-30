@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `STLDOC_STP_STATUS_CLOSED`
+- `STLDOC_STP_STATUS_NONE`
+- `STLDOC_STP_STATUS_NUM_TYPES`
+- `STLDOC_STP_STATUS_PASSED`
+- `STLDOC_STP_STATUS_PENDING`
+
 ## Constructors
 
 None documented.

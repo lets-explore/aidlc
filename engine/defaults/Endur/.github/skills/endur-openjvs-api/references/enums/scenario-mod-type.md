@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ABSOLUTE_MOD`
+- `DISC_MAP`
+- `NUM_SCENARIO_MOD_TYPE`
+- `PROJ_MAP`
+- `RELATIVE_MOD`
+- `SUPER_IDX_MAP`
+
 ## Constructors
 
 None documented.

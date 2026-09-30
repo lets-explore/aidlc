@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PROGRAM_TYPE_CREDIT`
+- `PROGRAM_TYPE_NUM`
+- `PROGRAM_TYPE_OP_SERVICE`
+- `PROGRAM_TYPE_RISK`
+- `PROGRAM_TYPE_RTPE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INVENTORY_TRANSFER_QUANTITY_TYPE_BALANCE`
+- `INVENTORY_TRANSFER_QUANTITY_TYPE_DELIVERY`
+- `INVENTORY_TRANSFER_QUANTITY_TYPE_FIXED`
+
 ## Constructors
 
 None documented.

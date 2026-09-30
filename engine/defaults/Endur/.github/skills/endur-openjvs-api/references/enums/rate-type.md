@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RATE_TYPE_FIXED`
+- `RATE_TYPE_FORMULA`
+- `RATE_TYPE_TIER_RANGE`
+- `RATE_TYPE_TIER_STD`
+
 ## Constructors
 
 None documented.

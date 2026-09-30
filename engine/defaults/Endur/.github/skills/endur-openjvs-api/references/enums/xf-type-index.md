@@ -6,6 +6,29 @@
 
 No class-level description documented.
 
+## Constants
+
+- `XF_NUM_TYPES_DO_NOT_USE`
+- `XF_TYPE_ALL`
+- `XF_TYPE_BARRIERF`
+- `XF_TYPE_CORPF`
+- `XF_TYPE_ETAGF`
+- `XF_TYPE_EXISTING_END`
+- `XF_TYPE_EXISTING_START`
+- `XF_TYPE_FCPDelivStmtF`
+- `XF_TYPE_FOUNDATION_END`
+- `XF_TYPE_FOUNDATION_START`
+- `XF_TYPE_HMPDefF`
+- `XF_TYPE_IDXDEFF`
+- `XF_TYPE_NOMF`
+- `XF_TYPE_NOT_SET`
+- `XF_TYPE_QUERYF`
+- `XF_TYPE_RESETF`
+- `XF_TYPE_SIMTASKF`
+- `XF_TYPE_TRANF`
+- `XF_TYPE_TSERIESF`
+- `XF_TYPE_VOLDEFF`
+
 ## Constructors
 
 None documented.

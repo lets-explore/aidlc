@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GEN_TABLE_ID`
+- `GEN_TABLE_LABEL`
+- `GEN_TABLE_VALUE`
+
 ## Constructors
 
 None documented.

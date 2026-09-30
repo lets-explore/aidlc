@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_CURVE_PRICE_OUTPUT_DATA`
+- `OC_CURVE_RATES_OUTPUT_DATA`
+
 ## Constructors
 
 None documented.

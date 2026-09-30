@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PERF_CASH_BALANCE_METHOD_CURRENT_DAY`
+- `PERF_CASH_BALANCE_METHOD_NEXT_DAY`
+
 ## Constructors
 
 None documented.

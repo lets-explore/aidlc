@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PERF_PRICE_METHOD_CALC`
+- `PERF_PRICE_METHOD_EOD`
+- `PERF_PRICE_METHOD_EOD_CALC`
+- `PERF_PRICE_METHOD_EXTERNAL`
+
 ## Constructors
 
 None documented.

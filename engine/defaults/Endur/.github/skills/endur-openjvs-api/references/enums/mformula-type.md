@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MFORMULA_TYPE_FEE`
+- `MFORMULA_TYPE_MDO_WRAPPER`
+- `MFORMULA_TYPE_PAYMENT`
+- `MFORMULA_TYPE_PAYMENT_STRUCT`
+
 ## Constructors
 
 None documented.

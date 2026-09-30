@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GPT_FORMULA_ALT2INP`
+- `GPT_FORMULA_INP2ALT`
+- `GPT_FORMULA_INPUT`
+- `GPT_FORMULA_INTERP`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_PREMIUM_CREATION_RULE`
+- `PREMIUM_CREATION_RULE_NONE`
+- `PREMIUM_CREATION_RULE_SETTLE_NO_VALUE`
+- `PREMIUM_CREATION_RULE_SETTLEMENT`
+
 ## Constructors
 
 None documented.

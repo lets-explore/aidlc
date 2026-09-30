@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `STLDOC_RECON_DISPATCHED`
+- `STLDOC_RECON_DISPATCHED_FAILURE`
+- `STLDOC_RECON_NUM_TYPES`
+- `STLDOC_RECON_PENDING`
+
 ## Constructors
 
 None documented.

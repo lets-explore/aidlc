@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartLineDrawStyle_DashDot`
+- `ChartLineDrawStyle_DashDotDot`
+- `ChartLineDrawStyle_Dot`
+- `ChartLineDrawStyle_Solid`
+
 ## Constructors
 
 None documented.

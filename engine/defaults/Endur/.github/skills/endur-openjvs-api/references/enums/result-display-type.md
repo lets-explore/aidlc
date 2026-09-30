@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DISPLAY_BY_DATE`
+- `DISPLAY_BY_GRIDPOINT`
+- `DISPLAY_BY_LABEL`
+- `DISPLAY_BY_TRAN_LISTING`
+- `DISPLAY_BY_TRAN_TICKER`
+- `DISPLAY_BY_TRANSACTION`
+
 ## Constructors
 
 None documented.

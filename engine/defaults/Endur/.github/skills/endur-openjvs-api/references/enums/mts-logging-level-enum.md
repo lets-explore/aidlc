@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MTS_LOGGING_DISABLED`
+- `MTS_LOGGING_HIGH`
+- `MTS_LOGGING_LOW`
+- `MTS_LOGGING_MEDIUM`
+
 ## Constructors
 
 None documented.

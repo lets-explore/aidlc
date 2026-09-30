@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_PRIMARY_RESELL_ENUM`
+- `PRIMARY_PATH`
+- `RESELL_PATH`
+
 ## Constructors
 
 None documented.

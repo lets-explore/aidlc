@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DPA_RULE_AUTH_TYPE_AUTO_AUTHORIZE`
+- `DPA_RULE_AUTH_TYPE_AUTO_REJECT`
+- `DPA_RULE_AUTH_TYPE_ERROR`
+- `DPA_RULE_AUTH_TYPE_LAST_ENUM`
+- `DPA_RULE_AUTH_TYPE_NONE`
+- `DPA_RULE_AUTH_TYPE_NOT_APPLICABLE`
+- `DPA_RULE_AUTH_TYPE_RUN_WORKFLOW`
+
 ## Constructors
 
 None documented.

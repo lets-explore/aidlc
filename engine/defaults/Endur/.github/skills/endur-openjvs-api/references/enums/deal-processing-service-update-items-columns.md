@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `UPDATE_ITEMS_UPDATE_ID_COL`
+- `UPDATE_ITEMS_VERSION_NUM_COL`
+
 ## Constructors
 
 None documented.

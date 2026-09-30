@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RTPE_UPDATE_CONFIG_TABLE`
+- `RTPE_UPDATE_MACRO_TABLE`
+- `RTPE_UPDATE_PIVOT_TABLE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_UNIT_TYPE_CURRENCY`
+- `IDX_UNIT_TYPE_ENERGY`
+- `IDX_UNIT_TYPE_LENGTH`
+- `IDX_UNIT_TYPE_MASS`
+- `IDX_UNIT_TYPE_NONE`
+- `IDX_UNIT_TYPE_TIME`
+- `IDX_UNIT_TYPE_VOLUME`
+- `NUM_UNIT_TYPES`
+
 ## Constructors
 
 None documented.

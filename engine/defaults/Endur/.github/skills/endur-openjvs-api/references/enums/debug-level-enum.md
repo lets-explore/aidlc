@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DEBUG_DISABLED`
+- `DEBUG_HIGH`
+- `DEBUG_LOW`
+- `DEBUG_MEDIUM`
+
 ## Constructors
 
 None documented.

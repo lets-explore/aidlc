@@ -1,10 +1,17 @@
 # MTS_FILE_STORE_PRIORITY_ENUM
 
-**Package:** `com.olf.openjvs.enums.mts`  
+**Package:** `com.olf.openjvs.enums`  
 **Kind:** enum  
 **Declaration:** `public enum MTS_FILE_STORE_PRIORITY_ENUM extends java.lang.Enum< MTS_FILE_STORE_PRIORITY_ENUM >`
 
 No class-level description documented.
+
+## Constants
+
+- `MTS_FILE_STORE_PRIORITY_HIGH`
+- `MTS_FILE_STORE_PRIORITY_LOW`
+- `MTS_FILE_STORE_PRIORITY_MEDIUM`
+- `MTS_FILE_STORE_PRIORITY_UNKNOWN`
 
 ## Constructors
 
@@ -80,4 +87,4 @@ for (MTS_FILE_STORE_PRIORITY_ENUM c : MTS_FILE_STORE_PRIORITY_ENUM.values()) Sys
 
 ## Provenance
 
-Embedded pages: `MTS_FILE_STORE_PRIORITY_ENUM_1.html`, `MTS_FILE_STORE_PRIORITY_ENUM_3.html`
+Embedded pages: `MTS_FILE_STORE_PRIORITY_ENUM.html`, `MTS_FILE_STORE_PRIORITY_ENUM_2.html`

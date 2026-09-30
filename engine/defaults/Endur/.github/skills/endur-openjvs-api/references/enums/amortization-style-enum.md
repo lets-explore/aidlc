@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AMORTIZATION_STYLE_MORTGAGE`
+- `AMORTIZATION_STYLE_NONE`
+- `AMORTIZATION_STYLE_STRAIGHT_LINE`
+- `NUM_AMORTIZATION_STYLE`
+
 ## Constructors
 
 None documented.

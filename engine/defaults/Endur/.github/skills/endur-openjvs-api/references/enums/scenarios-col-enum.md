@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SCENARIO_BMO_COL`
+- `SCENARIO_CONFIG_COL`
+- `SCENARIO_CURRENCY_COL`
+- `SCENARIO_ID_COL`
+- `SCENARIO_MAP_COL`
+- `SCENARIO_MOD_COL`
+- `SCENARIO_NAME_COL`
+- `SCENARIO_RESULTS_COL`
+
 ## Constructors
 
 None documented.

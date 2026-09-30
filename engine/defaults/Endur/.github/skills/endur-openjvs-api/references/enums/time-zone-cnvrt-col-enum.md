@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_TIME_ZONE_CNVRT_COL`
+- `TZ_END_GMT_TIME`
+- `TZ_ID_COL`
+- `TZ_OFFSET`
+- `TZ_START_GMT_TIME`
+
 ## Constructors
 
 None documented.

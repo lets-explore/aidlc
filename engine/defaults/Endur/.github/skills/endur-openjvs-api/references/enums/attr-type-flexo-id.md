@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FLEXO_TYPE_FLEXO`
+- `FLEXO_TYPE_NORMAL`
+- `MAX_ATTR_TYPE_FLEXO_ID`
+
 ## Constructors
 
 None documented.

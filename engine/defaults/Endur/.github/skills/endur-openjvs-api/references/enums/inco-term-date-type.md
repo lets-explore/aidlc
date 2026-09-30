@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INCO_TERM_DATE_DELIVERY_TICKET`
+- `INCO_TERM_DATE_MOVEMENT_END`
+- `INCO_TERM_DATE_MOVEMENT_START`
+- `INCO_TERM_DATE_TITLE_TRANSFER`
+
 ## Constructors
 
 None documented.

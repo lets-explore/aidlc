@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PSM_REASON_TYPE_DELIVERY_MANAGEMENT`
+- `PSM_REASON_TYPE_NONE`
+
 ## Constructors
 
 None documented.

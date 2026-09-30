@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TASK_SUB_TYPE_BATCH_RUN`
+- `TASK_SUB_TYPE_INCREMENTAL`
+- `TASK_SUB_TYPE_OPS_SERVICE_POST_PROCESS`
+- `TASK_SUB_TYPE_TPM`
+- `TASK_SUB_TYPE_UNSET`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SDR_OBLIGATION_STATUS_DCM_SEF`
+- `SDR_OBLIGATION_STATUS_DCO`
+- `SDR_OBLIGATION_STATUS_EXTERNAL`
+- `SDR_OBLIGATION_STATUS_INTERNAL`
+- `SDR_OBLIGATION_STATUS_NONE`
+- `SDR_OBLIGATION_STATUS_UNKNOWN`
+
 ## Constructors
 
 None documented.

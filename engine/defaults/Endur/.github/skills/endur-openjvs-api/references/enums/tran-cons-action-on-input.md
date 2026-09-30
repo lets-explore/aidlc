@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CONS_ACTION_BOOK`
+- `CONS_ACTION_PURGE`
+
 ## Constructors
 
 None documented.

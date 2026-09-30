@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RSK_LIMIT_ACTION_ADJUST_LIMIT`
+- `RSK_LIMIT_ACTION_ADJUST_USAGE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TK_MULTI_SELECT`
+- `TK_SINGLE_SELECT`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_MARKET_DATA_TYPE_ACCOUNTING`
+- `IDX_MARKET_DATA_TYPE_CLOSING`
+- `IDX_MARKET_DATA_TYPE_PERSONAL`
+- `IDX_MARKET_DATA_TYPE_SNAPSHOT`
+- `IDX_MARKET_DATA_TYPE_UNIVERSAL`
+- `IDX_MARKET_DATA_TYPE_USER_DEFINED_START`
+
 ## Constructors
 
 None documented.

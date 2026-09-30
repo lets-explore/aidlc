@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_REF_MGR_MAP_METHOD_ID_TO_ID`
+- `OC_REF_MGR_MAP_METHOD_ID_TO_VAL`
+- `OC_REF_MGR_MAP_METHOD_VAL_TO_ID`
+- `OC_REF_MGR_MAP_METHOD_VAL_TO_VAL`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RATE_CATEGORY_CD`
+- `RATE_CATEGORY_TD`
+- `RATE_CATEGORY_TR`
+
 ## Constructors
 
 None documented.

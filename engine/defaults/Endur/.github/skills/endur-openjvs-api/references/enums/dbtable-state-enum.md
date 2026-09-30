@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DBTABLE_STATE_DELETE`
+- `DBTABLE_STATE_INSERT`
+- `DBTABLE_STATE_NO_CHANGE`
+- `DBTABLE_STATE_UNDEF`
+- `DBTABLE_STATE_UPDATE`
+
 ## Constructors
 
 None documented.

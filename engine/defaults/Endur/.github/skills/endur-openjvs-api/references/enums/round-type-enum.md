@@ -6,6 +6,19 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ROUND`
+- `ROUND_DOWN`
+- `ROUND_FULL_RANGE`
+- `ROUND_NEAREST_DOWN`
+- `ROUND_NEAREST_UP`
+- `ROUND_NONE`
+- `ROUND_PROCEEDS_PER_CONTRACT`
+- `ROUND_UP`
+- `ROUNDING_MASK`
+- `TRUNCATE`
+
 ## Constructors
 
 None documented.

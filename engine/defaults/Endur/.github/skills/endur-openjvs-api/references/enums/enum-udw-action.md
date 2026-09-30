@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `UDW_ACTION_NONE`
+- `UDW_EDIT_ACTION`
+- `UDW_INIT_ACTION`
+- `UDW_NUM_ACTIONS`
+- `UDW_SAVE_ACTION`
+
 ## Constructors
 
 None documented.

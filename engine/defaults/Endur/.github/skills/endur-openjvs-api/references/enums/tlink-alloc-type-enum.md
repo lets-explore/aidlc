@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ALLOC_FIXED`
+- `ALLOC_PERCENTAGE`
+- `ALLOC_VOLUMETRIC`
+
 ## Constructors
 
 None documented.

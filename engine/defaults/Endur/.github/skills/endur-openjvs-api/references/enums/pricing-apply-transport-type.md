@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PRICING_APPLY_TRANSPORT_TYPE_ADD`
+- `PRICING_APPLY_TRANSPORT_TYPE_NONE`
+- `PRICING_APPLY_TRANSPORT_TYPE_SUBTRACT`
+
 ## Constructors
 
 None documented.

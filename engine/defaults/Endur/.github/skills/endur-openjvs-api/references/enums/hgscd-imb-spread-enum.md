@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `HGSCD_IMB_SPREAD_DAY`
+- `HGSCD_IMB_SPREAD_HOUR`
+
 ## Constructors
 
 None documented.

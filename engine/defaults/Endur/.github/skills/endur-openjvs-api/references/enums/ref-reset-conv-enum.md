@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_REF_RESET_CONV_ENUM`
+- `REF_RESET_CONV_FIXED`
+- `REF_RESET_CONV_NONE`
+- `REF_RESET_CONV_PAYMENT`
+- `REF_RESET_CONV_START`
+
 ## Constructors
 
 None documented.

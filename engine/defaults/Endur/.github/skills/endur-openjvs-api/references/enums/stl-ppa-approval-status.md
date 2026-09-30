@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PPA_STATUS_APPROVED`
+- `PPA_STATUS_IGNORED`
+- `PPA_STATUS_INITIALLY_APPROVED`
+- `PPA_STATUS_PENDING`
+
 ## Constructors
 
 None documented.

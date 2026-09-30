@@ -1,8 +1,8 @@
 # Plugins Callbacks Toolkit
 
-- [DMM_PLUGIN_PROCESS_TYPE](../enums/dmm-plugin-process-type.md) - 0 constructor(s), 5 method(s), 0 constant(s)
+- [DMM_PLUGIN_PROCESS_TYPE](../enums/dmm-plugin-process-type.md) - 0 constructor(s), 5 method(s), 4 constant(s)
 - [DuplicateSinkException](../apis/duplicate-sink-exception.md) - 1 constructor(s), 0 method(s), 0 constant(s)
-- [ETAG_PROCESS_CALLBACK_ENUM](../enums/etag-process-callback-enum.md) - 0 constructor(s), 5 method(s), 0 constant(s)
+- [ETAG_PROCESS_CALLBACK_ENUM](../enums/etag-process-callback-enum.md) - 0 constructor(s), 5 method(s), 2 constant(s)
 - [IAlertMessageObserver](../apis/ialert-message-observer.md) - 0 constructor(s), 1 method(s), 0 constant(s)
 - [IContainerContext](../apis/icontainer-context.md) - 0 constructor(s), 2 method(s), 0 constant(s)
 - [IEventListener](../apis/ievent-listener.md) - 0 constructor(s), 0 method(s), 0 constant(s)
@@ -28,9 +28,11 @@
 - [PluginCategory](../apis/plugin-category.md) - 0 constructor(s), 0 method(s), 0 constant(s)
 - [PluginType](../apis/plugin-type.md) - 0 constructor(s), 0 method(s), 0 constant(s)
 - [PluginUtil](../apis/plugin-util.md) - 1 constructor(s), 9 method(s), 0 constant(s)
+- [Script](../apis/script.md) - 1 constructor(s), 11 method(s), 0 constant(s)
+- [SCRIPT_PANEL_CALLBACK_TYPE_ENUM](../enums/script-panel-callback-type-enum.md) - 0 constructor(s), 5 method(s), 13 constant(s)
 - [SessionDiscovery](../apis/session-discovery.md) - 1 constructor(s), 6 method(s), 0 constant(s)
 - [SessionInfo](../apis/session-info.md) - 1 constructor(s), 2 method(s), 0 constant(s)
 - [SinkNotFoundException](../apis/sink-not-found-exception.md) - 1 constructor(s), 0 method(s), 0 constant(s)
 - [ToolkitPerf](../apis/toolkit-perf.md) - 1 constructor(s), 1 method(s), 0 constant(s)
 - [ToolkitTest](../apis/toolkit-test.md) - 0 constructor(s), 2 method(s), 0 constant(s)
-- [VIF_PLUGIN_PROCESS_TYPE](../enums/vif-plugin-process-type.md) - 0 constructor(s), 5 method(s), 0 constant(s)
+- [VIF_PLUGIN_PROCESS_TYPE](../enums/vif-plugin-process-type.md) - 0 constructor(s), 5 method(s), 4 constant(s)

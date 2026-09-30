@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACS_CUSTOM_FLD_FMT_DATE_CCYYMMDD`
+- `ACS_CUSTOM_FLD_FMT_FXRATE`
+- `ACS_CUSTOM_FLD_FMT_NONE`
+- `ACS_CUSTOM_FLD_FMT_NOTNL`
+- `ACS_CUSTOM_FLD_FMT_REF`
+
 ## Constructors
 
 None documented.

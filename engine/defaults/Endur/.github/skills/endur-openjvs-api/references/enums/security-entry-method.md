@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SEM_DISCOUNT_MARGIN`
+- `SEM_PRICE`
+- `SEM_TRADING_MARGIN`
+- `SEM_YIELD`
+
 ## Constructors
 
 None documented.

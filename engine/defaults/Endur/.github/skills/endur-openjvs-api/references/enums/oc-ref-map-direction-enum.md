@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_REF_MGR_MAP_DIRECTION_EXT_TO_INT`
+- `OC_REF_MGR_MAP_DIRECTION_INT_TO_EXT`
+
 ## Constructors
 
 None documented.

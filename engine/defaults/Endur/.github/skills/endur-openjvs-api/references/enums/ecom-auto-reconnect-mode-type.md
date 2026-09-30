@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ECOM_AUTO_RECONNECT_MODE_OFF`
+- `ECOM_AUTO_RECONNECT_MODE_ON_DISCONNECT`
+- `ECOM_AUTO_RECONNECT_MODE_ON_FAILURE`
+
 ## Constructors
 
 None documented.

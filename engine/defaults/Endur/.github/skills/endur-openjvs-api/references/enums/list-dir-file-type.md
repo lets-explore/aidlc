@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FILE_TYPE_DIR`
+- `FILE_TYPE_FILE`
+
 ## Constructors
 
 None documented.

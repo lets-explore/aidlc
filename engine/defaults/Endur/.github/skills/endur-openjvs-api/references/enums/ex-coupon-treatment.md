@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EX_COUPON_BUSINESS_DAYS`
+- `EX_COUPON_CALENDAR_DAYS`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OBJECT_RETURN_COMPLETE_AUXDATA`
+- `OBJECT_RETURN_IMBEDDED_AUXDATA`
+
 ## Constructors
 
 None documented.

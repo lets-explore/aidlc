@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BLOTTER_SELECT`
+- `BLOTTER_SELECT_INCREMENTAL`
+- `BLOTTER_UNSELECT`
+- `BLOTTER_UNSELECT_INCREMENTAL`
+- `NUM_BLOTTER_SELECT_ENUMS`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OPTION_STATUS_AT_THE_MONEY`
+- `OPTION_STATUS_DEEP_IN_THE_MONEY`
+- `OPTION_STATUS_DEEP_OUT_OF_THE_MONEY`
+- `OPTION_STATUS_IN_THE_MONEY`
+- `OPTION_STATUS_OUT_OF_THE_MONEY`
+
 ## Constructors
 
 None documented.

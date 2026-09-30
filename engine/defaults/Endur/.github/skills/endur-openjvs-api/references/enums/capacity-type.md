@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CAPACITY_TYPE_ENTRY`
+- `CAPACITY_TYPE_EXIT`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MCVAR_DISTRIBUTION_NORMAL`
+- `MCVAR_DISTRIBUTION_T`
+- `NUM_MCVAR_DISTRIBUTION`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `XF_TYPE_CARGOF`
+- `XF_TYPE_DISPATCHF`
+- `XF_TYPE_OLF_END`
+- `XF_TYPE_OLF_START`
+- `XF_TYPE_PARCELF`
+- `XF_TYPE_RESETOBJECTF`
+- `XF_TYPE_SUBTAF`
+
 ## Constructors
 
 None documented.

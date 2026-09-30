@@ -6,6 +6,28 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_RESET_FIELDS`
+- `RESET_BLOCK_END`
+- `RESET_CALC_TYPE`
+- `RESET_CMP_DCF`
+- `RESET_END_DATE`
+- `RESET_LEN`
+- `RESET_NUM_DAYS`
+- `RESET_RESET_DATE`
+- `RESET_RESET_DF`
+- `RESET_RESET_NOTNL`
+- `RESET_RESET_SPD`
+- `RESET_RFI_DCF`
+- `RESET_RFIE_DATE`
+- `RESET_RFIE_DF`
+- `RESET_RFIS_DATE`
+- `RESET_RFIS_DF`
+- `RESET_START_DATE`
+- `RESET_VALUE`
+- `RESET_VALUE_STATUS`
+
 ## Constructors
 
 None documented.

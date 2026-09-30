@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SECURITY_ID_TYPE_BLOOMBERG_TICKER`
+- `SECURITY_ID_TYPE_CUSIP`
+- `SECURITY_ID_TYPE_ISIN`
+- `SECURITY_ID_TYPE_REUTERS_TICKER`
+- `SECURITY_ID_TYPE_SEDOL`
+
 ## Constructors
 
 None documented.

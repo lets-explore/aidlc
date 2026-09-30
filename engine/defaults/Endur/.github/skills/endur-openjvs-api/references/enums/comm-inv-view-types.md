@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COMM_INV_VIEW_TYPE_EOD`
+- `COMM_INV_VIEW_TYPE_INTRA_DAY`
+
 ## Constructors
 
 None documented.

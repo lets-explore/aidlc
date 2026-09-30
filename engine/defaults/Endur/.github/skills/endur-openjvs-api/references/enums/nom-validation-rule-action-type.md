@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOM_VALIDATION_RULE_ACTION_BLOCK`
+- `NOM_VALIDATION_RULE_ACTION_WARN`
+
 ## Constructors
 
 None documented.

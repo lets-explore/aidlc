@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TABLE_SORT_DIR_ASCENDING`
+- `TABLE_SORT_DIR_DESCENDING`
+
 ## Constructors
 
 None documented.

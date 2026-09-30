@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AIRM_NO_ROUNDING`
+- `AIRM_RAW_ACCRUED`
+- `AIRM_ROUND_ACCRUAL_ALL_IN_RATE`
+- `AIRM_ROUND_RATE_FACTOR`
+- `AIRM_TRADE_ACCRUED`
+- `AIRM_TRUNCATE_RATE_FACTOR`
+
 ## Constructors
 
 None documented.

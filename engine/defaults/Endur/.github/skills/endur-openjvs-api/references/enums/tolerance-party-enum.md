@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TOLERANCE_PARTY_BUYER`
+- `TOLERANCE_PARTY_OPERATIONAL`
+- `TOLERANCE_PARTY_SELLER`
+
 ## Constructors
 
 None documented.

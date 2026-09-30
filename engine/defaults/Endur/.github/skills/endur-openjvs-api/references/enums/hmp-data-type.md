@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `HMP_FACTOR`
+- `HMP_MARKET_PRICE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FIX_FIX`
+- `FIX_FLT`
+- `FLT_FIX`
+- `FLT_FLT`
+- `NUM_FIX_FLT_ENUM`
+
 ## Constructors
 
 None documented.

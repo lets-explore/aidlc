@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACCESS_CONTROL_TYPE_INDEX`
+- `ACCESS_CONTROL_TYPE_NONE`
+
 ## Constructors
 
 None documented.

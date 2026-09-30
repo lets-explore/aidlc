@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_CURVE_ALL_FIELD_DATA`
+- `OC_CURVE_USED_FIELD_DATA`
+
 ## Constructors
 
 None documented.

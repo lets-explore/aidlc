@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EDITTABLE_DEFAULT`
+- `EDITTABLE_SPREAD`
+
 ## Constructors
 
 None documented.

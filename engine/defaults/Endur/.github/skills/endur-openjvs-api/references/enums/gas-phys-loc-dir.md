@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GAS_PHYS_LOC_DIR_BIDIRECTIONAL`
+- `GAS_PHYS_LOC_DIR_DELIVERY`
+- `GAS_PHYS_LOC_DIR_RECEIPT`
+
 ## Constructors
 
 None documented.

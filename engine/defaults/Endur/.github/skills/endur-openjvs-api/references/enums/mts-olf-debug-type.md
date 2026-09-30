@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DebugType_MTS`
+
 ## Constructors
 
 None documented.

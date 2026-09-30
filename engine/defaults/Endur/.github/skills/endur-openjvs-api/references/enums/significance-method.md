@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SIGNIFICANCE_METHOD_100`
+- `SIGNIFICANCE_METHOD_ALWAYS`
+- `SIGNIFICANCE_METHOD_GE_10`
+- `SIGNIFICANCE_METHOD_NEVER`
+
 ## Constructors
 
 None documented.

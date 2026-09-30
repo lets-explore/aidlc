@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SRC_LOCAL_INDEXES`
+- `SRC_UNIVERSAL_INDEXES`
+
 ## Constructors
 
 None documented.

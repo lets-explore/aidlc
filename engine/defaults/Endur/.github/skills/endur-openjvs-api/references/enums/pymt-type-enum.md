@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_PYMT_TYPE_ENUM`
+- `PYMTTYPE_ERROR`
+- `PYMTTYPE_FRA`
+- `PYMTTYPE_NORMAL`
+- `PYMTTYPE_UPFRONT`
+
 ## Constructors
 
 None documented.

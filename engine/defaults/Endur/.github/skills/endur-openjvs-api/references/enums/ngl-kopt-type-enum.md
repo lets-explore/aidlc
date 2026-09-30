@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NGL_CONTRACT_TYPE_SOURCE_POP`
+- `NGL_CONTRACT_TYPE_SOURCE_TIK`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_REF_MGR_MAP_ID_STATUS_INVALID`
+
 ## Constructors
 
 None documented.

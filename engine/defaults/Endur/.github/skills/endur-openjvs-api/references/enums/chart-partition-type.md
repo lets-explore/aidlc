@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartPartitionType_None`
+- `ChartPartitionType_Period`
+- `ChartPartitionType_Ranges`
+
 ## Constructors
 
 None documented.

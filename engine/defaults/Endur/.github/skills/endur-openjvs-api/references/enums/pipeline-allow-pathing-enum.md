@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PIPELINE_ALLOW_PATHING_NO`
+- `PIPELINE_ALLOW_PATHING_NONE`
+- `PIPELINE_ALLOW_PATHING_YES`
+
 ## Constructors
 
 None documented.

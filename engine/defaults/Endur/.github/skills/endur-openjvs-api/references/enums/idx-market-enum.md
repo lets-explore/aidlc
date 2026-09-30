@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_MARKET_COMMODITIES`
+- `IDX_MARKET_CURRENCIES`
+- `IDX_MARKET_EQUITIES`
+- `IDX_MARKET_FIXED_INCOME`
+- `IDX_MARKET_RECOVERY`
+- `IDX_MARKET_SPOT_PRICE`
+- `IDX_MARKET_UOM`
+
 ## Constructors
 
 None documented.

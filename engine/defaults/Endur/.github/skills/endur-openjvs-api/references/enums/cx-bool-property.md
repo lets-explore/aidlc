@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `REQUEST_MESSAGE_FIELD_COMPACTION`
+- `REQUEST_MESSAGE_FIELD_ENCRYPTION`
+- `REQUEST_MESSAGE_FIELD_SOAP_RESPONSE_OPTION`
+
 ## Constructors
 
 None documented.

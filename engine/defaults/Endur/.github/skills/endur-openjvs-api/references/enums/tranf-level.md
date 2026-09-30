@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_TRANF_LEVELS`
+- `TRANF_LEVEL_SEQ_NUM_2`
+- `TRANF_LEVEL_SEQ_NUM_3`
+- `TRANF_LEVEL_SEQ_NUM_4`
+- `TRANF_LEVEL_SEQ_NUM_5`
+- `TRANF_LEVEL_SIDE`
+- `TRANF_LEVEL_TRAN`
+
 ## Constructors
 
 None documented.

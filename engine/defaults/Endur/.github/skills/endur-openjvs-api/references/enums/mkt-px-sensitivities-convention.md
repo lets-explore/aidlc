@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MKT_PX_SENSITIVITIES_CONVENTION_ALL`
+- `MKT_PX_SENSITIVITIES_CONVENTION_INSTRUMENT`
+- `MKT_PX_SENSITIVITIES_CONVENTION_NONE`
+- `MKT_PX_SENSITIVITIES_CONVENTION_TOOLSET`
+
 ## Constructors
 
 None documented.

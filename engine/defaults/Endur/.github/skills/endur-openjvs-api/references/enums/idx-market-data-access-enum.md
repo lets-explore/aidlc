@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_MARKET_DATA_ACCESS_PRIVATE`
+- `IDX_MARKET_DATA_ACCESS_PUBLIC`
+
 ## Constructors
 
 None documented.

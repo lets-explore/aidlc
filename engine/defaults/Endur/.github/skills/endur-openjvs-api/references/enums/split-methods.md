@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SPLIT_BY_DEAL`
+- `SPLIT_BY_SCENARIO`
+- `SPLIT_CUSTOM_SCRIPT`
+
 ## Constructors
 
 None documented.

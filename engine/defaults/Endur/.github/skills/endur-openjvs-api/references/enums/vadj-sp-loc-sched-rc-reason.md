@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `VADJ_SP_LOC_SCHED_RC_REASON_ANY`
+- `VADJ_SP_LOC_SCHED_RC_REASON_RATE_CHANGE`
+- `VADJ_SP_LOC_SCHED_RC_REASON_UDP_CHANGE`
+
 ## Constructors
 
 None documented.

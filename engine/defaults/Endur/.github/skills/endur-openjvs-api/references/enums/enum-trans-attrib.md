@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `E_TA_ACTIVE`
+- `E_TA_FORMAT`
+- `E_TA_ID`
+- `E_TA_MAX_ENUM`
+- `E_TA_MENU`
+- `E_TA_NONE`
+- `E_TA_READ_ONLY`
+
 ## Constructors
 
 None documented.

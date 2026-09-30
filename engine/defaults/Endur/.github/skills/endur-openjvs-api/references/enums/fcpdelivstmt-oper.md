@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FCPDELIVSTMT_OPER_DELETE`
+- `FCPDELIVSTMT_OPER_NEW`
+- `FCPDELIVSTMT_OPER_UPDATE`
+
 ## Constructors
 
 None documented.

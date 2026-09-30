@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OLFDOC_OUTPUT_TYPE_CSV`
+- `OLFDOC_OUTPUT_TYPE_HTML`
+- `OLFDOC_OUTPUT_TYPE_MS_WORD`
+- `OLFDOC_OUTPUT_TYPE_OLX`
+- `OLFDOC_OUTPUT_TYPE_PDF`
+- `OLFDOC_OUTPUT_TYPE_PLAIN_TEXT`
+- `OLFDOC_OUTPUT_TYPE_TELEX`
+
 ## Constructors
 
 None documented.

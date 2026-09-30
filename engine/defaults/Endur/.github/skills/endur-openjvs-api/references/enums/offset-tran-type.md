@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GENERATED_OFFSET`
+- `NO_OFFSET`
+- `ORIGINAL_OFFSET`
+- `PASS_THRU_EXTERNAL`
+- `PASS_THRU_INTERNAL`
+- `PASS_THRU_OFFSET`
+
 ## Constructors
 
 None documented.

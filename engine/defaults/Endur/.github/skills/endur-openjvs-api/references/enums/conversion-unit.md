@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CONVERSION_UNIT_API`
+- `CONVERSION_UNIT_NONE`
+- `CONVERSION_UNIT_SG`
+- `NUM_CONVERSION_UNITS`
+
 ## Constructors
 
 None documented.

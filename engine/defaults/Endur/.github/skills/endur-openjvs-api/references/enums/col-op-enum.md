@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COL_ADD`
+- `COL_DIV`
+- `COL_MULT`
+- `COL_SUB`
+- `NUM_COL_OP`
+
 ## Constructors
 
 None documented.

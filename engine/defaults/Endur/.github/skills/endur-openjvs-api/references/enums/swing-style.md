@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SWING_STYLE_CYCLES`
+- `SWING_STYLE_FOM`
+- `SWING_STYLE_PREV_DAY`
+
 ## Constructors
 
 None documented.

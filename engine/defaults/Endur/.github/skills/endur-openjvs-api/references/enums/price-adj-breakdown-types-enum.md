@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PRICE_ADJ_BREAKDOWN_PHYS`
+- `PRICE_ADJ_BREAKDOWN_PHYS_AND_FIN`
+- `PRICE_ADJ_BREAKDOWN_STANDARD`
+
 ## Constructors
 
 None documented.

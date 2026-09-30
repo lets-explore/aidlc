@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ASK_AVS_SCRIPT`
+- `ASK_AVS_TABLE`
+- `ASK_ENTERPRISE_TABLE`
+- `ASK_REF_TABLE`
+- `ASK_TEXT_EDIT`
+- `ASK_USER_PICKLIST`
+
 ## Constructors
 
 None documented.

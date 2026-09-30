@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DEAL_HAS_BEEN_EXERCISED`
+- `NEW_TRADE_DUE_TO_EXERCISE`
+
 ## Constructors
 
 None documented.

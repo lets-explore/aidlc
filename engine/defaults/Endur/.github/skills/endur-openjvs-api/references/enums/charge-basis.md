@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CHARGE_BASIS_DISTANCE`
+- `CHARGE_BASIS_ZONE`
+
 ## Constructors
 
 None documented.

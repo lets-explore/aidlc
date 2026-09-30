@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RATE_FORM_TYPE_RESERVATION`
+- `RATE_FORM_TYPE_VOLUMETRIC`
+
 ## Constructors
 
 None documented.

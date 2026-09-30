@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TBUT_SIDE_LEFT`
+- `TBUT_SIDE_MIDDLE`
+- `TBUT_SIDE_RIGHT`
+
 ## Constructors
 
 None documented.

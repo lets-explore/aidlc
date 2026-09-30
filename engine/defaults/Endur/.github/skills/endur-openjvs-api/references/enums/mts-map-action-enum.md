@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MTS_MAP_ACTION_DO_NOTHING`
+- `MTS_MAP_ACTION_INTERNAL`
+- `MTS_MAP_ACTION_SET_FIELD`
+- `MTS_MAP_ACTION_SET_FIELD_IF_NOT_SET`
+
 ## Constructors
 
 None documented.

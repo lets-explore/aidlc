@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PWR_OPERATOR_CODE_ROLE_QSE_ID`
+- `PWR_OPERATOR_CODE_ROLE_SC_ID`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TOLERANCE_ENFORCEMENT_CALCULATE`
+- `TOLERANCE_ENFORCEMENT_CALCULATE_AND_BLOCK`
+- `TOLERANCE_ENFORCEMENT_CALCULATE_AND_WARN`
+- `TOLERANCE_ENFORCEMENT_DO_NOT_CALCULATE`
+
 ## Constructors
 
 None documented.

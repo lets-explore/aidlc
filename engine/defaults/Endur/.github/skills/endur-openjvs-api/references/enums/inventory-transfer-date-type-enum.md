@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INVENTORY_TRANSFER_DATE_TYPE_DELIVERY`
+- `INVENTORY_TRANSFER_DATE_TYPE_FIXED`
+
 ## Constructors
 
 None documented.

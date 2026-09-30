@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ITEM_SUMMARY_OFF`
+- `ITEM_SUMMARY_ON`
+
 ## Constructors
 
 None documented.

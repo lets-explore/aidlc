@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOVATION_FEE_CALC_METHOD_ACCRUED`
+- `NOVATION_FEE_CALC_METHOD_CLEAN_PV`
+- `NOVATION_FEE_CALC_METHOD_NONE`
+- `NUM_SYSTEM_DEFINED_NOVATION_FEE_CALC_METHODS`
+
 ## Constructors
 
 None documented.

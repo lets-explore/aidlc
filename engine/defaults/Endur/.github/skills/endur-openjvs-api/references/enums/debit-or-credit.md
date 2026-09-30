@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CREDIT`
+- `DEBIT`
+
 ## Constructors
 
 None documented.

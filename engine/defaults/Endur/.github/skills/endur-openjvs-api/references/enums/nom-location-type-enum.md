@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOM_LOCATION_COMM_PLANT`
+- `NOM_LOCATION_CONTRACT`
+- `NOM_LOCATION_DEAL`
+- `NOM_LOCATION_INTERCONNECT`
+- `NOM_LOCATION_NONE`
+- `NOM_LOCATION_POOL`
+- `NOM_LOCATION_WAREHOUSE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_OUTBOUND_SYSTEMS`
+- `OUTBOUND_EXCH`
+- `OUTBOUND_EXT_SYS`
+- `OUTBOUND_MQ`
+- `OUTBOUND_NOTES`
+- `OUTBOUND_RV`
+- `OUTBOUND_TRACE`
+
 ## Constructors
 
 None documented.

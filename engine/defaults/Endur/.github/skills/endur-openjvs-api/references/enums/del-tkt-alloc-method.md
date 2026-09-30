@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DEL_TKT_ALLOC_METHOD_AUTOMATIC`
+- `DEL_TKT_ALLOC_METHOD_CUSTOM`
+- `DEL_TKT_ALLOC_METHOD_MANUAL_PERCENT`
+- `DEL_TKT_ALLOC_METHOD_MANUAL_QUANTITY`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PIPE_PROCESSING_TYPE_PIPELINE`
+- `PIPE_PROCESSING_TYPE_PLANT`
+
 ## Constructors
 
 None documented.

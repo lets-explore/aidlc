@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_COMPOSITE`
+- `IDX_STANDARD`
+
 ## Constructors
 
 None documented.

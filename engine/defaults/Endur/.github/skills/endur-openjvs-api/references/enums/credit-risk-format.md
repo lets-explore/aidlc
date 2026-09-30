@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_CREDIT_RISK_FORMATS`
+- `RISKY_DISCOUNT_FACTOR`
+- `SURVIVAL_PROBABILITY`
+
 ## Constructors
 
 None documented.

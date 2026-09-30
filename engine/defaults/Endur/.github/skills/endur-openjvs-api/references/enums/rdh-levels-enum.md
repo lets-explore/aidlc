@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_RDH_LEVELS_ENUM`
+- `RDH_LEVEL_GROUND_FLOOR_OPPTY`
+- `RDH_LEVEL_ITS_LONELY_AT_THE_TOP`
+- `RDH_LEVEL_MIDDLE_OF_THE_ROAD`
+
 ## Constructors
 
 None documented.

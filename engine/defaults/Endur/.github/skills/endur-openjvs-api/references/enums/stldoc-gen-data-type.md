@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `STLDOC_GEN_DATA_TYPE_ALL`
+- `STLDOC_GEN_DATA_TYPE_GENDATA`
+- `STLDOC_GEN_DATA_TYPE_XML`
+
 ## Constructors
 
 None documented.

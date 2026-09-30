@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EVENT_EXPLODE_NULL_VALUE_PROCESS_GROUP_TYPE`
+- `EVENT_EXPLODE_NULL_VALUE_TRAN_NUM`
+- `EVENT_EXPLODE_NULL_VALUE_TRAN_NUM_QID`
+- `NUM_EVENT_EXPLODE_NULL_VALUE`
+
 ## Constructors
 
 None documented.

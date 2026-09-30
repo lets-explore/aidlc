@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `LIST_IVL`
+- `LIST_IVLL`
+- `LIST_NONE`
+- `LIST_TABLE`
+- `LIST_TABLE_MULTICOLUMN`
+- `NUM_LIST_MODES`
+
 ## Constructors
 
 None documented.

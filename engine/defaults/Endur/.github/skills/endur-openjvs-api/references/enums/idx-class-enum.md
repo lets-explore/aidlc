@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_CLASS_2D_GRID`
+- `IDX_CLASS_COMMODITY_PROJECTOR`
+- `IDX_CLASS_DATEBASE_FWD`
+- `IDX_CLASS_EXTERNAL_MODEL`
+- `IDX_CLASS_TIMEBASE_FWD`
+- `NUM_IDX_CLASS`
+
 ## Constructors
 
 None documented.

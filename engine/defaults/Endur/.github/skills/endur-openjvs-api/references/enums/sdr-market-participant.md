@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SDR_MARKET_PARTICIPANT_DCO`
+- `SDR_MARKET_PARTICIPANT_MSP`
+- `SDR_MARKET_PARTICIPANT_NON_SD_MSP`
+- `SDR_MARKET_PARTICIPANT_SD`
+- `SDR_MARKET_PARTICIPANT_UNKNOWN`
+- `SDR_MARKET_PARTICIPANT_UNREGULATED`
+
 ## Constructors
 
 None documented.

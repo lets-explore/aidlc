@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SCHED_SOURCE_ID_MPVE`
+- `SCHED_SOURCE_ID_PROD_SERV`
+
 ## Constructors
 
 None documented.

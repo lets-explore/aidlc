@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COMP_TYPE_COMPOUND_SPREAD`
+- `COMP_TYPE_FLAT_SPREAD`
+- `COMP_TYPE_FULL_SPREAD`
+- `NUM_COMPOUNDING_TYPE`
+
 ## Constructors
 
 None documented.

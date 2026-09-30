@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DELIVERY_LOCATION_TYPE_ALL`
+- `DELIVERY_LOCATION_TYPE_FACILITY`
+- `DELIVERY_LOCATION_TYPE_LOCATION`
+- `DELIVERY_LOCATION_TYPE_LOCATION_GROUP`
+- `DELIVERY_LOCATION_TYPE_ZONE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SERVICER_ADVANCES_EXC_LIQ`
+- `SERVICER_ADVANCES_INC_LIQ`
+- `SERVICER_ADVANCES_NONE`
+
 ## Constructors
 
 None documented.

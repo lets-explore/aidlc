@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOM_MODEL_TYPE_PATHED`
+- `NOM_MODEL_TYPE_PATHED_NON_THREADED`
+- `NOM_MODEL_TYPE_UNPATHED`
+
 ## Constructors
 
 None documented.

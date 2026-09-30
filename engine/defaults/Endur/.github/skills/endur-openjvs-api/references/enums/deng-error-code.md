@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ARRAY_BOUNDS_EXCEEDED`
+- `INFINITE_LOOP`
+- `SEQUENCE_ERROR`
+- `STACK_OVERFLOW`
+- `STACK_UNDERFLOW`
+
 ## Constructors
 
 None documented.

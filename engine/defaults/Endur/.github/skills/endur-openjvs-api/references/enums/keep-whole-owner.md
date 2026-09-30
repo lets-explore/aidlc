@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `KEEP_WHOLE_OWNER_BOTH`
+- `KEEP_WHOLE_OWNER_EXTERNAL`
+- `KEEP_WHOLE_OWNER_INTERNAL`
+
 ## Constructors
 
 None documented.

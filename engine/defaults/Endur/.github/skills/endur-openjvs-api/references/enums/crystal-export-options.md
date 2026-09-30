@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NO_REPORT_DIR`
+- `USE_REPORT_DIR`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RECON_MATCH_MODE_GET_BALANCES`
+- `RECON_MATCH_MODE_HISTORY`
+- `RECON_MATCH_MODE_NORMAL`
+- `RECON_MATCH_MODE_NUM_TYPES`
+- `RECON_MATCH_MODE_RERUN`
+
 ## Constructors
 
 None documented.

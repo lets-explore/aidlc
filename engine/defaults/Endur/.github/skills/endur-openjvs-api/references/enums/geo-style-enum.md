@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GEO_STYLE_DASH`
+- `GEO_STYLE_SLASH`
+- `GEO_STYLE_SPACE`
+- `GEO_STYLE_SYMBOL`
+
 ## Constructors
 
 None documented.

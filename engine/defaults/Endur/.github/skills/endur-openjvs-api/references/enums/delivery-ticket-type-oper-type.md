@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DELIVERY_TICKET_TYPE_OPER_TYPE_EDIT`
+- `DELIVERY_TICKET_TYPE_OPER_TYPE_NEW`
+
 ## Constructors
 
 None documented.

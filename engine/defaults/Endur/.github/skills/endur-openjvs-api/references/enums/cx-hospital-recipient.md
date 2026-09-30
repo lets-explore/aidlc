@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CX_HOSPITAL_RECIPIENT_CONNEX`
+- `CX_HOSPITAL_RECIPIENT_CONNEX_GATEWAY`
+- `CX_HOSPITAL_RECIPIENT_NONE`
+- `CX_HOSPITAL_RECIPIENT_OTHER`
+- `CX_HOSPITAL_RECIPIENT_UNKNOWN`
+
 ## Constructors
 
 None documented.

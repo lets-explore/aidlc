@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BMO_BID`
+- `BMO_MID`
+- `BMO_OFFER`
+- `DEFAULT_BMO`
+- `NUM_BMO`
+
 ## Constructors
 
 None documented.

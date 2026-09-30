@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IMBALANCE_LIMIT_TYPE_BOTH`
+- `IMBALANCE_LIMIT_TYPE_LOWER`
+- `IMBALANCE_LIMIT_TYPE_UPPER`
+
 ## Constructors
 
 None documented.

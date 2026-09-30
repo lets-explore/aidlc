@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOTNL_XCHG_FINAL`
+- `NOTNL_XCHG_INIT`
+- `NOTNL_XCHG_OFF`
+
 ## Constructors
 
 None documented.

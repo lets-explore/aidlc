@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BULK_PRE_NOM_OPER_TYPE_COPY_CARGO`
+- `BULK_PRE_NOM_OPER_TYPE_COPY_NOM`
+- `BULK_PRE_NOM_OPER_TYPE_CREATE_NOM`
+- `BULK_PRE_NOM_OPER_TYPE_SPLIT_NOM`
+
 ## Constructors
 
 None documented.

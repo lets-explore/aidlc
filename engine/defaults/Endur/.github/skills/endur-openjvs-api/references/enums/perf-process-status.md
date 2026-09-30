@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PERF_PROCESS_FAILED`
+- `PERF_PROCESS_IN_PROGRESS`
+- `PERF_PROCESS_SUCCEEDED`
+
 ## Constructors
 
 None documented.

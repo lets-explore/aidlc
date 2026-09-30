@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RESETF_GROUP_ALLRESETS`
+- `RESETF_GROUP_GROUP_RESETS`
+- `RESETF_GROUP_LAST`
+- `RESETF_GROUP_NONE`
+- `RESETF_GROUP_RESET`
+- `RESETF_GROUP_TREE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INTERNAL_FAILURE`
+- `NO_FAILURE`
+- `TIMEOUT_FAILURE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BUYOUT_AMORTIZE_METHOD_NONE`
+- `BUYOUT_AMORTIZE_METHOD_NUM_METHODS`
+- `BUYOUT_AMORTIZE_METHOD_PCT`
+- `BUYOUT_AMORTIZE_METHOD_VALUE`
+
 ## Constructors
 
 None documented.

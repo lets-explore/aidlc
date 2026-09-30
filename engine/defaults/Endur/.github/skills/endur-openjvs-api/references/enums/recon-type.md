@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RECON_TYPE_NONE`
+- `RECON_TYPE_NUM_TYPES`
+- `RECON_TYPE_OUTPUT_DATA`
+
 ## Constructors
 
 None documented.

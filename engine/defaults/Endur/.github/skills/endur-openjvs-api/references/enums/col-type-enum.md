@@ -6,6 +6,37 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COL_BYTE_ARRAY`
+- `COL_CELL`
+- `COL_CLOB`
+- `COL_DATE`
+- `COL_DATE_TIME`
+- `COL_DATE_TIME_ARRAY`
+- `COL_DOUBLE`
+- `COL_DOUBLE_ARRAY`
+- `COL_ERROR`
+- `COL_HEADER`
+- `COL_HPA`
+- `COL_INT`
+- `COL_INT_ARRAY`
+- `COL_INT64`
+- `COL_INVALID`
+- `COL_IVL_LIST`
+- `COL_MSEL_IVL_LIST`
+- `COL_PTR`
+- `COL_SSEL_IVL_LIST`
+- `COL_STRING`
+- `COL_STRING_ARRAY`
+- `COL_TABLE`
+- `COL_TRAN`
+- `COL_UINT`
+- `COL_UINT64`
+- `COL_XML`
+- `NUM_COL_TYPE_ENUM`
+- `ROW_HEADER`
+
 ## Constructors
 
 None documented.

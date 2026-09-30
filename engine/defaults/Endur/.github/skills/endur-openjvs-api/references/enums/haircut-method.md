@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `HAIRCUT_DIVIDE_METHOD`
+- `HAIRCUT_MULTIPLY_METHOD`
+
 ## Constructors
 
 None documented.

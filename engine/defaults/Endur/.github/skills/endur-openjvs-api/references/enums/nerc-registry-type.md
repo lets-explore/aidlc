@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NERC_CA_REGISTRY_TYPE`
+- `NERC_PSE_REGISTRY_TYPE`
+- `NERC_SC_REGISTRY_TYPE`
+- `NERC_TP_REGISTRY_TYPE`
+- `NERC_UNKNOWN_REGISTRY_TYPE`
+- `NUM_NERC_REGISTRY_TYPES`
+
 ## Constructors
 
 None documented.

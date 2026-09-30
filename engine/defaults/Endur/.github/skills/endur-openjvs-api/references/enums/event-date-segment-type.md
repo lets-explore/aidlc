@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `AFTER_OFFSET`
+- `BEFORE_OFFSET`
+- `PIVOT_DATE`
+
 ## Constructors
 
 None documented.

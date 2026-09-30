@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOM_WARNING_FLAG_FORCE_NO_EDI`
+- `NOM_WARNING_FLAG_MDQ_EXCEEDED`
+- `NOM_WARNING_FLAG_NONE`
+
 ## Constructors
 
 None documented.

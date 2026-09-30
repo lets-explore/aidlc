@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CREDIT_ABS_ANNEX`
+- `CREDIT_ABS_GROUP`
+- `CREDIT_ANNEX`
+- `CREDIT_GROUP`
+
 ## Constructors
 
 None documented.

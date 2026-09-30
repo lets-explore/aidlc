@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SDR_INDEPENDENT_AMOUNT_PAYER_BUYER`
+- `SDR_INDEPENDENT_AMOUNT_PAYER_NONE`
+- `SDR_INDEPENDENT_AMOUNT_PAYER_SELLER`
+- `SDR_INDEPENDENT_AMOUNT_PAYER_UNKNOWN`
+
 ## Constructors
 
 None documented.

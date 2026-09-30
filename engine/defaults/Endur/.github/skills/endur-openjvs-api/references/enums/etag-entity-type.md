@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ETAG_ENTITY_TYPE_NERC_CONTROL_AREA`
+- `ETAG_ENTITY_TYPE_NERC_SECURITY_COORDINATOR`
+- `ETAG_ENTITY_TYPE_NERC_TRANSMISSION_PROVIDER`
+- `ETAG_ENTTIY_TYPE_NERC_PURCHASE_SELLING_ENTITY`
+
 ## Constructors
 
 None documented.

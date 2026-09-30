@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COMPOSER_LINK`
+- `COMPOSER_UNLINK`
+
 ## Constructors
 
 None documented.

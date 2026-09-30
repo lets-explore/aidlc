@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OP_SERVICES_LOG_STATUS_ABORTED`
+- `OP_SERVICES_LOG_STATUS_FAILED`
+- `OP_SERVICES_LOG_STATUS_NA`
+- `OP_SERVICES_LOG_STATUS_NEEDS_TO_RUN`
+- `OP_SERVICES_LOG_STATUS_RUNNING`
+- `OP_SERVICES_LOG_STATUS_SUCCEEDED`
+
 ## Constructors
 
 None documented.

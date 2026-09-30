@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CALC_AFTER_PIVOT_ROLL`
+- `CALC_BEFORE_PIVOT_ROLL`
+
 ## Constructors
 
 None documented.

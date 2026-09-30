@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EXP_DEFN_SCOPE_LOCAL`
+- `EXP_DEFN_SCOPE_SHARED`
+- `EXP_DEFN_SCOPE_SPLIT`
+
 ## Constructors
 
 None documented.

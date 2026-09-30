@@ -6,6 +6,20 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GenericActionClassError_CantRemoveNativeEntry`
+- `GenericActionClassError_ClassIDNotFound`
+- `GenericActionClassError_ClassNameClassIDMismatch`
+- `GenericActionClassError_ClassNameNotFound`
+- `GenericActionClassError_DuplicateClassID`
+- `GenericActionClassError_DuplicateClassName`
+- `GenericActionClassError_Illegal`
+- `GenericActionClassError_InvalidEntryRowNumber`
+- `GenericActionClassError_KeyNotFound`
+- `GenericActionClassError_MissingClassInfo`
+- `GenericActionClassError_OK`
+
 ## Constructors
 
 None documented.

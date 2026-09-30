@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EXCEL_OPEN`
+- `EXCEL_SAVE`
+
 ## Constructors
 
 None documented.

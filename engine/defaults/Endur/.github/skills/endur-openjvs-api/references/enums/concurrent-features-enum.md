@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ALL_FEATURES_LICENSE`
+- `SETTLEMENT_DESKTOP_LICENSE`
+
 ## Constructors
 
 None documented.

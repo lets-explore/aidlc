@@ -6,6 +6,15 @@
 
 Specifies an OLF error return code. Specifies an OLF error return code
 
+## Constants
+
+- `OLF_RETURN_APP_FAILURE`
+- `OLF_RETURN_APP_UNSUPPORTED`
+- `OLF_RETURN_FATAL_ERROR`
+- `OLF_RETURN_INVALID_ARG`
+- `OLF_RETURN_RETRYABLE_ERROR`
+- `OLF_RETURN_SUCCEED`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ECOM_EVM_EXCEPTION`
+- `ECOM_EVM_READ`
+- `ECOM_EVM_WRITE`
+
 ## Constructors
 
 None documented.

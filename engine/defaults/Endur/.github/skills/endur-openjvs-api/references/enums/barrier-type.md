@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BARRIER_TYPE_DOWN_IN`
+- `BARRIER_TYPE_DOWN_OUT`
+- `BARRIER_TYPE_NONE`
+- `BARRIER_TYPE_UP_IN`
+- `BARRIER_TYPE_UP_OUT`
+
 ## Constructors
 
 None documented.

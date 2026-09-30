@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PARSE_BEGIN_MONTH`
+- `PARSE_END_MONTH`
+
 ## Constructors
 
 None documented.

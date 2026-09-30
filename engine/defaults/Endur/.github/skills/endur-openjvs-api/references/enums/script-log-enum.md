@@ -1,10 +1,20 @@
-# AMR_MATCH_STATUS
+# SCRIPT_LOG_ENUM
 
 **Package:** `com.olf.openjvs.enums`  
 **Kind:** enum  
-**Declaration:** `public enum AMR_MATCH_STATUS extends java.lang.Enum< AMR_MATCH_STATUS >`
+**Declaration:** `public enum SCRIPT_LOG_ENUM extends java.lang.Enum< SCRIPT_LOG_ENUM >`
 
 No class-level description documented.
+
+## Constants
+
+- `SCRIPT_GRID_REQUEST_FLOG`
+- `SCRIPT_LOG_FLOG`
+- `SCRIPT_LOG_NONE`
+- `SCRIPT_LOG_OUTPUT`
+- `SCRIPT_LOG_RESULT`
+- `SCRIPT_LOG_RETURNT`
+- `SCRIPT_LOG_STATUS`
 
 ## Constructors
 
@@ -15,17 +25,17 @@ None documented.
 ### `values`
 
 ```java
-public static AMR_MATCH_STATUS [] values()
+public static SCRIPT_LOG_ENUM [] values()
 ```
 
-Returns an array containing the constants of this enum type, in the order they are declared. This method may be used to iterate over the constants as follows: for (AMR_MATCH_STATUS c : AMR_MATCH_STATUS.values()) System.out.println(c);
+Returns an array containing the constants of this enum type, in the order they are declared. This method may be used to iterate over the constants as follows: for (SCRIPT_LOG_ENUM c : SCRIPT_LOG_ENUM.values()) System.out.println(c);
 
 **Returns:** an array containing the constants of this enum type, in the order they are declared
 
 ### `valueOf`
 
 ```java
-public static AMR_MATCH_STATUS valueOf(java.lang.String name)
+public static SCRIPT_LOG_ENUM valueOf(java.lang.String name)
 ```
 
 Returns the enum constant of this type with the specified name. The string must match exactly an identifier used to declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)
@@ -50,15 +60,15 @@ No description documented.
 ### `jvsValue`
 
 ```java
-public final int jvsValue()
+@Deprecated public final int jvsValue()
 ```
 
-No description documented.
+Deprecated.
 
 ### `fromInt`
 
 ```java
-public static AMR_MATCH_STATUS fromInt(int id)
+public static SCRIPT_LOG_ENUM fromInt(int id)
 ```
 
 No description documented.
@@ -66,9 +76,9 @@ No description documented.
 ## Source examples
 
 ```java
-for (AMR_MATCH_STATUS c : AMR_MATCH_STATUS.values()) System.out.println(c);
+for (SCRIPT_LOG_ENUM c : SCRIPT_LOG_ENUM.values()) System.out.println(c);
 ```
 
 ## Provenance
 
-Embedded pages: `AMR_MATCH_STATUS_1.html`, `AMR_MATCH_STATUS_3.html`
+Embedded pages: `SCRIPT_LOG_ENUM.html`, `SCRIPT_LOG_ENUM_1.html`

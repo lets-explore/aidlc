@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_VOL_DOMAIN_TYPES`
+- `VOL_DOMAIN_TYPE_PRIVATE_DOMAIN`
+- `VOL_DOMAIN_TYPE_SHARED_DOMAIN`
+
 ## Constructors
 
 None documented.

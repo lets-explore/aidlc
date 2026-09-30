@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TRAN_GPT_DELTA_SENS_CURRENCY_DEAL_SIDE_CURRENCY`
+- `TRAN_GPT_DELTA_SENS_CURRENCY_INDEX_CURRENCY`
+- `TRAN_GPT_DELTA_SENS_CURRENCY_SCENARIO_BASE_CURRENCY`
+
 ## Constructors
 
 None documented.

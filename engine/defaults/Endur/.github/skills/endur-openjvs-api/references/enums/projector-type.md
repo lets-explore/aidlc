@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CFLOW_PROJECTOR`
+- `FACTOR_PROJECTOR`
+- `MARGIN_PROJECTOR`
+- `NOTNL_PROJECTOR`
+- `NUM_PROJECTORS`
+- `PRICE_PROJECTOR`
+- `RATE_PROJECTOR`
+
 ## Constructors
 
 None documented.

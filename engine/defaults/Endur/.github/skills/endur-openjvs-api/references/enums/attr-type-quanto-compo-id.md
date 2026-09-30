@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MAX_ATTR_TYPE_QUANTO_COMPO_ID`
+- `QUANTO_COMPO_TYPE_COMPO`
+- `QUANTO_COMPO_TYPE_NORMAL`
+- `QUANTO_COMPO_TYPE_QUANTO`
+
 ## Constructors
 
 None documented.

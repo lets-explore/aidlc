@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CMM_EXPORT_TYPE`
+- `CMM_IMPORT_TYPE`
+
 ## Constructors
 
 None documented.

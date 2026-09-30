@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COST_SIDE_TYPE`
+- `EMISSION_SIDE_TYPE`
+- `FUEL_SIDE_TYPE`
+- `PWR_SIDE_TYPE`
+
 ## Constructors
 
 None documented.

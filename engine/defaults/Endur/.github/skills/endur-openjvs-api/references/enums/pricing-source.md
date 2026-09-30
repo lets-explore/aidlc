@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_PRICE_SOURCES`
+- `PRICE_SOURCE_FEE`
+- `PRICE_SOURCE_INTERBOOK`
+- `PRICE_SOURCE_INVENTORY_VALUE`
+- `PRICE_SOURCE_KEEP_WHOLE`
+- `PRICE_SOURCE_PRICE_PERCENT`
+- `PRICE_SOURCE_PROFILE`
+- `PRICE_SOURCE_TRIGGER`
+
 ## Constructors
 
 None documented.

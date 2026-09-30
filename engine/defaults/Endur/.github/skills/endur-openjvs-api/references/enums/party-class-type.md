@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BUSINESS_UNIT`
+- `EITHER_ENTITY`
+- `LEGAL_ENTITY`
+
 ## Constructors
 
 None documented.

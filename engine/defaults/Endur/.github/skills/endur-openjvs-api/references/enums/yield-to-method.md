@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BENCHMARK_COMPOSITE_YIELD`
+- `YIELD_TO_CALL`
+- `YIELD_TO_MATURITY`
+- `YIELD_TO_NEXT`
+- `YIELD_TO_NEXT_LEG`
+- `YIELD_TO_WAL`
+- `YIELD_TO_WORST`
+
 ## Constructors
 
 None documented.

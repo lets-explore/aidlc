@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_DESC_TYPE_DATA_FILE`
+- `IDX_DESC_TYPE_DESC`
+- `IDX_DESC_TYPE_FORMULA`
+- `NUM_IDX_DESC_TYPE`
+
 ## Constructors
 
 None documented.

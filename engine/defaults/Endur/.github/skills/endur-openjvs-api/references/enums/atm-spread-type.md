@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ATM_BES_ABSOLUTE`
+- `ATM_BES_PERCENT`
+- `ATM_SPREAD_OFF`
+- `ATM_TS_ABSOLUTE`
+- `ATM_TS_PERCENT`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GPT_ADD_SUCCESS`
+- `GPT_CREATE_FAILED`
+- `GPT_SAVE_FAILED`
+- `GPT_VALIDATE_FAILED`
+- `IDX_LOAD_FAILED`
+- `IDX_SAVE_FAILED`
+
 ## Constructors
 
 None documented.

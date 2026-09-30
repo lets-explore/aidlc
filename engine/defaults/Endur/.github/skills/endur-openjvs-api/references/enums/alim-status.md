@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ALIM_STATUS_DELETED`
+- `ALIM_STATUS_VALIDATED`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EXTERNAL_PARTY`
+- `IE_NA`
+- `INTERNAL_PARTY`
+
 ## Constructors
 
 None documented.

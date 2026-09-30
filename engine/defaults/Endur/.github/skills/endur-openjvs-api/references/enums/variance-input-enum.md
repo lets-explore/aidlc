@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DEFAULT_VI`
+- `NUM_VARIANCE_INPUT`
+- `VI_BID`
+- `VI_BO_SPREAD`
+- `VI_MID`
+- `VI_OFFER`
+- `VI_VEGA_SHIFT`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,26 @@
 
 No class-level description documented.
 
+## Constants
+
+- `JOB_ABORTED`
+- `JOB_BLOCKED`
+- `JOB_CRASHED_FAIL`
+- `JOB_CRASHED_READY`
+- `JOB_DISP_COMPILE_ERR`
+- `JOB_FAILED`
+- `JOB_INITIALIZING`
+- `JOB_ORPHAN`
+- `JOB_PARAM_COMPILE_ERR`
+- `JOB_READY`
+- `JOB_RUNNING`
+- `JOB_SCRENG_COMPILE_ERR`
+- `JOB_STATUS_UNKNOWN`
+- `JOB_SUBMITTING`
+- `JOB_SUCCEEDED`
+- `JOB_WAITING`
+- `JOB_XMIT_FAIL`
+
 ## Constructors
 
 None documented.

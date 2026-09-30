@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `VOLUME_PERCENT_REST_PERCENT`
+- `VOLUME_PERCENT_REST_REST`
+- `VOLUME_PERCENT_REST_VOLUME`
+
 ## Constructors
 
 None documented.

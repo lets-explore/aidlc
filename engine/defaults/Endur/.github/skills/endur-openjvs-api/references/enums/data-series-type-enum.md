@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DATA_SERIES_NUM_TYPES`
+- `DATA_SERIES_TYPE_FORMULA`
+- `DATA_SERIES_TYPE_SIMPLE`
+- `DATA_SERIES_TYPE_SNAPSHOT`
+
 ## Constructors
 
 None documented.

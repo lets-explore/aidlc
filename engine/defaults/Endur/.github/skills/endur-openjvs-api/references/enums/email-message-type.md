@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EMAIL_MESSAGE_TYPE_HTML`
+- `EMAIL_MESSAGE_TYPE_PLAIN_TEXT`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `VAR_CCY_CONV_INDEX`
+- `VAR_CCY_CONV_METHOD`
+- `VAR_CCY_CONV_RATE`
+- `VAR_INDEX_CURRENCY`
+- `VAR_INDEX_VOLUME_UNIT`
+- `VAR_UNIT_CONV_FACTOR`
+
 ## Constructors
 
 None documented.

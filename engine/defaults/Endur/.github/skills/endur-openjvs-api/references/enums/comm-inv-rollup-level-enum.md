@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CI_ROLLUP_LEVEL_CIC_ID`
+- `CI_ROLLUP_LEVEL_DEAL`
+- `CI_ROLLUP_LEVEL_NONE`
+- `CI_ROLLUP_LEVEL_PARAM`
+- `CI_ROLLUP_LEVEL_PROFILE`
+
 ## Constructors
 
 None documented.

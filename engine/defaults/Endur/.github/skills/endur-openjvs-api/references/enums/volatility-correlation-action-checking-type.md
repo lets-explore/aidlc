@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_VOLATILITY_OPS_CHECKING_TYPE`
+- `VOLATILITY_DELETE_DEFINITION_CHECK`
+- `VOLATILITY_SAVE_DATASET`
+- `VOLATILITY_SAVE_DEFINITION`
+
 ## Constructors
 
 None documented.

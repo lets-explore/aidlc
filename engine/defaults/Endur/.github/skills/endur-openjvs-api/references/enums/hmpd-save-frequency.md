@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `HMPD_SAVE_CONTRACT_EXP`
+- `HMPD_SAVE_DAILY`
+- `HMPD_SAVE_DATE_SEQUENCE`
+- `HMPD_SAVE_HISTORICAL`
+- `HMPD_SAVE_HOL_LIST`
+- `HMPD_SAVE_RESET_DATE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PERF_MANAGEMENT_FEES_METHOD_GROSS_OF_FEES`
+- `PERF_MANAGEMENT_FEES_METHOD_NET_OF_FEES`
+
 ## Constructors
 
 None documented.

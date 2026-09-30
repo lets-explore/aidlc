@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SETTLEMENT_TYPE_CASH`
+- `SETTLEMENT_TYPE_PHYSICAL`
+- `SETTLEMENT_TYPE_PHYSICAL_INTERNAL`
+
 ## Constructors
 
 None documented.

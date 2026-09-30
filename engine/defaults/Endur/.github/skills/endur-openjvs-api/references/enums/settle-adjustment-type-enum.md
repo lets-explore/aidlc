@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SETTLE_ADJUSTMENT_TYPE_EURO`
+- `SETTLE_ADJUSTMENT_TYPE_LOAN_ROLLOVER`
+- `SETTLE_ADJUSTMENT_TYPE_MANUAL`
+- `SETTLE_ADJUSTMENT_TYPE_NONE`
+- `SETTLE_ADJUSTMENT_TYPE_SCRIPT`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EVERGREEN_TYPE_CUSTOM`
+- `EVERGREEN_TYPE_MONTHLY`
+- `EVERGREEN_TYPE_NA`
+- `EVERGREEN_TYPE_TERM`
+
 ## Constructors
 
 None documented.

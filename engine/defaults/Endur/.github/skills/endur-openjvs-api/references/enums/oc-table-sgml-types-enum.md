@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OUTPUT_TYPE_HTML`
+- `OUTPUT_TYPE_HTML_RECURSIVE`
+- `OUTPUT_TYPE_XHTML`
+- `OUTPUT_TYPE_XHTML_RECURSIVE`
+- `OUTPUT_TYPE_XML`
+- `OUTPUT_TYPE_XML_RECURSIVE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,23 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SPLIT_ALLOCATION`
+- `SPLIT_DEAL_NUM`
+- `SPLIT_ERROR`
+- `SPLIT_EXT_BUS_UNIT`
+- `SPLIT_EXT_CHILD_BUS_UNIT`
+- `SPLIT_EXT_LEGAL_ENT`
+- `SPLIT_INT_BUS_UNIT`
+- `SPLIT_INT_CHILD_BUS_UNIT`
+- `SPLIT_INT_LEGAL_ENT`
+- `SPLIT_NOMINAL`
+- `SPLIT_PORTFOLIO`
+- `SPLIT_POSITION`
+- `SPLIT_PRICE`
+- `SPLIT_TRAN`
+
 ## Constructors
 
 None documented.

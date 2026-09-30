@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TLINK_DOWNSTREAM`
+- `TLINK_UPSTREAM`
+
 ## Constructors
 
 None documented.

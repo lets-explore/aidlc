@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TK_QUERY_NAME_PICKLIST`
+- `TK_REF_TABLE`
+- `TK_TEXT_EDIT_DOUBLE`
+- `TK_TEXT_EDIT_INT`
+- `TK_TEXT_EDIT_STR`
+- `TK_USER_PICKLIST`
+
 ## Constructors
 
 None documented.

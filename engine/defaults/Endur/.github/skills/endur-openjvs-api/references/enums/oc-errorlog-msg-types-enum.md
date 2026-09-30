@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_ERRORLOG_FAILURE`
+- `OC_ERRORLOG_WARNING`
+
 ## Constructors
 
 None documented.

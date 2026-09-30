@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BOTH_DMM_DIRECTION`
+- `EXPORT_DMM_DIRECTION`
+- `IMPORT_DMM_DIRECTION`
+- `NONE_DMM_DIRECTION`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EXC_PIVOT_FROM_PRC_SEG`
+- `EXC_PIVOT_IFF_NON_GBD`
+- `INC_PIVOT_IN_PRC_SEG`
+
 ## Constructors
 
 None documented.

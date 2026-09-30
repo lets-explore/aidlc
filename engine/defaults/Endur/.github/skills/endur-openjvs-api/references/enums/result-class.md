@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_RESULT_CLASS`
+- `RESULT_GEN`
+- `RESULT_META_DATA`
+- `RESULT_TRAN`
+- `RESULT_TRAN_CUM`
+- `RESULT_TRAN_LEG`
+
 ## Constructors
 
 None documented.

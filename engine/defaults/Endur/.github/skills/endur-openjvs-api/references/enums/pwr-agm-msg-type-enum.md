@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DEAL_BOOKING_STATUS_UPDATE_MSG`
+
 ## Constructors
 
 None documented.

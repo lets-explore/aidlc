@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TRAN_PARTY_ACTIVE`
+- `TRAN_PARTY_INACTIVE`
+- `TRAN_PARTY_PENDING`
+- `TRAN_PARTY_STATUS_NONE`
+
 ## Constructors
 
 None documented.

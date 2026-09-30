@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FCPDELIVSTMTF_GROUP_FCPDS`
+- `FCPDELIVSTMTF_GROUP_LAST`
+- `FCPDELIVSTMTF_GROUP_NONE`
+- `FCPDELIVSTMTF_GROUP_OBSERVED_MEASURE`
+
 ## Constructors
 
 None documented.

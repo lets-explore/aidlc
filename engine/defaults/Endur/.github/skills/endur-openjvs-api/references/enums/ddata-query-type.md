@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DDATA_QUERY_TYPE_NUM_TYPES`
+- `DDATA_QUERY_TYPE_RECONIMPORT`
+- `DDATA_QUERY_TYPE_RECONOUTPUT`
+
 ## Constructors
 
 None documented.

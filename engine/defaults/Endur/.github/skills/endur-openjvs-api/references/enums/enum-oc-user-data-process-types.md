@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_NUM_USER_PROCESS_TYPES`
+- `OC_USER_DATA_PROCESS_TYPE_DELETE`
+- `OC_USER_DATA_PROCESS_TYPE_INSERT`
+- `OC_USER_DATA_PROCESS_TYPE_NONE`
+- `OC_USER_DATA_PROCESS_TYPE_UPDATE`
+- `OC_USER_DATA_PROCESS_TYPE_UPDATE_OR_INSERT`
+
 ## Constructors
 
 None documented.

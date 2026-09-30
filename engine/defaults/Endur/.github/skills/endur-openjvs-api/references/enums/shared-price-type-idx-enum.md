@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SHARED_PRICE_TYPE_IDX_CLEAN`
+- `SHARED_PRICE_TYPE_IDX_CLEANIDX`
+- `SHARED_PRICE_TYPE_IDX_DIRTY`
+- `SHARED_PRICE_TYPE_IDX_DIRTYIDX`
+
 ## Constructors
 
 None documented.

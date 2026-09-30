@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CUSTOM_PROJECTION_METHOD`
+- `NUM_PROJECTION_METHOD_ENUM`
+- `STANDARD_PROJECTION_METHOD`
+
 ## Constructors
 
 None documented.

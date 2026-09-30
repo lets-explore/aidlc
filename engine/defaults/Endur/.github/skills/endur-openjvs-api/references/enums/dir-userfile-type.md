@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DIR_USERFILE_TYPE_BINARY`
+- `DIR_USERFILE_TYPE_FILE_LINK`
+- `DIR_USERFILE_TYPE_IMAGE`
+- `DIR_USERFILE_TYPE_TABLE`
+- `DIR_USERFILE_TYPE_TEXT`
+- `DIR_USERFILE_TYPE_URL_LINK`
+- `DIR_USERFILE_TYPE_XML`
+- `NUM_USERFILE_TYPES`
+
 ## Constructors
 
 None documented.

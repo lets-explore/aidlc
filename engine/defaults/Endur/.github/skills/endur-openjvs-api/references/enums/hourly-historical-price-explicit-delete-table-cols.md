@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `HHP_DELETE_DATE_COL_NUM`
+- `HHP_DELETE_IL_COL_NUM`
+- `HHP_DELETE_RS_COL_NUM`
+
 ## Constructors
 
 None documented.

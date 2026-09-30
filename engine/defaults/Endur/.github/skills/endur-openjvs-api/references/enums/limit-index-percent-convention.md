@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `APPLY_PERCENT_AFTER_CAP_FLOOR`
+- `APPLY_PERCENT_BEFORE_CAP_FLOOR`
+
 ## Constructors
 
 None documented.

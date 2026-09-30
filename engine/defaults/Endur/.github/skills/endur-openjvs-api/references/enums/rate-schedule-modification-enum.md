@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RATE_SCHEDULE_MANUALLY_CHANGED`
+- `RATE_SCHEDULE_OVERRIDE`
+- `RATE_SCHEDULE_UNCHANGED`
+
 ## Constructors
 
 None documented.

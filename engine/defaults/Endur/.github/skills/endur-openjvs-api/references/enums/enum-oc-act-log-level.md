@@ -6,6 +6,19 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_ACT_LOG_CHECKPOINT`
+- `OC_ACT_LOG_DISABLED`
+- `OC_ACT_LOG_ERROR_FATAL`
+- `OC_ACT_LOG_ERROR_HIGH`
+- `OC_ACT_LOG_INFO_DEBUG_HIGH`
+- `OC_ACT_LOG_INFO_DEBUG_LOW`
+- `OC_ACT_LOG_INFO_DEBUG_MEDIUM`
+- `OC_ACT_LOG_MAX_ENUM`
+- `OC_ACT_LOG_WARNING_HIGH`
+- `OC_ACT_LOG_WARNING_LOW`
+
 ## Constructors
 
 None documented.

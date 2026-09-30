@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SPACES_CONVERT_BYPASS`
+- `SPACES_CONVERT_TO_SPECIAL_CHAR`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RECON_TYPE_CONFIG_DEFAULT`
+- `RECON_TYPE_CONFIG_NOSTROREC`
+- `RECON_TYPE_CONFIG_NUM_TYPES`
+- `RECON_TYPE_CONFIG_ONEPANEL`
+
 ## Constructors
 
 None documented.

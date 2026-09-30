@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `POST_PROCESS_RUN_TYPE_IN_PROCESS`
+- `POST_PROCESS_RUN_TYPE_LOCAL_ENGINE`
+- `POST_PROCESS_RUN_TYPE_MAX_ENUM`
+- `POST_PROCESS_RUN_TYPE_SCHEDULED`
+- `POST_PROCESS_RUN_TYPE_SERVICE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TRANSPORT_CATEGORY_AIR`
+- `TRANSPORT_CATEGORY_GROUND`
+- `TRANSPORT_CATEGORY_MARINE`
+- `TRANSPORT_CATEGORY_TBD`
+
 ## Constructors
 
 None documented.

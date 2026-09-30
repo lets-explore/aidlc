@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GPTDATA_TYPE_EFFECTIVE`
+- `GPTDATA_TYPE_INPUT`
+- `GPTDATA_TYPE_USER`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MSG_DATA_DOUBLE`
+- `MSG_DATA_INT`
+- `MSG_DATA_PTR`
+- `MSG_DATA_RVADV`
+- `MSG_DATA_STRING`
+- `MSG_DATA_SYSMSG`
+- `MSG_DATA_TABLE`
+- `NUM_MSG_DATA_TYPES`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ALWAYS`
+- `AS_NEEDED`
+- `NEVER`
+
 ## Constructors
 
 None documented.

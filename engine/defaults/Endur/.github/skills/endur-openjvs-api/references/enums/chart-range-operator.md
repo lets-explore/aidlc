@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartRangeOperator_Equal`
+- `ChartRangeOperator_Greater_than`
+- `ChartRangeOperator_Greater_than_or_equal_to`
+- `ChartRangeOperator_Less_than`
+- `ChartRangeOperator_Less_than_or_equal_to`
+- `ChartRangeOperator_None`
+
 ## Constructors
 
 None documented.

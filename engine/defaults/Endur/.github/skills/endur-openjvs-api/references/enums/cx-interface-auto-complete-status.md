@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CX_INTERFACE_AUTO_COMPLETE_STATUS_OFF`
+- `CX_INTERFACE_AUTO_COMPLETE_STATUS_ON`
+
 ## Constructors
 
 None documented.

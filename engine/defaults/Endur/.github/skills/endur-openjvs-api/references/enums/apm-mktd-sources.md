@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `APM_CLOSING_MKTD`
+- `APM_LOCAL_MKTD`
+- `APM_UNIVERSAL_MKTD`
+
 ## Constructors
 
 None documented.

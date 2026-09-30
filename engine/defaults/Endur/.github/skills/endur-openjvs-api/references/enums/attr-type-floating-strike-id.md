@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FLOATING_STRIKE_TYPE_FLOAT`
+- `FLOATING_STRIKE_TYPE_NORMAL`
+- `MAX_ATTR_TYPE_FLOATING_STRIKE_ID`
+
 ## Constructors
 
 None documented.

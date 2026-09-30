@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_GATEWAY_ACTIVATED`
+- `OC_GATEWAY_DEACTIVATED`
+
 ## Constructors
 
 None documented.

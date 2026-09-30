@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CORP_ACTION_BASIS_TYPE_DISBURSED_SECURITY_PRICE`
+- `CORP_ACTION_BASIS_TYPE_EVENT_SECURITY_PRICE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PATH_TYPE_HTTP`
+- `PATH_TYPE_LOCAL`
+- `PATH_TYPE_REMOTE`
+
 ## Constructors
 
 None documented.

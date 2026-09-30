@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GAIN`
+- `LOSS`
+
 ## Constructors
 
 None documented.

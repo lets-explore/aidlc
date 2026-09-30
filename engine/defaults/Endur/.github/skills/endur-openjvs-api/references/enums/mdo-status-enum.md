@@ -6,6 +6,19 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MDO_STATUS_DATA_CLOSED`
+- `MDO_STATUS_DATA_NAK`
+- `MDO_STATUS_DATA_NOT_READY`
+- `MDO_STATUS_DATA_OK`
+- `MDO_STATUS_DATA_STALE`
+- `MDO_STATUS_ERR_BAD_ID`
+- `MDO_STATUS_ERR_BAD_SRC`
+- `MDO_STATUS_ERR_INTERNAL`
+- `MDO_STATUS_SRC_FEED_DOWN`
+- `MDO_STATUS_SRC_FEED_UP`
+
 ## Constructors
 
 None documented.

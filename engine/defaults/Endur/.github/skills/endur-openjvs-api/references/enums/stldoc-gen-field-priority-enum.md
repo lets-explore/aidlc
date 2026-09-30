@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `STLDOC_GEN_FIELD_PRIORITY_ALL`
+- `STLDOC_GEN_FIELD_PRIORITY_MAJOR`
+- `STLDOC_GEN_FIELD_PRIORITY_MINOR`
+- `STLDOC_GEN_FIELD_PRIORITY_MINORANDMAJOR`
+- `STLDOC_GEN_FIELD_PRIORITY_NONE`
+
 ## Constructors
 
 None documented.

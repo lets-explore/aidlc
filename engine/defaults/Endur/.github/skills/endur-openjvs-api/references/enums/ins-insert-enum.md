@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INS_INSERT_NEW_OR_PENDING`
+- `INS_INSERT_UNCONDITIONAL`
+
 ## Constructors
 
 None documented.

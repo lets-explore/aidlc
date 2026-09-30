@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GPT_ALLOW_FAILED`
+- `GPT_DEL_SUCCESS`
+- `GPT_MARK_FAILED`
+- `GPT_SHUFFLE_FAILED`
+
 ## Constructors
 
 None documented.

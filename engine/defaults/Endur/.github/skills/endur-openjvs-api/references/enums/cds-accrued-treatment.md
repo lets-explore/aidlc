@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CDS_ACCRUED_TREATMENT_NONE`
+- `CDS_ACCRUED_TREATMENT_ON_DEFAULT`
+- `CDS_ACCRUED_TREATMENT_ON_NEXT`
+- `CDS_ACCRUED_TREATMENT_ON_SETTLE`
+
 ## Constructors
 
 None documented.

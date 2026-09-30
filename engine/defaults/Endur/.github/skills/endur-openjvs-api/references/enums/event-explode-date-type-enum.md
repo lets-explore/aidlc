@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EVENT_EXPLODE_DATE_TYPE_BY_NONE`
+- `EVENT_EXPLODE_DATE_TYPE_BY_POSTING_DATE`
+- `EVENT_EXPLODE_DATE_TYPE_BY_PROCESSING_DATE`
+- `EVENT_EXPLODE_DATE_TYPE_BY_TRADE_DATE`
+- `NUM_EVENT_EXPLODE_DATE_TYPE`
+
 ## Constructors
 
 None documented.

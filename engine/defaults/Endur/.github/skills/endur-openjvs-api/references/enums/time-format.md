@@ -6,6 +6,18 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_TIME_FORMAT_TYPES`
+- `TIME_FORMAT_HM`
+- `TIME_FORMAT_HM24`
+- `TIME_FORMAT_HM24_END`
+- `TIME_FORMAT_HMS`
+- `TIME_FORMAT_HMS24`
+- `TIME_FORMAT_HMS24_END`
+- `TIME_FORMAT_ISO8601`
+- `TIME_FORMAT_ISO8601_EXTENDED`
+
 ## Constructors
 
 None documented.

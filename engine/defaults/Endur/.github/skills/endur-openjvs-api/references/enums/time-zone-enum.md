@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TIME_ZONE_GMT`
+
 ## Constructors
 
 None documented.

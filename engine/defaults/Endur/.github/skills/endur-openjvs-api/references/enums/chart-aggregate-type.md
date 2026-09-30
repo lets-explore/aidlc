@@ -6,6 +6,18 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartAggregateType_Average`
+- `ChartAggregateType_Count`
+- `ChartAggregateType_First`
+- `ChartAggregateType_Last`
+- `ChartAggregateType_Maximum`
+- `ChartAggregateType_Minimum`
+- `ChartAggregateType_None`
+- `ChartAggregateType_Sum`
+- `ChartAggregateType_Value`
+
 ## Constructors
 
 None documented.

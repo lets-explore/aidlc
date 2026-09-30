@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACTUAL_DAY`
+- `BUSINESS_DAY`
+
 ## Constructors
 
 None documented.

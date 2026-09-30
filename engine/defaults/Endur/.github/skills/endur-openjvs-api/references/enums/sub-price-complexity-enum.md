@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SUB_PRICE_COMPLEXITY_EFP`
+- `SUB_PRICE_COMPLEXITY_NONE`
+- `SUB_PRICE_COMPLEXITY_TRIGGER`
+
 ## Constructors
 
 None documented.

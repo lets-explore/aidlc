@@ -6,6 +6,16 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_ACT_DATA_STATE_ERROR`
+- `OC_ACT_DATA_STATE_MAX_ENUM`
+- `OC_ACT_DATA_STATE_NONE`
+- `OC_ACT_DATA_STATE_PROCESSING`
+- `OC_ACT_DATA_STATE_REQUEST`
+- `OC_ACT_DATA_STATE_RESPONSE`
+- `OC_ACT_DATA_STATE_SUPPORTING`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `QUANTITY_LEVEL_CONSISTENT_UNIT`
+- `QUANTITY_LEVEL_CONTRACT`
+- `QUANTITY_LEVEL_PRODUCT`
+
 ## Constructors
 
 None documented.

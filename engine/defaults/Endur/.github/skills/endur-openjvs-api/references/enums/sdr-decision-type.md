@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SDR_DECISION_TYPE_NO`
+- `SDR_DECISION_TYPE_UNKNOWN`
+- `SDR_DECISION_TYPE_YES`
+
 ## Constructors
 
 None documented.

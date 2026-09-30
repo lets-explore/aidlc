@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NOTEPAD_TYPE_COMMENT`
+- `NOTEPAD_TYPE_EXT_REFERENCE`
+
 ## Constructors
 
 None documented.

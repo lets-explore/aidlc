@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `VAR_CORR_MATRIX_FULL_LOOKUP`
+- `VAR_CORR_MATRIX_PERFECT_CORR`
+- `VAR_CORR_MATRIX_UNCORRELATED`
+- `VAR_NUM_CORR_MATRIX_TYPES`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TRANSMISSION_LOSS_TYPE_EXTERNAL`
+- `TRANSMISSION_LOSS_TYPE_FINANCIAL`
+- `TRANSMISSION_LOSS_TYPE_IN_KIND`
+- `TRANSMISSION_LOSS_TYPE_INTERNAL`
+- `TRANSMISSION_LOSS_TYPE_NONE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `LOCATION_GROUP_PURPOSE_CAPACITY`
+- `LOCATION_GROUP_PURPOSE_POSITIONS`
+- `LOCATION_GROUP_PURPOSE_RATES`
+
 ## Constructors
 
 None documented.

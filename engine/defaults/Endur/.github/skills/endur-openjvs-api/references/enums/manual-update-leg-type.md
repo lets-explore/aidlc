@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MANUAL_UPDATE_LEG_TYPE_MAX_SYSTEM_ID`
+- `MANUAL_UPDATE_LEG_TYPE_SYSTEM_GENERATED_QTY`
+
 ## Constructors
 
 None documented.

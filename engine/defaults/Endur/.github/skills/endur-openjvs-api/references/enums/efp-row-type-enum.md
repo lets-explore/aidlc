@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EFP_ROW_TYPE_BREAK_UP`
+- `EFP_ROW_TYPE_EFP`
+- `EFP_ROW_TYPE_NONE`
+- `EFP_ROW_TYPE_TRUE_UP`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `HIGH_PRIORITY`
+- `NORMAL_PRIORITY`
+
 ## Constructors
 
 None documented.

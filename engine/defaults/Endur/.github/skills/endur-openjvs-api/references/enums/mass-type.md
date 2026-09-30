@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MASS_TYPE_AIR`
+- `MASS_TYPE_NONE`
+- `MASS_TYPE_VACUUM`
+- `NUM_MASS_TYPES`
+
 ## Constructors
 
 None documented.

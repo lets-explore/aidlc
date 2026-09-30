@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `REVAL_HRZN_HIST_AND_RESET_CURR`
+- `REVAL_HRZN_HIST_AND_RESET_CUSTOM`
+- `REVAL_HRZN_HIST_AND_RESET_SCEN`
+- `REVAL_HRZN_HIST_CURR_RESET_SCEN`
+
 ## Constructors
 
 None documented.

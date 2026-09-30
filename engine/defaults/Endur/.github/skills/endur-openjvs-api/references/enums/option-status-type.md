@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OPTION_STATUS_BOUGHT_OUT`
+- `OPTION_STATUS_EXERCISED`
+- `OPTION_STATUS_EXPIRED`
+- `OPTION_STATUS_KNOCKED_IN`
+- `OPTION_STATUS_KNOCKED_OUT`
+- `OPTION_STATUS_UNKNOWN`
+
 ## Constructors
 
 None documented.

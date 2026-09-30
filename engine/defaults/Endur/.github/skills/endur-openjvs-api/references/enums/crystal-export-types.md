@@ -6,6 +6,24 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COMMA_DELIM`
+- `CRYSTAL_REPORTS`
+- `EDITABLE_RTF`
+- `EXCELWORKBOOK`
+- `HTML`
+- `IE2HTML`
+- `MS_EXCEL`
+- `MS_WORD`
+- `NETSCAPE2HTML`
+- `PDF`
+- `RICH_TEXT`
+- `RPTR`
+- `TAB_DELIM`
+- `TEXT`
+- `XML`
+
 ## Constructors
 
 None documented.

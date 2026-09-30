@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OPTION_PRICING_FROM_DELTA`
+- `OPTION_PRICING_FROM_STRIKE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,26 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartSeriesDataType_Boolean`
+- `ChartSeriesDataType_Byte`
+- `ChartSeriesDataType_DateTime`
+- `ChartSeriesDataType_Decimal`
+- `ChartSeriesDataType_Default`
+- `ChartSeriesDataType_Double`
+- `ChartSeriesDataType_Int16`
+- `ChartSeriesDataType_Int32`
+- `ChartSeriesDataType_Int64`
+- `ChartSeriesDataType_ODateTime`
+- `ChartSeriesDataType_SByte`
+- `ChartSeriesDataType_Single`
+- `ChartSeriesDataType_String`
+- `ChartSeriesDataType_Timespan`
+- `ChartSeriesDataType_UInt16`
+- `ChartSeriesDataType_UInt32`
+- `ChartSeriesDataType_UInt64`
+
 ## Constructors
 
 None documented.

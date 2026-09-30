@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ALERT_GROUP`
+- `ALERT_PERSON`
+
 ## Constructors
 
 None documented.

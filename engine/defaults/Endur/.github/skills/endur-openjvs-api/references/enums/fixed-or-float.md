@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FIXED_RATE`
+- `FLOAT_RATE`
+- `RECOVERY_LEG`
+
 ## Constructors
 
 None documented.

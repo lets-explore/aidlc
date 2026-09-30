@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `REPO_COLL_SUBST_CASH`
+- `REPO_FINAL_INTEREST`
+- `REPO_FINAL_PROCEEDS`
+- `REPO_INITIAL_INTEREST`
+- `REPO_INITIAL_PROCEEDS`
+- `REPO_INTRA_DAY_FEE`
+- `REPO_SETTLEMENT_FEE`
+- `REPO_SETTLEMENT_TAX_FEE`
+
 ## Constructors
 
 None documented.

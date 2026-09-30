@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COMPO_ASIAN_FIXED_FX`
+- `COMPO_ASIAN_FLOATING_FX`
+- `COMPO_EUROPEAN_FIXED_FX`
+- `COMPO_EUROPEAN_FLOATING_FX`
+- `QUANTO_ASIAN_FIXED_FX`
+- `QUANTO_ASIAN_FLOATING_FX`
+- `QUANTO_EUROPEAN_FIXED_FX`
+- `QUANTO_EUROPEAN_FLOATING_FX`
+
 ## Constructors
 
 None documented.

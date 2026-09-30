@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PREPAYMENT_MODEL_ANDREW_DAVIDSON`
+- `PREPAYMENT_MODEL_VECTOR`
+
 ## Constructors
 
 None documented.

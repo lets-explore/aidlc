@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GPT_SOURCE_TYPE_PRICING_MODEL`
+- `GPT_SOURCE_TYPE_TRANF`
+- `GPT_SOURCE_TYPE_VALUE`
+- `NUM_GPT_SOURCE_TYPE`
+
 ## Constructors
 
 None documented.

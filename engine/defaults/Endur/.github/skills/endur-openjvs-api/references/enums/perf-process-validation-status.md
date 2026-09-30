@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PERF_PROCESS_VALIDATION_STATUS_ERROR`
+- `PERF_PROCESS_VALIDATION_STATUS_UNKNOWN`
+- `PERF_PROCESS_VALIDATION_STATUS_VALIDATED`
+
 ## Constructors
 
 None documented.

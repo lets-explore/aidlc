@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GPC_FILTER_NUM_TYPES`
+- `GPC_FILTER_TYPE_DAYSTART`
+- `GPC_FILTER_TYPE_END_DATE`
+- `GPC_FILTER_TYPE_NONE`
+- `GPC_FILTER_TYPE_NORMAL`
+- `GPC_FILTER_TYPE_SQL`
+- `GPC_FILTER_TYPE_START_DATE`
+- `GPC_FILTER_TYPE_TZ`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PAID_PROV_STATUS`
+- `RESERVED_PROV_STATUS`
+
 ## Constructors
 
 None documented.

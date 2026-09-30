@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DXR_PARAM_SET_ARG_TABLE_COL_TYPES_BY_FIELD`
+- `DXR_PARAM_SET_ARG_TABLE_COL_TYPES_STRING_ONLY`
+
 ## Constructors
 
 None documented.

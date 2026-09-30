@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FILE_OBJECT_LINK_OBJECT_DEAL`
+- `FILE_OBJECT_LINK_OBJECT_DOCUMENT`
+- `FILE_OBJECT_LINK_OBJECT_INFO_FIELD`
+- `FILE_OBJECT_LINK_OBJECT_PARTY_AGREEMENT`
+
 ## Constructors
 
 None documented.

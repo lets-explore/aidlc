@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PROC_PENDING`
+- `PROC_RESERVED`
+- `PROC_RUNNING`
+- `PROC_UNUSED`
+
 ## Constructors
 
 None documented.

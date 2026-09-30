@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EX_FEE_TYPE_FLAT`
+- `EX_FEE_TYPE_NONE`
+- `EX_FEE_TYPE_RATE_ORIG`
+- `EX_FEE_TYPE_RATE_REMAIN`
+- `NUM_EX_FEE_TYPE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DELIVERY_TYPE_FILE`
+- `DELIVERY_TYPE_MESSAGE`
+
 ## Constructors
 
 None documented.

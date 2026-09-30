@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `APPEND_PAGE`
+- `FIRST_PAGE`
+- `NEW_PAGE`
+
 ## Constructors
 
 None documented.

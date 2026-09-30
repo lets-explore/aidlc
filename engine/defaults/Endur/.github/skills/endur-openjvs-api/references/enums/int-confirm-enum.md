@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INT_CONFIRM_KNOWN`
+- `INT_CONFIRM_NOT_VALID`
+- `INT_CONFIRM_OUTBOUND`
+- `INT_CONFIRM_UNKNOWN`
+
 ## Constructors
 
 None documented.

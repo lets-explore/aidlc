@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACS_MANUAL_ENTRY_TYPE_ADJUSTMENT`
+- `ACS_MANUAL_ENTRY_TYPE_BALANCE`
+- `ACS_MANUAL_ENTRY_TYPE_EXTERNAL`
+- `ACS_MANUAL_ENTRY_TYPE_INITIAL`
+- `ACS_MANUAL_ENTRY_TYPE_STANDARD`
+
 ## Constructors
 
 None documented.

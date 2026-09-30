@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IMPORT_CASH_FLOW_TABLE`
+- `IMPORT_CUSTOM_TABLE`
+- `IMPORT_DEAL_TABLE`
+- `IMPORT_STD_TABLE`
+- `IMPORT_VOL_TABLE`
+
 ## Constructors
 
 None documented.

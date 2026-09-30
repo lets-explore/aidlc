@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PROCESS_TABLE_UPDATE_TYPE_AGM_DEAL_UPDATE`
+- `PROCESS_TABLE_UPDATE_TYPE_DATA_SERIES_QUANTITY_UPDATE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,20 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ChartType_Area`
+- `ChartType_Bar`
+- `ChartType_Candle`
+- `ChartType_Column`
+- `ChartType_Invalid`
+- `ChartType_Line`
+- `ChartType_Pie`
+- `ChartType_Scatter`
+- `ChartType_StackArea`
+- `ChartType_StackBar`
+- `ChartType_StackColumn`
+
 ## Constructors
 
 None documented.

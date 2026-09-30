@@ -6,6 +6,21 @@
 
 No class-level description documented.
 
+## Constants
+
+- `BK_NEAR_WKEND_HOL`
+- `BK_SAT_FW_SUN_BK_HOL`
+- `BK_SAT_FW_SUN_BK_HOL_FW_MONHOL`
+- `BK_SAT_FW_SUN_BK_NEAR_HOL`
+- `BK_SAT_FW_SUN_FW_HOL`
+- `BK_SAT_FW_SUN_FW_NEAR_HOL`
+- `BK_WKEND_BK_HOL`
+- `BK_WKEND_BK_HOL_FW_BEGIN`
+- `FW_NEAR_WKEND_HOL`
+- `FW_WKEND_FW_HOL`
+- `FW_WKEND_FW_HOL_BK_END`
+- `NO_ROLL`
+
 ## Constructors
 
 None documented.

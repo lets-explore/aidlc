@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `LIMIT_CALC_METHOD_USE_HOURLY_PRICES`
+- `LIMIT_CALC_METHOD_USE_PROFILE_AVG_PRICE`
+
 ## Constructors
 
 None documented.

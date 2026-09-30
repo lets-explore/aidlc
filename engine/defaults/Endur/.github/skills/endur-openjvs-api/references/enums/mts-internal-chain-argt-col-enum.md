@@ -6,6 +6,20 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MTSCOL_INTERNAL_CHAIN_ARGT_ByPassFlag`
+- `MTSCOL_INTERNAL_CHAIN_ARGT_CashForecastDefinitionId`
+- `MTSCOL_INTERNAL_CHAIN_ARGT_FileMessage`
+- `MTSCOL_INTERNAL_CHAIN_ARGT_FileName`
+- `MTSCOL_INTERNAL_CHAIN_ARGT_FilePath`
+- `MTSCOL_INTERNAL_CHAIN_ARGT_FileRefId`
+- `MTSCOL_INTERNAL_CHAIN_ARGT_JobId`
+- `MTSCOL_INTERNAL_CHAIN_ARGT_LAUKey`
+- `MTSCOL_INTERNAL_CHAIN_ARGT_OriginatorSystem`
+- `MTSCOL_INTERNAL_CHAIN_ARGT_RunMode`
+- `MTSCOL_INTERNAL_CHAIN_ARGT_TotalCols`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `COMM_WINDOW_OFFSET_BEGIN`
+- `COMM_WINDOW_OFFSET_END`
+- `COMM_WINDOW_OFFSET_MIDDLE_DOWN`
+- `COMM_WINDOW_OFFSET_MIDDLE_UP`
+
 ## Constructors
 
 None documented.

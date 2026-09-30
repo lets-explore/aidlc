@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CAPACITY_TYPE_NONE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DEAL_COMMENTS_COMMENT`
+- `DEAL_COMMENTS_DELIVERY_MANAGEMENT`
+- `DEAL_COMMENTS_EXT_REFERENCE`
+- `DEAL_COMMENTS_SCHEDULING`
+
 ## Constructors
 
 None documented.

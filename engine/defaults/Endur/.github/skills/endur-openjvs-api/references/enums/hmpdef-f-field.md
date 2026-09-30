@@ -6,6 +6,20 @@
 
 No class-level description documented.
 
+## Constants
+
+- `HMPDefF_DATA_TYPE`
+- `HMPDefF_DATE_ENGINE_SEQ_ID`
+- `HMPDefF_DEFN_ID`
+- `HMPDefF_DEFN_NAME`
+- `HMPDefF_HOL_LIST`
+- `HMPDefF_INS_QUERY`
+- `HMPDefF_LAST`
+- `HMPDefF_MODIFIED`
+- `HMPDefF_NONE`
+- `HMPDefF_REF_SOURCE`
+- `HMPDefF_SAVE_FREQUENCY`
+
 ## Constructors
 
 None documented.

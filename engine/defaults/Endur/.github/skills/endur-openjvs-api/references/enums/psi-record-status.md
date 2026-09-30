@@ -6,6 +6,19 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PSI_STATUS_DELETE_FAILED`
+- `PSI_STATUS_DELETED`
+- `PSI_STATUS_FAILED`
+- `PSI_STATUS_MANUAL_OVERRIDE`
+- `PSI_STATUS_PENDING_DELETE`
+- `PSI_STATUS_PENDING_SENT`
+- `PSI_STATUS_RETRYABLE`
+- `PSI_STATUS_SENT`
+- `PSI_STATUS_SENT_FAILED`
+- `PSI_STATUS_SUCCESS`
+
 ## Constructors
 
 None documented.

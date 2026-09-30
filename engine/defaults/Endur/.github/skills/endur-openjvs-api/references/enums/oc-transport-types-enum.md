@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `OC_REQUEST`
+- `OC_RESPONSE`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PARTY_AMENDMENT_PENDING_STATUS`
+- `PARTY_AUTHORIZED_STATUS`
+- `PARTY_CANCEL_AMENDMENT_STATUS`
+- `PARTY_PENDING_STATUS`
+- `PARTY_SUSPENDED_STATUS`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `REVAL_HRZN_BOD`
+- `REVAL_HRZN_EOD`
+
 ## Constructors
 
 None documented.

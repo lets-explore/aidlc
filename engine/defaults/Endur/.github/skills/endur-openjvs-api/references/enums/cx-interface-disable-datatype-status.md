@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CX_INTERFACE_DISABLE_DATATYPE_STATUS_DISABLED`
+- `CX_INTERFACE_DISABLE_DATATYPE_STATUS_ENABLED`
+
 ## Constructors
 
 None documented.

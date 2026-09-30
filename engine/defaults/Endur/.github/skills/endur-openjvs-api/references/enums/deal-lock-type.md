@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DEAL_LOCKED_PERMANENT`
+- `DEAL_LOCKED_SINGLE_SESSION`
+- `DEAL_LOCKED_SINGLE_UPDATE`
+- `DEAL_UNLOCKED`
+- `NUM_DEAL_LOCK_TYPE`
+
 ## Constructors
 
 None documented.

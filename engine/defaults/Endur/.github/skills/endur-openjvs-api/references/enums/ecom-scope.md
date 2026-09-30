@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CUSTOM_TRANSPORT_BASE`
+- `EXTERNAL_MSG`
+- `IN_PROCESS_MSG`
+- `IN_SESSION_MSG`
+- `INTERNAL_MSG`
+- `LOCAL_MSG`
+- `NOTIFICATION_MSG`
+- `UNKNOWN_MSG`
+
 ## Constructors
 
 None documented.

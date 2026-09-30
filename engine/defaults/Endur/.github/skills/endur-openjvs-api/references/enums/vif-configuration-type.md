@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DMM_TEMPLATE_VIF_CONFIGURATION_TYPE`
+- `DMM_VIF_CONFIGURATION_TYPE`
+- `NONE_VIF_CONFIGURATION_TYPE`
+
 ## Constructors
 
 None documented.

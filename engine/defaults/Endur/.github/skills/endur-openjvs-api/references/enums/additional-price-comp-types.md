@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ADDITIONAL_PRICE_COMP_NON_TRANSPORT`
+- `ADDITIONAL_PRICE_COMP_TRANSPORT`
+
 ## Constructors
 
 None documented.

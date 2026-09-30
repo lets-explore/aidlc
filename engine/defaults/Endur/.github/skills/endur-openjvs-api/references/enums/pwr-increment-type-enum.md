@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INCREMENT_TYPE_05_MINUTE`
+- `INCREMENT_TYPE_10_MINUTE`
+- `INCREMENT_TYPE_15_MINUTE`
+- `INCREMENT_TYPE_20_MINUTE`
+- `INCREMENT_TYPE_30_MINUTE`
+- `INCREMENT_TYPE_60_MINUTE`
+
 ## Constructors
 
 None documented.

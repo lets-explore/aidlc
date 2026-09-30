@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RECON_FILE_STATUS_DUPLICATE`
+- `RECON_FILE_STATUS_LOADED`
+- `RECON_FILE_STATUS_NUM_TYPES`
+- `RECON_FILE_STATUS_REJECTED`
+- `RECON_FILE_STATUS_STARTED`
+
 ## Constructors
 
 None documented.

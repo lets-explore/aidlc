@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DELIVERY_STATUS_TYPE_ACTUAL`
+- `DELIVERY_STATUS_TYPE_PLANNING`
+- `DELIVERY_STATUS_TYPE_SCHEDULING`
+- `NUM_DELIVERY_STATUS_TYPE`
+
 ## Constructors
 
 None documented.

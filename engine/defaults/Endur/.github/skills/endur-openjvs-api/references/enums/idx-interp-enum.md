@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `IDX_INTERP_BACK_STEP`
+- `IDX_INTERP_FRONT_STEP`
+- `IDX_INTERP_LINEAR`
+- `IDX_INTERP_LINEAR_CONTRACT`
+- `IDX_INTERP_LOG_LINEAR`
+- `NUM_IDX_INTERP`
+
 ## Constructors
 
 None documented.

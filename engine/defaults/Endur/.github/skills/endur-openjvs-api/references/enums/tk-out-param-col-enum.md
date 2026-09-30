@@ -6,6 +6,23 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TK_DUMP_CSV_COL`
+- `TK_DUMP_HTML_COL`
+- `TK_PRINT_CRYSTAL_COL`
+- `TK_SAVE_CRYSTAL_COL`
+- `TK_SAVE_HTML_COL`
+- `TK_SAVE_LOCAL_COL`
+- `TK_SAVE_PDF_COL`
+- `TK_SAVE_PUBLIC_COL`
+- `TK_TEXT_PRINT_COL`
+- `TK_USER_TABLE_COL`
+- `TK_VIEW_CRYSTAL_COL`
+- `TK_VIEW_HTML_COL`
+- `TK_VIEW_PDF_COL`
+- `TK_VIEW_TABLE_COL`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,23 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_PHYSCASH_FIELDS`
+- `PHYSCASH_ALLOC_LEN`
+- `PHYSCASH_CFINTRATION`
+- `PHYSCASH_CFLOW`
+- `PHYSCASH_CFLOW_DATE`
+- `PHYSCASH_CURRENCY`
+- `PHYSCASH_CVIDX4CF`
+- `PHYSCASH_DF`
+- `PHYSCASH_DISC_IDX`
+- `PHYSCASH_EFF_END`
+- `PHYSCASH_EFF_START`
+- `PHYSCASH_LEN`
+- `PHYSCASH_PV`
+- `PHYSCASH_TYPE`
+
 ## Constructors
 
 None documented.

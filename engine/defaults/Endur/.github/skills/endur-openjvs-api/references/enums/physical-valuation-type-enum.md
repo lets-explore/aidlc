@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `PHYSICAL_VALUATION_DEFAULT`
+- `PHYSICAL_VALUATION_INDEPENDENT`
+- `PHYSICAL_VALUATION_LOCATION`
+
 ## Constructors
 
 None documented.

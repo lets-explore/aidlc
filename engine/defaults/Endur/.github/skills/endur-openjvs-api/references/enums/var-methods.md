@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_VAR_METHODS`
+- `VAR_MTHD_CF_DELTA_CROSS_GAMMA`
+- `VAR_MTHD_CF_DELTA_GAMMA`
+- `VAR_MTHD_DELTA`
+- `VAR_MTHD_DELTA_CROSS_GAMMA`
+- `VAR_MTHD_DELTA_GAMMA`
+
 ## Constructors
 
 None documented.

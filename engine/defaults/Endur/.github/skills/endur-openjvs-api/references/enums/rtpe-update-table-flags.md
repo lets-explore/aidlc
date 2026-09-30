@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `RTPE_UPDATE_TABLE_FLAG_UNCHANGED`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FRACT_SEC_RULE_BUY_PERMITTED`
+- `FRACT_SEC_RULE_CASH_IN_LIEU_OF_FRACTIONAL_SHARES`
+- `FRACT_SEC_RULE_DROP`
+- `FRACT_SEC_RULE_ROUND_DOWN_X_AND_BELOW`
+- `FRACT_SEC_RULE_ROUND_UP_X_AND_ABOVE`
+
 ## Constructors
 
 None documented.

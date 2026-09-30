@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FEE_CONVERSION_TYPE_ACTUAL`
+- `FEE_CONVERSION_TYPE_DEAL`
+- `FEE_CONVERSION_TYPE_FEE`
+- `FEE_CONVERSION_TYPE_NONE`
+- `NUM_FEE_CONVERSION_TYPES`
+
 ## Constructors
 
 None documented.

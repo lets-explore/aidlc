@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DOC_GEN_FAILURE`
+- `DOC_GEN_GENERATED_AS_READ_ONLY`
+- `DOC_GEN_GENERATED_WITH_ERRORS`
+- `DOC_GEN_GENERATED_WITH_WARNINGS`
+- `DOC_GEN_SUCCESS`
+
 ## Constructors
 
 None documented.

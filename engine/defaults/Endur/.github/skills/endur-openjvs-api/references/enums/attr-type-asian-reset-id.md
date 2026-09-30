@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ASIAN_RESET_TYPE_ASIAN`
+- `ASIAN_RESET_TYPE_NORMAL`
+- `MAX_ATTR_TYPE_ASIAN_RESET_ID`
+
 ## Constructors
 
 None documented.

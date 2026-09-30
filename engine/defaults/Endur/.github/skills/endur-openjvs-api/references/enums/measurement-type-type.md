@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MEASUREMENT_TYPE_TYPE_NONE`
+- `MEASUREMENT_TYPE_TYPE_QUALITY`
+- `MEASUREMENT_TYPE_TYPE_QUALITY_PICK_LIST`
+- `MEASUREMENT_TYPE_TYPE_QUANTITY`
+- `NUM_MEASUREMENT_TYPE_TYPES`
+
 ## Constructors
 
 None documented.

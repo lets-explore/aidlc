@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TOLERANCE_TYPE_FIXED`
+- `TOLERANCE_TYPE_FORMULA`
+- `TOLERANCE_TYPE_NONE`
+- `TOLERANCE_TYPE_OFFSET`
+- `TOLERANCE_TYPE_PERCENT`
+
 ## Constructors
 
 None documented.

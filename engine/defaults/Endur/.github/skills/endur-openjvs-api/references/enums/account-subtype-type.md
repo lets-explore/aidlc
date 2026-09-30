@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `ACCOUNT_SUBTYPE_MEMO_ACCOUNT`
+- `ACCOUNT_SUBTYPE_NONE`
+- `ACCOUNT_SUBTYPE_PHYSICAL_POOL`
+
 ## Constructors
 
 None documented.

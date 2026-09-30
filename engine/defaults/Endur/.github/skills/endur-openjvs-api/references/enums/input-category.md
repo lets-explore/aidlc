@@ -6,6 +6,19 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INPUT_BASIS`
+- `INPUT_CALENDAR`
+- `INPUT_CASH_RATE`
+- `INPUT_CDS`
+- `INPUT_CRACK`
+- `INPUT_FRA`
+- `INPUT_FUTURE`
+- `INPUT_SWAP_BOND`
+- `INPUT_VARIABLE`
+- `NUM_INPUT_CATEGORIES`
+
 ## Constructors
 
 None documented.

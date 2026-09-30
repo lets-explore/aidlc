@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_VOLUME_TYPE_GROUP`
+- `VTG_CRUDE`
+- `VTG_GAS`
+- `VTG_POWER`
+
 ## Constructors
 
 None documented.

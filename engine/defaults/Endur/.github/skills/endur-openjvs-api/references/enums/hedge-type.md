@@ -6,6 +6,19 @@
 
 No class-level description documented.
 
+## Constants
+
+- `HEDGE_TYPE_EFP`
+- `HEDGE_TYPE_FEE`
+- `HEDGE_TYPE_FINANCIAL`
+- `HEDGE_TYPE_LINEAR`
+- `HEDGE_TYPE_NIL`
+- `HEDGE_TYPE_OPTION`
+- `HEDGE_TYPE_PHYSICAL`
+- `HEDGE_TYPE_STORAGE`
+- `HEDGE_TYPE_TRIGGER`
+- `NUM_HEDGE_TYPE`
+
 ## Constructors
 
 None documented.

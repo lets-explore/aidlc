@@ -6,6 +6,14 @@
 
 No class-level description documented.
 
+## Constants
+
+- `SDR_TRADE_EXECUTION_TYPE_ELECTRONIC`
+- `SDR_TRADE_EXECUTION_TYPE_NONE`
+- `SDR_TRADE_EXECUTION_TYPE_UNKNOWN`
+- `SDR_TRADE_EXECUTION_TYPE_VOICE`
+- `SDR_TRADE_EXECUTION_TYPE_WRITTEN`
+
 ## Constructors
 
 None documented.

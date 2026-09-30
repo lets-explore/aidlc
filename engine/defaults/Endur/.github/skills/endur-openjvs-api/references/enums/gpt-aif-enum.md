@@ -6,6 +6,21 @@
 
 No class-level description documented.
 
+## Constants
+
+- `GPT_AIF_ADJ`
+- `GPT_AIF_B_O_SPREAD`
+- `GPT_AIF_BETA`
+- `GPT_AIF_CHANGE`
+- `GPT_AIF_CLOSE`
+- `GPT_AIF_DEF_LOAD`
+- `GPT_AIF_EFF_INPUT`
+- `GPT_AIF_EXP_LOAD`
+- `GPT_AIF_LAG`
+- `GPT_AIF_SPREAD`
+- `GPT_AIF_USER_INPUT`
+- `NUM_GPT_AIF`
+
 ## Constructors
 
 None documented.

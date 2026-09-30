@@ -6,6 +6,10 @@
 
 No class-level description documented.
 
+## Constants
+
+- `KEEP_WHOLE_CATEGORY_AUTO`
+
 ## Constructors
 
 None documented.

@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CORPF_LEVEL_SEQ_NUM_0`
+- `CORPF_LEVEL_SEQ_NUM_1`
+- `CORPF_LEVEL_SEQ_NUM_2`
+- `CORPF_LEVEL_SEQ_NUM_3`
+- `CORPF_LEVEL_SEQ_NUM_4`
+- `CORPF_LEVEL_SEQ_NUM_5`
+
 ## Constructors
 
 None documented.

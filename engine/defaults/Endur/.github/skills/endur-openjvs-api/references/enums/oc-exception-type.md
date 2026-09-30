@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `EXCEPTION_TYPE_BUSINESS`
+- `EXCEPTION_TYPE_FRAMEWORK`
+- `EXCEPTION_TYPE_NONE`
+
 ## Constructors
 
 None documented.

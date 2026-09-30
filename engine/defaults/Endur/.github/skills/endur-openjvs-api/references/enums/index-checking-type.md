@@ -6,6 +6,12 @@
 
 No class-level description documented.
 
+## Constants
+
+- `INDEX_DELETE_DEFINITION_CHECK`
+- `INDEX_SAVE_INDEX_DATA_CURVE_CHECK`
+- `INDEX_SAVE_INDEX_DEFINITION_CURVE_CHECK`
+
 ## Constructors
 
 None documented.

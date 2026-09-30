@@ -6,6 +6,15 @@
 
 No class-level description documented.
 
+## Constants
+
+- `NUM_OUTPUT_ENUM`
+- `OUTPUT_BUFFER`
+- `OUTPUT_FILE`
+- `OUTPUT_PS`
+- `OUTPUT_SCREEN`
+- `OUTPUT_VIEW_PS`
+
 ## Constructors
 
 None documented.

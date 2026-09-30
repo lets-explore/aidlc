@@ -6,6 +6,11 @@
 
 No class-level description documented.
 
+## Constants
+
+- `TSD_MEASURE_TYPE_OBSERVED`
+- `TSD_MEASURE_TYPE_PLANNED`
+
 ## Constructors
 
 None documented.

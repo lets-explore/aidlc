@@ -6,6 +6,13 @@
 
 No class-level description documented.
 
+## Constants
+
+- `FILE_OBJECT_LINK_ACTION_APPEND`
+- `FILE_OBJECT_LINK_ACTION_CLEAR`
+- `FILE_OBJECT_LINK_ACTION_DELETE`
+- `FILE_OBJECT_LINK_ACTION_REPLACE`
+
 ## Constructors
 
 None documented.

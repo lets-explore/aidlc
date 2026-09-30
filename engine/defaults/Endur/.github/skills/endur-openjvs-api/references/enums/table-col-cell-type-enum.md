@@ -6,6 +6,19 @@
 
 No class-level description documented.
 
+## Constants
+
+- `CELL_TYPE_DATE`
+- `CELL_TYPE_DATE_TIME`
+- `CELL_TYPE_DOUBLE`
+- `CELL_TYPE_INT`
+- `CELL_TYPE_INT64`
+- `CELL_TYPE_INVALID`
+- `CELL_TYPE_STRING`
+- `CELL_TYPE_TABLE`
+- `CELL_TYPE_TIME`
+- `CELL_TYPE_TRAN`
+
 ## Constructors
 
 None documented.

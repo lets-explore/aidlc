@@ -6,6 +6,17 @@
 
 No class-level description documented.
 
+## Constants
+
+- `DEAL_VOLUME_CONTRACT`
+- `DEAL_VOLUME_DAILY`
+- `DEAL_VOLUME_HOURLY`
+- `DEAL_VOLUME_LIFTING`
+- `DEAL_VOLUME_MONTHLY`
+- `DEAL_VOLUME_PERIOD`
+- `DEAL_VOLUME_QUARTERLY`
+- `DEAL_VOLUME_YEARLY`
+
 ## Constructors
 
 None documented.

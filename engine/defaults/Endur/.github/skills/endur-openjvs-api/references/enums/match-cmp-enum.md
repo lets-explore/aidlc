@@ -6,6 +6,23 @@
 
 No class-level description documented.
 
+## Constants
+
+- `MATCH_COLUMN_EQ`
+- `MATCH_COLUMN_GE`
+- `MATCH_COLUMN_GT`
+- `MATCH_COLUMN_LE`
+- `MATCH_COLUMN_LT`
+- `MATCH_COLUMN_NE`
+- `MATCH_EQ`
+- `MATCH_GE`
+- `MATCH_GT`
+- `MATCH_LE`
+- `MATCH_LT`
+- `MATCH_NE`
+- `MATCH_ROW_TYPE`
+- `NUM_MATCH_CMP`
+
 ## Constructors
 
 None documented.
