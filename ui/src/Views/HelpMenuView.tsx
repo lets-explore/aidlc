@@ -298,7 +298,7 @@ export default function HelpMenuView({ baseUrl, currentUserKid }: HelpMenuViewPr
                   <span className="menu-help-architecture-logo menu-help-architecture-logo-accent" aria-hidden="true">SDD</span>
                   <p className="menu-help-architecture-title">Spec-driven workflow</p>
                 </div>
-                <p className="menu-help-architecture-copy">Speckit structures requirements, specifications, plans, tasks, and implementation, with extensions such as Azure DevOps synchronization available through workflow hooks.</p>
+                <p className="menu-help-architecture-copy">SDD structures requirements, specifications, plans, tasks, and implementation, with extensions such as Azure DevOps synchronization available through workflow hooks.</p>
               </div>
               <div className="menu-help-architecture-arrow" aria-hidden="true">↓</div>
               <div className="menu-help-architecture-node menu-help-architecture-node-accent">

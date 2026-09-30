@@ -600,7 +600,7 @@ export class ConfigureController {
     return parsed !== null && parsed > 0 ? parsed : null;
   }
 
-  private static async updateWorkflowShellTimeouts(clonePath: string, timeouts: { bug: number; feature: number }): Promise<void> {
+  private static async updateWorkflowStepTimeouts(clonePath: string, timeouts: { bug: number; feature: number }): Promise<void> {
     for (const workflowId of ['bug', 'feature'] as const) {
       const timeoutSeconds = timeouts[workflowId];
       const workflowPath = path.join(clonePath, '.specify', 'workflows', workflowId, 'workflow.yml');
@@ -613,26 +613,59 @@ export class ConfigureController {
       }
 
       const lines = content.split(/\r?\n/);
-      const updatedLines: string[] = [];
-      for (let index = 0; index < lines.length; index += 1) {
-        updatedLines.push(lines[index]);
-        if (lines[index].trim() !== 'type: shell') continue;
+      const stepsLineIndex = lines.findIndex((line) => line.trim() === 'steps:');
+      if (stepsLineIndex < 0) continue;
 
-        const nextLine = lines[index + 1] ?? '';
-        if (/^\s+timeout:\s*\d+\s*$/.test(nextLine)) {
-          updatedLines.push(nextLine.replace(/^(\s*timeout:\s*).*/, `$1${timeoutSeconds}`));
-          index += 1;
-        } else {
-          const indentation = lines[index].match(/^\s*/)?.[0] ?? '';
-          updatedLines.push(`${indentation}timeout: ${timeoutSeconds}`);
+      for (let stepIndex = stepsLineIndex + 1; stepIndex < lines.length; stepIndex += 1) {
+        const stepHeader = lines[stepIndex].match(/^(\s*)-\s+id:\s*.+$/);
+        if (!stepHeader) continue;
+
+        const stepIndentLength = stepHeader[1].length;
+        let stepEnd = stepIndex + 1;
+        while (stepEnd < lines.length) {
+          const nextStepHeader = lines[stepEnd].match(/^(\s*)-\s+id:\s*.+$/);
+          if (nextStepHeader && nextStepHeader[1].length === stepIndentLength) break;
+          stepEnd += 1;
         }
+
+        const typeIndex = lines.findIndex((line, lineIndex) => {
+          if (lineIndex <= stepIndex || lineIndex >= stepEnd) return false;
+          const match = line.match(/^(\s*)type:\s*(shell|command)\s*$/);
+          return match !== null && match[1].length === stepIndentLength + 2;
+        });
+        if (typeIndex < 0) {
+          stepIndex = stepEnd - 1;
+          continue;
+        }
+
+        const typeIndentation = lines[typeIndex].match(/^\s*/)?.[0] ?? '';
+        const timeoutIndexes: number[] = [];
+        for (let lineIndex = stepIndex + 1; lineIndex < stepEnd; lineIndex += 1) {
+          const indentation = lines[lineIndex].match(/^\s*/)?.[0] ?? '';
+          if (indentation.length === typeIndentation.length && /^timeout:\s*/.test(lines[lineIndex].slice(indentation.length))) {
+            timeoutIndexes.push(lineIndex);
+          }
+        }
+
+        if (timeoutIndexes.length > 0) {
+          lines[timeoutIndexes[0]] = `${typeIndentation}timeout: ${timeoutSeconds}`;
+          for (const duplicateIndex of timeoutIndexes.slice(1).reverse()) {
+            lines.splice(duplicateIndex, 1);
+            stepEnd -= 1;
+          }
+        } else {
+          lines.splice(typeIndex + 1, 0, `${typeIndentation}timeout: ${timeoutSeconds}`);
+          stepEnd += 1;
+        }
+
+        stepIndex = stepEnd - 1;
       }
 
-      await fsPromises.writeFile(workflowPath, updatedLines.join('\n'), 'utf8');
+      await fsPromises.writeFile(workflowPath, lines.join('\n'), 'utf8');
     }
   }
 
-  private static async readWorkflowShellTimeouts(clonePath: string, fallback: ConfigureState['processSetup']): Promise<{ bug: number; feature: number }> {
+  private static async readWorkflowStepTimeouts(clonePath: string, fallback: ConfigureState['processSetup']): Promise<{ bug: number; feature: number }> {
     const timeouts = { bug: fallback.bugWorkflowShellTimeoutSeconds, feature: fallback.featureWorkflowShellTimeoutSeconds };
     if (!clonePath) return timeouts;
 
@@ -710,7 +743,7 @@ export class ConfigureController {
         await ConfigureController.withState(res, async (state) => {
           const onboarding = await ConfigureController.readJsonFile<OnboardingConfig>(ConfigureController.getOnboardingConfigPath());
           const clonePath = ConfigureController.sanitizeString(onboarding?.clonePath, '');
-          const workflowTimeouts = await ConfigureController.readWorkflowShellTimeouts(clonePath, state.processSetup);
+          const workflowTimeouts = await ConfigureController.readWorkflowStepTimeouts(clonePath, state.processSetup);
           const configureState: ConfigureState = {
             ...state,
             processSetup: {
@@ -825,7 +858,7 @@ export class ConfigureController {
           const onboarding = await ConfigureController.readJsonFile<OnboardingConfig>(ConfigureController.getOnboardingConfigPath());
           const clonePath = ConfigureController.sanitizeString(onboarding?.clonePath, '');
           if (clonePath) {
-            await ConfigureController.updateWorkflowShellTimeouts(clonePath, {
+            await ConfigureController.updateWorkflowStepTimeouts(clonePath, {
               bug: bugWorkflowShellTimeoutSeconds,
               feature: featureWorkflowShellTimeoutSeconds
             });
