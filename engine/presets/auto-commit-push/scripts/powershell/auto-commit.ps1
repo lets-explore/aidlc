@@ -194,7 +194,7 @@ $requiredGitIgnoreEntries = @(
     "!/.specify/bugs/",
     "!/.specify/bugs/**",
     ".speckit/",
-    ".graphify-out/"
+    "graphify-out/"
 )
 $existingGitIgnoreEntries = if (Test-Path $gitIgnorePath) {
     @(Get-Content -Path $gitIgnorePath)

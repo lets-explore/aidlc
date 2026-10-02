@@ -194,7 +194,7 @@ _required_gitignore_entries=(
     "!/.specify/bugs/"
     "!/.specify/bugs/**"
     ".speckit/"
-    ".graphify-out/"
+    "graphify-out/"
 )
 _missing_gitignore_entries=()
 for _entry in "${_required_gitignore_entries[@]}"; do
