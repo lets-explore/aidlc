@@ -12,6 +12,7 @@ type WorkflowStatusPayload = {
   workflowId?: unknown;
   status?: unknown;
   currentStepId?: unknown;
+  gateMessage?: unknown;
   inputs?: { spec?: unknown };
   clarifications?: WorkflowClarification[];
   logs?: WorkflowLogEntry[];
@@ -136,6 +137,7 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
   const [runStatus, setRunStatus] = useState<RunStatus>('idle');
   const [runId, setRunId] = useState('');
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [gateMessage, setGateMessage] = useState('');
   const [clockNow, setClockNow] = useState(() => Date.now());
   const [runLogEntries, setRunLogEntries] = useState<WorkflowLogEntry[]>([]);
   const [clarifications, setClarifications] = useState<WorkflowClarification[]>([]);
@@ -168,6 +170,7 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
     }
     const status = normalizeStatus(result.status);
     setRunStatus(status);
+    setGateMessage(typeof result.gateMessage === 'string' ? result.gateMessage : '');
     setRunLogEntries(Array.isArray(result.logs) ? result.logs : []);
     const nextClarifications = Array.isArray(result.clarifications) ? result.clarifications : [];
     setClarifications(nextClarifications);
@@ -260,6 +263,7 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
     setRunStatus('idle');
     setRunId('');
     setCurrentStepIndex(0);
+    setGateMessage('');
     setClockNow(Date.now());
     setRunLogEntries([]);
     setDeliverables(EMPTY_DELIVERABLES);
@@ -307,6 +311,7 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
     setRunId,
     currentStepIndex,
     setCurrentStepIndex,
+    gateMessage,
     clockNow,
     setClockNow,
     runLogEntries,

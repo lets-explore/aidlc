@@ -7056,6 +7056,19 @@ button:disabled {
   gap: 0.5rem;
 }
 
+.workflow-gate-message {
+  max-height: 15rem;
+  margin: 0.65rem auto 0;
+  padding: 0.7rem;
+  overflow: auto;
+  color: #c2d7cd;
+  border-left: 2px solid #ffd58c;
+  background: rgba(156, 116, 45, 0.12);
+  font: 0.7rem/1.5 'Space Mono', monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .workflow-failed-run-button {
   padding: 0.55rem 0.8rem;
   color: #071a13;

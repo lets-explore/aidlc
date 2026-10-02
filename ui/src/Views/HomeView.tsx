@@ -487,7 +487,7 @@ export default function HomeView({
           specLoading={specLoading}
           setStoryNumber={setStoryNumber}
           onStartStoryForDevelopment={onStartStoryForDevelopment}
-          workflowRunToLoad={workflowRunToLoad?.kind === 'feature' ? workflowRunToLoad.runId : null}
+          workflowRunToLoad={workflowRunToLoad?.kind === 'feature' ? workflowRunToLoad.runId : activeStoryRunId || null}
         />
       );
     }
@@ -633,7 +633,7 @@ export default function HomeView({
         specLoading={specLoading}
         setStoryNumber={setStoryNumber}
         onStartStoryForDevelopment={onStartStoryForDevelopment}
-        workflowRunToLoad={workflowRunToLoad?.kind === 'feature' ? workflowRunToLoad.runId : null}
+        workflowRunToLoad={workflowRunToLoad?.kind === 'feature' ? workflowRunToLoad.runId : activeStoryRunId || null}
       />
     );
   }

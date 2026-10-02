@@ -73,7 +73,8 @@ const FEATURE_WORKFLOW = [
   { id: 'git-commit-after-plan', command: 'speckit.git.commit', title: 'Commit Plan', detail: 'Commit the plan artifacts.' },  
   { id: 'tasks', command: 'speckit.tasks', title: 'Tasks', detail: 'Break the plan into executable work items.' },
   { id: 'analyze', command: 'speckit.analyze', title: 'Analyze', detail: 'Check consistency across the spec, plan, and tasks.' },
-  { id: 'review-gates', command: 'workflow.gate', title: 'Review Plan', detail: 'Review the plan before generating tasks.' },
+  { id: 'collect-implementation-blockers', command: 'powershell', title: 'Collect Implementation Blockers', detail: 'Identify incomplete prerequisites before implementation.' },
+  { id: 'review-gates', command: 'workflow.gate', title: 'Review Implementation Gates', detail: 'Review prerequisites that must be resolved before code implementation.' },
   { id: 'azure-devops-sync-after-tasks', command: 'speckit.azure-devops.sync', title: 'Sync Azure DevOps Tasks', detail: 'Create Azure DevOps tasks for each planned item.' },
   { id: 'implement', command: 'speckit.implement', title: 'Implement', detail: 'Apply the approved tasks to the codebase.' },
   { id: 'converge', command: 'speckit.converge', title: 'Converge', detail: 'Verify implementation completeness against the artifacts.' },
@@ -82,7 +83,7 @@ const FEATURE_WORKFLOW = [
   { id: 'git-pr-generate-after-review-assess', command: 'speckit.pr.generate', title: 'Generate PR', detail: 'Generate pull request content from the specification artifacts.' }
 ] as const;
 
-const REVIEW_GATE_STEP_IDS = new Set(['review-spec', 'review-plan']);
+const REVIEW_GATE_STEP_IDS = new Set(['review-spec', 'review-gates', 'review-plan']);
 
 const timeNow = () => new Date().toTimeString().slice(0, 8);
 
@@ -104,7 +105,7 @@ function parseFeatureRunInputs(spec: unknown): { workItemNumber: string; prompt:
 }
 
 const BUILD_BRAIN_STEP_IDS = new Set(['specify', 'clarify', 'plan', 'checklist', 'tasks', 'analyze', 'implement', 'converge']);
-const BUILD_REVIEW_STEP_IDS = new Set(['review-spec', 'review-plan']);
+const BUILD_REVIEW_STEP_IDS = new Set(['review-spec', 'review-gates', 'review-plan']);
 
 export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, storyInputError, activeStoryNumber, activeStoryPrompt, selectedFeature, specLoading, setStoryNumber, onStartStoryForDevelopment, onWorkflowRunIdChange, workflowRunToLoad }: BuildMenuViewProps) {
   const [specInput, setSpecInput] = useState('');
@@ -115,7 +116,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
   const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });
   const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
   const {
-    runStatus, setRunStatus, runId, setRunId, currentStepIndex, setCurrentStepIndex,
+    runStatus, setRunStatus, runId, setRunId, currentStepIndex, setCurrentStepIndex, gateMessage,
     runLogEntries, clarifications, clarificationAnswers, setClarificationAnswer,
     deliverables, selectedArtifact, setSelectedArtifact, isArtifactExpanded,
     setIsArtifactExpanded, elapsedTime, completionPercentage,
@@ -257,6 +258,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
                   ) : <p className="workflow-empty">Start a build to see artifacts.</p>}
                 </div>
                 {runStatus === 'paused' ? <WorkflowClarificationForm questions={clarifications} answers={clarificationAnswers} onAnswerChange={setClarificationAnswer} /> : null}
+                {runStatus === 'paused' && gateMessage ? <pre className="workflow-gate-message">{gateMessage}</pre> : null}
               </section>
             </aside>
           </div>
