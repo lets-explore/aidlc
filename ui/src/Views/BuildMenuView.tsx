@@ -60,6 +60,7 @@ type BuildMenuViewProps = {
 };
 
 const FEATURE_WORKFLOW = [
+  { id: 'fetch-work-item-details', command: 'speckit.azure-devops.fetch', title: 'Fetch Work Item Details', detail: 'Retrieve the Azure DevOps work item before specification when an ID is provided.' },
   { id: 'git-feature-before-feature-specify', command: 'speckit.git.feature', title: 'Create Feature Branch', detail: 'Create the Git feature branch for the feature workflow.' },
   { id: 'git-commit-before-feature-specify', command: 'speckit.git.commit', title: 'Commit Before Specify', detail: 'Commit the repository state before specification.' },
   { id: 'azure-devops-sync-before-feature-specify', command: 'speckit.azure-devops.sync', title: 'Sync Azure DevOps', detail: 'Move the work item into the appropriate Azure DevOps state.' },
@@ -69,10 +70,10 @@ const FEATURE_WORKFLOW = [
   { id: 'git-commit-after-feature-specify', command: 'speckit.git.commit', title: 'Commit Specification', detail: 'Commit the specification artifacts.' },
   { id: 'plan', command: 'speckit.plan', title: 'Technical Design', detail: 'Create the technical implementation plan.' },
   { id: 'checklist', command: 'speckit.checklist', title: 'Requirements Checklist', detail: 'Validate the specification requirements before task generation.' },
-  { id: 'git-commit-after-plan', command: 'speckit.git.commit', title: 'Commit Plan', detail: 'Commit the plan artifacts.' },
-  { id: 'review-plan', command: 'workflow.gate', title: 'Review Plan', detail: 'Review the plan before generating tasks.' },
+  { id: 'git-commit-after-plan', command: 'speckit.git.commit', title: 'Commit Plan', detail: 'Commit the plan artifacts.' },  
   { id: 'tasks', command: 'speckit.tasks', title: 'Tasks', detail: 'Break the plan into executable work items.' },
   { id: 'analyze', command: 'speckit.analyze', title: 'Analyze', detail: 'Check consistency across the spec, plan, and tasks.' },
+  { id: 'review-gates', command: 'workflow.gate', title: 'Review Plan', detail: 'Review the plan before generating tasks.' },
   { id: 'azure-devops-sync-after-tasks', command: 'speckit.azure-devops.sync', title: 'Sync Azure DevOps Tasks', detail: 'Create Azure DevOps tasks for each planned item.' },
   { id: 'implement', command: 'speckit.implement', title: 'Implement', detail: 'Apply the approved tasks to the codebase.' },
   { id: 'converge', command: 'speckit.converge', title: 'Converge', detail: 'Verify implementation completeness against the artifacts.' },

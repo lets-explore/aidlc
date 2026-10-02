@@ -24,6 +24,11 @@ inputs:
     type: string
     required: true
     prompt: "Describe the user problem or opportunity, desired outcome, target users, key capabilities, and acceptance criteria. Include relevant context, constraints, and out-of-scope items; note assumptions or unknowns."
+  workItemNumber:
+    type: string
+    required: false
+    default: "not provided"
+    prompt: "Azure DevOps work item number, if supplied"
   syncPrompt:
     type: string
     required: false
@@ -65,12 +70,24 @@ inputs:
     type: string
     default: "full"
     enum: ["full", "backend-only", "frontend-only"]
-  verdict:
+  spec_verdict:
+    type: string
+    enum: ["", approve, reject]
+    default: ""
+  plan_verdict:
     type: string
     enum: ["", approve, reject]
     default: ""
 
 steps:
+  - id: fetch-work-item-details
+    type: if
+    condition: "{{ inputs.workItemNumber and inputs.workItemNumber != 'not provided' }}"
+    then:
+      - id: fetch-work-item-details-run
+        type: shell
+        run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/azure-devops/scripts/powershell/fetch-work-item.ps1 -WorkItemNumber '{{ inputs.workItemNumber }}'"
+
   - id: git-feature-before-feature-specify
     type: command
     command: speckit.git.feature
@@ -84,12 +101,16 @@ steps:
     run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 before_specify"
       
   - id: azure-devops-sync-before-feature-specify
-    type: command
-    command: speckit.azure-devops.sync
-    integration: "{{ inputs.integration }}"
-    model: "{{ inputs.fastModel }}"
-    input:
-      args: "{{ inputs.spec }} | {{ inputs.syncPrompt }}"
+    type: if
+    condition: "{{ inputs.workItemNumber and inputs.workItemNumber != 'not provided' }}"
+    then:
+      - id: azure-devops-sync-before-feature-specify-run
+        type: command
+        command: speckit.azure-devops.sync
+        integration: "{{ inputs.integration }}"
+        model: "{{ inputs.fastModel }}"
+        input:
+          args: "{{ inputs.syncPrompt }} | {{ inputs.spec }}"
 
   - id: specify
     type: command
@@ -97,7 +118,7 @@ steps:
     integration: "{{ inputs.integration }}"
     model: "{{ inputs.reasoningModel }}"
     input:
-      args: "{{ inputs.spec }}"
+      args: "{{ inputs.spec }} | Full Azure DevOps work item details are in .specify/workflows/work-item-context/{{ inputs.workItemNumber }}.json. Read and use that JSON as the source of truth when the work item number is not 'not provided'."
 
   - id: clarify
     type: command
@@ -109,10 +130,10 @@ steps:
       
   - id: review-spec
     type: gate
-    message: "Review the generated spec before planning."
+    message: "Answer any open clarify questions and review the generated spec before planning."
     options: [approve, reject]
     on_reject: abort
-    verdict_input: verdict
+    verdict_input: spec_verdict
 
   - id: git-commit-after-feature-specify
     type: shell
@@ -138,13 +159,6 @@ steps:
     type: shell
     run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_plan"
     
-  - id: review-plan
-    type: gate
-    message: "Review the plan before generating tasks."
-    options: [approve, reject]
-    on_reject: abort
-    verdict_input: verdict
-
   - id: tasks
     type: command
     command: speckit.tasks
@@ -160,14 +174,25 @@ steps:
     model: "{{ inputs.reasoningModel }}"
     input:
       args: "{{ inputs.spec }}"
+
+  - id: review-gates
+    type: gate
+    message: "Answer any open planning questions and review the plan before checklist and task generation."
+    options: [approve, reject]
+    on_reject: abort
+    verdict_input: plan_verdict
       
   - id: azure-devops-sync-after-tasks
-    type: command
-    command: speckit.azure-devops.sync
-    integration: "{{ inputs.integration }}"
-    model: "{{ inputs.fastModel }}"
-    input:
-      args: "{{ inputs.spec }} | {{ inputs.taskSyncPrompt }}"
+    type: if
+    condition: "{{ inputs.workItemNumber and inputs.workItemNumber != 'not provided' }}"
+    then:
+      - id: azure-devops-sync-after-tasks-run
+        type: command
+        command: speckit.azure-devops.sync
+        integration: "{{ inputs.integration }}"
+        model: "{{ inputs.fastModel }}"
+        input:
+          args: "{{ inputs.spec }} | {{ inputs.taskSyncPrompt }}"
 
   - id: implement
     type: command
@@ -196,14 +221,6 @@ steps:
   - id: git-commit-after-implement
     type: shell
     run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/auto-commit-push/scripts/powershell/auto-commit.ps1 after_implement"
-
-  - id: azure-devops-task-closure
-    type: command
-    command: speckit.azure-devops.sync
-    integration: "{{ inputs.integration }}"
-    model: "{{ inputs.fastModel }}"
-    input:
-      args: "{{ inputs.spec }} | {{ inputs.taskClosurePrompt }}"
     
   - id: git-pr-generate-after-review-assess
     type: command

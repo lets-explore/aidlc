@@ -23,3 +23,7 @@ provides:
       name: speckit.azure-devops.sync
       file: commands/adosync.md
       strategy: replace
+    - type: script
+      name: azure-devops-work-item-fetch
+      file: scripts/powershell/fetch-work-item.ps1
+      strategy: replace

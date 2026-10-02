@@ -56,6 +56,9 @@ export class SpeckitWorkflowService {
       throw new Error('Either workItemNumber or prompt is required for startFlow.');
     }
     if (!normalizedWorkflowId) throw new Error('workflow_id is required for startFlow.');
+    if (normalizedWorkflowId === 'feature' && normalizedWorkItemNumber && !/^\d+$/.test(normalizedWorkItemNumber)) {
+      throw new Error('Feature work item number must be numeric.');
+    }
     const normalizedSlug = this.normalizeBugSlug(normalizedWorkItemNumber, normalizedPrompt);
     const humanLoopEnabled = await this.isHumanLoopEnabled();
 
@@ -91,18 +94,57 @@ export class SpeckitWorkflowService {
     };
   }
 
+  private async getGateVerdictInput(runId: string): Promise<string> {
+    const runDirectory = path.join(this.clonedRepoPath, '.specify', 'workflows', 'runs', runId);
+    const state = JSON.parse(await readFile(path.join(runDirectory, 'state.json'), 'utf8')) as {
+      workflow_id?: unknown;
+      current_step_id?: unknown;
+    };
+    const workflowId = String(state.workflow_id ?? '').trim();
+    const stepId = String(state.current_step_id ?? '').trim();
+    if (!/^[A-Za-z0-9_-]+$/.test(workflowId) || !/^[A-Za-z0-9_-]+$/.test(stepId)) return 'verdict';
+
+    const workflowPath = path.join(this.clonedRepoPath, '.specify', 'workflows', workflowId, 'workflow.yml');
+    const workflow = await readFile(workflowPath, 'utf8').catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return '';
+      throw error;
+    });
+    let currentStepFound = false;
+
+    for (const line of workflow.split(/\r?\n/)) {
+      const stepMatch = line.match(/^\s*-\s+id:\s*["']?([A-Za-z0-9_-]+)["']?\s*(?:#.*)?$/);
+      if (stepMatch) {
+        if (currentStepFound) break;
+        currentStepFound = stepMatch[1] === stepId;
+        continue;
+      }
+      if (!currentStepFound) continue;
+
+      const inputMatch = line.match(/^\s+verdict_input:\s*(.*?)\s*(?:#.*)?$/);
+      if (!inputMatch) continue;
+      const verdictInput = inputMatch[1].replace(/^(["'])(.*)\1$/, '$2').trim();
+      if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(verdictInput)) {
+        throw new Error(`Workflow gate '${stepId}' has an invalid verdict_input.`);
+      }
+      return verdictInput;
+    }
+
+    return 'verdict';
+  }
+
   public async resumeFlow(runId: string, verdict: 'approve' | 'reject'): Promise<SpeckitWorkflowResponse> {
     const normalizedRunId = String(runId || '').trim();
     if (!normalizedRunId) {
       throw new Error('runId is required for resumeFlow.');
     }
 
+    const verdictInput = await this.getGateVerdictInput(normalizedRunId);
     const commandResult = await this.runWorkflowCommand([
       'workflow',
       'resume',
       normalizedRunId,
       '--input',
-      `verdict=${verdict}`,
+      `${verdictInput}=${verdict}`,
       '--json'
     ]);
     await this.appendWorkflowProcessOutput(normalizedRunId, commandResult.stdout, commandResult.stderr, commandResult.exitCode);
@@ -699,6 +741,7 @@ export class SpeckitWorkflowService {
   private buildWorkflowRunCommand(workflowId: string, workItemNumber: string, prompt: string, slug: string, humanLoopEnabled: boolean): string[] {
     const spec = [`slug=${slug}`, `Work item: ${workItemNumber || 'not provided'}`, `Bug report: ${prompt || 'not provided'}`].join(' | ');
     const args = ['workflow', 'run', workflowId, '--json', '-i', `spec=${spec}`];
+    if (workflowId === 'feature') args.push('-i', `workItemNumber=${workItemNumber || 'not provided'}`);
     if (!humanLoopEnabled) args.push('-i', 'verdict=approve');
     return args;
   }
