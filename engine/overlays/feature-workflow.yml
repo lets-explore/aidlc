@@ -89,7 +89,7 @@ steps:
     integration: "{{ inputs.integration }}"
     model: "{{ inputs.fastModel }}"
     input:
-      args: "{{ inputs.syncPrompt }}"
+      args: "{{ inputs.spec }} | {{ inputs.syncPrompt }}"
 
   - id: specify
     type: command
@@ -167,7 +167,7 @@ steps:
     integration: "{{ inputs.integration }}"
     model: "{{ inputs.fastModel }}"
     input:
-      args: "{{ inputs.taskSyncPrompt }}"
+      args: "{{ inputs.spec }} | {{ inputs.taskSyncPrompt }}"
 
   - id: implement
     type: command
@@ -203,7 +203,7 @@ steps:
     integration: "{{ inputs.integration }}"
     model: "{{ inputs.fastModel }}"
     input:
-      args: "{{ inputs.taskClosurePrompt }}"
+      args: "{{ inputs.spec }} | {{ inputs.taskClosurePrompt }}"
     
   - id: git-pr-generate-after-review-assess
     type: command

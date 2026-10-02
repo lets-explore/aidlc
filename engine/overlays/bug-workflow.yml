@@ -76,7 +76,7 @@ steps:
     integration: "{{ inputs.integration }}"
     model: "{{ inputs.fastModel }}"
     input:
-      args: "{{ inputs.syncPrompt }}"
+      args: "{{ inputs.spec }} | {{ inputs.syncPrompt }}"
 
   - id: assess
     type: command
