@@ -24,7 +24,7 @@ inputs:
   spec:
     type: string
     required: true
-    prompt: "Describe what you want to fix"
+    prompt: "Describe the observed behavior and expected behavior, steps to reproduce, affected users or areas, and any relevant errors, frequency, impact, or recent changes. Note unknown details rather than guessing."
   syncPrompt:
     type: string
     required: false

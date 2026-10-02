@@ -523,6 +523,8 @@ export class SpeckitHelperService {
       return extensionInstall;
     }
 
+    await this.disableAutomaticExtensionHooks(repoPath);
+
     return {
       ok: true,
       data: {
@@ -533,6 +535,139 @@ export class SpeckitHelperService {
         init: init.data
       }
     };
+  }
+
+  private async disableAutomaticExtensionHooks(repoPath: string): Promise<void> {
+    const configPath = path.join(repoPath, '.specify', 'extensions.yml');
+    let content: string;
+    try {
+      content = await fsPromises.readFile(configPath, 'utf8');
+    } catch (error: any) {
+      if (error?.code === 'ENOENT') return;
+      throw error;
+    }
+
+    const lines = content.split(/\r?\n/);
+    const indentationOf = (line: string): number => line.match(/^\s*/)?.[0].length ?? 0;
+    const isIgnorableLine = (line: string): boolean => !line.trim() || line.trimStart().startsWith('#');
+    const setBooleanValue = (line: string, key: string): string | null => {
+      const match = line.match(new RegExp(`^(\\s*${key}:\\s*)([^#]*?)(\\s+#.*)?$`, 'i'));
+      return match ? `${match[1]}false${match[3] ?? ''}` : null;
+    };
+
+    let settingsIndex = lines.findIndex((line) => /^settings:\s*(?:#.*)?$/.test(line));
+    if (settingsIndex < 0) {
+      lines.splice(0, 0, 'settings:', '  auto_execute_hooks: false');
+      settingsIndex = 0;
+    } else {
+      const settingsIndent = indentationOf(lines[settingsIndex]);
+      let settingsEnd = lines.length;
+      for (let index = settingsIndex + 1; index < lines.length; index += 1) {
+        if (isIgnorableLine(lines[index])) continue;
+        if (indentationOf(lines[index]) <= settingsIndent) {
+          settingsEnd = index;
+          break;
+        }
+      }
+
+      const autoExecuteIndexes: number[] = [];
+      for (let index = settingsIndex + 1; index < settingsEnd; index += 1) {
+        if (indentationOf(lines[index]) !== settingsIndent + 2) continue;
+        const updatedLine = setBooleanValue(lines[index], 'auto_execute_hooks');
+        if (updatedLine !== null) {
+          autoExecuteIndexes.push(index);
+          lines[index] = updatedLine;
+        }
+      }
+      if (autoExecuteIndexes.length === 0) {
+        lines.splice(settingsEnd, 0, `${' '.repeat(settingsIndent + 2)}auto_execute_hooks: false`);
+      }
+    }
+
+    const hooksIndex = lines.findIndex((line) => /^hooks:\s*(?:#.*)?$/.test(line));
+    if (hooksIndex >= 0) {
+      const hooksIndent = indentationOf(lines[hooksIndex]);
+      let hooksEnd = lines.length;
+      for (let index = hooksIndex + 1; index < lines.length; index += 1) {
+        if (isIgnorableLine(lines[index])) continue;
+        if (indentationOf(lines[index]) <= hooksIndent) {
+          hooksEnd = index;
+          break;
+        }
+      }
+
+      for (let sectionIndex = hooksIndex + 1; sectionIndex < hooksEnd;) {
+        const sectionIndent = indentationOf(lines[sectionIndex]);
+        const sectionMatch = lines[sectionIndex].trim().match(/^([A-Za-z0-9_-]+):\s*(?:#.*)?$/);
+        if (!sectionMatch || sectionIndent <= hooksIndent) {
+          sectionIndex += 1;
+          continue;
+        }
+
+        let sectionEnd = hooksEnd;
+        for (let index = sectionIndex + 1; index < hooksEnd; index += 1) {
+          if (isIgnorableLine(lines[index])) continue;
+          const indentation = indentationOf(lines[index]);
+          if (indentation < sectionIndent
+            || (indentation === sectionIndent && !lines[index].trimStart().startsWith('-'))) {
+            sectionEnd = index;
+            break;
+          }
+        }
+
+        const firstItem = lines.slice(sectionIndex + 1, sectionEnd)
+          .map((line, offset) => ({ line, index: sectionIndex + 1 + offset, match: line.match(/^(\s*)-\s+/) }))
+          .find((entry) => entry.match !== null);
+        if (!firstItem?.match) {
+          sectionIndex = sectionEnd;
+          continue;
+        }
+
+        const itemIndent = firstItem.match[1].length;
+        for (let itemIndex = firstItem.index; itemIndex < sectionEnd;) {
+          const itemMatch = lines[itemIndex].match(/^(\s*)-\s+/);
+          if (!itemMatch || itemMatch[1].length !== itemIndent) {
+            itemIndex += 1;
+            continue;
+          }
+
+          let itemEnd = sectionEnd;
+          for (let index = itemIndex + 1; index < sectionEnd; index += 1) {
+            if (isIgnorableLine(lines[index])) continue;
+            const indentation = indentationOf(lines[index]);
+            const isSiblingItem = lines[index].match(/^(\s*)-\s+/)?.[1].length === itemIndent;
+            if (indentation < itemIndent || (indentation === itemIndent && !isSiblingItem) || isSiblingItem) {
+              itemEnd = index;
+              break;
+            }
+          }
+
+          const enabledIndexes: number[] = [];
+          for (let index = itemIndex + 1; index < itemEnd; index += 1) {
+            if (indentationOf(lines[index]) !== itemIndent + 2) continue;
+            const updatedLine = setBooleanValue(lines[index], 'enabled');
+            if (updatedLine !== null) {
+              enabledIndexes.push(index);
+              lines[index] = updatedLine;
+            }
+          }
+
+          if (enabledIndexes.length === 0) {
+            lines.splice(itemIndex + 1, 0, `${' '.repeat(itemIndent + 2)}enabled: false`);
+            itemEnd += 1;
+            sectionEnd += 1;
+            hooksEnd += 1;
+          }
+          itemIndex = itemEnd;
+        }
+
+        sectionIndex = sectionEnd;
+      }
+    }
+
+    const lineEnding = content.includes('\r\n') ? '\r\n' : '\n';
+    const updatedContent = lines.join(lineEnding);
+    if (updatedContent !== content) await fsPromises.writeFile(configPath, updatedContent, 'utf8');
   }
 
   public async installConfiguredExtensions(repoPath?: string): Promise<SpeckitResult<SpecifyExtensionInstallResult[]>> {

@@ -23,12 +23,12 @@ inputs:
   spec:
     type: string
     required: true
-    prompt: "Describe what you want to build"
+    prompt: "Describe the user problem or opportunity, desired outcome, target users, key capabilities, and acceptance criteria. Include relevant context, constraints, and out-of-scope items; note assumptions or unknowns."
   syncPrompt:
     type: string
     required: false
-    prompt: "Move work item to In Progress state in Azure DevOps. If work item is not specified or not provided, then skip this step."
-    default: "Move work item to In Progress state in Azure DevOps. If work item is not specified or not provided, then skip this step."
+    prompt: "Move work item to In Progress or Committed state in Azure DevOps. If work item is not specified or not provided, then skip this step."
+    default: "Move work item to In Progress or Committed state in Azure DevOps. If work item is not specified or not provided, then skip this step."
   taskSyncPrompt:
     type: string
     required: false

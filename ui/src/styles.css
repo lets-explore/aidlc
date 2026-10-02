@@ -6757,6 +6757,10 @@ button:disabled {
   overflow-y: auto;
 }
 
+.workflow-step-row.is-active {
+  scroll-margin-block: 0.75rem;
+}
+
 .workflow-right-panel {
   display: flex;
   min-height: 0;

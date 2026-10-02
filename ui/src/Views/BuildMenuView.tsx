@@ -12,7 +12,7 @@ type WorkflowArtifactGroup = { title: string; artifacts: WorkflowArtifact[] };
 
 const ARTIFACT_GROUP_TITLES = [
   'Business Design',
-  'User Story Breakdown',
+  'Technical Design',
   'Testing',
   'Implementation'
 ] as const;
@@ -27,7 +27,7 @@ function groupMarkdownArtifacts(artifacts: readonly WorkflowArtifact[]): Workflo
     const groupTitle = fileName === 'spec.md' || fileName === 'requirements.md'
       ? 'Business Design'
       : ['plan.md', 'research.md', 'data-model.md', 'tasks.md'].includes(fileName)
-        ? 'User Story Breakdown'
+        ? 'Technical Design'
         : fileName === 'test-plan.md'
           ? 'Testing'
           : 'Implementation';
@@ -92,6 +92,7 @@ const BUILD_REVIEW_STEP_IDS = new Set(['review-spec', 'review-plan']);
 export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, storyInputError, activeStoryNumber, activeStoryPrompt, selectedFeature, specLoading, setStoryNumber, onStartStoryForDevelopment, onWorkflowRunIdChange, workflowRunToLoad }: BuildMenuViewProps) {
   const [specInput, setSpecInput] = useState('');
   const [entries, setEntries] = useState<ConsoleEntry[]>([]);
+  const workflowConsoleRef = useRef<HTMLElement | null>(null);
   const consoleEndRef = useRef<HTMLDivElement | null>(null);
   const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });
   const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
@@ -128,6 +129,13 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
     consoleEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [entries]);
 
+  useEffect(() => {
+    if (!['created', 'running', 'paused'].includes(runStatus)) return;
+    workflowConsoleRef.current
+      ?.querySelector<HTMLElement>('.workflow-step-row.is-active')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [currentStepIndex, runStatus]);
+
   function addEntry(step: string, message: string, level: 'info' | 'error' = 'info'): void {
     setEntries((previous) => [...previous, { id: `${step}-${Date.now()}`, step, message, timestamp: timeNow(), level }]);
   }
@@ -162,7 +170,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
     void start();
   }, [activeStoryNumber, activeStoryPrompt, workflowRunToLoad]);
   return (
-    <main className="workflow-console bug-workflow-console">
+    <main ref={workflowConsoleRef} className="workflow-console bug-workflow-console">
       {Toast}
       <header className="workflow-console-header">
         <div className="workflow-run-meta"><span className={`workflow-status-pill workflow-status-${runStatus}`}>{runStatus}</span><span className="workflow-run-id">{activeStoryNumber ? `build · ${activeStoryNumber}` : activeStoryPrompt ? 'prompt-only build' : 'no active build'}</span>{runId.trim() && runStatus !== 'idle' ? <span className="workflow-run-id">run · {runId.trim()}</span> : null}<span className="workflow-run-metric">Progress {completionPercentage}%</span><span className="workflow-run-metric">Elapsed {elapsedTime}</span>{runStatus === 'failed' && runId.trim() ? <button type="button" className="workflow-failed-run-button" onClick={() => { void restartWorkflow(); }}>Resume failed run</button> : null}</div>

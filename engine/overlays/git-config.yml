@@ -15,7 +15,7 @@ branch_template: ""
 branch_prefix: "aidlc/implementation"
 
 # Commit message used by `git commit` during repository initialization
-init_commit_message: "[AI-DLC] Initial commit"
+init_commit_message: "Initial Commit (WOCE AI Powered)"
 
 # Commit message style used by auto-commit hooks (speckit.git.commit):
 # "fixed"        - default; use the configured/static messages below.
@@ -35,64 +35,64 @@ auto_commit:
   default: true
   before_bug_assess:
     enabled: true
-    message: "[AI-DLC] Save progress before bug assessment"
+    message: "Bug Scaffolding Created (WOCE AI Powered)"
   before_specify:
     enabled: true
-    message: "[AI-DLC] Save progress before specification"
+    message: "Feature Scaffolding Created (WOCE AI Powered)"
   after_bug_assess:
     enabled: true
-    message: "[AI-DLC] Save progress after bug assessment"
+    message: "Bug Root Cause Analysis Completed (WOCE AI Powered)"
   after_bug_fix:
     enabled: true
-    message: "[AI-DLC] Save progress after bug fix"
+    message: "Bug Fix Completed (WOCE AI Powered)"
   after_bug_test:
     enabled: true
-    message: "[AI-DLC] Save progress after bug test"
+    message: "Bug Test Completed (WOCE AI Powered)"
   before_clarify:
     enabled: true
-    message: "[AI-DLC] Save progress before clarification"
+    message: "Feature Business Design Clarification Starting (WOCE AI Powered)"
   before_plan:
     enabled: true
-    message: "[AI-DLC] Save progress before planning"
+    message: "Feature Planning Starting (WOCE AI Powered)"
   before_tasks:
     enabled: true
-    message: "[AI-DLC] Save progress before task generation"
+    message: "Feature Task Generation Starting (WOCE AI Powered)"
   before_implement:
     enabled: true
-    message: "[AI-DLC] Save progress before implementation"
+    message: "Feature Implementation Starting (WOCE AI Powered)"
   before_checklist:
     enabled: true
-    message: "[AI-DLC] Save progress before checklist"
+    message: "Feature Traceability Checklist Starting (WOCE AI Powered)"
   before_analyze:
     enabled: true
-    message: "[AI-DLC] Save progress before analysis"
+    message: "Feature Analysis Starting (WOCE AI Powered)"
   before_taskstoissues:
     enabled: true
-    message: "[AI-DLC] Save progress before issue sync"
+    message: "Feature Tasks to Issues Sync Starting (WOCE AI Powered)"
   after_constitution:
     enabled: true
-    message: "[AI-DLC] Add project constitution"
+    message: "Project Constitution Drafted (WOCE AI Powered)"
   after_specify:
     enabled: true
-    message: "[AI-DLC] Add specification"
+    message: "Feature Business Design Completed (WOCE AI Powered)"
   after_clarify:
     enabled: true
-    message: "[AI-DLC] Clarify specification"
+    message: "Feature Business Design Clarification Completed (WOCE AI Powered)"
   after_plan:
     enabled: true
-    message: "[AI-DLC] Add implementation plan"
+    message: "Feature Planning Completed (WOCE AI Powered)"
   after_tasks:
     enabled: true
-    message: "[AI-DLC] Add tasks"
+    message: "Feature Task Generation Completed (WOCE AI Powered)"
   after_implement:
     enabled: true
-    message: "[AI-DLC] Implementation progress"
+    message: "Feature Implementation Completed (WOCE AI Powered)"
   after_checklist:
     enabled: true
-    message: "[AI-DLC] Add checklist"
+    message: "Feature Traceability Checklist Completed (WOCE AI Powered)"
   after_analyze:
     enabled: true
-    message: "[AI-DLC] Add analysis report"
+    message: "Feature Analysis Completed (WOCE AI Powered)"
   after_taskstoissues:
     enabled: true
-    message: "[AI-DLC] Sync tasks to issues"
+    message: "Feature Tasks to Issues Sync Completed (WOCE AI Powered)"

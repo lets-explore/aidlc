@@ -51,6 +51,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
   const [prompt, setPrompt] = useState(activeBug?.prompt || '');
   const [stepStates, setStepStates] = useState<BugState[]>(() => BUG_WORKFLOW.map(() => 'pending'));
   const [entries, setEntries] = useState<ConsoleEntry[]>([]);
+  const workflowConsoleRef = useRef<HTMLElement | null>(null);
   const consoleEndRef = useRef<HTMLDivElement | null>(null);
   const activeBugRef = useRef<ActiveBugDetails | null>(activeBug);
   const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });
@@ -108,6 +109,13 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
     consoleEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [entries]);
 
+  useEffect(() => {
+    if (!['created', 'running', 'paused'].includes(runStatus)) return;
+    workflowConsoleRef.current
+      ?.querySelector<HTMLElement>('.workflow-step-row.is-active')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [currentStepIndex, runStatus]);
+
   function updateBug(nextWorkItemNumber: string, nextPrompt: string): void {
     setWorkItemNumber(nextWorkItemNumber);
     setPrompt(nextPrompt);
@@ -163,7 +171,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
   }
 
   return (
-    <main className="workflow-console bug-workflow-console">
+    <main ref={workflowConsoleRef} className="workflow-console bug-workflow-console">
       {Toast}
       <header className="workflow-console-header">        
         <div className="workflow-run-meta"><span className={`workflow-status-pill workflow-status-${runStatus}`}>{runStatus}</span><span className="workflow-run-id">{workItemNumber.trim() ? `bug · ${workItemNumber.trim()}` : runId.trim() && (runStatus === 'running' || runStatus === 'paused') ? 'active bug run' : 'no active bug'}</span>{runId.trim() && runStatus !== 'idle' ? <span className="workflow-run-id">run · {runId.trim()}</span> : null}<span className="workflow-run-metric">Progress {completionPercentage}%</span><span className="workflow-run-metric">Elapsed {elapsedTime}</span>{runStatus === 'failed' && runId.trim() ? <button type="button" className="workflow-failed-run-button" onClick={() => { void restartWorkflow(); }}>Resume failed run</button> : null}</div>

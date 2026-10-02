@@ -183,14 +183,18 @@ if (-not $enabled) {
     exit 0
 }
 
-# Keep workflow-managed folders out of repository commits. Add each entry only
-# when it is not already present so repeated workflow hooks remain idempotent.
+# Keep workflow-managed folders out of repository commits except bug artifacts.
+# Add each rule only when absent so repeated workflow hooks remain idempotent.
 $gitIgnorePath = Join-Path $repoRoot ".gitignore"
 $requiredGitIgnoreEntries = @(
     ".github/",
     ".specify/",
+    "!/.specify/",
+    "/.specify/*",
+    "!/.specify/bugs/",
+    "!/.specify/bugs/**",
     ".speckit/",
-    "specs/"
+    ".graphify-out/"
 )
 $existingGitIgnoreEntries = if (Test-Path $gitIgnorePath) {
     @(Get-Content -Path $gitIgnorePath)
@@ -249,14 +253,22 @@ if (-not $commitMsg) {
     $commitMsg = "[Spec Kit] Auto-commit $phase $commandName"
 }
 
-# Stage and commit
+# Stage repository changes, excluding .specify except for bug artifacts.
 # Relax ErrorActionPreference so CRLF warnings on stderr do not terminate,
 # while still allowing redirected error output to be captured for diagnostics.
 $savedEAP = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
 try {
-    $out = git add . 2>&1 | Out-String
+    $out = git reset --quiet -- .specify ':(exclude).specify/bugs/**' 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 0) { throw "git reset failed: $out" }
+    $out = git add -A -- . ':(exclude).specify/**' 2>&1 | Out-String
     if ($LASTEXITCODE -ne 0) { throw "git add failed: $out" }
+    $trackedBugFiles = @(git ls-files -- .specify/bugs)
+    $bugArtifactsPath = Join-Path $repoRoot '.specify/bugs'
+    if ((Test-Path -LiteralPath $bugArtifactsPath -PathType Container) -or $trackedBugFiles.Count -gt 0) {
+        $out = git add -f -A -- .specify/bugs 2>&1 | Out-String
+        if ($LASTEXITCODE -ne 0) { throw "git add for bug artifacts failed: $out" }
+    }
     $out = git commit -q -m $commitMsg 2>&1 | Out-String
     if ($LASTEXITCODE -ne 0) { throw "git commit failed: $out" }
 } catch {

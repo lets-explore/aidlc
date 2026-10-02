@@ -4,7 +4,7 @@ description: "Auto-commit changes after a Spec Kit command completes"
 
 # Auto-Commit Changes
 
-Automatically stage and commit all changes after a Spec Kit command completes.
+Automatically stage and commit eligible changes after a Spec Kit command completes. Files under `.specify/` are excluded except for `.specify/bugs/` artifacts.
 
 ## Behavior
 
@@ -15,7 +15,7 @@ This command is invoked as a hook after (or before) core commands, or directly f
 3. Looks up the specific event key to see if auto-commit is enabled
 4. Falls back to `auto_commit.default` if no event-specific key exists
 5. Determines the commit message based on `commit_style` (see below)
-6. If enabled and there are uncommitted changes, runs `git add .` + `git commit`
+6. If enabled and there are uncommitted changes, stages all eligible changes while excluding `.specify/` except `.specify/bugs/`, then commits
 7. If `auto_push` is not explicitly set to `false`, pushes the current branch to `origin` (setting the upstream with `-u` on first push)
 
 ## Commit Message Styles

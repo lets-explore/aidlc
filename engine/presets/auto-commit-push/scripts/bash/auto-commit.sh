@@ -182,15 +182,19 @@ if [ "$_enabled" != "true" ]; then
     exit 0
 fi
 
-# Keep workflow-managed folders out of repository commits. Add each entry only
-# when it is not already present so repeated workflow hooks remain idempotent.
+# Keep workflow-managed folders out of repository commits except bug artifacts.
+# Add each rule only when absent so repeated workflow hooks remain idempotent.
 _gitignore_path="$REPO_ROOT/.gitignore"
 touch "$_gitignore_path"
 _required_gitignore_entries=(
     ".github/"
     ".specify/"
+    "!/.specify/"
+    "/.specify/*"
+    "!/.specify/bugs/"
+    "!/.specify/bugs/**"
     ".speckit/"
-    "specs/"
+    ".graphify-out/"
 )
 _missing_gitignore_entries=()
 for _entry in "${_required_gitignore_entries[@]}"; do
@@ -231,8 +235,12 @@ if [ -z "$_commit_msg" ]; then
     _commit_msg="[Spec Kit] Auto-commit ${_phase} ${_command_name}"
 fi
 
-# Stage and commit
-_git_out=$(git add . 2>&1) || { echo "[specify] Error: git add failed: $_git_out" >&2; exit 1; }
+# Stage repository changes, excluding .specify except for bug artifacts.
+_git_out=$(git reset --quiet -- .specify ':(exclude).specify/bugs/**' 2>&1) || { echo "[specify] Error: git reset failed: $_git_out" >&2; exit 1; }
+_git_out=$(git add -A -- . ':(exclude).specify/**' 2>&1) || { echo "[specify] Error: git add failed: $_git_out" >&2; exit 1; }
+if [ -d "$REPO_ROOT/.specify/bugs" ] || [ -n "$(git ls-files -- .specify/bugs 2>/dev/null)" ]; then
+    _git_out=$(git add -f -A -- .specify/bugs 2>&1) || { echo "[specify] Error: git add for bug artifacts failed: $_git_out" >&2; exit 1; }
+fi
 _git_out=$(git commit -q -m "$_commit_msg" 2>&1) || { echo "[specify] Error: git commit failed: $_git_out" >&2; exit 1; }
 
 echo "[OK] Changes committed ${_phase} ${_command_name}" >&2

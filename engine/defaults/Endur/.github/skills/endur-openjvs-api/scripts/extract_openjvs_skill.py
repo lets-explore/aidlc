@@ -156,7 +156,7 @@ def md_symbol(x):
 def skill_markdown():
     return '''---
 name: endur-openjvs-api
-description: "Use when authoring, reviewing, or debugging Endur OpenJVS (JVS) code and exact vendor API details are needed: types, overload signatures, enum constants, exceptions, callbacks, metadata, or documented examples. Not for general Java or database-schema questions."
+description: "Use for any work involving Endur/OpenJVS Java (JVS), including authoring, reviewing, debugging, or explaining the code, even when the request does not explicitly ask for API signatures. Consult this skill for vendor classes, methods, signatures, enums, exceptions, callbacks, metadata, and examples. Not for general Java or database-schema work unrelated to JVS."
 ---
 # Endur OpenJVS API
 
