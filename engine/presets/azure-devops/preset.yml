@@ -1,0 +1,25 @@
+schema_version: "1.0"
+
+preset:
+  id: azure-devops
+  name: "Non-Interactive Azure DevOps Sync"
+  version: "1.0.0"
+  description: "Replaces the Azure DevOps sync command with a non-interactive workflow-aware implementation"
+  author: Spadd
+  tags:
+    - azure-devops
+    - work-items
+    - non-interactive
+
+requires:
+  speckit_version: ">=0.2.0"
+  extensions:
+    - id: azure-devops
+      required: true
+
+provides:
+  templates:
+    - type: command
+      name: speckit.azure-devops.sync
+      file: commands/adosync.md
+      strategy: replace

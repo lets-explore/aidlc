@@ -772,6 +772,12 @@ export class InitController {
         GITHUB_TOKEN: resolvedAgenticFrameworkPat
       });
 
+      await speckitHelper.setupLocalPresets(clonePath, 'azure-devops', {
+        COPILOT_GITHUB_TOKEN: resolvedAgenticFrameworkPat,
+        GH_TOKEN: resolvedAgenticFrameworkPat,
+        GITHUB_TOKEN: resolvedAgenticFrameworkPat
+      });
+
       await speckitHelper.setupLocalPresets(clonePath, 'git-feature-from-origin', {
         COPILOT_GITHUB_TOKEN: resolvedAgenticFrameworkPat,
         GH_TOKEN: resolvedAgenticFrameworkPat,
