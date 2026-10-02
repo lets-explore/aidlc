@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAvailableHeight } from '../hooks/useAvailableHeight';
 
-type HistoryMenuViewProps = { baseUrl: string; currentUserKid: string };
+type HistoryMenuViewProps = {
+  baseUrl: string;
+  currentUserKid: string;
+  onWorkflowKilled: (runId: string, workflowId: string) => void;
+};
 type WorkflowHistoryCount = { ok: boolean; totalCount: number; statusCounts: Record<string, number>; error?: string };
 type RecentWorkflowRun = { runId: string; status: string; workflowId: string; startDate: string | null; lastUpdatedOn: string | null; inputs?: { spec?: string | null } };
 type RecentWorkflowRunsResponse = { ok: boolean; limit: number; runs: RecentWorkflowRun[]; error?: string };
@@ -22,7 +26,7 @@ function statusClass(status: string): string {
   return status === 'completed' ? 'history-event-status-completed' : status === 'failed' || status === 'aborted' ? 'history-event-status-failed' : 'history-event-status-pending';
 }
 
-export default function HistoryMenuView({ baseUrl, currentUserKid }: HistoryMenuViewProps) {
+export default function HistoryMenuView({ baseUrl, currentUserKid, onWorkflowKilled }: HistoryMenuViewProps) {
   const [summary, setSummary] = useState<WorkflowHistoryCount | null>(null);
   const [recentRuns, setRecentRuns] = useState<RecentWorkflowRun[]>([]);
   const [runId, setRunId] = useState('');
@@ -88,6 +92,7 @@ export default function HistoryMenuView({ baseUrl, currentUserKid }: HistoryMenu
       const payload = await response.json() as { ok: boolean; status?: string; error?: string; details?: string };
       if (!response.ok || !payload.ok) throw new Error(payload.error || payload.details || `Request failed with status ${response.status}`);
       setSelectedRun((previous) => previous ? { ...previous, status: payload.status === 'aborted' ? 'aborted' : previous.status } : previous);
+      if (payload.status === 'aborted') onWorkflowKilled(normalizedRunId, selectedRun.workflowId);
       await loadSummary();
     } catch (killError) {
       setError(killError instanceof Error ? killError.message : String(killError));

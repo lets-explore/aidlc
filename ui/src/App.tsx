@@ -245,9 +245,10 @@ function App() {
     }
 
     setStoryInputError('');
+    setActiveStoryRunId('');
+    setActiveStoryStatus('idle');
     setActiveStoryNumber(normalizedStory);
     setActiveStoryPrompt(normalizedPrompt);
-    setStoryNumber('');
   }
 
   return (
@@ -274,6 +275,13 @@ function App() {
       setStoryNumber={setStoryNumber}
       onStartStoryForDevelopment={onStartStoryForDevelopment}
       onWorkflowRunIdChange={(runId, status) => {
+        if (status === 'aborted' && runId === activeStoryRunId) {
+          setActiveStoryNumber('');
+          setActiveStoryPrompt('');
+          setActiveStoryRunId('');
+          setActiveStoryStatus(status);
+          return;
+        }
         setActiveStoryRunId(runId);
         setActiveStoryStatus(status);
       }}

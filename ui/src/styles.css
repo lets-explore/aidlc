@@ -7029,6 +7029,22 @@ button:disabled {
   font-size: 0.72rem;
 }
 
+.workflow-clarification-prompt {
+  min-width: 0;
+  color: var(--text);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.workflow-clarification-prompt .adapt-response-markdown > :first-child {
+  margin-top: 0;
+}
+
+.workflow-clarification-prompt .adapt-response-markdown > :last-child {
+  margin-bottom: 0;
+}
+
 .workflow-clarification-item textarea {
   width: 100%;
   min-height: 4.5rem;

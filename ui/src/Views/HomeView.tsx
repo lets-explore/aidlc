@@ -523,7 +523,20 @@ export default function HomeView({
     }
 
     if (activeMenu === 'history') {
-      return <HistoryMenuView baseUrl={baseUrl} currentUserKid={currentUserKid} />;
+      return (
+        <HistoryMenuView
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
+          onWorkflowKilled={(runId, workflowId) => {
+            if (workflowId === 'feature' && runId === activeStoryRunId) {
+              onWorkflowRunIdChange(runId, 'aborted');
+            }
+            if (workflowId === 'bug' && runId === activeBug?.runId && activeBug) {
+              onActiveBugChange({ ...activeBug, status: 'aborted' });
+            }
+          }}
+        />
+      );
     }
 
     if (activeMenu === 'knowledge-graph') {

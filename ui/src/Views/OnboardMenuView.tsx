@@ -534,7 +534,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       },
       {
         id: 5,
-        title: 'Index Code Repository',
+        title: 'Build Knowledge Graph of Code Repository',
         detail: 'Build code index for efficient and faster code evaluation.',
         done: repoIndexed,
         icon: (
@@ -797,7 +797,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 }}
               >
                 <option value="">Select SDK</option>
-                <option value="Copilot">Copilot</option>
+                <option value="Copilot">Github Copilot</option>
               </select>
 
               <label htmlFor="onboard-agentic-framework-pat">PAT Token</label>

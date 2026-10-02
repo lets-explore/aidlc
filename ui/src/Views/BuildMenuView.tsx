@@ -78,13 +78,29 @@ const FEATURE_WORKFLOW = [
   { id: 'converge', command: 'speckit.converge', title: 'Converge', detail: 'Verify implementation completeness against the artifacts.' },
   { id: 'test', command: 'speckit.spectest.plan', title: 'Test Plan', detail: 'Generate the test plan (and test cases) against the implemented spec.' },
   { id: 'git-commit-after-implement', command: 'speckit.git.commit', title: 'Commit Implementation', detail: 'Commit the implementation artifacts.' },
-  { id: 'azure-devops-task-closure', command: 'speckit.azure-devops.sync', title: 'Close Azure DevOps Tasks', detail: 'Close Azure DevOps tasks for each completed item.' },
   { id: 'git-pr-generate-after-review-assess', command: 'speckit.pr.generate', title: 'Generate PR', detail: 'Generate pull request content from the specification artifacts.' }
 ] as const;
 
 const REVIEW_GATE_STEP_IDS = new Set(['review-spec', 'review-plan']);
 
 const timeNow = () => new Date().toTimeString().slice(0, 8);
+
+function parseFeatureRunInputs(spec: unknown): { workItemNumber: string; prompt: string } | null {
+  const value = String(spec ?? '');
+  const workItemMatch = value.match(/(?:^|\|\s*)Work item:\s*([^|]*?)(?=\s*\|\s*Bug report:|$)/i);
+  const promptMatch = value.match(/(?:^|\|\s*)Bug report:\s*([\s\S]*)$/i);
+  if (!workItemMatch && !promptMatch) return null;
+
+  const normalize = (input: string | undefined): string => {
+    const normalized = input?.trim() ?? '';
+    return /^not provided$/i.test(normalized) ? '' : normalized;
+  };
+
+  return {
+    workItemNumber: normalize(workItemMatch?.[1]),
+    prompt: normalize(promptMatch?.[1])
+  };
+}
 
 const BUILD_BRAIN_STEP_IDS = new Set(['specify', 'clarify', 'plan', 'checklist', 'tasks', 'analyze', 'implement', 'converge']);
 const BUILD_REVIEW_STEP_IDS = new Set(['review-spec', 'review-plan']);
@@ -94,6 +110,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
   const [entries, setEntries] = useState<ConsoleEntry[]>([]);
   const workflowConsoleRef = useRef<HTMLElement | null>(null);
   const consoleEndRef = useRef<HTMLDivElement | null>(null);
+  const restoredRunInputsRef = useRef('');
   const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });
   const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
   const {
@@ -109,6 +126,16 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
     workflowId: 'feature',
     steps: FEATURE_WORKFLOW,
     workflowRunToLoad,
+    onStatusLoaded: (result) => {
+      const requestedRunId = String(workflowRunToLoad ?? '').trim();
+      const returnedRunId = String(result.runId ?? '').trim();
+      if (!requestedRunId || returnedRunId !== requestedRunId || restoredRunInputsRef.current === requestedRunId) return;
+      restoredRunInputsRef.current = requestedRunId;
+      const runInputs = parseFeatureRunInputs(result.inputs?.spec);
+      if (!runInputs) return;
+      setStoryNumber(runInputs.workItemNumber);
+      setSpecInput(runInputs.prompt);
+    },
     onError: (error) => showErrorToast(error.message)
   });
 
@@ -119,11 +146,15 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
 
   useEffect(() => {
     if ((activeStoryNumber || activeStoryPrompt) && !workflowRunToLoad) {
-      setSpecInput((previous) => previous.trim() || activeStoryPrompt || activeStoryNumber);
+      setSpecInput((previous) => previous.trim() || activeStoryPrompt);
       resetWorkflow();
       setEntries([{ id: `created-${Date.now()}`, step: 'Control', message: `Feature workflow started for ${activeStoryNumber}.`, timestamp: timeNow(), level: 'info' }]);
     }
   }, [activeStoryNumber, activeStoryPrompt, workflowRunToLoad]);
+
+  useEffect(() => {
+    restoredRunInputsRef.current = '';
+  }, [workflowRunToLoad]);
 
   useEffect(() => {
     consoleEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

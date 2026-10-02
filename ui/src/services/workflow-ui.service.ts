@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 type RunStatus = 'idle' | 'created' | 'running' | 'paused' | 'completed' | 'failed' | 'aborted';
 type WorkflowLogEntry = { event: string | null; stepId: string | null; type: string | null; status: string | null; timestamp: string | null };
 type WorkflowArtifact = { name: string; path: string };
-export type WorkflowClarification = { id: string; artifactPath: string; artifactName: string; question: string };
+export type WorkflowClarification = { id: string; artifactPath: string; artifactName: string; question: string; prompt?: string };
 type WorkflowDeliverables = { branchName: string | null; pullRequestUrl: string | null; artifacts: WorkflowArtifact[] };
 type WorkflowStep = { id: string };
 type WorkflowStatusPayload = {
