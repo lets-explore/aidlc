@@ -57,7 +57,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
   const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });
   const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
   const {
-    runStatus, setRunStatus, runId, setRunId, currentStepIndex, setCurrentStepIndex,
+    runStatus, isResumePending, setRunStatus, runId, setRunId, currentStepIndex, setCurrentStepIndex,
     runLogEntries, clarifications, clarificationAnswers, setClarificationAnswer,
     deliverables, selectedArtifact, setSelectedArtifact, isArtifactExpanded,
     setIsArtifactExpanded, elapsedTime, completionPercentage,
@@ -193,7 +193,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
                 {BUG_WORKFLOW.map((step, index) => {
                   const state = completedStageIds.has(step.id) ? 'completed' : stepStates[index];
                   const active = index === currentStepIndex && (runStatus === 'created' || runStatus === 'running' || runStatus === 'paused');
-                  const showGateActions = active && runStatus === 'paused' && REVIEW_GATE_STEP_IDS.has(step.id);
+                  const showGateActions = active && runStatus === 'paused' && !isResumePending && REVIEW_GATE_STEP_IDS.has(step.id);
                   const stepIcon = getWorkflowIcon(step.id, BUG_BRAIN_STEP_IDS, BUG_REVIEW_STEP_IDS);
                   return (
                     <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}>

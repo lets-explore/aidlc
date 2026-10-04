@@ -80,7 +80,7 @@ auto_commit:
     message: "Feature Business Design Clarification Completed (WOCE AI Powered)"
   after_plan:
     enabled: true
-    message: "Feature Planning Completed (WOCE AI Powered)"
+    message: "Feature Technical Design Completed (WOCE AI Powered)"
   after_tasks:
     enabled: true
     message: "Feature Task Generation Completed (WOCE AI Powered)"

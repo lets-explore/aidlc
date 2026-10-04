@@ -75,9 +75,9 @@ const FEATURE_WORKFLOW = [
   { id: 'analyze', command: 'speckit.analyze', title: 'Analyze', detail: 'Check consistency across the spec, plan, and tasks.' },
   { id: 'collect-implementation-blockers', command: 'powershell', title: 'Collect Implementation Blockers', detail: 'Identify incomplete prerequisites before implementation.' },
   { id: 'review-gates', command: 'workflow.gate', title: 'Review Implementation Gates', detail: 'Review prerequisites that must be resolved before code implementation.' },
-  { id: 're-review-plan-1', command: 'workflow.gate', title: 'Review Revised Plan - First Iteration', detail: 'Review the plan after the first requested revision.' },
-  { id: 're-review-plan-2', command: 'workflow.gate', title: 'Review Revised Plan - Second Iteration', detail: 'Review the plan after the second requested revision.' },
-  { id: 're-review-plan-3', command: 'workflow.gate', title: 'Review Revised Plan - Final Iteration', detail: 'Review the plan after the final allowed revision.' },
+  { id: 're-review-plan-1', command: 'workflow.gate', title: 'Redesign - First Iteration', detail: 'Review the plan after the first requested revision.' },
+  { id: 're-review-plan-2', command: 'workflow.gate', title: 'Redesign - Second Iteration', detail: 'Review the plan after the second requested revision (conditional).' },
+  { id: 're-review-plan-3', command: 'workflow.gate', title: 'Redesign - Final Iteration', detail: 'Review the plan after the final allowed revision (conditional).' },
   { id: 'azure-devops-sync-after-tasks', command: 'speckit.azure-devops.sync', title: 'Sync Azure DevOps Tasks', detail: 'Create Azure DevOps tasks for each planned item.' },
   { id: 'implement', command: 'speckit.implement', title: 'Implement', detail: 'Apply the approved tasks to the codebase.' },
   { id: 'converge', command: 'speckit.converge', title: 'Converge', detail: 'Verify implementation completeness against the artifacts.' },
@@ -85,6 +85,29 @@ const FEATURE_WORKFLOW = [
   { id: 'git-commit-after-implement', command: 'speckit.git.commit', title: 'Commit Implementation', detail: 'Commit the implementation artifacts.' },
   { id: 'git-pr-generate-after-review-assess', command: 'speckit.pr.generate', title: 'Generate PR', detail: 'Generate pull request content from the specification artifacts.' }
 ] as const;
+
+const FEATURE_STEP_ID_ALIASES: Record<string, string> = {
+  'fetch-work-item-details-run': 'fetch-work-item-details',
+  'azure-devops-sync-before-feature-specify-run': 'azure-devops-sync-before-feature-specify',
+  'azure-devops-sync-after-tasks-run': 'azure-devops-sync-after-tasks',
+  'refine-if-needed': 'review-gates',
+  'refine-if-needed-2': 're-review-plan-1',
+  'refine-if-needed-3': 're-review-plan-2'
+};
+
+for (const iteration of [1, 2, 3]) {
+  const reviewStepId = `re-review-plan-${iteration}`;
+  for (const stepId of [
+    `update-spec-${iteration}`,
+    `re-plan-${iteration}`,
+    `re-checklist-${iteration}`,
+    `re-tasks-${iteration}`,
+    `re-analyze-${iteration}`,
+    `re-collect-implementation-blockers-${iteration}`
+  ]) {
+    FEATURE_STEP_ID_ALIASES[stepId] = reviewStepId;
+  }
+}
 
 const REVIEW_GATE_STEP_IDS = new Set(['review-spec', 'review-gates', 're-review-plan-1', 're-review-plan-2', 're-review-plan-3', 'review-plan']);
 const EDITABLE_PLAN_REVIEW_GATE_STEP_IDS = new Set(['review-gates', 're-review-plan-1', 're-review-plan-2']);
@@ -121,10 +144,10 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
   const { showErrorToast, Toast } = useToastService({ durationMs: 6000, className: 'security-toast' });
   const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
   const {
-    runStatus, setRunStatus, runId, setRunId, currentStepIndex, setCurrentStepIndex, gateMessage,
+    runStatus, isResumePending, setRunStatus, runId, setRunId, currentStepIndex, setCurrentStepIndex, gateMessage,
     runLogEntries, clarifications, clarificationAnswers, setClarificationAnswer,
     deliverables, selectedArtifact, setSelectedArtifact, isArtifactExpanded,
-    setIsArtifactExpanded, elapsedTime, completionPercentage,
+    setIsArtifactExpanded, elapsedTime, completionPercentage, completedStepCount,
     loadWorkflow, restartWorkflow, resumeWorkflow, openArtifact, resetWorkflow, getRunIdFromMessage,
     getStatusFromMessage, getStepIndexFromMessage
   } = useWorkflowUi({
@@ -132,6 +155,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
     currentUserKid,
     workflowId: 'feature',
     steps: FEATURE_WORKFLOW,
+    stepAliases: FEATURE_STEP_ID_ALIASES,
     workflowRunToLoad,
     onStatusLoaded: (result) => {
       const requestedRunId = String(workflowRunToLoad ?? '').trim();
@@ -150,7 +174,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
   const hasUnansweredClarifications = clarifications.some((question) => !clarificationAnswers[question.id]?.trim());
   const artifactGroups = groupMarkdownArtifacts(deliverables.artifacts);
   const markdownArtifactCount = artifactGroups.reduce((count, group) => count + group.artifacts.length, 0);
-  const isPlanReviewGateActive = runStatus === 'paused' && EDITABLE_PLAN_REVIEW_GATE_STEP_IDS.has(FEATURE_WORKFLOW[currentStepIndex]?.id ?? '');
+  const isPlanReviewGateActive = runStatus === 'paused' && !isResumePending && EDITABLE_PLAN_REVIEW_GATE_STEP_IDS.has(FEATURE_WORKFLOW[currentStepIndex]?.id ?? '');
 
   useEffect(() => {
     if ((activeStoryNumber || activeStoryPrompt) && !workflowRunToLoad) {
@@ -227,13 +251,13 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
             <section className="workflow-steps-panel">
               <div className="workflow-panel-heading">
                 <div><span className="workflow-section-kicker">Execution flow</span><h2>Build stages</h2></div>
-                <span className="workflow-progress-count">{completedStageIds.size} / {FEATURE_WORKFLOW.length} steps</span>
+                <span className="workflow-progress-count">{completedStepCount} / {FEATURE_WORKFLOW.length} steps</span>
               </div>
               <div className="workflow-step-list">
                 {FEATURE_WORKFLOW.map((step, index) => {
                   const state = completedStageIds.has(step.id) ? 'completed' : 'pending';
                   const active = index === currentStepIndex && (runStatus === 'created' || runStatus === 'running' || runStatus === 'paused');
-                  const showGateActions = active && runStatus === 'paused' && REVIEW_GATE_STEP_IDS.has(step.id);
+                  const showGateActions = active && runStatus === 'paused' && !isResumePending && REVIEW_GATE_STEP_IDS.has(step.id);
                   const stepIcon = getWorkflowIcon(step.id, BUILD_BRAIN_STEP_IDS, BUILD_REVIEW_STEP_IDS);
                   return (
                     <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}>

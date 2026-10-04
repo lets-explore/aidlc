@@ -25,6 +25,7 @@ type WorkflowUiOptions = {
   currentUserKid: string;
   workflowId: string;
   steps: readonly WorkflowStep[];
+  stepAliases?: Readonly<Record<string, string>>;
   workflowRunToLoad: string | null;
   onStatusLoaded?: (result: WorkflowStatusPayload) => void;
   onError?: (error: Error) => void;
@@ -79,12 +80,18 @@ function getRunIdFromMessage(message: string): string | null {
   }
 }
 
-function getStepIndexFromMessage(message: string, steps: readonly WorkflowStep[]): number | null {
+function getWorkflowStepIndex(stepId: string, steps: readonly WorkflowStep[], stepAliases: Readonly<Record<string, string>> = {}): number | null {
+  const normalizedStepId = stepId.trim().toLowerCase();
+  const visibleStepId = (stepAliases[normalizedStepId] || normalizedStepId).toLowerCase();
+  const index = steps.findIndex((step) => step.id.toLowerCase() === visibleStepId);
+  return index >= 0 ? index : null;
+}
+
+function getStepIndexFromMessage(message: string, steps: readonly WorkflowStep[], stepAliases: Readonly<Record<string, string>> = {}): number | null {
   try {
     const result = JSON.parse(message) as { currentStepId?: unknown; current_step_id?: unknown };
     const stepId = String(result.currentStepId ?? result.current_step_id ?? '').trim().toLowerCase();
-    const index = steps.findIndex((step) => step.id.toLowerCase() === stepId);
-    return index >= 0 ? index : null;
+    return getWorkflowStepIndex(stepId, steps, stepAliases);
   } catch {
     return null;
   }
@@ -133,9 +140,10 @@ export function getWorkflowIcon(
   return { glyph: '•', className: 'workflow-step-icon', label: 'step' };
 }
 
-export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, workflowRunToLoad, onStatusLoaded, onError }: WorkflowUiOptions) {
+export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, stepAliases, workflowRunToLoad, onStatusLoaded, onError }: WorkflowUiOptions) {
   const [runStatus, setRunStatus] = useState<RunStatus>('idle');
   const [runId, setRunId] = useState('');
+  const [resumePendingRunId, setResumePendingRunId] = useState('');
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [gateMessage, setGateMessage] = useState('');
   const [clockNow, setClockNow] = useState(() => Date.now());
@@ -148,6 +156,8 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
   const normalizedBaseUrl = useMemo(() => baseUrl.replace(/\/$/, ''), [baseUrl]);
   const onStatusLoadedRef = useRef(onStatusLoaded);
   const onErrorRef = useRef(onError);
+  const resumePendingRef = useRef<{ runId: string; stepId: string } | null>(null);
+  const statusRefreshEpochRef = useRef(0);
   onStatusLoadedRef.current = onStatusLoaded;
   onErrorRef.current = onError;
 
@@ -157,6 +167,7 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
     : formatLogElapsedTime(runLogEntries);
 
   async function refreshStatus(id: string): Promise<void> {
+    const requestEpoch = statusRefreshEpochRef.current;
     const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/status`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
@@ -164,11 +175,22 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
     });
     const result = await response.json() as WorkflowStatusPayload;
     if (!response.ok || !result.ok) throw new Error(result.error || `Request failed with status ${response.status}`);
+    if (requestEpoch !== statusRefreshEpochRef.current) return;
     const returnedWorkflowId = String(result.workflowId ?? '').trim().toLowerCase();
     if (returnedWorkflowId && returnedWorkflowId !== workflowId.toLowerCase()) {
       throw new Error(`This view can only load '${workflowId}' workflows; run '${id}' belongs to '${returnedWorkflowId}'.`);
     }
     const status = normalizeStatus(result.status);
+    const index = getWorkflowStepIndex(String(result.currentStepId ?? ''), steps, stepAliases);
+    const pendingResume = resumePendingRef.current;
+    if (pendingResume?.runId === id) {
+      const stillAtPausedGate = status === 'paused'
+        && (index === null || steps[index].id === pendingResume.stepId);
+      if (stillAtPausedGate) return;
+      statusRefreshEpochRef.current += 1;
+      resumePendingRef.current = null;
+      setResumePendingRunId('');
+    }
     setRunStatus(status);
     setGateMessage(typeof result.gateMessage === 'string' ? result.gateMessage : '');
     setRunLogEntries(Array.isArray(result.logs) ? result.logs : []);
@@ -179,14 +201,18 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
       Object.entries(previous).filter(([questionId]) => clarificationIds.has(questionId))
     ));
     if (result.deliverables) setDeliverables(result.deliverables);
-    const index = steps.findIndex((step) => step.id.toLowerCase() === String(result.currentStepId ?? '').trim().toLowerCase());
-    if (index >= 0) setCurrentStepIndex(index);
+    if (index !== null) setCurrentStepIndex(index);
     onStatusLoadedRef.current?.(result);
   }
 
   async function loadWorkflow(requestedRunId = runId): Promise<void> {
     const normalizedRunId = requestedRunId.trim();
     if (!normalizedRunId) return;
+    statusRefreshEpochRef.current += 1;
+    if (resumePendingRef.current && resumePendingRef.current.runId !== normalizedRunId) {
+      resumePendingRef.current = null;
+      setResumePendingRunId('');
+    }
     try {
       await refreshStatus(normalizedRunId);
     } catch (error) {
@@ -196,7 +222,7 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
 
   async function resumeWorkflow(verdict: 'approve' | 'edit' | 'reject', reviewFeedback = ''): Promise<void> {
     const normalizedRunId = runId.trim();
-    if (!normalizedRunId || runStatus !== 'paused') return;
+    if (!normalizedRunId || runStatus !== 'paused' || resumePendingRef.current?.runId === normalizedRunId) return;
     const normalizedFeedback = reviewFeedback.trim();
     if (verdict === 'edit' && !normalizedFeedback) {
       onErrorRef.current?.(new Error('Enter feedback before requesting plan changes.'));
@@ -213,6 +239,10 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
       onErrorRef.current?.(new Error('Answer every open clarification question before approving this review.'));
       return;
     }
+    const submittedStepId = steps[currentStepIndex]?.id || '';
+    statusRefreshEpochRef.current += 1;
+    resumePendingRef.current = { runId: normalizedRunId, stepId: submittedStepId };
+    setResumePendingRunId(normalizedRunId);
     setRunStatus('running');
     try {
       const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/resume`, {
@@ -230,9 +260,18 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
       if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);
       const status = getStatusFromMessage(result.message || '');
       const index = getStepIndexFromMessage(result.message || '', steps);
-      if (status) setRunStatus(status);
+      const advancedToAnotherStep = index !== null && steps[index]?.id !== submittedStepId;
+      if (status && (status !== 'paused' || advancedToAnotherStep)) {
+        statusRefreshEpochRef.current += 1;
+        setRunStatus(status);
+        resumePendingRef.current = null;
+        setResumePendingRunId('');
+      }
       if (index !== null) setCurrentStepIndex(index);
     } catch (error) {
+      statusRefreshEpochRef.current += 1;
+      resumePendingRef.current = null;
+      setResumePendingRunId('');
       setRunStatus('paused');
       onErrorRef.current?.(error instanceof Error ? error : new Error(String(error)));
     }
@@ -275,6 +314,9 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
   }
 
   function resetWorkflow(): void {
+    statusRefreshEpochRef.current += 1;
+    resumePendingRef.current = null;
+    setResumePendingRunId('');
     setRunStatus('idle');
     setRunId('');
     setCurrentStepIndex(0);
@@ -317,10 +359,15 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
   }, [workflowRunToLoad]);
 
   const sortedLogEntries = sortWorkflowLogEntries(runLogEntries);
-  const completionPercentage = Math.round((getCompletedWorkflowStepIds(runLogEntries).size / steps.length) * 100);
+  const completedStepIds = getCompletedWorkflowStepIds(runLogEntries);
+  const completedStepCount = steps.filter((step) => completedStepIds.has(step.id.toLowerCase())).length;
+  const completionPercentage = steps.length > 0
+    ? Math.min(100, Math.round((completedStepCount / steps.length) * 100))
+    : 0;
 
   return {
     runStatus,
+    isResumePending: resumePendingRunId === runId && Boolean(runId),
     setRunStatus,
     runId,
     setRunId,
@@ -343,6 +390,7 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
     setIsArtifactExpanded,
     elapsedTime,
     completionPercentage,
+    completedStepCount,
     sortedLogEntries,
     refreshStatus,
     loadWorkflow,
@@ -352,7 +400,7 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
     resetWorkflow,
     getRunIdFromMessage,
     getStatusFromMessage,
-    getStepIndexFromMessage: (message: string) => getStepIndexFromMessage(message, steps)
+    getStepIndexFromMessage: (message: string) => getStepIndexFromMessage(message, steps, stepAliases)
   };
 }
 
