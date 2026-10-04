@@ -184,7 +184,33 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
             <div className="bug-workflow-actions"><button type="button" onClick={startWorkflow} disabled={!canExecute || runStatus === 'running' || runStatus === 'paused'}>{runStatus === 'running' ? 'Restart' : 'Start'}</button></div>
           </section>
           <div className="workflow-left-lower">
-            <section className="workflow-steps-panel"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Execution flow</span><h2>Bug stages</h2></div><span className="workflow-progress-count">{completedCount} / {BUG_WORKFLOW.length} steps</span></div><div className="workflow-step-list">{BUG_WORKFLOW.map((step, index) => { const state = completedStageIds.has(step.id) ? 'completed' : stepStates[index]; const active = index === currentStepIndex && (runStatus === 'created' || runStatus === 'running' || runStatus === 'paused'); const showGateActions = active && runStatus === 'paused' && REVIEW_GATE_STEP_IDS.has(step.id); const stepIcon = getWorkflowIcon(step.id, BUG_BRAIN_STEP_IDS, BUG_REVIEW_STEP_IDS); return <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}><div className="workflow-step-marker">{state === 'completed' ? '✓' : <span className={stepIcon.className} title={stepIcon.label} aria-label={stepIcon.label}>{stepIcon.glyph}</span>}</div><div className="workflow-step-copy"><h3>{step.title}</h3><p>{step.detail}</p></div><div className="workflow-step-state">{active ? runStatus : state === 'completed' ? 'done' : 'queued'}</div>{showGateActions ? <div className="workflow-paused-actions"><button type="button" className="workflow-step-action" onClick={() => { void resumeWorkflow('approve'); }} disabled={hasUnansweredClarifications}>Approve</button><button type="button" className="workflow-step-action workflow-reject-action" onClick={() => { void resumeWorkflow('reject'); }}>Reject</button></div> : null}</div>; })}</div></section>
+            <section className="workflow-steps-panel">
+              <div className="workflow-panel-heading">
+                <div><span className="workflow-section-kicker">Execution flow</span><h2>Bug stages</h2></div>
+                <span className="workflow-progress-count">{completedCount} / {BUG_WORKFLOW.length} steps</span>
+              </div>
+              <div className="workflow-step-list">
+                {BUG_WORKFLOW.map((step, index) => {
+                  const state = completedStageIds.has(step.id) ? 'completed' : stepStates[index];
+                  const active = index === currentStepIndex && (runStatus === 'created' || runStatus === 'running' || runStatus === 'paused');
+                  const showGateActions = active && runStatus === 'paused' && REVIEW_GATE_STEP_IDS.has(step.id);
+                  const stepIcon = getWorkflowIcon(step.id, BUG_BRAIN_STEP_IDS, BUG_REVIEW_STEP_IDS);
+                  return (
+                    <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}>
+                      <div className="workflow-step-marker">{state === 'completed' ? '✓' : <span className={stepIcon.className} title={stepIcon.label} aria-label={stepIcon.label}>{stepIcon.glyph}</span>}</div>
+                      <div className="workflow-step-copy"><h3>{step.title}</h3><p>{step.detail}</p></div>
+                      <div className="workflow-step-state">{active ? runStatus : state === 'completed' ? 'done' : 'queued'}</div>
+                      {showGateActions ? (
+                        <div className="workflow-paused-actions">
+                          <button type="button" className="workflow-step-button" onClick={() => { void resumeWorkflow('approve'); }} disabled={hasUnansweredClarifications}>Approve</button>
+                          <button type="button" className="workflow-step-button workflow-reject-action" onClick={() => { void resumeWorkflow('reject'); }}>Reject</button>
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
             <aside className="workflow-inspector">
               <section className="workflow-inspector-card workflow-deliverables-card">
                 <div className="workflow-panel-heading">
@@ -207,7 +233,14 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
                         <div>
                           <div className="workflow-event-meta"><strong>Raw artifacts</strong></div>
                           {deliverables.artifacts.length ? deliverables.artifacts.map((artifact) => (
-                            <button type="button" className="workflow-step-action" key={artifact.path} onClick={() => { void openArtifact(artifact); }}>{artifact.name}</button>
+                            <a
+                              className="workflow-step-action"
+                              key={artifact.path}
+                              href={`${baseUrl.replace(/\/$/, '')}/api/workflows/build/artifact?path=${encodeURIComponent(artifact.path)}&workflow_id=bug`}
+                              onClick={(event) => { event.preventDefault(); void openArtifact(artifact); }}
+                            >
+                              {artifact.name}
+                            </a>
                           )) : <p>No Markdown artifacts generated yet.</p>}
                         </div>
                       </div>

@@ -75,6 +75,9 @@ const FEATURE_WORKFLOW = [
   { id: 'analyze', command: 'speckit.analyze', title: 'Analyze', detail: 'Check consistency across the spec, plan, and tasks.' },
   { id: 'collect-implementation-blockers', command: 'powershell', title: 'Collect Implementation Blockers', detail: 'Identify incomplete prerequisites before implementation.' },
   { id: 'review-gates', command: 'workflow.gate', title: 'Review Implementation Gates', detail: 'Review prerequisites that must be resolved before code implementation.' },
+  { id: 're-review-plan-1', command: 'workflow.gate', title: 'Review Revised Plan - First Iteration', detail: 'Review the plan after the first requested revision.' },
+  { id: 're-review-plan-2', command: 'workflow.gate', title: 'Review Revised Plan - Second Iteration', detail: 'Review the plan after the second requested revision.' },
+  { id: 're-review-plan-3', command: 'workflow.gate', title: 'Review Revised Plan - Final Iteration', detail: 'Review the plan after the final allowed revision.' },
   { id: 'azure-devops-sync-after-tasks', command: 'speckit.azure-devops.sync', title: 'Sync Azure DevOps Tasks', detail: 'Create Azure DevOps tasks for each planned item.' },
   { id: 'implement', command: 'speckit.implement', title: 'Implement', detail: 'Apply the approved tasks to the codebase.' },
   { id: 'converge', command: 'speckit.converge', title: 'Converge', detail: 'Verify implementation completeness against the artifacts.' },
@@ -83,7 +86,8 @@ const FEATURE_WORKFLOW = [
   { id: 'git-pr-generate-after-review-assess', command: 'speckit.pr.generate', title: 'Generate PR', detail: 'Generate pull request content from the specification artifacts.' }
 ] as const;
 
-const REVIEW_GATE_STEP_IDS = new Set(['review-spec', 'review-gates', 'review-plan']);
+const REVIEW_GATE_STEP_IDS = new Set(['review-spec', 'review-gates', 're-review-plan-1', 're-review-plan-2', 're-review-plan-3', 'review-plan']);
+const EDITABLE_PLAN_REVIEW_GATE_STEP_IDS = new Set(['review-gates', 're-review-plan-1', 're-review-plan-2']);
 
 const timeNow = () => new Date().toTimeString().slice(0, 8);
 
@@ -105,10 +109,11 @@ function parseFeatureRunInputs(spec: unknown): { workItemNumber: string; prompt:
 }
 
 const BUILD_BRAIN_STEP_IDS = new Set(['specify', 'clarify', 'plan', 'checklist', 'tasks', 'analyze', 'implement', 'converge']);
-const BUILD_REVIEW_STEP_IDS = new Set(['review-spec', 'review-gates', 'review-plan']);
+const BUILD_REVIEW_STEP_IDS = new Set(['review-spec', 'review-gates', 're-review-plan-1', 're-review-plan-2', 're-review-plan-3', 'review-plan']);
 
 export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, storyInputError, activeStoryNumber, activeStoryPrompt, selectedFeature, specLoading, setStoryNumber, onStartStoryForDevelopment, onWorkflowRunIdChange, workflowRunToLoad }: BuildMenuViewProps) {
   const [specInput, setSpecInput] = useState('');
+  const [planReviewFeedback, setPlanReviewFeedback] = useState('');
   const [entries, setEntries] = useState<ConsoleEntry[]>([]);
   const workflowConsoleRef = useRef<HTMLElement | null>(null);
   const consoleEndRef = useRef<HTMLDivElement | null>(null);
@@ -145,6 +150,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
   const hasUnansweredClarifications = clarifications.some((question) => !clarificationAnswers[question.id]?.trim());
   const artifactGroups = groupMarkdownArtifacts(deliverables.artifacts);
   const markdownArtifactCount = artifactGroups.reduce((count, group) => count + group.artifacts.length, 0);
+  const isPlanReviewGateActive = runStatus === 'paused' && EDITABLE_PLAN_REVIEW_GATE_STEP_IDS.has(FEATURE_WORKFLOW[currentStepIndex]?.id ?? '');
 
   useEffect(() => {
     if ((activeStoryNumber || activeStoryPrompt) && !workflowRunToLoad) {
@@ -218,7 +224,33 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
           </section>
           {selectedFeature || specLoading ? <p className="workflow-context-note workflow-context-note-inline">{selectedFeature ? `Selected spec · ${selectedFeature.feature}` : 'Loading project context...'}</p> : null}
           <div className="workflow-left-lower">
-            <section className="workflow-steps-panel"><div className="workflow-panel-heading"><div><span className="workflow-section-kicker">Execution flow</span><h2>Build stages</h2></div><span className="workflow-progress-count">{completedStageIds.size} / {FEATURE_WORKFLOW.length} steps</span></div><div className="workflow-step-list">{FEATURE_WORKFLOW.map((step, index) => { const state = completedStageIds.has(step.id) ? 'completed' : 'pending'; const active = index === currentStepIndex && (runStatus === 'created' || runStatus === 'running' || runStatus === 'paused'); const showGateActions = active && runStatus === 'paused' && REVIEW_GATE_STEP_IDS.has(step.id); const stepIcon = getWorkflowIcon(step.id, BUILD_BRAIN_STEP_IDS, BUILD_REVIEW_STEP_IDS); return <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}><div className="workflow-step-marker">{state === 'completed' ? '✓' : <span className={stepIcon.className} title={stepIcon.label} aria-label={stepIcon.label}>{stepIcon.glyph}</span>}</div><div className="workflow-step-copy"><h3>{step.title}</h3><p>{step.detail}</p></div><div className="workflow-step-state">{active ? runStatus : state === 'completed' ? 'done' : 'queued'}</div>{showGateActions ? <div className="workflow-paused-actions"><button type="button" className="workflow-step-action" onClick={() => { void resumeWorkflow('approve'); }} disabled={hasUnansweredClarifications}>Approve</button><button type="button" className="workflow-step-action workflow-reject-action" onClick={() => { void resumeWorkflow('reject'); }}>Reject</button></div> : null}</div>; })}</div></section>
+            <section className="workflow-steps-panel">
+              <div className="workflow-panel-heading">
+                <div><span className="workflow-section-kicker">Execution flow</span><h2>Build stages</h2></div>
+                <span className="workflow-progress-count">{completedStageIds.size} / {FEATURE_WORKFLOW.length} steps</span>
+              </div>
+              <div className="workflow-step-list">
+                {FEATURE_WORKFLOW.map((step, index) => {
+                  const state = completedStageIds.has(step.id) ? 'completed' : 'pending';
+                  const active = index === currentStepIndex && (runStatus === 'created' || runStatus === 'running' || runStatus === 'paused');
+                  const showGateActions = active && runStatus === 'paused' && REVIEW_GATE_STEP_IDS.has(step.id);
+                  const stepIcon = getWorkflowIcon(step.id, BUILD_BRAIN_STEP_IDS, BUILD_REVIEW_STEP_IDS);
+                  return (
+                    <div className={`workflow-step-row ${state === 'completed' ? 'is-complete' : ''} ${active ? 'is-active' : ''}`} key={step.id}>
+                      <div className="workflow-step-marker">{state === 'completed' ? '✓' : <span className={stepIcon.className} title={stepIcon.label} aria-label={stepIcon.label}>{stepIcon.glyph}</span>}</div>
+                      <div className="workflow-step-copy"><h3>{step.title}</h3><p>{step.detail}</p></div>
+                      <div className="workflow-step-state">{active ? runStatus : state === 'completed' ? 'done' : 'queued'}</div>
+                      {showGateActions ? (
+                        <div className="workflow-paused-actions">
+                          <button type="button" className="workflow-step-button" onClick={() => { void resumeWorkflow('approve'); }} disabled={hasUnansweredClarifications}>Approve</button>
+                          <button type="button" className="workflow-step-button workflow-reject-action" onClick={() => { void resumeWorkflow('reject'); }}>Reject</button>
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
             <aside className="workflow-inspector">
               <section className="workflow-inspector-card workflow-deliverables-card">
                 <div className="workflow-panel-heading">
@@ -246,7 +278,14 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
                                 <section className="workflow-artifact-group" key={group.title} aria-label={group.title}>
                                   <h3>{group.title}</h3>
                                   {group.artifacts.map((item) => (
-                                    <button type="button" className="workflow-step-action" key={item.path} onClick={() => { void openArtifact(item); }}>{item.name}</button>
+                                    <a
+                                      className="workflow-step-action"
+                                      href={`${normalizedBaseUrl}/api/workflows/build/artifact?path=${encodeURIComponent(item.path)}&workflow_id=feature`}
+                                      key={item.path}
+                                      onClick={(event) => { event.preventDefault(); void openArtifact(item); }}
+                                    >
+                                      {item.name}
+                                    </a>
                                   ))}
                                 </section>
                               ))}
@@ -258,6 +297,27 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
                   ) : <p className="workflow-empty">Start a build to see artifacts.</p>}
                 </div>
                 {runStatus === 'paused' ? <WorkflowClarificationForm questions={clarifications} answers={clarificationAnswers} onAnswerChange={setClarificationAnswer} /> : null}
+                {isPlanReviewGateActive ? (
+                  <section className="workflow-review-feedback" aria-label="Plan review feedback">
+                    <label htmlFor="workflow-plan-review-feedback">Feedback for plan revision</label>
+                    <textarea
+                      id="workflow-plan-review-feedback"
+                      value={planReviewFeedback}
+                      onChange={(event) => setPlanReviewFeedback(event.target.value)}
+                      maxLength={20000}
+                      rows={4}
+                      placeholder="Describe the changes needed in the specification or plan."
+                    />
+                    <button
+                      type="button"
+                      className="workflow-step-button"
+                      onClick={() => { void resumeWorkflow('edit', planReviewFeedback); }}
+                      disabled={!planReviewFeedback.trim() || hasUnansweredClarifications}
+                    >
+                      Request changes
+                    </button>
+                  </section>
+                ) : null}
                 {runStatus === 'paused' && gateMessage ? <pre className="workflow-gate-message">{gateMessage}</pre> : null}
               </section>
             </aside>

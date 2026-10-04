@@ -194,9 +194,18 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
     }
   }
 
-  async function resumeWorkflow(verdict: 'approve' | 'reject'): Promise<void> {
+  async function resumeWorkflow(verdict: 'approve' | 'edit' | 'reject', reviewFeedback = ''): Promise<void> {
     const normalizedRunId = runId.trim();
     if (!normalizedRunId || runStatus !== 'paused') return;
+    const normalizedFeedback = reviewFeedback.trim();
+    if (verdict === 'edit' && !normalizedFeedback) {
+      onErrorRef.current?.(new Error('Enter feedback before requesting plan changes.'));
+      return;
+    }
+    if (normalizedFeedback.length > 20000) {
+      onErrorRef.current?.(new Error('Plan review feedback must be 20,000 characters or fewer.'));
+      return;
+    }
     const answers = clarifications
       .map((question) => ({ questionId: question.id, answer: clarificationAnswers[question.id] || '' }))
       .filter((item) => item.answer.trim());
@@ -209,7 +218,13 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, work
       const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/resume`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-user-kid': currentUserKid || 'system-user' },
-        body: JSON.stringify({ runId: normalizedRunId, option: verdict, workflow_id: workflowId, clarificationAnswers: answers })
+        body: JSON.stringify({
+          runId: normalizedRunId,
+          option: verdict,
+          workflow_id: workflowId,
+          clarificationAnswers: answers,
+          ...(verdict === 'edit' ? { reviewFeedback: normalizedFeedback } : {})
+        })
       });
       const result = await response.json() as { ok: boolean; message?: string; error?: string; details?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || result.details || `Request failed with status ${response.status}`);

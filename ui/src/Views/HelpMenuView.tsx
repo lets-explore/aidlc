@@ -238,7 +238,7 @@ export default function HelpMenuView({ baseUrl, currentUserKid }: HelpMenuViewPr
           onClick={() => setArchitectureExpanded((current) => !current)}
           aria-expanded={architectureExpanded}
         >
-          <span>{APP_NAME} CTRM - Architecture</span>
+          <span>Platform Architecture</span>
           <span aria-hidden="true">{architectureExpanded ? '−' : '+'}</span>
         </button>
         {architectureExpanded ? (
@@ -327,7 +327,7 @@ export default function HelpMenuView({ baseUrl, currentUserKid }: HelpMenuViewPr
           onClick={toggleCompliance}
           aria-expanded={complianceExpanded}
         >
-          <span>SOC Compliance</span>
+          <span>SOC Assessment</span>
           <span aria-hidden="true">{complianceExpanded ? '−' : '+'}</span>
         </button>
         {complianceExpanded ? (
@@ -377,12 +377,11 @@ export default function HelpMenuView({ baseUrl, currentUserKid }: HelpMenuViewPr
           onClick={() => setAboutExpanded((current) => !current)}
           aria-expanded={aboutExpanded}
         >
-          <span>About {APP_NAME}</span>
+          <span>Version Information</span>
           <span aria-hidden="true">{aboutExpanded ? '−' : '+'}</span>
         </button>
         {aboutExpanded ? (
           <div className="menu-help-faq-panel">
-            <p className="menu-help-architecture-kicker">System information</p>
             <div className="about-version-list" aria-label="Installed component versions">
               {VERSION_ITEMS.map((item) => {
                 const info = aboutVersions?.[item.key];
