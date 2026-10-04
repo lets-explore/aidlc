@@ -527,6 +527,12 @@ export default function HomeView({
         <HistoryMenuView
           baseUrl={baseUrl}
           currentUserKid={currentUserKid}
+          onWorkflowLoaded={({ runId, workflowId }) => {
+            const kind = workflowId.trim().toLowerCase() === 'bug' ? 'bug' : 'feature';
+            setWorkflowRunToLoad({ kind, workflowId: kind, slug: null, runId, label: '', updatedAt: null });
+            if (kind === 'bug') onMenuChange('bug-fix');
+            else onMenuChange('build');
+          }}
           onWorkflowKilled={(runId, workflowId) => {
             if (workflowId === 'feature' && runId === activeStoryRunId) {
               onWorkflowRunIdChange(runId, 'aborted');

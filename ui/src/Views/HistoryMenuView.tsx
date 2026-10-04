@@ -5,6 +5,7 @@ type HistoryMenuViewProps = {
   baseUrl: string;
   currentUserKid: string;
   onWorkflowKilled: (runId: string, workflowId: string) => void;
+  onWorkflowLoaded: (run: Pick<WorkflowRunDetails, 'runId' | 'workflowId'>) => void;
 };
 type WorkflowHistoryCount = { ok: boolean; totalCount: number; statusCounts: Record<string, number>; error?: string };
 type RecentWorkflowRun = { runId: string; status: string; workflowId: string; startDate: string | null; lastUpdatedOn: string | null; inputs?: { spec?: string | null } };
@@ -26,7 +27,7 @@ function statusClass(status: string): string {
   return status === 'completed' ? 'history-event-status-completed' : status === 'failed' || status === 'aborted' ? 'history-event-status-failed' : 'history-event-status-pending';
 }
 
-export default function HistoryMenuView({ baseUrl, currentUserKid, onWorkflowKilled }: HistoryMenuViewProps) {
+export default function HistoryMenuView({ baseUrl, currentUserKid, onWorkflowKilled, onWorkflowLoaded }: HistoryMenuViewProps) {
   const [summary, setSummary] = useState<WorkflowHistoryCount | null>(null);
   const [recentRuns, setRecentRuns] = useState<RecentWorkflowRun[]>([]);
   const [runId, setRunId] = useState('');
@@ -66,7 +67,11 @@ export default function HistoryMenuView({ baseUrl, currentUserKid, onWorkflowKil
     const normalizedRunId = runId.trim();
     if (!normalizedRunId) return;
     setLoadingRun(true); setError('');
-    try { setSelectedRun(await request<WorkflowRunDetails>(`/api/workflows/history/${encodeURIComponent(normalizedRunId)}`)); }
+    try {
+      const run = await request<WorkflowRunDetails>(`/api/workflows/history/${encodeURIComponent(normalizedRunId)}`);
+      setSelectedRun(run);
+      if (['bug', 'feature'].includes(run.workflowId.trim().toLowerCase())) onWorkflowLoaded(run);
+    }
     catch (loadError) { setSelectedRun(null); setError(loadError instanceof Error ? loadError.message : String(loadError)); }
     finally { setLoadingRun(false); }
   }
@@ -119,7 +124,45 @@ export default function HistoryMenuView({ baseUrl, currentUserKid, onWorkflowKil
       {error ? <p className="error-text">{error}</p> : null}
       <div className="history-activities-grid history-activities-grid-fill">
         <article className="menu-view-card history-events-card history-events-card-fill"><h4>Most Recent Workflow Runs</h4><div className="history-timeline history-timeline-scroll" role="list" aria-label="Most recent workflow runs">{recentRuns.length ? recentRuns.map((recentRun) => <button type="button" className={`history-recent-run ${recentRun.status === 'completed' ? 'history-recent-run-completed' : ''} ${selectedRun?.runId === recentRun.runId ? 'history-recent-run-selected' : ''}`} key={recentRun.runId} onClick={() => { void selectRecentRun(recentRun); }}><span className="history-recent-run-main"><strong>{recentRun.runId}</strong><span>{recentRun.workflowId}</span></span><span className={`history-event-badge ${statusClass(recentRun.status)}`}>{recentRun.status}</span><span className="history-recent-run-date">{formatTimestamp(recentRun.lastUpdatedOn || recentRun.startDate)}</span></button>) : <p className="empty-text">No workflow runs found.</p>}</div></article>
-        <article className="menu-view-card history-events-card history-events-card-fill"><h4>Workflow Run Details</h4>{selectedRun ? <div className="history-timeline history-timeline-scroll" role="list" aria-label="Workflow run details"><div className="history-event history-event-status-pending" role="listitem"><div className="history-event-content"><div className="history-event-header"><span className="history-event-wi">{selectedRun.runId}</span><span className="history-event-type">{selectedRun.workflowId}</span><span className={`history-event-badge ${statusClass(selectedRun.status)}`}>{selectedRun.status}</span></div><p className="history-event-details">Spec: {selectedRun.inputs?.spec || 'Not provided'}</p><div className="history-event-footer"><span className="history-event-duration">Step: {selectedRun.currentStepId || 'None'}</span><span>{formatTimestamp(selectedRun.startDate)}</span></div></div></div><div className="history-event" role="listitem"><div className="history-event-content"><div className="history-event-header"><span className="history-event-time">Logs</span><span>{selectedRun.logs?.length ?? 0} events</span></div>{selectedRun.logs?.length ? sortLogsDescending(selectedRun.logs).map((logEntry, index) => <p className="history-event-details" key={`${logEntry.timestamp || 'unknown'}-${logEntry.event || 'event'}-${index}`}>{formatTimestamp(logEntry.timestamp)} — event={logEntry.event || 'unknown'} step_id={logEntry.stepId || 'none'} type={logEntry.type || 'unknown'}</p>) : <p className="history-event-details">No log entries recorded for this run.</p>}</div></div></div> : <p className="empty-text">Load a run ID to view workflow details.</p>}</article>        
+        <article className="menu-view-card history-events-card history-events-card-fill">
+          <h4>Workflow Run Details</h4>
+          {selectedRun ? (
+            <div className="history-timeline history-timeline-scroll" role="list" aria-label="Workflow run details">
+              <div className="history-event history-event-status-pending" role="listitem">
+                <div className="history-event-content">
+                  <div className="history-event-header">
+                    <span className="history-event-wi">{selectedRun.runId}</span>
+                    <span className="history-event-type">{selectedRun.workflowId}</span>
+                    <span className={`history-event-badge ${statusClass(selectedRun.status)}`}>{selectedRun.status}</span>
+                  </div>
+                  <p className="history-event-details">Spec: {selectedRun.inputs?.spec || 'Not provided'}</p>
+                  <div className="history-event-footer">
+                    <span className="history-event-duration">Step: {selectedRun.currentStepId || 'None'}</span>
+                    <span>{formatTimestamp(selectedRun.startDate)}</span>
+                  </div>
+                  {['bug', 'feature'].includes(selectedRun.workflowId.trim().toLowerCase()) ? (
+                    <button type="button" onClick={() => onWorkflowLoaded(selectedRun)}>
+                      {selectedRun.workflowId.trim().toLowerCase() === 'bug' ? 'Load in Bug Fix' : 'Load in Implementation'}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+              <div className="history-event" role="listitem">
+                <div className="history-event-content">
+                  <div className="history-event-header">
+                    <span className="history-event-time">Logs</span>
+                    <span>{selectedRun.logs?.length ?? 0} events</span>
+                  </div>
+                  {selectedRun.logs?.length ? sortLogsDescending(selectedRun.logs).map((logEntry, index) => (
+                    <p className="history-event-details" key={`${logEntry.timestamp || 'unknown'}-${logEntry.event || 'event'}-${index}`}>
+                      {formatTimestamp(logEntry.timestamp)} — event={logEntry.event || 'unknown'} step_id={logEntry.stepId || 'none'} type={logEntry.type || 'unknown'}
+                    </p>
+                  )) : <p className="history-event-details">No log entries recorded for this run.</p>}
+                </div>
+              </div>
+            </div>
+          ) : <p className="empty-text">Load a run ID to view workflow details.</p>}
+        </article>
       </div>
     </section>
   );
