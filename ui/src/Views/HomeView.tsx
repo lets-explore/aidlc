@@ -12,6 +12,7 @@ import KnowledgeGraphView from './KnowledgeGraphView';
 import MenuControlBar, { HomeMenu } from './MenuControlBar';
 import OnboardMenuView from './OnboardMenuView';
 import OtlpTelemetryView from './OtlpTelemetryView';
+import QuickBuildMenuView from './QuickBuildMenuView';
 import SecurityMenuView from './SecurityMenuView';
 import SettingsMenuView from './SettingsMenuView';
 import UsageMenuView from './UsageMenuView';
@@ -57,7 +58,7 @@ type NotificationsResponse = {
 };
 
 type WorkflowSearchMatch = {
-  kind: 'feature' | 'bug';
+  kind: 'feature' | 'quick-feature' | 'bug';
   workflowId: string;
   slug: string | null;
   runId: string | null;
@@ -385,9 +386,10 @@ export default function HomeView({
       } else {
         setStoryNumber(match.label);
         onWorkflowRunIdChange(match.runId, 'running');
-        onMenuChange('build');
+        onMenuChange(match.kind === 'quick-feature' ? 'quick-build' : 'build');
       }
-      setSearchMessage(`Loaded ${match.kind} workflow ${match.runId}.`);
+      const workflowLabel = match.kind === 'quick-feature' ? 'user story' : match.kind;
+      setSearchMessage(`Loaded ${workflowLabel} workflow ${match.runId}.`);
     } catch (error) {
       setWorkflowRunToLoad(null);
       setSearchMessage(error instanceof Error ? error.message : String(error));
@@ -492,6 +494,23 @@ export default function HomeView({
       );
     }
 
+    if (activeMenu === 'quick-build') {
+      return (
+        <QuickBuildMenuView
+          baseUrl={baseUrl}
+          currentUserKid={currentUserKid}
+          storyNumber={storyNumber}
+          storyInputError={storyInputError}
+          activeStoryNumber={activeStoryNumber}
+          activeStoryPrompt={activeStoryPrompt}
+          setStoryNumber={setStoryNumber}
+          onStartStoryForDevelopment={onStartStoryForDevelopment}
+          onWorkflowRunIdChange={onWorkflowRunIdChange}
+          workflowRunToLoad={workflowRunToLoad?.kind === 'quick-feature' ? workflowRunToLoad.runId : null}
+        />
+      );
+    }
+
     if (activeMenu === 'bug-fix') {
       return (
         <BugFixMenuView
@@ -528,17 +547,20 @@ export default function HomeView({
           baseUrl={baseUrl}
           currentUserKid={currentUserKid}
           onWorkflowLoaded={({ runId, workflowId, status, inputs }) => {
-            const kind = workflowId.trim().toLowerCase() === 'bug' ? 'bug' : 'feature';
+            const normalizedWorkflowId = workflowId.trim().toLowerCase();
+            const kind = normalizedWorkflowId === 'bug'
+              ? 'bug'
+              : normalizedWorkflowId === 'quick-feature' || normalizedWorkflowId === 'user-story' ? 'quick-feature' : 'feature';
             setWorkflowRunToLoad({ kind, workflowId: kind, slug: null, runId, label: '', updatedAt: null });
             if (kind === 'bug') onMenuChange('bug-fix');
             else {
               const workItemNumber = String(inputs?.spec ?? '').match(/(?:^|\|\s*)Work item:\s*([^|]+)/i)?.[1]?.trim() ?? '';
               onWorkflowRunIdChange(runId, status, workItemNumber);
-              onMenuChange('build');
+              onMenuChange(kind === 'quick-feature' ? 'quick-build' : 'build');
             }
           }}
           onWorkflowKilled={(runId, workflowId) => {
-            if (workflowId === 'feature' && runId === activeStoryRunId) {
+            if (['feature', 'quick-feature', 'user-story'].includes(workflowId.trim().toLowerCase()) && runId === activeStoryRunId) {
               onWorkflowRunIdChange(runId, 'aborted');
             }
             if (workflowId === 'bug' && runId === activeBug?.runId && activeBug) {

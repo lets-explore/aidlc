@@ -56,7 +56,7 @@ export class SpeckitWorkflowService {
       throw new Error('Either workItemNumber or prompt is required for startFlow.');
     }
     if (!normalizedWorkflowId) throw new Error('workflow_id is required for startFlow.');
-    if (normalizedWorkflowId === 'feature' && normalizedWorkItemNumber && !/^\d+$/.test(normalizedWorkItemNumber)) {
+    if (['feature', 'quick-feature'].includes(normalizedWorkflowId) && normalizedWorkItemNumber && !/^\d+$/.test(normalizedWorkItemNumber)) {
       throw new Error('Feature work item number must be numeric.');
     }
     const normalizedSlug = this.normalizeBugSlug(normalizedWorkItemNumber, normalizedPrompt);
@@ -238,32 +238,53 @@ export class SpeckitWorkflowService {
     let stdout = '';
     let stderr = '';
     let runId: string | null = null;
+    const childState: { exitCode: number | null; error?: Error } = { exitCode: null };
     child.stdout?.on('data', (chunk: Buffer | string) => { stdout += chunk.toString(); });
     child.stderr?.on('data', (chunk: Buffer | string) => { stderr += chunk.toString(); });
+    child.once('error', (error) => {
+      childState.error = error;
+    });
     child.once('close', (code, signal) => {
+      childState.exitCode = code;
       void this.writeWorkflowProcessOutput(workflowId, slug, this.parseProcessRunId(stdout) || runId, stdout, stderr, code, signal);
     });
 
     child.stdin?.end();
     child.unref();
 
-    for (let attempt = 0; attempt < 10; attempt += 1) {
+    const registrationDeadline = Date.now() + 15000;
+    while (Date.now() < registrationDeadline) {
+      if (childState.error) {
+        throw new Error(`Failed to start workflow '${workflowId}': ${childState.error.message}`);
+      }
+
       const statusResult = await this.runWorkflowCommand(['workflow', 'status', '--json']);
       const workflowResult = this.parseWorkflowStatus(statusResult.stdout, workflowId, existingRunIds);
       if (workflowResult) {
         runId = workflowResult.runId || null;
-        SpeckitWorkflowService.detachedProcesses.set(workflowResult.runId || '', child);
-        child.once('close', () => {
-          if (workflowResult.runId) {
-            SpeckitWorkflowService.detachedProcesses.delete(workflowResult.runId);
-          }
-        });
+        if (workflowResult.runId && childState.exitCode === null) {
+          SpeckitWorkflowService.detachedProcesses.set(workflowResult.runId, child);
+          child.once('close', () => SpeckitWorkflowService.detachedProcesses.delete(workflowResult.runId!));
+        }
         return workflowResult;
       }
 
-      await new Promise<void>((resolve) => {
-        setTimeout(resolve, 100);
-      });
+      const outputRunId = this.parseProcessRunId(stdout);
+      if (outputRunId) {
+        runId = outputRunId;
+        if (childState.exitCode === null) {
+          SpeckitWorkflowService.detachedProcesses.set(outputRunId, child);
+          child.once('close', () => SpeckitWorkflowService.detachedProcesses.delete(outputRunId));
+        }
+        return { runId: outputRunId, workflowId, status: 'created' };
+      }
+
+      if (childState.exitCode !== null && childState.exitCode !== 0) {
+        const output = stderr.trim() || stdout.trim();
+        throw new Error(output || `Workflow '${workflowId}' exited with code ${childState.exitCode} before registering a run.`);
+      }
+
+      await new Promise<void>((resolve) => setTimeout(resolve, 250));
     }
 
     throw new Error(`Detached workflow '${workflowId}' started, but its run ID was not available yet.`);
@@ -377,7 +398,7 @@ export class SpeckitWorkflowService {
   }
 
   private parseProcessRunId(output: string): string | null {
-    const match = String(output || '').match(/"run_id"\s*:\s*"([A-Za-z0-9_-]+)"/);
+    const match = String(output || '').match(/"(?:run_id|runId)"\s*:\s*"([A-Za-z0-9_-]+)"/);
     return match?.[1] || null;
   }
 
@@ -762,6 +783,12 @@ export class SpeckitWorkflowService {
   }
 
   private buildWorkflowRunCommand(workflowId: string, workItemNumber: string, prompt: string, slug: string, humanLoopEnabled: boolean, technologyPlatform: string): string[] {
+    const branchKeyword = workflowId === 'quick-feature'
+      ? 'userstory'
+      : workflowId === 'feature' ? 'feature' : workflowId === 'bug' ? 'bug' : '';
+    const promptLabel = workflowId === 'quick-feature'
+      ? 'User story'
+      : workflowId === 'feature' ? 'Feature request' : 'Bug report';
     const platformSkillInstruction = [
       'Workflow instruction (not part of the user request or requirements):',
       'Before repository-specific research, design, implementation, or verification, inspect the cloned repository .github/skills directory.',
@@ -771,12 +798,13 @@ export class SpeckitWorkflowService {
     ].join(' ');
     const spec = [
       platformSkillInstruction,
+      ...(branchKeyword ? [`Branch keyword: ${branchKeyword}. Start the generated branch short name with this exact keyword.`] : []),
       `slug=${slug}`,
       `Work item: ${workItemNumber || 'not provided'}`,
-      `Bug report: ${prompt || 'not provided'}`
+      `${promptLabel}: ${prompt || 'not provided'}`
     ].join(' | ');
     const args = ['workflow', 'run', workflowId, '--json', '-i', `spec=${spec}`];
-    if (workflowId === 'feature') args.push('-i', `workItemNumber=${workItemNumber || 'not provided'}`);
+    if (['feature', 'quick-feature'].includes(workflowId)) args.push('-i', `workItemNumber=${workItemNumber || 'not provided'}`);
     if (!humanLoopEnabled) args.push('-i', 'verdict=approve');
     return args;
   }

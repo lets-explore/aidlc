@@ -145,28 +145,10 @@ export default function ConstitutionMenuView({ baseUrl, currentUserKid }: Consti
       className="panel menu-panel constitution-view"
       style={availableHeight !== undefined ? { height: `${availableHeight}px` } : undefined}
     >
-      <div className="menu-view-card constitution-header-card">
-        <div className="constitution-header">
-          <div className="constitution-header-text">
-            <h3>Constitution</h3>
-            <p className="menu-subtitle">
-              Organizational governance, policies, standards, and compliance frameworks.
-            </p>
-          </div>
-          <div className="constitution-header-status">
-            {savedAt && (
-              <p className="constitution-save-time">Last saved: {savedAt}</p>
-            )}
-            {hasChanges && (
-              <p className="constitution-unsaved-indicator">● Unsaved changes</p>
-            )}
-          </div>
-        </div>
-      </div>
 
       <div className="menu-view-card constitution-editor-card">
         <div className="constitution-editor-header">
-          <h4>Constitution Document</h4>
+          <h4>Architecture Document</h4>
           <div className="constitution-actions">
             <button
               className="constitution-button constitution-button-save"

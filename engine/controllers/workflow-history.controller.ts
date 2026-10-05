@@ -60,7 +60,7 @@ type WorkflowArtifact = {
 };
 
 type WorkflowSearchMatch = {
-  kind: 'feature' | 'bug';
+  kind: 'feature' | 'quick-feature' | 'bug';
   workflowId: string;
   slug: string | null;
   runId: string | null;
@@ -192,7 +192,7 @@ export class WorkflowHistoryController {
   }
 
   private static async readBugArtifacts(clonePath: string, workflowId: string, slug: string | null, runId: string): Promise<WorkflowArtifact[]> {
-    if (workflowId === 'feature') {
+    if (workflowId === 'feature' || workflowId === 'quick-feature') {
       const specsPath = path.resolve(clonePath, 'specs');
       const featureRoot = await WorkflowHistoryController.getFeatureArtifactRoot(clonePath, runId);
       if (!featureRoot) return [];
@@ -331,7 +331,7 @@ export class WorkflowHistoryController {
       return path.join(clonePath, '.specify', 'bugs', slug);
     }
 
-    if (workflowId !== 'feature') return null;
+    if (workflowId !== 'feature' && workflowId !== 'quick-feature') return null;
 
     return WorkflowHistoryController.getFeatureArtifactRoot(clonePath, runId);
   }
@@ -718,12 +718,15 @@ export class WorkflowHistoryController {
       for (const entry of runEntries.filter((item) => item.isDirectory() && /^[A-Za-z0-9_-]+$/.test(item.name))) {
         try {
           const { summary, spec, slug } = await WorkflowHistoryController.readRunSummary(runsPath, entry.name);
-          const workflowId = summary.workflowId === 'bug' ? 'bug' : 'feature';
+          const workflowId = summary.workflowId;
+          const kind: WorkflowSearchMatch['kind'] = workflowId === 'bug'
+            ? 'bug'
+            : workflowId === 'quick-feature' ? 'quick-feature' : 'feature';
           const label = slug || spec || summary.runId;
           if (!WorkflowHistoryController.matchesSearch(`${slug || ''}\n${spec || ''}\n${summary.runId}`, query)) continue;
 
           matches.push({
-            kind: workflowId,
+            kind,
             workflowId,
             slug,
             runId: summary.runId,
@@ -915,7 +918,7 @@ export class WorkflowHistoryController {
       res.status(400).json({ ok: false, error: 'workflow_id is required and must be valid.' });
       return;
     }
-    const isFeatureWorkflow = workflowId === 'feature';
+    const isFeatureWorkflow = workflowId === 'feature' || workflowId === 'quick-feature';
     if (!artifactPath || (path.extname(artifactPath).toLowerCase() !== '.md' && (!isFeatureWorkflow && path.extname(artifactPath).toLowerCase() !== '.log'))) {
       res.status(400).json({ ok: false, error: 'A Markdown or log artifact path is required.' });
       return;

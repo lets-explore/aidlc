@@ -796,6 +796,12 @@ export class InitController {
         GITHUB_TOKEN: resolvedAgenticFrameworkPat
       });
 
+      await speckitHelper.setupLocalWorkflows(clonePath, 'quick-feature-workflow', 'quick-feature-workflow.yml', {
+        COPILOT_GITHUB_TOKEN: resolvedAgenticFrameworkPat,
+        GH_TOKEN: resolvedAgenticFrameworkPat,
+        GITHUB_TOKEN: resolvedAgenticFrameworkPat
+      });
+
       const agentHarnessWrapper = new AgentHarnessWrapper();
       const harnessInitializeOptions = {
         agentFrameworkSdk: resolvedCodingAgent,

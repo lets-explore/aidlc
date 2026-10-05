@@ -21,7 +21,7 @@ Preserve the Git extension's existing configuration and naming behavior:
 1. Read `.specify/extensions/git/git-config.yml` for `branch_numbering`, `branch_template`, and `branch_prefix`.
 2. Read `.specify/init-options.json` for `feature_numbering`, then deprecated `branch_numbering` if needed.
 3. Default to sequential numbering.
-4. Generate a concise 2-4 word branch slug from the feature description.
+4. Generate a concise 2-4 word branch slug from the feature description. If the user input includes `Branch keyword: <keyword>`, start the short name with that exact keyword and preserve it in the generated branch name.
 5. Do not pass a branch number manually; the installed Git extension script determines it.
 
 ## Execution
