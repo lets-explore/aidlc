@@ -10,6 +10,7 @@ type WorkflowState = {
   workflow_id?: unknown;
   status?: unknown;
   current_step_id?: unknown;
+  step_results?: unknown;
   error?: unknown;
   created_at?: unknown;
   updated_at?: unknown;
@@ -39,6 +40,7 @@ type WorkflowRunSummary = {
   status: string;
   workflowId: string;
   currentStepId: string | null;
+  gateMessage: string | null;
   createdAt: string | null;
   updatedAt: string | null;
   error: string | null;
@@ -293,11 +295,24 @@ export class WorkflowHistoryController {
 
     const inputs = await WorkflowHistoryController.readJsonIfPresent<WorkflowInputs>(path.join(runPath, 'inputs.json'));
     const spec = WorkflowHistoryController.toStringOrNull(inputs?.inputs?.spec ?? inputs?.spec);
+    const currentStepId = WorkflowHistoryController.toStringOrNull(state.current_step_id);
+    const stepResults = state.step_results && typeof state.step_results === 'object'
+      ? state.step_results as Record<string, unknown>
+      : {};
+    const currentStepResult = currentStepId ? stepResults[currentStepId] : null;
+    const currentStepOutput = currentStepResult && typeof currentStepResult === 'object'
+      ? (currentStepResult as Record<string, unknown>).output
+      : null;
+    const gateMessage = String(state.status ?? '').toLowerCase() === 'paused'
+      && currentStepOutput && typeof currentStepOutput === 'object'
+      ? WorkflowHistoryController.toStringOrNull((currentStepOutput as Record<string, unknown>).message)
+      : null;
     const summary: WorkflowRunSummary = {
       runId: WorkflowHistoryController.toStringOrNull(state.run_id) || runId,
       status: WorkflowHistoryController.toStringOrNull(state.status) || 'unknown',
       workflowId: WorkflowHistoryController.toStringOrNull(state.workflow_id) || 'unknown',
-      currentStepId: WorkflowHistoryController.toStringOrNull(state.current_step_id),
+      currentStepId,
+      gateMessage,
       createdAt: WorkflowHistoryController.toStringOrNull(state.created_at),
       updatedAt: WorkflowHistoryController.toStringOrNull(state.updated_at),
       error: WorkflowHistoryController.toStringOrNull(state.error)
@@ -881,6 +896,7 @@ export class WorkflowHistoryController {
         startDate: summary.createdAt,
         lastUpdatedOn: summary.updatedAt,
         currentStepId: summary.currentStepId,
+        gateMessage: summary.gateMessage,
         error: summary.error,
         logs,
         deliverables: { ...deliverables, artifacts },

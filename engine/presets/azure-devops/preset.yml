@@ -27,3 +27,7 @@ provides:
       name: azure-devops-work-item-fetch
       file: scripts/powershell/fetch-work-item.ps1
       strategy: replace
+    - type: script
+      name: implementation-blocker-summary
+      file: scripts/powershell/summarize-implementation-blockers.ps1
+      strategy: replace

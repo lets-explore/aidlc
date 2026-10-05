@@ -55,11 +55,20 @@ export class WorkflowController {
   public static async resume(req: Request, res: Response): Promise<void> {
     const runId = WorkflowController.getRunId(req);
     const workflowId = WorkflowController.getWorkflowId(req);
-    const payload = req.body as { option?: unknown; clarificationAnswers?: unknown };
+    const payload = req.body as { option?: unknown; clarificationAnswers?: unknown; reviewFeedback?: unknown };
     const verdict = String(payload.option ?? '').trim().toLowerCase();
     if (!WorkflowController.validateIdentifiers(runId, workflowId, res)) return;
-    if (verdict !== 'approve' && verdict !== 'reject') {
-      res.status(400).json({ ok: false, error: 'option must be approve or reject.' });
+    if (verdict !== 'approve' && verdict !== 'edit' && verdict !== 'reject') {
+      res.status(400).json({ ok: false, error: 'option must be approve, edit, or reject.' });
+      return;
+    }
+    const reviewFeedback = typeof payload.reviewFeedback === 'string' ? payload.reviewFeedback.trim() : '';
+    if (verdict === 'edit' && !reviewFeedback) {
+      res.status(400).json({ ok: false, error: 'reviewFeedback is required when requesting plan changes.' });
+      return;
+    }
+    if (reviewFeedback.length > 20000) {
+      res.status(400).json({ ok: false, error: 'reviewFeedback must be 20,000 characters or fewer.' });
       return;
     }
     if (payload.clarificationAnswers !== undefined && !Array.isArray(payload.clarificationAnswers)) {
@@ -79,9 +88,9 @@ export class WorkflowController {
     }
 
     try {
-      await WorkflowHistoryController.applyClarificationAnswers(runId, workflowId, clarificationAnswers, verdict === 'approve');
+      await WorkflowHistoryController.applyClarificationAnswers(runId, workflowId, clarificationAnswers, verdict !== 'reject');
       const workflowService = await WorkflowController.createWorkflowService();
-      const result = await workflowService.resumeFlow(runId, verdict);
+      const result = await workflowService.resumeFlow(runId, verdict, reviewFeedback);
       res.status(200).json({ ok: true, workflow_id: workflowId, ...result, executedAt: new Date().toISOString() });
     } catch (error: any) {
       const statusCode = error?.statusCode ?? (error?.code === 'ENOENT' ? 400 : 500);

@@ -12,7 +12,9 @@ This command runs from automated workflows. Never ask the user questions, wait f
 2. Read only `<repository-root>/.speckit/ado-config.json`. Do not fall back to `%USERPROFILE%`, `$HOME`, environment variables, or another repository.
 3. Require non-empty `Organization` and `Project` properties. Require `AreaPath` when creating user stories or tasks. If the file or a required property is missing, fail immediately with the exact path/property needed; do not prompt or create a replacement file.
 4. Normalize `Organization`: preserve a full URL; otherwise use `https://dev.azure.com/<Organization>`.
-5. Verify `az` is installed, Azure DevOps CLI extension is available, and `az account show --only-show-errors --output none` succeeds. The extension may be installed with `az extension add --name azure-devops --only-show-errors`. If authentication is missing, stop with instructions to run `az login --use-device-code` manually in an interactive terminal. Never run `az login` from this command.
+5. Require a non-empty `AZURE_DEVOPS_EXT_PAT` environment variable. SPADD injects this value from `repositoryPat` in its onboarding configuration. Never print, log, or place the PAT in command arguments. Do not run `az account show` or `az login`: an Azure subscription login is not required for Azure DevOps PAT authentication.
+6. Verify `az` is installed and the Azure DevOps CLI extension is available. If the extension is missing, it may be installed with `az extension add --name azure-devops --only-show-errors`.
+7. If an Azure DevOps command reports an authentication or authorization error, stop and report that the configured PAT is invalid, expired, or lacks the required permissions. Do not prompt for interactive login.
 
 ## Select the operation
 
@@ -24,8 +26,8 @@ If the input requests moving a work item to In Progress or Committed:
 
 1. Parse the value after `Work item:` up to the next `|`. If it is absent or `not provided`, report a successful skip without calling Azure DevOps.
 2. Require a numeric work item ID. If it is not numeric, fail with a clear error.
-3. Retrieve the work item using `az boards work-item show` with the configured organization and project. If its state is already active or committed, report a successful no-op.
-4. Use `Committed` for a Scrum `Product Backlog Item`; otherwise use `Active`, Azure Boards' standard in-progress state. Update with `az boards work-item update --id <id> --state <target> --org <organization-url> --project <project>`.
+3. Retrieve the work item using `az boards work-item show --id <id> --org <organization-url> --output json`. Verify its `System.TeamProject` matches the configured project; if not, fail without updating. If its state is already active or committed, report a successful no-op.
+4. Use `Committed` for a Scrum `Product Backlog Item`; otherwise use `Active`, Azure Boards' standard in-progress state. Update with `az boards work-item update --id <id> --state <target> --org <organization-url>`.
 5. On any CLI failure, return the command error and a non-zero result. Do not retry by prompting.
 
 ### Create user stories or tasks

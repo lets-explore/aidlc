@@ -61,9 +61,10 @@ export class SpeckitWorkflowService {
     }
     const normalizedSlug = this.normalizeBugSlug(normalizedWorkItemNumber, normalizedPrompt);
     const humanLoopEnabled = await this.isHumanLoopEnabled();
+    const technologyPlatform = await this.getConfiguredTechnologyPlatform();
 
     const workflowResult = await this.startDetachedWorkflow(
-      this.buildWorkflowRunCommand(normalizedWorkflowId, normalizedWorkItemNumber, normalizedPrompt, normalizedSlug, humanLoopEnabled),
+      this.buildWorkflowRunCommand(normalizedWorkflowId, normalizedWorkItemNumber, normalizedPrompt, normalizedSlug, humanLoopEnabled, technologyPlatform),
       normalizedWorkflowId,
       normalizedSlug
     );
@@ -132,21 +133,33 @@ export class SpeckitWorkflowService {
     return 'verdict';
   }
 
-  public async resumeFlow(runId: string, verdict: 'approve' | 'reject'): Promise<SpeckitWorkflowResponse> {
+  public async resumeFlow(runId: string, verdict: 'approve' | 'edit' | 'reject', reviewFeedback = ''): Promise<SpeckitWorkflowResponse> {
     const normalizedRunId = String(runId || '').trim();
-    if (!normalizedRunId) {
+    if (!/^[A-Za-z0-9_-]+$/.test(normalizedRunId)) {
       throw new Error('runId is required for resumeFlow.');
     }
 
     const verdictInput = await this.getGateVerdictInput(normalizedRunId);
-    const commandResult = await this.runWorkflowCommand([
+    const resumeArgs = [
       'workflow',
       'resume',
       normalizedRunId,
       '--input',
-      `${verdictInput}=${verdict}`,
-      '--json'
-    ]);
+      `${verdictInput}=${verdict}`
+    ];
+    if (verdict === 'edit') {
+      const feedback = String(reviewFeedback || '').trim();
+      if (!feedback) throw new Error('Plan review feedback is required when requesting changes.');
+      if (feedback.length > 20000) throw new Error('Plan review feedback must be 20,000 characters or fewer.');
+
+      const relativeFeedbackPath = path.posix.join('.specify', 'workflows', 'runs', normalizedRunId, 'plan-review-feedback.md');
+      const feedbackPath = path.join(this.clonedRepoPath, ...relativeFeedbackPath.split('/'));
+      await writeFile(feedbackPath, `${feedback}\n`, 'utf8');
+      resumeArgs.push('--input', `plan_feedback_path=${relativeFeedbackPath}`);
+    }
+    resumeArgs.push('--json');
+
+    const commandResult = await this.runWorkflowCommand(resumeArgs);
     await this.appendWorkflowProcessOutput(normalizedRunId, commandResult.stdout, commandResult.stderr, commandResult.exitCode);
     const workflowResult = this.parseWorkflowResult(commandResult.stdout);
 
@@ -738,8 +751,30 @@ export class SpeckitWorkflowService {
     }
   }
 
-  private buildWorkflowRunCommand(workflowId: string, workItemNumber: string, prompt: string, slug: string, humanLoopEnabled: boolean): string[] {
-    const spec = [`slug=${slug}`, `Work item: ${workItemNumber || 'not provided'}`, `Bug report: ${prompt || 'not provided'}`].join(' | ');
+  private async getConfiguredTechnologyPlatform(): Promise<string> {
+    try {
+      const configPath = path.join(os.homedir(), '.spadd', '.configs', 'onboarding-config.json');
+      const config = JSON.parse(await readFile(configPath, 'utf8')) as { ctrmPlatform?: unknown };
+      return String(config.ctrmPlatform ?? '').trim();
+    } catch {
+      return '';
+    }
+  }
+
+  private buildWorkflowRunCommand(workflowId: string, workItemNumber: string, prompt: string, slug: string, humanLoopEnabled: boolean, technologyPlatform: string): string[] {
+    const platformSkillInstruction = [
+      'Workflow instruction (not part of the user request or requirements):',
+      'Before repository-specific research, design, implementation, or verification, inspect the cloned repository .github/skills directory.',
+      `The technology platform saved during onboarding Step 4 (Setup Technology Platform) is "${technologyPlatform || 'not configured'}".`,
+      `Identify and explicitly use skills for "${technologyPlatform || 'not configured'}" installed during onboarding.`,
+      'Invoke each applicable skill by name when supported; otherwise read its full SKILL.md and follow its referenced guidance.'
+    ].join(' ');
+    const spec = [
+      platformSkillInstruction,
+      `slug=${slug}`,
+      `Work item: ${workItemNumber || 'not provided'}`,
+      `Bug report: ${prompt || 'not provided'}`
+    ].join(' | ');
     const args = ['workflow', 'run', workflowId, '--json', '-i', `spec=${spec}`];
     if (workflowId === 'feature') args.push('-i', `workItemNumber=${workItemNumber || 'not provided'}`);
     if (!humanLoopEnabled) args.push('-i', 'verdict=approve');

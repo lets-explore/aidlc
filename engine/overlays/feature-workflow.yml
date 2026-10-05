@@ -76,6 +76,21 @@ inputs:
     default: ""
   plan_verdict:
     type: string
+    enum: ["", approve, edit, reject]
+    default: ""
+  plan_feedback_path:
+    type: string
+    default: ""
+  refine_verdict_1:
+    type: string
+    enum: ["", approve, edit, reject]
+    default: ""
+  refine_verdict_2:
+    type: string
+    enum: ["", approve, edit, reject]
+    default: ""
+  refine_verdict_3:
+    type: string
     enum: ["", approve, reject]
     default: ""
 
@@ -165,7 +180,7 @@ steps:
     integration: "{{ inputs.integration }}"
     model: "{{ inputs.reasoningModel }}"
     input:
-      args: "{{ inputs.spec }}"
+      args: "{{ inputs.spec }} | Keep all incomplete prerequisites that block code implementation before the first 'Implementation for User Story' section. Keep ordinary implementation tasks under their user-story implementation sections."
 
   - id: analyze
     type: command
@@ -175,12 +190,141 @@ steps:
     input:
       args: "{{ inputs.spec }}"
 
+  - id: collect-implementation-blockers
+    type: shell
+    run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/azure-devops/scripts/powershell/summarize-implementation-blockers.ps1 -RunId '{{ context.run_id }}'"
+
   - id: review-gates
     type: gate
-    message: "Answer any open planning questions and review the plan before checklist and task generation."
-    options: [approve, reject]
+    message: |
+      Review the incomplete prerequisite tasks below. Approve to continue, choose edit and provide feedback to revise the spec and plan, or reject to stop the workflow.
+      {{ steps.collect-implementation-blockers.output.stdout }}
+    options: [approve, edit, reject]
     on_reject: abort
     verdict_input: plan_verdict
+
+  - id: refine-if-needed
+    type: if
+    condition: "{{ steps.review-gates.output.choice == 'edit' }}"
+    then:
+      - id: update-spec-1
+        type: command
+        command: speckit.specify
+        integration: "{{ inputs.integration }}"
+        model: "{{ inputs.reasoningModel }}"
+        input:
+          args: "{{ inputs.spec }} | Read the user's plan-review feedback from {{ inputs.plan_feedback_path }} and update the existing specification accordingly. Preserve requirements not addressed by the feedback."
+
+      - id: re-plan-1
+        type: command
+        command: speckit.plan
+        integration: "{{ inputs.integration }}"
+        model: "{{ inputs.reasoningModel }}"
+        input:
+          args: "{{ inputs.spec }} | Read and apply the user's plan-review feedback from {{ inputs.plan_feedback_path }}. Record accepted decisions and explicitly waived items in the plan and research artifacts."
+
+      - id: re-tasks-1
+        type: command
+        command: speckit.tasks
+        integration: "{{ inputs.integration }}"
+        model: "{{ inputs.reasoningModel }}"
+        input:
+          args: "{{ inputs.spec }} | Read the user's plan-review feedback from {{ inputs.plan_feedback_path }}. If feedback says builds are managed remotely or asks to skip a local build, mark T001 [x] and annotate it N/A with that reason; do not retain it as a blocker. For any other prerequisite explicitly waived or marked not applicable, mark its task [x] and annotate the waiver reason. Keep genuinely unresolved prerequisites unchecked before the first 'Implementation for User Story' section and ordinary implementation tasks under their user-story implementation sections."
+
+      - id: re-collect-implementation-blockers-1
+        type: shell
+        run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/azure-devops/scripts/powershell/summarize-implementation-blockers.ps1 -RunId '{{ context.run_id }}'"
+
+      - id: re-review-plan-1
+        type: gate
+        message: |
+          Review the revised plan and prerequisite tasks. Approve to continue, choose edit and provide more feedback, or reject to stop.
+          {{ steps.re-collect-implementation-blockers-1.output.stdout }}
+        options: [approve, edit, reject]
+        on_reject: abort
+        verdict_input: refine_verdict_1
+
+      - id: refine-if-needed-2
+        type: if
+        condition: "{{ steps.re-review-plan-1.output.choice == 'edit' }}"
+        then:
+          - id: update-spec-2
+            type: command
+            command: speckit.specify
+            integration: "{{ inputs.integration }}"
+            model: "{{ inputs.reasoningModel }}"
+            input:
+              args: "{{ inputs.spec }} | Read the user's plan-review feedback from {{ inputs.plan_feedback_path }} and update the existing specification accordingly. Preserve requirements not addressed by the feedback."
+
+          - id: re-plan-2
+            type: command
+            command: speckit.plan
+            integration: "{{ inputs.integration }}"
+            model: "{{ inputs.reasoningModel }}"
+            input:
+              args: "{{ inputs.spec }} | Read and apply the user's plan-review feedback from {{ inputs.plan_feedback_path }}. Record accepted decisions and explicitly waived items in the plan and research artifacts."
+
+          - id: re-tasks-2
+            type: command
+            command: speckit.tasks
+            integration: "{{ inputs.integration }}"
+            model: "{{ inputs.reasoningModel }}"
+            input:
+              args: "{{ inputs.spec }} | Read the user's plan-review feedback from {{ inputs.plan_feedback_path }}. If feedback says builds are managed remotely or asks to skip a local build, mark T001 [x] and annotate it N/A with that reason; do not retain it as a blocker. For any other prerequisite explicitly waived or marked not applicable, mark its task [x] and annotate the waiver reason. Keep genuinely unresolved prerequisites unchecked before the first 'Implementation for User Story' section and ordinary implementation tasks under their user-story implementation sections."
+
+          - id: re-collect-implementation-blockers-2
+            type: shell
+            run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/azure-devops/scripts/powershell/summarize-implementation-blockers.ps1 -RunId '{{ context.run_id }}'"
+
+          - id: re-review-plan-2
+            type: gate
+            message: |
+              Review the revised plan and prerequisite tasks. Approve to continue, choose edit and provide more feedback, or reject to stop.
+              {{ steps.re-collect-implementation-blockers-2.output.stdout }}
+            options: [approve, edit, reject]
+            on_reject: abort
+            verdict_input: refine_verdict_2
+
+          - id: refine-if-needed-3
+            type: if
+            condition: "{{ steps.re-review-plan-2.output.choice == 'edit' }}"
+            then:
+              - id: update-spec-3
+                type: command
+                command: speckit.specify
+                integration: "{{ inputs.integration }}"
+                model: "{{ inputs.reasoningModel }}"
+                input:
+                  args: "{{ inputs.spec }} | Read the user's plan-review feedback from {{ inputs.plan_feedback_path }} and update the existing specification accordingly. Preserve requirements not addressed by the feedback."
+
+              - id: re-plan-3
+                type: command
+                command: speckit.plan
+                integration: "{{ inputs.integration }}"
+                model: "{{ inputs.reasoningModel }}"
+                input:
+                  args: "{{ inputs.spec }} | Read and apply the user's plan-review feedback from {{ inputs.plan_feedback_path }}. Record accepted decisions and explicitly waived items in the plan and research artifacts."
+
+              - id: re-tasks-3
+                type: command
+                command: speckit.tasks
+                integration: "{{ inputs.integration }}"
+                model: "{{ inputs.reasoningModel }}"
+                input:
+                  args: "{{ inputs.spec }} | Read the user's plan-review feedback from {{ inputs.plan_feedback_path }}. If feedback says builds are managed remotely or asks to skip a local build, mark T001 [x] and annotate it N/A with that reason; do not retain it as a blocker. For any other prerequisite explicitly waived or marked not applicable, mark its task [x] and annotate the waiver reason. Keep genuinely unresolved prerequisites unchecked before the first 'Implementation for User Story' section and ordinary implementation tasks under their user-story implementation sections."
+
+              - id: re-collect-implementation-blockers-3
+                type: shell
+                run: "powershell -NoProfile -ExecutionPolicy Bypass -File .specify/presets/azure-devops/scripts/powershell/summarize-implementation-blockers.ps1 -RunId '{{ context.run_id }}'"
+
+              - id: re-review-plan-3
+                type: gate
+                message: |
+                  Final review after three refinement rounds. Approve to continue or reject to stop.
+                  {{ steps.re-collect-implementation-blockers-3.output.stdout }}
+                options: [approve, reject]
+                on_reject: abort
+                verdict_input: refine_verdict_3
       
   - id: azure-devops-sync-after-tasks
     type: if
