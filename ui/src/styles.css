@@ -6396,8 +6396,7 @@ button:disabled {
 .workflow-console { min-height: 100%; width: 100%; margin-right: 0; padding: 0.25rem 0 2rem; color: #eff4f1; background: transparent; font-family: 'Manrope', sans-serif; }
 .workflow-console-header, .workflow-start-bar, .workflow-panel-heading, .workflow-step-topline, .workflow-event-meta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .workflow-console-header { align-items: flex-start; max-width: 1080px; margin: 0 auto 0.35rem; }
-.workflow-git-event-content { display: inline; gap: 0.5rem; }
-.workflow-git-event-branch { margin: 0.28rem; font-size: 0.98rem; }
+.workflow-git-event-content { display: inline-flex; }
 .workflow-eyebrow, .workflow-section-kicker, .workflow-field-label, .workflow-step-kind { display: block; margin: 0 0 0.45rem; color: #7fe1b7; font: 700 0.66rem 'Space Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; }
 .workflow-console h1, .workflow-console h2, .workflow-console h3, .workflow-console p { margin-top: 0; }
 .workflow-console h1 { margin-bottom: 0.45rem; font-size: clamp(1.8rem, 4vw, 3.2rem); letter-spacing: 0; }
