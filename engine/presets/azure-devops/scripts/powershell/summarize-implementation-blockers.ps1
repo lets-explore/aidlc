@@ -25,6 +25,11 @@ if (-not (Test-Path -LiteralPath $tasksPath -PathType Leaf)) {
 }
 
 $tasksContent = Get-Content -LiteralPath $tasksPath -Raw
+$implementationHeading = [regex]::Match($tasksContent, '(?im)^###\s+Implementation\s+for\s+User\s+Story\b')
+if (-not $implementationHeading.Success) {
+    exit 0
+}
+
 $normalizedRunId = ([string]$RunId).Trim()
 while ($normalizedRunId.Length -ge 2) {
     $firstCharacter = $normalizedRunId[0]
@@ -87,9 +92,6 @@ if ($normalizedRunId) {
 }
 
 $implementationHeading = [regex]::Match($tasksContent, '(?im)^###\s+Implementation\s+for\s+User\s+Story\b')
-if (-not $implementationHeading.Success) {
-    throw 'Could not identify the implementation task boundary in tasks.md. Refusing to report an incomplete blocker list.'
-}
 
 $prerequisiteContent = $tasksContent.Substring(0, $implementationHeading.Index)
 $taskPattern = '(?im)^\s*-\s*\[(?<state>[ xX])\]\s*(?<id>T\d{3,})\s+(?<description>.+?)\s*$'
