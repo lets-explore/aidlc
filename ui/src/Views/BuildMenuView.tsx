@@ -55,7 +55,7 @@ type BuildMenuViewProps = {
   specLoading: boolean;
   setStoryNumber: (value: string) => void;
   onStartStoryForDevelopment: (workItemNumber: string, prompt: string) => void;
-  onWorkflowRunIdChange: (runId: string, status: string) => void;
+  onWorkflowRunIdChange: (runId: string, status: string, storyNumber?: string) => void;
   workflowRunToLoad: string | null;
 };
 
@@ -78,11 +78,14 @@ const FEATURE_WORKFLOW = [
   { id: 're-review-plan-1', command: 'workflow.gate', title: 'Redesign - First Iteration', detail: 'Review the plan after the first requested revision.' },
   { id: 're-review-plan-2', command: 'workflow.gate', title: 'Redesign - Second Iteration', detail: 'Review the plan after the second requested revision (conditional).' },
   { id: 're-review-plan-3', command: 'workflow.gate', title: 'Redesign - Final Iteration', detail: 'Review the plan after the final allowed revision (conditional).' },
+  { id: 'waive-unchecked-implementation-blockers', command: 'powershell', title: 'Waive Pending Blockers', detail: 'Waive unchecked prerequisite tasks and checklist items with a run-scoped audit note.' },
   { id: 'azure-devops-sync-after-tasks', command: 'speckit.azure-devops.sync', title: 'Sync Azure DevOps Tasks', detail: 'Create Azure DevOps tasks for each planned item.' },
   { id: 'implement', command: 'speckit.implement', title: 'Implement', detail: 'Apply the approved tasks to the codebase.' },
+  { id: 'git-commit-after-implement', command: 'speckit.git.commit', title: 'Commit Implementation', detail: 'Commit the implementation artifacts.' },
   { id: 'converge', command: 'speckit.converge', title: 'Converge', detail: 'Verify implementation completeness against the artifacts.' },
   { id: 'test', command: 'speckit.spectest.plan', title: 'Test Plan', detail: 'Generate the test plan (and test cases) against the implemented spec.' },
-  { id: 'git-commit-after-implement', command: 'speckit.git.commit', title: 'Commit Implementation', detail: 'Commit the implementation artifacts.' },
+  { id: 'git-commit-after-test', command: 'speckit.git.commit', title: 'Commit Test Plan', detail: 'Commit the testing artifacts.' },
+  { id: 'review-before-pr-generate', command: 'workflow.gate', title: 'Review Before PR', detail: 'Review implementation and test results before generating the pull request.' },
   { id: 'git-pr-generate-after-review-assess', command: 'speckit.pr.generate', title: 'Generate PR', detail: 'Generate pull request content from the specification artifacts.' }
 ] as const;
 
@@ -109,7 +112,7 @@ for (const iteration of [1, 2, 3]) {
   }
 }
 
-const REVIEW_GATE_STEP_IDS = new Set(['review-spec', 'review-gates', 're-review-plan-1', 're-review-plan-2', 're-review-plan-3', 'review-plan']);
+const REVIEW_GATE_STEP_IDS = new Set(['review-spec', 'review-gates', 're-review-plan-1', 're-review-plan-2', 're-review-plan-3', 'review-plan', 'review-before-pr-generate']);
 const EDITABLE_PLAN_REVIEW_GATE_STEP_IDS = new Set(['review-gates', 're-review-plan-1', 're-review-plan-2']);
 
 const timeNow = () => new Date().toTimeString().slice(0, 8);
@@ -132,7 +135,7 @@ function parseFeatureRunInputs(spec: unknown): { workItemNumber: string; prompt:
 }
 
 const BUILD_BRAIN_STEP_IDS = new Set(['specify', 'clarify', 'plan', 'checklist', 'tasks', 'analyze', 'implement', 'converge']);
-const BUILD_REVIEW_STEP_IDS = new Set(['review-spec', 'review-gates', 're-review-plan-1', 're-review-plan-2', 're-review-plan-3', 'review-plan']);
+const BUILD_REVIEW_STEP_IDS = new Set(['review-spec', 'review-gates', 're-review-plan-1', 're-review-plan-2', 're-review-plan-3', 'review-plan', 'review-before-pr-generate']);
 
 export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, storyInputError, activeStoryNumber, activeStoryPrompt, selectedFeature, specLoading, setStoryNumber, onStartStoryForDevelopment, onWorkflowRunIdChange, workflowRunToLoad }: BuildMenuViewProps) {
   const [specInput, setSpecInput] = useState('');

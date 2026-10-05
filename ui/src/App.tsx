@@ -274,7 +274,7 @@ function App() {
       setThemeMode={setThemeMode}
       setStoryNumber={setStoryNumber}
       onStartStoryForDevelopment={onStartStoryForDevelopment}
-      onWorkflowRunIdChange={(runId, status) => {
+      onWorkflowRunIdChange={(runId, status, storyNumberForLoadedRun) => {
         if (status === 'aborted' && runId === activeStoryRunId) {
           setActiveStoryNumber('');
           setActiveStoryPrompt('');
@@ -282,6 +282,7 @@ function App() {
           setActiveStoryStatus(status);
           return;
         }
+        if (storyNumberForLoadedRun !== undefined) setActiveStoryNumber(storyNumberForLoadedRun);
         setActiveStoryRunId(runId);
         setActiveStoryStatus(status);
       }}

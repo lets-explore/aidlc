@@ -144,7 +144,7 @@ function MenuLogo({ menuKey }: MenuLogoProps) {
 export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }: MenuControlBarProps) {
   const workflowItems: Array<{ key: HomeMenu; label: string }> = [
     { key: 'bug-fix', label: 'Bug Fix' },
-    { key: 'build', label: 'Implementation' }
+    { key: 'build', label: 'Feature Implementation' }
   ];
 
   const primaryItems: Array<{ key: HomeMenu; label: string }> = [

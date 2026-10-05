@@ -96,3 +96,6 @@ auto_commit:
   after_taskstoissues:
     enabled: true
     message: "Feature Tasks to Issues Sync Completed (WOCE AI Powered)"
+  after_test:
+    enabled: true
+    message: "Feature Test Plan Completed (WOCE AI Powered)"

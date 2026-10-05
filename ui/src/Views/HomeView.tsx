@@ -93,7 +93,7 @@ type HomeViewProps = {
   setThemeMode: (theme: ThemeMode) => void;
   setStoryNumber: (value: string) => void;
   onStartStoryForDevelopment: (workItemNumber: string, prompt: string) => void;
-  onWorkflowRunIdChange: (runId: string, status: string) => void;
+  onWorkflowRunIdChange: (runId: string, status: string, storyNumber?: string) => void;
   onActiveBugChange: (details: ActiveBugDetails | null) => void;
   onMenuChange: (menu: HomeMenu) => void;
 };
@@ -527,11 +527,15 @@ export default function HomeView({
         <HistoryMenuView
           baseUrl={baseUrl}
           currentUserKid={currentUserKid}
-          onWorkflowLoaded={({ runId, workflowId }) => {
+          onWorkflowLoaded={({ runId, workflowId, status, inputs }) => {
             const kind = workflowId.trim().toLowerCase() === 'bug' ? 'bug' : 'feature';
             setWorkflowRunToLoad({ kind, workflowId: kind, slug: null, runId, label: '', updatedAt: null });
             if (kind === 'bug') onMenuChange('bug-fix');
-            else onMenuChange('build');
+            else {
+              const workItemNumber = String(inputs?.spec ?? '').match(/(?:^|\|\s*)Work item:\s*([^|]+)/i)?.[1]?.trim() ?? '';
+              onWorkflowRunIdChange(runId, status, workItemNumber);
+              onMenuChange('build');
+            }
           }}
           onWorkflowKilled={(runId, workflowId) => {
             if (workflowId === 'feature' && runId === activeStoryRunId) {

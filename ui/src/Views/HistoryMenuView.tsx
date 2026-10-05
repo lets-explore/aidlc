@@ -5,7 +5,7 @@ type HistoryMenuViewProps = {
   baseUrl: string;
   currentUserKid: string;
   onWorkflowKilled: (runId: string, workflowId: string) => void;
-  onWorkflowLoaded: (run: Pick<WorkflowRunDetails, 'runId' | 'workflowId'>) => void;
+  onWorkflowLoaded: (run: Pick<WorkflowRunDetails, 'runId' | 'workflowId' | 'status' | 'inputs'>) => void;
 };
 type WorkflowHistoryCount = { ok: boolean; totalCount: number; statusCounts: Record<string, number>; error?: string };
 type RecentWorkflowRun = { runId: string; status: string; workflowId: string; startDate: string | null; lastUpdatedOn: string | null; inputs?: { spec?: string | null } };

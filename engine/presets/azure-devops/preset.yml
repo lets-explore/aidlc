@@ -31,3 +31,7 @@ provides:
       name: implementation-blocker-summary
       file: scripts/powershell/summarize-implementation-blockers.ps1
       strategy: replace
+    - type: script
+      name: waive-unchecked-implementation-blockers
+      file: scripts/powershell/waive-unchecked-implementation-blockers.ps1
+      strategy: replace
