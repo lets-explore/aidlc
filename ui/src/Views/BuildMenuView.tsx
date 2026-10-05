@@ -286,16 +286,16 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
                     <>
                       <div className="workflow-event">
                         <span className="workflow-event-dot" />
-                        <div>
-                          <div className="workflow-event-meta"><strong>Git delivery</strong></div>
-                          <p>Branch: {deliverables.branchName || 'Not available'}</p>
+                        <div className="workflow-git-event-content">
+                          <div className="workflow-event-meta"><strong></strong></div>
+                          <p className="workflow-git-event-branch">Branch: {deliverables.branchName || 'Not available'}</p>
                           {deliverables.pullRequestUrl ? <a href={deliverables.pullRequestUrl} target="_blank" rel="noreferrer">Open pull request</a> : <p>Pull request: Not available</p>}
                         </div>
                       </div>
                       <div className="workflow-event">
                         <span className="workflow-event-dot" />
                         <div>
-                          <div className="workflow-event-meta"><strong>Raw artifacts</strong></div>
+                          <div className="workflow-event-meta"><strong></strong></div>
                           {artifactGroups.length ? (
                             <div className="workflow-artifact-groups">
                               {artifactGroups.map((group) => (
