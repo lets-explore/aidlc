@@ -315,7 +315,7 @@ export default function QuickBuildMenuView({
             </div>
           </section>
           <section className="workflow-live-console" aria-label="User story console">
-            <div className="workflow-console-toolbar"><div><span className="workflow-section-kicker">Live output</span><h2>User Story console</h2></div><div className="workflow-console-stream-state">{runStatus}</div></div>
+            <div className="workflow-console-toolbar"><div><span className="workflow-section-kicker">Live output</span><h2>User Story Audit Trail</h2></div><div className="workflow-console-stream-state">{runStatus}</div></div>
             <div className="workflow-console-screen" role="log" aria-live="polite">
               {runLogEntries.length ? sortWorkflowLogEntries(runLogEntries).map((entry, index) => (
                 <div className="workflow-log-line" key={`${entry.timestamp || 'unknown'}-${entry.event || 'event'}-${index}`}>
