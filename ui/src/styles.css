@@ -2826,6 +2826,57 @@ button:disabled {
   flex: 1;
 }
 
+.constitution-editor-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.constitution-mode-toggle {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 1px solid rgba(98, 133, 171, 0.4);
+  border-radius: 6px;
+  background: rgba(10, 20, 35, 0.56);
+}
+
+.constitution-mode-button {
+  padding: 0.35rem 0.7rem;
+  border: 0;
+  border-radius: 4px;
+  color: #b9c7d8;
+  background: transparent;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.constitution-mode-button[aria-pressed='true'] {
+  color: #fff;
+  background: rgba(60, 112, 157, 0.76);
+}
+
+.constitution-mode-button:focus-visible {
+  outline: 2px solid #8bc4ef;
+  outline-offset: 2px;
+}
+
+.constitution-preview {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 1rem;
+  overflow: auto;
+  border: 1px solid rgba(98, 133, 171, 0.32);
+  border-radius: 6px;
+  color: #d7daff;
+  background: rgba(10, 20, 35, 0.7);
+  line-height: 1.6;
+}
+
 .constitution-textarea {
   flex: 1;
   width: 100%;

@@ -1,6 +1,7 @@
 import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToastService } from '../services/toast.service';
 import { useAvailableHeight } from '../hooks/useAvailableHeight';
+import MarkdownViewer from '../components/MarkdownViewer';
 
 type ConstitutionMenuViewProps = {
   baseUrl: string;
@@ -14,7 +15,10 @@ type ConstitutionResponse = {
   error?: string;
 };
 
+type ConstitutionViewMode = 'preview' | 'edit';
+
 export default function ConstitutionMenuView({ baseUrl, currentUserKid }: ConstitutionMenuViewProps) {
+  const [viewMode, setViewMode] = useState<ConstitutionViewMode>('preview');
   const [constitutionText, setConstitutionText] = useState<string>('');
   const [lastLoadedConstitutionText, setLastLoadedConstitutionText] = useState<string>('');
   const [hasChanges, setHasChanges] = useState<boolean>(false);
@@ -120,6 +124,7 @@ export default function ConstitutionMenuView({ baseUrl, currentUserKid }: Consti
       setHasChanges(false);
       setConstitutionText(markdown);
       setLastLoadedConstitutionText(markdown);
+      setViewMode('preview');
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       showErrorToast(message);
@@ -137,6 +142,7 @@ export default function ConstitutionMenuView({ baseUrl, currentUserKid }: Consti
     }
     setConstitutionText(lastLoadedConstitutionText);
     setHasChanges(false);
+    setViewMode('preview');
   };
 
   return (
@@ -149,35 +155,66 @@ export default function ConstitutionMenuView({ baseUrl, currentUserKid }: Consti
       <div className="menu-view-card constitution-editor-card">
         <div className="constitution-editor-header">
           <h4>Architecture Document</h4>
-          <div className="constitution-actions">
-            <button
-              className="constitution-button constitution-button-save"
-              onClick={() => {
-                void handleSave();
-              }}
-              disabled={!hasChanges || savingConstitution || loadingConstitution}
-              aria-label="Save constitution"
-            >
-              Save
-            </button>
-            <button
-              className="constitution-button constitution-button-cancel"
-              onClick={handleCancel}
-              disabled={savingConstitution}
-              aria-label="Cancel and discard changes"
-            >
-              Cancel
-            </button>
+          <div className="constitution-editor-controls">
+            <div className="constitution-mode-toggle" role="group" aria-label="Constitution mode">
+              <button
+                type="button"
+                className="constitution-mode-button"
+                aria-pressed={viewMode === 'preview'}
+                onClick={() => setViewMode('preview')}
+              >
+                Preview
+              </button>
+              <button
+                type="button"
+                className="constitution-mode-button"
+                aria-pressed={viewMode === 'edit'}
+                onClick={() => setViewMode('edit')}
+              >
+                Edit
+              </button>
+            </div>
+            {viewMode === 'edit' ? (
+              <div className="constitution-actions">
+                <button
+                  className="constitution-button constitution-button-save"
+                  onClick={() => {
+                    void handleSave();
+                  }}
+                  disabled={!hasChanges || savingConstitution || loadingConstitution}
+                  aria-label="Save constitution"
+                >
+                  Save
+                </button>
+                <button
+                  className="constitution-button constitution-button-cancel"
+                  onClick={handleCancel}
+                  disabled={savingConstitution}
+                  aria-label="Cancel and discard changes"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : null}
+            <div className="constitution-header-status" aria-live="polite">
+              {hasChanges ? <p className="constitution-unsaved-indicator">Unsaved changes</p> : savedAt ? <p className="constitution-save-time">Saved at {savedAt}</p> : null}
+            </div>
           </div>
         </div>
-        <textarea
-          className="constitution-textarea"
-          value={constitutionText}
-          onChange={handleTextChange}
-          disabled={loadingConstitution}
-          placeholder={loadingConstitution ? 'Loading constitution...' : 'Constitution unavailable. Check API access.'}
-          aria-label="Constitution text editor"
-        />
+        {viewMode === 'preview' ? (
+          <div className="constitution-preview" aria-label="Constitution preview">
+            {loadingConstitution ? <p>Loading constitution...</p> : constitutionText.trim() ? <MarkdownViewer content={constitutionText} /> : <p>Constitution unavailable. Check API access.</p>}
+          </div>
+        ) : (
+          <textarea
+            className="constitution-textarea"
+            value={constitutionText}
+            onChange={handleTextChange}
+            disabled={loadingConstitution}
+            placeholder={loadingConstitution ? 'Loading constitution...' : 'Constitution unavailable. Check API access.'}
+            aria-label="Constitution text editor"
+          />
+        )}
       </div>
       {Toast}
     </section>
