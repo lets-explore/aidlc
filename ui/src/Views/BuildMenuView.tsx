@@ -272,7 +272,7 @@ export default function BuildMenuView({ baseUrl, currentUserKid, storyNumber, st
                                   {group.artifacts.map((item) => (
                                     <a
                                       className="workflow-step-action"
-                                      href={`${normalizedBaseUrl}/api/workflows/build/artifact?path=${encodeURIComponent(item.path)}&workflow_id=feature`}
+                                      href={`${normalizedBaseUrl}/api/workflows/build/artifact?path=${encodeURIComponent(item.path)}&workflow_id=feature&run_id=${encodeURIComponent(runId)}`}
                                       key={item.path}
                                       onClick={(event) => { event.preventDefault(); void openArtifact(item); }}
                                     >

@@ -301,7 +301,7 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, step
 
   async function openArtifact(artifact: WorkflowArtifact): Promise<void> {
     try {
-      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/artifact?path=${encodeURIComponent(artifact.path)}&workflow_id=${workflowId}`, {
+      const response = await fetch(`${normalizedBaseUrl}/api/workflows/build/artifact?path=${encodeURIComponent(artifact.path)}&workflow_id=${workflowId}&run_id=${encodeURIComponent(runId)}`, {
         headers: { 'x-user-kid': currentUserKid || 'system-user' }
       });
       const result = await response.json() as { ok: boolean; name?: string; markdown?: string; error?: string };

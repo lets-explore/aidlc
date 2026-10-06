@@ -422,12 +422,52 @@ export class SpeckitWorkflowService {
       await mkdir(outputDirectory, { recursive: true });
       await appendFile(outputPath, `${output}\n`, 'utf8');
       if (runId) {
+        await this.writeWorkflowBranchMetadata(runId, workflowId, outputDirectory);
         await this.appendWorkflowStateOutputToProcessLog(workflowId, runId, outputPath);
         await this.appendWorkflowTokenUsageFromState(runId, workflowId);
       }
     } catch {
       // Process output must not affect workflow completion or status handling.
     }
+  }
+
+  private async writeWorkflowBranchMetadata(runId: string, workflowId: string, artifactDirectory: string): Promise<void> {
+    if (!/^[A-Za-z0-9_-]+$/.test(runId)) return;
+
+    const runDirectory = path.join(this.clonedRepoPath, '.specify', 'workflows', 'runs', runId);
+    const statePath = path.join(runDirectory, 'state.json');
+    let branchName = '';
+    try {
+      const state = JSON.parse(await readFile(statePath, 'utf8')) as { step_results?: Record<string, unknown> };
+      for (const stepResult of Object.values(state.step_results ?? {})) {
+        if (!stepResult || typeof stepResult !== 'object') continue;
+        const output = (stepResult as Record<string, unknown>).output;
+        if (!output || typeof output !== 'object') continue;
+        const stdout = String((output as Record<string, unknown>).stdout ?? '');
+        for (const match of stdout.matchAll(/Pushed\s+([A-Za-z0-9][A-Za-z0-9._/-]*)\s+to\s+origin/gi)) {
+          branchName = match[1];
+        }
+      }
+    } catch {
+      // Fall back to the branch checked out when this workflow process exits.
+    }
+
+    if (!branchName) {
+      const branchResult = await this.commandHelperService.runCommand('git', ['branch', '--show-current'], this.clonedRepoPath, { shell: false });
+      branchName = branchResult.ok ? String(branchResult.stdout || '').trim() : '';
+    }
+    if (!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branchName) || branchName.includes('..') || branchName.includes('//')) return;
+
+    const repositoryRoot = path.resolve(this.clonedRepoPath);
+    const artifactRoot = path.relative(repositoryRoot, path.resolve(artifactDirectory)).replace(/\\/g, '/');
+    const allowedRoot = workflowId === 'bug' ? '.specify/bugs/' : 'specs/';
+    if (!artifactRoot.startsWith(allowedRoot) || artifactRoot.split('/').some((part) => part === '..')) return;
+
+    await writeFile(path.join(runDirectory, 'branch.json'), JSON.stringify({
+      workflowId,
+      branchName,
+      artifactRoot
+    }), 'utf8');
   }
 
   private async getWorkflowArtifactDirectory(workflowId: string, slug: string): Promise<string> {

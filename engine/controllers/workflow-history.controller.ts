@@ -39,6 +39,8 @@ type WorkflowRunSummary = {
   runId: string;
   status: string;
   workflowId: string;
+  branchName: string | null;
+  artifactRoot: string | null;
   currentStepId: string | null;
   gateMessage: string | null;
   createdAt: string | null;
@@ -52,6 +54,12 @@ type WorkflowLogEntry = {
   type: string | null;
   status: string | null;
   timestamp: string | null;
+};
+
+type WorkflowBranchMetadata = {
+  workflowId?: unknown;
+  branchName?: unknown;
+  artifactRoot?: unknown;
 };
 
 type WorkflowArtifact = {
@@ -191,53 +199,106 @@ export class WorkflowHistoryController {
     return path.join(specsPath, matchingDirectories[0].name);
   }
 
-  private static async readBugArtifacts(clonePath: string, workflowId: string, slug: string | null, runId: string): Promise<WorkflowArtifact[]> {
-    if (workflowId === 'feature' || workflowId === 'quick-feature') {
+  private static async getFeatureArtifactRootFromBranch(clonePath: string, branchName: string, runId: string): Promise<string | null> {
+    if (!WorkflowHistoryController.isSafeGitBranchName(branchName) || !/^[A-Za-z0-9_-]+$/.test(runId)) return null;
+    const tree = await WorkflowHistoryController.commandHelperService.runCommand(
+      'git',
+      ['ls-tree', '-r', '--name-only', branchName, '--', 'specs'],
+      clonePath,
+      { shell: false, maxOutputChars: 200000 }
+    );
+    if (!tree.ok) return null;
+
+    const featureRoots = new Set<string>();
+    for (const entry of String(tree.stdout || '').split(/\r?\n/)) {
+      const match = entry.trim().match(/^specs\/([^/]+)\/workflow-process\.log$/);
+      if (match) featureRoots.add(`specs/${match[1]}`);
+    }
+
+    const matchingRoots: string[] = [];
+    for (const featureRoot of featureRoots) {
+      const processLog = await WorkflowHistoryController.commandHelperService.runCommand(
+        'git',
+        ['show', `${branchName}:${featureRoot}/workflow-process.log`],
+        clonePath,
+        { shell: false, maxOutputChars: 200000 }
+      );
+      if (processLog.ok && String(processLog.stdout || '').split(/\r?\n/).some((line) => line.trim() === `run_id=${runId}`)) {
+        matchingRoots.push(featureRoot);
+      }
+    }
+
+    return matchingRoots.length === 1 ? matchingRoots[0] : null;
+  }
+
+  private static async getCurrentFeatureArtifactRoot(clonePath: string): Promise<string | null> {
+    try {
+      const featureJsonPath = path.join(clonePath, '.specify', 'feature.json');
+      const feature = JSON.parse(await fsPromises.readFile(featureJsonPath, 'utf8')) as { feature_directory?: unknown };
+      const featureDirectory = String(feature.feature_directory ?? '').trim();
       const specsPath = path.resolve(clonePath, 'specs');
-      const featureRoot = await WorkflowHistoryController.getFeatureArtifactRoot(clonePath, runId);
-      if (!featureRoot) return [];
-      const artifactPaths: Array<{ artifact: WorkflowArtifact; modifiedAt: number }> = [];
-      const collect = async (directory: string): Promise<void> => {
-        const entries = await fsPromises.readdir(directory, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
-          if (error.code === 'ENOENT') return [];
-          throw error;
-        });
-
-        for (const entry of entries) {
-          const entryPath = path.join(directory, entry.name);
-          if (entry.isDirectory()) {
-            await collect(entryPath);
-          } else if (entry.isFile() && (entry.name.toLowerCase().endsWith('.md') || entry.name.toLowerCase().endsWith('.log'))) {
-            const stats = await fsPromises.stat(entryPath);
-            artifactPaths.push({
-              artifact: { name: entry.name, path: path.relative(specsPath, entryPath).replace(/\\/g, '/') },
-              modifiedAt: stats.mtimeMs
-            });
-          }
-        }
-      };
-
-      await collect(featureRoot);
-      return artifactPaths
-        .sort((left, right) => left.modifiedAt - right.modifiedAt || left.artifact.path.localeCompare(right.artifact.path))
-        .map((entry) => entry.artifact);
+      const resolvedFeatureDirectory = path.resolve(clonePath, featureDirectory);
+      return featureDirectory && resolvedFeatureDirectory.startsWith(`${specsPath}${path.sep}`)
+        ? resolvedFeatureDirectory
+        : null;
+    } catch {
+      return null;
     }
+  }
 
-    if (workflowId !== 'bug') return [];
+  private static normalizeGitPath(value: string): string | null {
+    const normalized = value.replace(/\\/g, '/');
+    if (!normalized || normalized.startsWith('/') || /^[A-Za-z]:/.test(normalized)) return null;
+    const segments = normalized.split('/');
+    if (segments.some((segment) => !segment || segment === '.' || segment === '..')) return null;
+    return segments.join('/');
+  }
 
-    const bugsPath = path.join(clonePath, '.specify', 'bugs');
-    if (!slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
-      return [];
-    }
+  private static isSafeGitBranchName(value: string | null): value is string {
+    return Boolean(value && /^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(value) && !value.includes('..') && !value.includes('//'));
+  }
 
-    const workflowBugPath = path.join(bugsPath, slug);
+  private static async readGitArtifacts(
+    clonePath: string,
+    branchName: string | null,
+    artifactRoot: string | null,
+    artifactBase: string
+  ): Promise<WorkflowArtifact[]> {
+    const normalizedRoot = artifactRoot ? WorkflowHistoryController.normalizeGitPath(artifactRoot) : null;
+    const normalizedBase = WorkflowHistoryController.normalizeGitPath(artifactBase);
+    if (!WorkflowHistoryController.isSafeGitBranchName(branchName) || !normalizedRoot || !normalizedBase
+      || !normalizedRoot.startsWith(`${normalizedBase}/`)) return [];
+
+    const result = await WorkflowHistoryController.commandHelperService.runCommand(
+      'git',
+      ['ls-tree', '-r', '--name-only', branchName, '--', normalizedRoot],
+      clonePath,
+      { shell: false, maxOutputChars: 200000 }
+    );
+    if (!result.ok) return [];
+
+    const basePrefix = `${normalizedBase}/`;
+    const rootPrefix = `${normalizedRoot}/`;
+    return String(result.stdout || '').split(/\r?\n/)
+      .map((entryPath) => entryPath.trim())
+      .filter((entryPath) => entryPath.startsWith(rootPrefix)
+        && (entryPath.toLowerCase().endsWith('.md') || entryPath.toLowerCase().endsWith('.log')))
+      .map((entryPath) => ({
+        name: path.posix.basename(entryPath),
+        path: entryPath.slice(basePrefix.length)
+      }))
+      .sort((left, right) => left.path.localeCompare(right.path, undefined, { numeric: true, sensitivity: 'base' }));
+  }
+
+  private static async readLocalArtifacts(root: string | null): Promise<WorkflowArtifact[]> {
+    if (!root) return [];
+    const normalizedBase = path.dirname(root);
     const artifactPaths: Array<{ artifact: WorkflowArtifact; modifiedAt: number }> = [];
     const collect = async (directory: string): Promise<void> => {
       const entries = await fsPromises.readdir(directory, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
         if (error.code === 'ENOENT') return [];
         throw error;
       });
-
       for (const entry of entries) {
         const entryPath = path.join(directory, entry.name);
         if (entry.isDirectory()) {
@@ -245,17 +306,54 @@ export class WorkflowHistoryController {
         } else if (entry.isFile() && (entry.name.toLowerCase().endsWith('.md') || entry.name.toLowerCase().endsWith('.log'))) {
           const stats = await fsPromises.stat(entryPath);
           artifactPaths.push({
-            artifact: { name: entry.name, path: path.relative(bugsPath, entryPath).replace(/\\/g, '/') },
+            artifact: { name: entry.name, path: path.relative(normalizedBase, entryPath).replace(/\\/g, '/') },
             modifiedAt: stats.mtimeMs
           });
         }
       }
     };
 
-    await collect(workflowBugPath);
+    await collect(root);
     return artifactPaths
       .sort((left, right) => left.modifiedAt - right.modifiedAt || left.artifact.path.localeCompare(right.artifact.path))
       .map((entry) => entry.artifact);
+  }
+
+  private static async readBugArtifacts(
+    clonePath: string,
+    workflowId: string,
+    slug: string | null,
+    runId: string,
+    status: string,
+    branchName: string | null,
+    artifactRoot: string | null
+  ): Promise<WorkflowArtifact[]> {
+    const isTerminal = ['completed', 'failed', 'aborted'].includes(status.toLowerCase());
+    const isFeatureWorkflow = workflowId === 'feature' || workflowId === 'quick-feature';
+    if (!isFeatureWorkflow && workflowId !== 'bug') return [];
+
+    const artifactBase = isFeatureWorkflow ? 'specs' : '.specify/bugs';
+    if (isTerminal) {
+      let terminalRoot = artifactRoot;
+      if (!terminalRoot && workflowId === 'bug' && slug && /^[a-z0-9][a-z0-9-]*$/.test(slug)) {
+        terminalRoot = `.specify/bugs/${slug}`;
+      }
+      if (!terminalRoot && isFeatureWorkflow && branchName) {
+        terminalRoot = await WorkflowHistoryController.getFeatureArtifactRootFromBranch(clonePath, branchName, runId);
+      }
+      return WorkflowHistoryController.readGitArtifacts(clonePath, branchName, terminalRoot, artifactBase);
+    }
+
+    if (isFeatureWorkflow) {
+      const localFeatureRoot = await WorkflowHistoryController.getFeatureArtifactRoot(clonePath, runId)
+        || await WorkflowHistoryController.getCurrentFeatureArtifactRoot(clonePath);
+      return WorkflowHistoryController.readLocalArtifacts(localFeatureRoot);
+    }
+
+    if (!slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) return [];
+    return WorkflowHistoryController.readLocalArtifacts(
+      path.join(clonePath, '.specify', 'bugs', slug)
+    );
   }
 
   private static buildPullRequestUrl(remoteUrl: string, branchName: string): string | null {
@@ -270,10 +368,14 @@ export class WorkflowHistoryController {
     return githubMatch ? `https://github.com/${githubMatch[1]}/${githubMatch[2]}/compare/${branch}?expand=1` : null;
   }
 
-  private static async readGitDeliverables(clonePath: string): Promise<{ branchName: string | null; pullRequestUrl: string | null }> {
-    const branchResult = await WorkflowHistoryController.commandHelperService.runCommand('git', ['branch', '--show-current'], clonePath);
+  private static async readGitDeliverables(clonePath: string, branchNameOverride?: string | null): Promise<{ branchName: string | null; pullRequestUrl: string | null }> {
+    const branchResult = typeof branchNameOverride === 'undefined'
+      ? await WorkflowHistoryController.commandHelperService.runCommand('git', ['branch', '--show-current'], clonePath)
+      : null;
     const remoteResult = await WorkflowHistoryController.commandHelperService.runCommand('git', ['remote', 'get-url', 'origin'], clonePath);
-    const branchName = WorkflowHistoryController.toStringOrNull(branchResult.stdout);
+    const branchName = typeof branchNameOverride === 'undefined'
+      ? WorkflowHistoryController.toStringOrNull(branchResult?.stdout)
+      : WorkflowHistoryController.toStringOrNull(branchNameOverride);
     const remoteUrl = WorkflowHistoryController.toStringOrNull(remoteResult.stdout);
     return {
       branchName,
@@ -294,6 +396,7 @@ export class WorkflowHistoryController {
     }
 
     const inputs = await WorkflowHistoryController.readJsonIfPresent<WorkflowInputs>(path.join(runPath, 'inputs.json'));
+    const branchMetadata = await WorkflowHistoryController.readJsonIfPresent<WorkflowBranchMetadata>(path.join(runPath, 'branch.json'));
     const spec = WorkflowHistoryController.toStringOrNull(inputs?.inputs?.spec ?? inputs?.spec);
     const currentStepId = WorkflowHistoryController.toStringOrNull(state.current_step_id);
     const stepResults = state.step_results && typeof state.step_results === 'object'
@@ -311,6 +414,8 @@ export class WorkflowHistoryController {
       runId: WorkflowHistoryController.toStringOrNull(state.run_id) || runId,
       status: WorkflowHistoryController.toStringOrNull(state.status) || 'unknown',
       workflowId: WorkflowHistoryController.toStringOrNull(state.workflow_id) || 'unknown',
+      branchName: WorkflowHistoryController.toStringOrNull(branchMetadata?.branchName) || WorkflowHistoryController.getBranchNameFromState(state),
+      artifactRoot: WorkflowHistoryController.toStringOrNull(branchMetadata?.artifactRoot),
       currentStepId,
       gateMessage,
       createdAt: WorkflowHistoryController.toStringOrNull(state.created_at),
@@ -325,6 +430,23 @@ export class WorkflowHistoryController {
     };
   }
 
+  private static getBranchNameFromState(state: WorkflowState): string | null {
+    const stepResults = state.step_results && typeof state.step_results === 'object'
+      ? state.step_results as Record<string, unknown>
+      : {};
+    let branchName: string | null = null;
+    for (const stepResult of Object.values(stepResults)) {
+      if (!stepResult || typeof stepResult !== 'object') continue;
+      const output = (stepResult as Record<string, unknown>).output;
+      if (!output || typeof output !== 'object') continue;
+      const stdout = String((output as Record<string, unknown>).stdout ?? '');
+      for (const match of stdout.matchAll(/Pushed\s+([A-Za-z0-9][A-Za-z0-9._/-]*)\s+to\s+origin/gi)) {
+        branchName = match[1];
+      }
+    }
+    return branchName;
+  }
+
   private static async getClarificationArtifactRoot(clonePath: string, workflowId: string, slug: string | null, runId: string): Promise<string | null> {
     if (workflowId === 'bug') {
       if (!slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) return null;
@@ -333,7 +455,8 @@ export class WorkflowHistoryController {
 
     if (workflowId !== 'feature' && workflowId !== 'quick-feature') return null;
 
-    return WorkflowHistoryController.getFeatureArtifactRoot(clonePath, runId);
+    return await WorkflowHistoryController.getFeatureArtifactRoot(clonePath, runId)
+      || WorkflowHistoryController.getCurrentFeatureArtifactRoot(clonePath);
   }
 
   private static async readOpenClarificationsFromArtifacts(artifactRoot: string): Promise<WorkflowClarification[]> {
@@ -877,9 +1000,18 @@ export class WorkflowHistoryController {
         return;
       }
       const logs = await WorkflowHistoryController.readRunLog(path.join(runsPath, runId));
+      const isTerminal = ['completed', 'failed', 'aborted'].includes(summary.status.toLowerCase());
       const [deliverables, artifacts] = await Promise.all([
-        WorkflowHistoryController.readGitDeliverables(clonePath),
-        WorkflowHistoryController.readBugArtifacts(clonePath, summary.workflowId, slug, runId)
+        WorkflowHistoryController.readGitDeliverables(clonePath, isTerminal ? summary.branchName : undefined),
+        WorkflowHistoryController.readBugArtifacts(
+          clonePath,
+          summary.workflowId,
+          slug,
+          runId,
+          summary.status,
+          isTerminal ? summary.branchName : null,
+          summary.artifactRoot
+        )
       ]);
       const clarificationRoot = summary.status === 'paused'
         ? await WorkflowHistoryController.getClarificationArtifactRoot(clonePath, summary.workflowId, slug, runId)
@@ -914,24 +1046,70 @@ export class WorkflowHistoryController {
   public static async fetchBugArtifact(req: Request, res: Response): Promise<void> {
     const artifactPath = String(req.query.path ?? '').trim();
     const workflowId = String(req.query.workflow_id ?? '').trim();
+    const runId = String(req.query.run_id ?? '').trim();
     if (!/^[A-Za-z0-9_-]+$/.test(workflowId)) {
       res.status(400).json({ ok: false, error: 'workflow_id is required and must be valid.' });
       return;
     }
+    if (runId && !/^[A-Za-z0-9_-]+$/.test(runId)) {
+      res.status(400).json({ ok: false, error: 'run_id must be valid.' });
+      return;
+    }
     const isFeatureWorkflow = workflowId === 'feature' || workflowId === 'quick-feature';
-    if (!artifactPath || (path.extname(artifactPath).toLowerCase() !== '.md' && (!isFeatureWorkflow && path.extname(artifactPath).toLowerCase() !== '.log'))) {
+    const normalizedArtifactPath = WorkflowHistoryController.normalizeGitPath(artifactPath);
+    if (!normalizedArtifactPath || (path.posix.extname(normalizedArtifactPath).toLowerCase() !== '.md' && (!isFeatureWorkflow && path.posix.extname(normalizedArtifactPath).toLowerCase() !== '.log'))) {
       res.status(400).json({ ok: false, error: 'A Markdown or log artifact path is required.' });
       return;
     }
 
     try {
-      const artifactRoot = path.resolve(await WorkflowHistoryController.getClonePath(), isFeatureWorkflow ? 'specs' : path.join('.specify', 'bugs'));
-      const resolvedPath = path.resolve(artifactRoot, artifactPath);
+      const clonePath = await WorkflowHistoryController.getClonePath();
+      const artifactBase = isFeatureWorkflow ? 'specs' : '.specify/bugs';
+      const runsPath = path.join(clonePath, '.specify', 'workflows', 'runs');
+      const run = runId ? await WorkflowHistoryController.readRunSummary(runsPath, runId) : null;
+      if (run && run.summary.workflowId !== workflowId) {
+        res.status(409).json({ ok: false, error: `Workflow run '${runId}' belongs to '${run.summary.workflowId}', not '${workflowId}'.` });
+        return;
+      }
+
+      const isTerminal = Boolean(run && ['completed', 'failed', 'aborted'].includes(run.summary.status.toLowerCase()));
+      if (isTerminal && run) {
+        let artifactRoot = run.summary.artifactRoot;
+        if (!artifactRoot && workflowId === 'bug' && run.slug) artifactRoot = `.specify/bugs/${run.slug}`;
+        if (!artifactRoot && isFeatureWorkflow && run.summary.branchName) {
+          artifactRoot = await WorkflowHistoryController.getFeatureArtifactRootFromBranch(clonePath, run.summary.branchName, runId);
+        }
+        const normalizedRoot = artifactRoot ? WorkflowHistoryController.normalizeGitPath(artifactRoot) : null;
+        const gitPath = `${artifactBase}/${normalizedArtifactPath}`;
+        if (!WorkflowHistoryController.isSafeGitBranchName(run.summary.branchName) || !normalizedRoot) {
+          res.status(404).json({ ok: false, error: 'The workflow branch for this artifact is not available.' });
+          return;
+        }
+        if (!normalizedRoot.startsWith(`${artifactBase}/`) || !gitPath.startsWith(`${normalizedRoot}/`)) {
+          res.status(400).json({ ok: false, error: 'Invalid artifact path.' });
+          return;
+        }
+
+        const result = await WorkflowHistoryController.commandHelperService.runCommand(
+          'git',
+          ['show', `${run.summary.branchName}:${gitPath}`],
+          clonePath,
+          { shell: false, maxOutputChars: 10000000 }
+        );
+        if (!result.ok) {
+          res.status(404).json({ ok: false, error: 'Artifact was not found on the workflow branch.' });
+          return;
+        }
+        res.status(200).json({ ok: true, name: path.posix.basename(gitPath), markdown: result.stdout });
+        return;
+      }
+
+      const artifactRoot = path.resolve(clonePath, artifactBase);
+      const resolvedPath = path.resolve(artifactRoot, normalizedArtifactPath);
       if (!resolvedPath.startsWith(`${artifactRoot}${path.sep}`)) {
         res.status(400).json({ ok: false, error: 'Invalid artifact path.' });
         return;
       }
-
       const markdown = await fsPromises.readFile(resolvedPath, 'utf8');
       res.status(200).json({ ok: true, name: path.basename(resolvedPath), markdown });
     } catch (error: any) {

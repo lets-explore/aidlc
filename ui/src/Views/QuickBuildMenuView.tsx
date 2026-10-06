@@ -74,8 +74,8 @@ const EDITABLE_PLAN_REVIEW_GATE_STEP_IDS = new Set(['review-gates']);
 
 function parseFeatureRunInputs(spec: unknown): { workItemNumber: string; prompt: string } | null {
   const value = String(spec ?? '');
-  const workItem = value.match(/(?:^|\|\s*)Work item:\s*([^|]*?)(?=\s*\|\s*Bug report:|$)/i);
-  const prompt = value.match(/(?:^|\|\s*)Bug report:\s*([\s\S]*)$/i);
+  const workItem = value.match(/(?:^|\|\s*)Work item:\s*([^|]*)/i);
+  const prompt = value.match(/(?:^|\|\s*)(?:User story|Feature request|Bug report):\s*([\s\S]*)$/i);
   if (!workItem && !prompt) return null;
   const normalize = (item: string | undefined): string => {
     const result = item?.trim() ?? '';
@@ -265,7 +265,7 @@ export default function QuickBuildMenuView({
                                     <a
                                       className="workflow-step-action"
                                       key={artifact.path}
-                                      href={`${normalizedBaseUrl}/api/workflows/build/artifact?path=${encodeURIComponent(artifact.path)}&workflow_id=quick-feature`}
+                                      href={`${normalizedBaseUrl}/api/workflows/build/artifact?path=${encodeURIComponent(artifact.path)}&workflow_id=quick-feature&run_id=${encodeURIComponent(runId)}`}
                                       onClick={(event) => { event.preventDefault(); void openArtifact(artifact); }}
                                     >
                                       {artifact.name}

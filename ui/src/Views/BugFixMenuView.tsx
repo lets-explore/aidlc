@@ -236,7 +236,7 @@ export default function BugFixMenuView({ baseUrl, currentUserKid, activeBug, onA
                             <a
                               className="workflow-step-action"
                               key={artifact.path}
-                              href={`${baseUrl.replace(/\/$/, '')}/api/workflows/build/artifact?path=${encodeURIComponent(artifact.path)}&workflow_id=bug`}
+                              href={`${baseUrl.replace(/\/$/, '')}/api/workflows/build/artifact?path=${encodeURIComponent(artifact.path)}&workflow_id=bug&run_id=${encodeURIComponent(runId)}`}
                               onClick={(event) => { event.preventDefault(); void openArtifact(artifact); }}
                             >
                               {artifact.name}
