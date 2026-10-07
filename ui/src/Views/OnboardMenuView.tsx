@@ -11,6 +11,32 @@ type OnboardStep = {
   icon: JSX.Element;
 };
 
+type CopilotByokProviderType = 'openai' | 'azure' | 'anthropic';
+type CopilotByokProfile = {
+  id: string;
+  name: string;
+  type: CopilotByokProviderType;
+  baseUrl: string;
+  modelId: string;
+  wireModel?: string;
+  wireApi?: 'completions' | 'responses';
+  azureApiVersion?: string;
+  apiKey: string;
+  apiKeyConfigured?: boolean;
+};
+
+function createEmptyCopilotByokProfile(): CopilotByokProfile {
+  return {
+    id: '',
+    name: '',
+    type: 'openai',
+    baseUrl: 'https://api.openai.com/v1',
+    modelId: '',
+    wireApi: 'completions',
+    apiKey: ''
+  };
+}
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToastService } from '../services/toast.service';
 import { useAvailableHeight } from '../hooks/useAvailableHeight';
@@ -34,6 +60,9 @@ type OnboardStatusResponse = {
       done: boolean;
       codingAgent: string;
       agenticFrameworkPatConfigured: boolean;
+      copilotByokEnabled?: boolean;
+      activeCopilotByokProfileId?: string;
+      copilotByokProfiles?: Array<Omit<CopilotByokProfile, 'apiKey'> & { apiKeyConfigured: boolean }>;
     };
     technologyPlatform: {
       done: boolean;
@@ -89,6 +118,10 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
   const [ctrmVersion, setCtrmVersion] = useState('');
   const [codingAgent, setCodingAgent] = useState('');
   const [agenticFrameworkPat, setAgenticFrameworkPat] = useState('');
+  const [copilotByokEnabled, setCopilotByokEnabled] = useState(false);
+  const [copilotByokProfiles, setCopilotByokProfiles] = useState<CopilotByokProfile[]>([]);
+  const [activeCopilotByokProfileId, setActiveCopilotByokProfileId] = useState('');
+  const [copilotByokDraft, setCopilotByokDraft] = useState<CopilotByokProfile>(createEmptyCopilotByokProfile);
   const [repoCloned, setRepoCloned] = useState(false);
   const [repoIndexed, setRepoIndexed] = useState(false);
   const [orchestratorConfigured, setOrchestratorConfigured] = useState(false);
@@ -160,6 +193,17 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
         setRepoCloned(onboarding.cloneRepo.done);
         setOrchestratorConfigured(onboarding.agenticOrchestratorSdk.done);
         setAgenticFrameworkPatConfigured(onboarding.agenticOrchestratorSdk.agenticFrameworkPatConfigured);
+        const byokProfiles = Array.isArray(onboarding.agenticOrchestratorSdk.copilotByokProfiles)
+          ? onboarding.agenticOrchestratorSdk.copilotByokProfiles.map((profile) => ({ ...profile, apiKey: '' }))
+          : [];
+        const activeProfileId = String(onboarding.agenticOrchestratorSdk.activeCopilotByokProfileId ?? '');
+        setCopilotByokEnabled(onboarding.agenticOrchestratorSdk.copilotByokEnabled === true);
+        setCopilotByokProfiles(byokProfiles);
+        setActiveCopilotByokProfileId(activeProfileId);
+        setCopilotByokDraft({
+          ...(byokProfiles.find((profile) => profile.id === activeProfileId) ?? createEmptyCopilotByokProfile()),
+          apiKey: ''
+        });
         setRepoIndexed(onboarding.indexCodebase.done);
         setCtrmPlatform(onboarding.technologyPlatform.ctrmPlatform);
         setCtrmVersion(onboarding.technologyPlatform.ctrmVersion);
@@ -184,6 +228,10 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       setAgenticFrameworkPatConfigured(false);
       setCodingAgent('');
       setAgenticFrameworkPat('');
+      setCopilotByokEnabled(false);
+      setCopilotByokProfiles([]);
+      setActiveCopilotByokProfileId('');
+      setCopilotByokDraft(createEmptyCopilotByokProfile());
     }
 
     if (stepNumber <= 3) {
@@ -216,6 +264,10 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       setRepoCloned(false);
       setCodingAgent('');
       setAgenticFrameworkPat('');
+      setCopilotByokEnabled(false);
+      setCopilotByokProfiles([]);
+      setActiveCopilotByokProfileId('');
+      setCopilotByokDraft(createEmptyCopilotByokProfile());
       setOrchestratorConfigured(false);
       setAgenticFrameworkPatConfigured(false);
       setCtrmPlatform('');
@@ -314,6 +366,43 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
       return;
     }
 
+    let profilesToSave = copilotByokProfiles;
+    let activeProfileId = '';
+    if (copilotByokEnabled) {
+      const name = copilotByokDraft.name.trim();
+      const profileId = copilotByokDraft.id || name.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+      const existingProfile = copilotByokProfiles.find((profile) => profile.id === profileId);
+      const apiKey = copilotByokDraft.apiKey.trim();
+      const baseUrl = copilotByokDraft.baseUrl.trim();
+      const modelId = copilotByokDraft.modelId.trim();
+
+      if (!name || !profileId || !baseUrl || !modelId) {
+        showErrorToast('Enter a profile name, endpoint, and model ID for BYOK.');
+        return;
+      }
+      if (!apiKey && !existingProfile?.apiKeyConfigured) {
+        const endpointHost = (() => { try { return new URL(baseUrl).hostname.toLowerCase(); } catch { return ''; } })();
+        if (!['localhost', '127.0.0.1', '::1'].includes(endpointHost)) {
+          showErrorToast('Enter an API key for this provider profile.');
+          return;
+        }
+      }
+
+      const profileToSave: CopilotByokProfile = {
+        ...copilotByokDraft,
+        id: profileId,
+        name,
+        baseUrl,
+        modelId,
+        apiKey,
+        apiKeyConfigured: Boolean(apiKey || existingProfile?.apiKeyConfigured)
+      };
+      profilesToSave = existingProfile
+        ? copilotByokProfiles.map((profile) => profile.id === profileId ? profileToSave : profile)
+        : [...copilotByokProfiles, profileToSave];
+      activeProfileId = profileId;
+    }
+
     setInitializingAgenticSdk(true);
 
     try {
@@ -321,7 +410,10 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
         method: 'POST',
         body: JSON.stringify({
           codingAgent: nextCodingAgent,
-          agenticFrameworkPat: nextAgenticFrameworkPat
+          agenticFrameworkPat: nextAgenticFrameworkPat,
+          copilotByokEnabled,
+          copilotByokProfiles: profilesToSave,
+          activeCopilotByokProfileId: activeProfileId
         })
       });
 
@@ -336,6 +428,9 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
 
       setOrchestratorConfigured(true);
       setAgenticFrameworkPatConfigured(true);
+      setCopilotByokProfiles(profilesToSave.map((profile) => ({ ...profile, apiKey: '' })));
+      setActiveCopilotByokProfileId(activeProfileId);
+      setCopilotByokDraft((profile) => ({ ...profile, id: activeProfileId, apiKey: '', apiKeyConfigured: true }));
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       showErrorToast(message);
@@ -344,7 +439,18 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
     } finally {
       setInitializingAgenticSdk(false);
     }
-  }, [agenticFrameworkPat, codingAgent, request, showErrorToast, showInfoToast]);
+  }, [agenticFrameworkPat, codingAgent, copilotByokDraft, copilotByokEnabled, copilotByokProfiles, request, showErrorToast, showInfoToast]);
+
+  const selectByokProfile = (profileId: string): void => {
+    setActiveCopilotByokProfileId(profileId);
+    const profile = copilotByokProfiles.find((item) => item.id === profileId);
+    setCopilotByokDraft(profile ? { ...profile, apiKey: '' } : createEmptyCopilotByokProfile());
+  };
+
+  const addByokProfile = (): void => {
+    setActiveCopilotByokProfileId('');
+    setCopilotByokDraft(createEmptyCopilotByokProfile());
+  };
 
   const saveTechnologyPlatform = useCallback(async (): Promise<void> => {
     const nextCtrmPlatform = ctrmPlatform.trim();
@@ -503,7 +609,9 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
         title: 'Setup Agentic Harness SDK',
         detail: codingAgent
           ? agenticFrameworkPatConfigured
-            ? `${codingAgent} · PAT configured`
+            ? copilotByokEnabled
+              ? `${codingAgent} · BYOK · ${copilotByokProfiles.find((profile) => profile.id === activeCopilotByokProfileId)?.name || 'profile selected'}`
+              : `${codingAgent} · PAT configured`
             : `${codingAgent} · PAT needed`
           : 'Configure the coding agent and PAT used by orchestration workflows.',
         done: orchestratorConfigured,
@@ -548,11 +656,14 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
     ],
     [
       agenticFrameworkPatConfigured,
+      activeCopilotByokProfileId,
       azureDevOpsAreaPath,
       azureDevOpsConnected,
       azureDevOpsOrganization,
       azureDevOpsProject,
       codingAgent,
+      copilotByokEnabled,
+      copilotByokProfiles,
       ctrmPlatform,
       ctrmVersion,
       orchestratorConfigured,
@@ -800,7 +911,7 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                 <option value="Copilot">Github Copilot</option>
               </select>
 
-              <label htmlFor="onboard-agentic-framework-pat">PAT Token</label>
+              <label htmlFor="onboard-agentic-framework-pat">GitHub PAT</label>
               <input
                 id="onboard-agentic-framework-pat"
                 type="password"
@@ -811,12 +922,127 @@ export default function OnboardMenuView({ baseUrl, currentUserKid }: OnboardMenu
                   setAgenticFrameworkPatConfigured(false);
                   resetSubsequentSteps(3);
                 }}
-                placeholder="Enter personal access token"
+                placeholder="Enter GitHub personal access token"
               />
+
+              <label htmlFor="onboard-copilot-model-source">Model source</label>
+              <select
+                id="onboard-copilot-model-source"
+                value={copilotByokEnabled ? 'byok' : 'copilot'}
+                onChange={(event) => {
+                  setCopilotByokEnabled(event.target.value === 'byok');
+                  setOrchestratorConfigured(false);
+                  resetSubsequentSteps(3);
+                }}
+              >
+                <option value="copilot">GitHub Copilot models</option>
+                <option value="byok">Bring your own model keys</option>
+              </select>
+
+              {copilotByokEnabled ? (
+                <>
+                  <label htmlFor="onboard-copilot-byok-profile">BYOK profile</label>
+                  <div className="onboard-byok-profile-select">
+                    <select
+                      id="onboard-copilot-byok-profile"
+                      value={activeCopilotByokProfileId}
+                      onChange={(event) => selectByokProfile(event.target.value)}
+                    >
+                      <option value="">New provider profile</option>
+                      {copilotByokProfiles.map((profile) => (
+                        <option key={profile.id} value={profile.id}>{profile.name} · {profile.type}</option>
+                      ))}
+                    </select>
+                    <button type="button" onClick={addByokProfile}>Add provider</button>
+                  </div>
+
+                  <label htmlFor="onboard-byok-profile-name">Profile name</label>
+                  <input
+                    id="onboard-byok-profile-name"
+                    value={copilotByokDraft.name}
+                    onChange={(event) => setCopilotByokDraft((profile) => ({ ...profile, name: event.target.value }))}
+                    placeholder="Work OpenAI"
+                    maxLength={64}
+                  />
+
+                  <label htmlFor="onboard-byok-provider-type">Provider</label>
+                  <select
+                    id="onboard-byok-provider-type"
+                    value={copilotByokDraft.type}
+                    onChange={(event) => setCopilotByokDraft((profile) => ({ ...profile, type: event.target.value as CopilotByokProviderType }))}
+                  >
+                    <option value="openai">OpenAI-compatible</option>
+                    <option value="azure">Azure OpenAI</option>
+                    <option value="anthropic">Anthropic</option>
+                  </select>
+
+                  <label htmlFor="onboard-byok-base-url">API endpoint</label>
+                  <input
+                    id="onboard-byok-base-url"
+                    type="url"
+                    value={copilotByokDraft.baseUrl}
+                    onChange={(event) => setCopilotByokDraft((profile) => ({ ...profile, baseUrl: event.target.value }))}
+                    placeholder="https://api.openai.com/v1"
+                  />
+
+                  <label htmlFor="onboard-byok-model-id">Model ID</label>
+                  <input
+                    id="onboard-byok-model-id"
+                    value={copilotByokDraft.modelId}
+                    onChange={(event) => setCopilotByokDraft((profile) => ({ ...profile, modelId: event.target.value }))}
+                    placeholder="gpt-4o"
+                  />
+
+                  <label htmlFor="onboard-byok-wire-model">Wire model / deployment</label>
+                  <input
+                    id="onboard-byok-wire-model"
+                    value={copilotByokDraft.wireModel ?? ''}
+                    onChange={(event) => setCopilotByokDraft((profile) => ({ ...profile, wireModel: event.target.value }))}
+                    placeholder="Optional; defaults to Model ID"
+                  />
+
+                  {copilotByokDraft.type !== 'anthropic' ? (
+                    <>
+                      <label htmlFor="onboard-byok-wire-api">Wire API</label>
+                      <select
+                        id="onboard-byok-wire-api"
+                        value={copilotByokDraft.wireApi ?? 'completions'}
+                        onChange={(event) => setCopilotByokDraft((profile) => ({ ...profile, wireApi: event.target.value as 'completions' | 'responses' }))}
+                      >
+                        <option value="completions">Completions</option>
+                        <option value="responses">Responses</option>
+                      </select>
+                    </>
+                  ) : null}
+
+                  {copilotByokDraft.type === 'azure' ? (
+                    <>
+                      <label htmlFor="onboard-byok-azure-api-version">Azure API version</label>
+                      <input
+                        id="onboard-byok-azure-api-version"
+                        value={copilotByokDraft.azureApiVersion ?? ''}
+                        onChange={(event) => setCopilotByokDraft((profile) => ({ ...profile, azureApiVersion: event.target.value }))}
+                        placeholder="Optional; defaults to versionless v1"
+                      />
+                    </>
+                  ) : null}
+
+                  <label htmlFor="onboard-byok-api-key">Provider API key</label>
+                  <input
+                    id="onboard-byok-api-key"
+                    type="password"
+                    autoComplete="new-password"
+                    value={copilotByokDraft.apiKey}
+                    onChange={(event) => setCopilotByokDraft((profile) => ({ ...profile, apiKey: event.target.value }))}
+                    placeholder={copilotByokDraft.apiKeyConfigured ? 'Leave blank to keep the saved key' : 'Enter provider API key'}
+                  />
+                  <p className="onboard-byok-note">The selected profile is used by workflows. All saved models are available in SDK-backed Copilot sessions.</p>
+                </>
+              ) : null}
 
               <div className="onboard-toggle-row">
                 <button type="button" onClick={() => { void initializeAgenticSdk(); }} disabled={!codingAgent.trim() || !agenticFrameworkPat.trim() || initializingAgenticSdk}>
-                  {initializingAgenticSdk ? 'Initializing' : orchestratorConfigured ? 'Initialized' : 'Initialize'}
+                  {initializingAgenticSdk ? 'Initializing' : orchestratorConfigured ? 'Initialized' : copilotByokEnabled ? 'Save and Initialize' : 'Initialize'}
                 </button>
               </div>
             </div>

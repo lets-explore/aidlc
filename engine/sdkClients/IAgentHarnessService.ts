@@ -5,8 +5,23 @@ export type AgentHarnessInitializeOptions = {
   patToken?: string;
   clonedRepoPath?: string;
   model?: string;
+  copilotByokEnabled?: boolean;
+  copilotByokProfiles?: CopilotByokProfile[];
+  activeCopilotByokProfileId?: string;
   runCopilotInitializationPrompt?: boolean;
   [key: string]: unknown;
+};
+
+export type CopilotByokProfile = {
+  id: string;
+  name: string;
+  type: 'openai' | 'azure' | 'anthropic';
+  baseUrl: string;
+  modelId: string;
+  wireModel?: string;
+  apiKey?: string;
+  wireApi?: 'completions' | 'responses';
+  azureApiVersion?: string;
 };
 
 export type BrownfieldStepResponse = {

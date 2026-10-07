@@ -321,12 +321,57 @@ export class SpeckitWorkflowService {
       : mergedPathEntries;
 
     let azureDevOpsPat = '';
+    let copilotByokEnvironment: NodeJS.ProcessEnv = {};
+    let onboardingConfig: {
+      repositoryPat?: unknown;
+      copilotByokEnabled?: unknown;
+      activeCopilotByokProfileId?: unknown;
+      copilotByokProfiles?: Array<{
+        id?: unknown;
+        type?: unknown;
+        baseUrl?: unknown;
+        modelId?: unknown;
+        wireModel?: unknown;
+        apiKey?: unknown;
+        wireApi?: unknown;
+        azureApiVersion?: unknown;
+      }>;
+    } | null = null;
     try {
       const onboardingConfigPath = path.join(os.homedir(), '.spadd', '.configs', 'onboarding-config.json');
-      const onboardingConfig = JSON.parse(await readFile(onboardingConfigPath, 'utf8')) as { repositoryPat?: unknown };
+      onboardingConfig = JSON.parse(await readFile(onboardingConfigPath, 'utf8'));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
+
+    if (onboardingConfig) {
       azureDevOpsPat = String(onboardingConfig.repositoryPat ?? '').trim();
-    } catch {
-      // Azure DevOps authentication is optional for workflows that do not create PRs.
+      if (onboardingConfig.copilotByokEnabled === true) {
+        const activeProfileId = String(onboardingConfig.activeCopilotByokProfileId ?? '').trim();
+        const profile = onboardingConfig.copilotByokProfiles?.find((candidate) => String(candidate.id ?? '') === activeProfileId);
+        const providerType = String(profile?.type ?? '').trim().toLowerCase();
+        const baseUrl = String(profile?.baseUrl ?? '').trim();
+        const modelId = String(profile?.modelId ?? '').trim();
+        if (!profile || !['openai', 'azure', 'anthropic'].includes(providerType) || !baseUrl || !modelId) {
+          throw new Error('Copilot BYOK is enabled but its active provider profile is incomplete. Reconfigure the profile in onboarding.');
+        }
+
+        const wireModel = String(profile.wireModel ?? '').trim() || modelId;
+        copilotByokEnvironment = {
+          COPILOT_PROVIDER_BASE_URL: baseUrl,
+          COPILOT_PROVIDER_TYPE: providerType,
+          COPILOT_PROVIDER_MODEL_ID: modelId,
+          COPILOT_PROVIDER_WIRE_MODEL: wireModel,
+          COPILOT_MODEL: wireModel,
+          COPILOT_PROVIDER_API_KEY: String(profile.apiKey ?? ''),
+          COPILOT_PROVIDER_BEARER_TOKEN: '',
+          COPILOT_PROVIDER_API_KEY_COMMAND: '',
+          COPILOT_PROVIDER_HEADERS: '',
+          COPILOT_PROVIDER_TRANSPORT: 'http',
+          COPILOT_PROVIDER_WIRE_API: providerType === 'anthropic' ? '' : String(profile.wireApi ?? 'completions'),
+          COPILOT_PROVIDER_AZURE_API_VERSION: providerType === 'azure' ? String(profile.azureApiVersion ?? '') : ''
+        };
+      }
     }
 
     return {
@@ -340,6 +385,7 @@ export class SpeckitWorkflowService {
       CLICOLOR: process.env.CLICOLOR || '0',
       FORCE_COLOR: process.env.FORCE_COLOR || '0',
       TERM: process.env.TERM || 'dumb',
+      ...copilotByokEnvironment,
       ...(azureDevOpsPat ? { AZURE_DEVOPS_EXT_PAT: azureDevOpsPat } : {})
     };
   }

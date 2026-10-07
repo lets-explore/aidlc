@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { promises as fsPromises } from 'fs';
 import { AgentHarnessWrapper } from '../sdkClients/agentHarnessWrapper';
+import type { CopilotByokProfile } from '../sdkClients/IAgentHarnessService';
 import { SpeckitHelperService } from '../sddClients/speckitHelperService';
 import { CommandHelperService } from '../services/command-helper.service';
 import { GitHelperService } from '../services/git-helper.service';
@@ -35,6 +36,9 @@ type OnboardingConfig = {
   ctrmVersion?: string;
   externalSkills?: string[];
   graphifyIncludedFolders?: string[];
+  copilotByokEnabled?: boolean;
+  copilotByokProfiles?: CopilotByokProfile[];
+  activeCopilotByokProfileId?: string;
   indexedAt?: string;
   lastUpdated?: string;
 };
@@ -613,6 +617,9 @@ export class InitController {
       done: boolean;
       codingAgent: string;
       agenticFrameworkPatConfigured: boolean;
+      copilotByokEnabled: boolean;
+      activeCopilotByokProfileId: string;
+      copilotByokProfiles: Array<Omit<CopilotByokProfile, 'apiKey'> & { apiKeyConfigured: boolean }>;
     };
     technologyPlatform: {
       done: boolean;
@@ -663,6 +670,9 @@ export class InitController {
     const graphifyIncludedFolders = Array.isArray(onboardingConfig.graphifyIncludedFolders)
       ? onboardingConfig.graphifyIncludedFolders.map((item) => String(item || '').trim()).filter(Boolean)
       : [];
+    const copilotByokProfiles = Array.isArray(onboardingConfig.copilotByokProfiles)
+      ? onboardingConfig.copilotByokProfiles.map(({ apiKey, ...profile }) => ({ ...profile, apiKeyConfigured: Boolean(apiKey) }))
+      : [];
     const externalSkills = Array.isArray(onboardingConfig.externalSkills)
       ? onboardingConfig.externalSkills.map((item) => String(item || '').trim()).filter(Boolean)
       : [];
@@ -691,7 +701,10 @@ export class InitController {
       agenticOrchestratorSdk: {
         done: Boolean(codingAgent) && Boolean(agenticFrameworkPat),
         codingAgent,
-        agenticFrameworkPatConfigured: Boolean(agenticFrameworkPat)
+        agenticFrameworkPatConfigured: Boolean(agenticFrameworkPat),
+        copilotByokEnabled: onboardingConfig.copilotByokEnabled === true,
+        activeCopilotByokProfileId: String(onboardingConfig.activeCopilotByokProfileId ?? ''),
+        copilotByokProfiles
       },
       technologyPlatform: {
         done: Boolean(ctrmPlatform),
@@ -1109,7 +1122,10 @@ export class InitController {
     clonePath: string,
     codingAgent: string,
     agenticFrameworkPat: string,
-    agentHarnessWrapper: AgentHarnessWrapper
+    agentHarnessWrapper: AgentHarnessWrapper,
+    copilotByokEnabled: boolean,
+    copilotByokProfiles: CopilotByokProfile[],
+    activeCopilotByokProfileId: string
   ): Promise<void> {
     if (!clonePath) {
       throw new Error('Repository must be cloned before Speckit initialization.');
@@ -1135,7 +1151,10 @@ export class InitController {
     const harnessInitializeOptions = {
       agentFrameworkSdk: codingAgent,
       patToken: agenticFrameworkPat,
-      clonedRepoPath: clonePath
+      clonedRepoPath: clonePath,
+      copilotByokEnabled,
+      copilotByokProfiles,
+      activeCopilotByokProfileId
     };
     await speckitHelper.runWithoutLocalPreset(
       clonePath,
@@ -1151,6 +1170,9 @@ export class InitController {
     const payload = req.body as {
       codingAgent?: string;
       agenticFrameworkPat?: string;
+      copilotByokEnabled?: boolean;
+      copilotByokProfiles?: unknown[];
+      activeCopilotByokProfileId?: string;
     };
 
     const codingAgent = String(payload.codingAgent ?? '').trim();
@@ -1169,7 +1191,12 @@ export class InitController {
     try {
       const fileExisted = fs.existsSync(configPath);
       const currentConfig = (await InitController.readJsonFile<OnboardingConfig>(configPath)) || {};
-      const { agenticFrameworkPat: _existingAgenticFrameworkPat, repositoryPat: _repositoryPat, ...responseConfig } = currentConfig;
+      const {
+        agenticFrameworkPat: _existingAgenticFrameworkPat,
+        repositoryPat: _repositoryPat,
+        copilotByokProfiles: _copilotByokProfiles,
+        ...responseConfig
+      } = currentConfig;
       const clonePath = String(currentConfig.clonePath ?? '').trim();
 
       if (!clonePath) {
@@ -1177,6 +1204,85 @@ export class InitController {
           ok: false,
           error: 'Repository must be cloned before initializing the agentic SDK.'
         });
+        return;
+      }
+
+      const existingProfiles = Array.isArray(currentConfig.copilotByokProfiles) ? currentConfig.copilotByokProfiles : [];
+      const existingProfilesById = new Map(existingProfiles.map((profile) => [profile.id, profile]));
+      const requestedProfiles = Array.isArray(payload.copilotByokProfiles)
+        ? payload.copilotByokProfiles
+        : existingProfiles;
+      if (requestedProfiles.length > 10) {
+        res.status(400).json({ ok: false, error: 'A maximum of 10 BYOK provider profiles can be configured.' });
+        return;
+      }
+
+      const copilotByokProfiles: CopilotByokProfile[] = [];
+      const profileIds = new Set<string>();
+      for (const value of requestedProfiles) {
+        if (!value || typeof value !== 'object') {
+          res.status(400).json({ ok: false, error: 'Each BYOK provider profile must be an object.' });
+          return;
+        }
+        const profile = value as Record<string, unknown>;
+        const id = String(profile.id ?? '').trim();
+        const name = String(profile.name ?? '').trim();
+        const type = String(profile.type ?? '').trim().toLowerCase();
+        const baseUrl = String(profile.baseUrl ?? '').trim();
+        const modelId = String(profile.modelId ?? '').trim();
+        const priorProfile = existingProfilesById.get(id);
+        const apiKey = String(profile.apiKey ?? '').trim() || String(priorProfile?.apiKey ?? '').trim();
+        const wireModel = String(profile.wireModel ?? '').trim();
+        const wireApi = String(profile.wireApi ?? 'completions').trim().toLowerCase();
+        const azureApiVersion = String(profile.azureApiVersion ?? '').trim();
+
+        if (!/^[a-z0-9][a-z0-9_-]{0,39}$/i.test(id) || profileIds.has(id)) {
+          res.status(400).json({ ok: false, error: 'BYOK profile IDs must be unique and contain only letters, numbers, underscores, or hyphens.' });
+          return;
+        }
+        if (!name || name.length > 64 || !['openai', 'azure', 'anthropic'].includes(type) || !modelId || modelId.length > 160) {
+          res.status(400).json({ ok: false, error: 'Each BYOK profile requires a name, supported provider type, and model ID.' });
+          return;
+        }
+        let endpoint: URL;
+        try {
+          endpoint = new URL(baseUrl);
+        } catch {
+          res.status(400).json({ ok: false, error: `BYOK profile '${name}' requires a valid HTTP(S) endpoint.` });
+          return;
+        }
+        if (!['http:', 'https:'].includes(endpoint.protocol) || endpoint.username || endpoint.password || endpoint.hash) {
+          res.status(400).json({ ok: false, error: `BYOK profile '${name}' endpoint must be HTTP(S) and must not embed credentials or fragments.` });
+          return;
+        }
+        if (!['completions', 'responses'].includes(wireApi)) {
+          res.status(400).json({ ok: false, error: `BYOK profile '${name}' has an unsupported wire API.` });
+          return;
+        }
+        const isLocalEndpoint = ['localhost', '127.0.0.1', '::1'].includes(endpoint.hostname.toLowerCase());
+        if (!apiKey && !isLocalEndpoint) {
+          res.status(400).json({ ok: false, error: `API key is required for BYOK profile '${name}'.` });
+          return;
+        }
+
+        profileIds.add(id);
+        copilotByokProfiles.push({
+          id,
+          name,
+          type: type as CopilotByokProfile['type'],
+          baseUrl,
+          modelId,
+          ...(wireModel ? { wireModel } : {}),
+          ...(apiKey ? { apiKey } : {}),
+          ...(type !== 'anthropic' ? { wireApi: wireApi as CopilotByokProfile['wireApi'] } : {}),
+          ...(type === 'azure' && azureApiVersion ? { azureApiVersion } : {})
+        });
+      }
+
+      const copilotByokEnabled = payload.copilotByokEnabled === true;
+      const activeCopilotByokProfileId = String(payload.activeCopilotByokProfileId ?? currentConfig.activeCopilotByokProfileId ?? '').trim();
+      if (copilotByokEnabled && !copilotByokProfiles.some((profile) => profile.id === activeCopilotByokProfileId)) {
+        res.status(400).json({ ok: false, error: 'Select an active BYOK provider profile before initializing.' });
         return;
       }
 
@@ -1189,13 +1295,19 @@ export class InitController {
         agentFrameworkSdk: codingAgent,
         patToken: agenticFrameworkPat,
         clonedRepoPath: clonePath,
+        copilotByokEnabled,
+        copilotByokProfiles,
+        activeCopilotByokProfileId,
         runCopilotInitializationPrompt: true
       });
       await InitController.upsertOnboardFramework(
         clonePath,
         codingAgent,
         agenticFrameworkPat,
-        agentHarnessWrapper
+        agentHarnessWrapper,
+        copilotByokEnabled,
+        copilotByokProfiles,
+        activeCopilotByokProfileId
       );
 
       const config = {
@@ -1204,6 +1316,9 @@ export class InitController {
         codingAgent,
         agenticFrameworkPat,
         speckitIntegration: codingAgent.toLowerCase(),
+        copilotByokEnabled,
+        copilotByokProfiles,
+        activeCopilotByokProfileId,
         lastUpdated: new Date().toISOString()
       };
 
@@ -1218,6 +1333,9 @@ export class InitController {
           ...responseConfig,
           codingAgent,
           agenticFrameworkPatConfigured: true,
+          copilotByokEnabled,
+          activeCopilotByokProfileId: copilotByokEnabled ? activeCopilotByokProfileId : '',
+          copilotByokProfiles: copilotByokProfiles.map(({ apiKey, ...profile }) => ({ ...profile, apiKeyConfigured: Boolean(apiKey) })),
           lastUpdated: config.lastUpdated
         }
       });

@@ -1,9 +1,10 @@
-import { CopilotClient, CopilotSession, approveAll } from '@github/copilot-sdk';
+import { CopilotClient, CopilotSession, approveAll, type NamedProviderConfig, type ProviderModelConfig } from '@github/copilot-sdk';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { NotificationService } from './notification.service';
 import { propagation, context } from "@opentelemetry/api";
+import type { CopilotByokProfile } from '../sdkClients/IAgentHarnessService';
 
 export const TOKEN_LIMIT_EXCEEDED_CODE = 'TOKEN_LIMIT_EXCEEDED' as const;
 
@@ -100,6 +101,37 @@ export class GithubCopilotSessionService {
   private static readonly agentConfigPath = path.join(os.homedir(), '.spadd', '.configs', 'agent-config.json');
   private static readonly telemetryFilePath = process.env.TELEMETRY_FILE_PATH
     || path.join(os.homedir(), '.spadd', '.traces', 'traces.json');
+  private byokSessionDefaults: { model: string; providers: NamedProviderConfig[]; models: ProviderModelConfig[] } = {
+    model: 'auto',
+    providers: [],
+    models: []
+  };
+
+  public setByokProfiles(profiles: readonly CopilotByokProfile[], activeProfileId = ''): void {
+    const usableProfiles = profiles.filter((profile) => profile.id && profile.name && profile.baseUrl && profile.modelId);
+    const activeProfile = usableProfiles.find((profile) => profile.id === activeProfileId);
+    this.byokSessionDefaults = {
+      model: activeProfile ? `${activeProfile.id}/${activeProfile.modelId}` : 'auto',
+      providers: usableProfiles.map((profile) => ({
+        name: profile.id,
+        type: profile.type,
+        baseUrl: profile.baseUrl,
+        ...(profile.apiKey ? { apiKey: profile.apiKey } : {}),
+        ...(profile.wireApi ? { wireApi: profile.wireApi } : {}),
+        ...(profile.type === 'azure' && profile.azureApiVersion
+          ? { azure: { apiVersion: profile.azureApiVersion } }
+          : {})
+      })),
+      models: usableProfiles.map((profile) => ({
+        id: profile.modelId,
+        provider: profile.id,
+        modelId: profile.modelId,
+        wireModel: profile.wireModel || profile.modelId,
+        name: profile.name,
+        maxContextWindowTokens: 128000
+      }))
+    };
+  }
 
   public getAggregatedTokenUsage(): GithubCopilotTokenUsageAggregate {
     const aggregate: GithubCopilotTokenUsageAggregate = {
@@ -271,9 +303,11 @@ export class GithubCopilotSessionService {
     try {
       await client.start();
       const session = await client.createSession({
-        model: options.model ?? 'auto',
+        model: options.model ?? this.byokSessionDefaults.model,
         workingDirectory: options.workingDirectory,
         gitHubToken: options.gitHubToken,
+        providers: this.byokSessionDefaults.providers.length ? this.byokSessionDefaults.providers : undefined,
+        models: this.byokSessionDefaults.models.length ? this.byokSessionDefaults.models : undefined,
         enableConfigDiscovery: true,
         onPermissionRequest: approveAll
       });

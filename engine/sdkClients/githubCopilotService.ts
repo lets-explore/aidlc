@@ -2,7 +2,8 @@ import {
   BrownfieldStepResponse,
   AgentHarnessInitializeOptions,
   AgentHarnessRefineInstructionsResponse,
-  IAgentHarnessService
+  IAgentHarnessService,
+  CopilotByokProfile
 } from './IAgentHarnessService';
 import { CopilotClient, CopilotSession } from "@github/copilot-sdk";
 import { randomUUID } from 'crypto';
@@ -39,6 +40,23 @@ export class GithubCopilotService implements IAgentHarnessService {
   public async initialize(_options?: AgentHarnessInitializeOptions): Promise<string> {
     this.patToken = String(_options?.patToken ?? '').trim();
     this.clonedRepoPath = String(_options?.clonedRepoPath ?? '').trim();
+    let savedByokConfig: {
+      copilotByokEnabled?: unknown;
+      copilotByokProfiles?: unknown;
+      activeCopilotByokProfileId?: unknown;
+    } = {};
+    try {
+      savedByokConfig = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.spadd', '.configs', 'onboarding-config.json'), 'utf8'));
+    } catch {
+      // BYOK profiles are optional; existing GitHub Copilot authentication remains the default.
+    }
+    const copilotByokEnabled = _options?.copilotByokEnabled ?? savedByokConfig.copilotByokEnabled === true;
+    const copilotByokProfiles = _options?.copilotByokProfiles
+      ?? (Array.isArray(savedByokConfig.copilotByokProfiles) ? savedByokConfig.copilotByokProfiles as CopilotByokProfile[] : []);
+    const activeCopilotByokProfileId = String(
+      _options?.activeCopilotByokProfileId ?? savedByokConfig.activeCopilotByokProfileId ?? ''
+    ).trim();
+    this.sessionService.setByokProfiles(copilotByokEnabled ? copilotByokProfiles : [], activeCopilotByokProfileId);
 
     let response = '';
     if (_options?.runCopilotInitializationPrompt === true) {

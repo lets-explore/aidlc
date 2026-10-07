@@ -3720,6 +3720,25 @@ button:disabled {
   border-radius: 8px;
 }
 
+.onboard-byok-profile-select {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.onboard-byok-profile-select select {
+  min-width: 0;
+}
+
+.onboard-byok-note {
+  margin: 0;
+  color: #aebbd0;
+  font-size: 0.75rem;
+  grid-column: 1 / -1;
+}
+
 .onboard-skill-list-label {
   margin-top: 0.25rem;
   font-size: 0.78rem;
