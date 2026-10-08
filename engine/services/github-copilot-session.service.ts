@@ -1,4 +1,4 @@
-import { CopilotClient, CopilotSession, approveAll, type NamedProviderConfig, type ProviderModelConfig } from '@github/copilot-sdk';
+import { CopilotClient, CopilotSession, approveAll, type NamedProviderConfig, type ProviderModelConfig, type SystemMessageConfig } from '@github/copilot-sdk';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -29,6 +29,7 @@ export type GithubCopilotSessionOptions = {
   workingDirectory: string;
   metadata: GithubCopilotTokenUsageMetadata;
   model?: string;
+  systemMessage?: SystemMessageConfig;
   onTokenUsage?: (usage: GithubCopilotTokenUsage, event: GithubCopilotTokenUsageEvent) => void;
 };
 
@@ -304,6 +305,7 @@ export class GithubCopilotSessionService {
       await client.start();
       const session = await client.createSession({
         model: options.model ?? this.byokSessionDefaults.model,
+        systemMessage: options.systemMessage,
         workingDirectory: options.workingDirectory,
         gitHubToken: options.gitHubToken,
         providers: this.byokSessionDefaults.providers.length ? this.byokSessionDefaults.providers : undefined,

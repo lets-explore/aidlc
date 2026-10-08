@@ -31,6 +31,14 @@ export class CodexService implements IAgentHarnessService {
     return input;
   }
 
+  public async runVibeCommand(_userPrompt: string, _systemPrompt: string): Promise<string> {
+    if (!this.initialized) {
+      throw new Error('CodexService must be initialized before runVibeCommand is called.');
+    }
+
+    throw new Error('Vibe commands are not supported by the Codex service yet.');
+  }
+
   public async runbrownfieldStep(step: string, _options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse> {
     if (!this.initialized) {
       throw new Error('CodexService must be initialized before runbrownfieldStep is called.');

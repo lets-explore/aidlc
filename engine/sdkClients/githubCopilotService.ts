@@ -114,6 +114,33 @@ export class GithubCopilotService implements IAgentHarnessService {
     }
   }
 
+  public async runVibeCommand(userPrompt: string, systemPrompt: string): Promise<string> {
+    if (!this.initialized) {
+      throw new Error('GithubCopilotService must be initialized before running a Vibe command.');
+    }
+    const normalizedUserPrompt = String(userPrompt ?? '').trim();
+    const normalizedSystemPrompt = String(systemPrompt ?? '').trim();
+    if (!normalizedUserPrompt) return '';
+
+    const { client, session } = await this.sessionService.createSession({
+      gitHubToken: this.patToken,
+      workingDirectory: this.clonedRepoPath,
+      systemMessage: normalizedSystemPrompt ? { mode: 'append', content: normalizedSystemPrompt } : undefined,
+      metadata: {
+        module: 'vibe',
+        activity: 'command',
+        step: 'execute'
+      }
+    });
+
+    try {
+      const result = await session.sendAndWait(normalizedUserPrompt, 900000);
+      return this.extractContent(result);
+    } finally {
+      await client.stop();
+    }
+  }
+
   public async runbrownfieldStep(step: string, _options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse> {
     const normalizedStep = String(step || '').trim();
     if (!normalizedStep) {

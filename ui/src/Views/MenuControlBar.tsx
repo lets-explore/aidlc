@@ -1,7 +1,7 @@
 import { APP_NAME } from '../constants/branding';
 import woceLogo from '../../woce-logo.png';
 
-export type HomeMenu = 'adapt' | 'bug-fix' | 'build' | 'quick-build' | 'constitution' | 'knowledge-graph' | 'usage' | 'history' | 'token-usage' | 'otlp-telemetry' | 'onboard' | 'configure' | 'git-configuration' | 'security' | 'settings' | 'help';
+export type HomeMenu = 'adapt' | 'bug-fix' | 'build' | 'quick-build' | 'vibe' | 'constitution' | 'knowledge-graph' | 'usage' | 'history' | 'token-usage' | 'otlp-telemetry' | 'onboard' | 'configure' | 'git-configuration' | 'security' | 'settings' | 'help';
 
 type MenuControlBarProps = {
   activeMenu: HomeMenu;
@@ -14,6 +14,15 @@ type MenuLogoProps = {
 };
 
 function MenuLogo({ menuKey }: MenuLogoProps) {
+  if (menuKey === 'vibe') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M5 7.5h14M5 12h9M5 16.5h6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        <path d="m16 13 3 3-3 3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
   if (menuKey === 'quick-build') {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -153,7 +162,8 @@ export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }:
   const workflowItems: Array<{ key: HomeMenu; label: string }> = [
     { key: 'bug-fix', label: 'Bug Fix' },
     { key: 'quick-build', label: 'User Story Build' },
-    { key: 'build', label: 'Feature Delivery' }
+    { key: 'build', label: 'Feature Delivery' },
+    { key: 'vibe', label: 'Vibe' }
   ];
 
   const primaryItems: Array<{ key: HomeMenu; label: string }> = [

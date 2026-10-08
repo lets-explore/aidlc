@@ -57,6 +57,7 @@ export type AgentHarnessRefineInstructionsResponse =
 export interface IAgentHarnessService {
   initialize(options?: AgentHarnessInitializeOptions): Promise<string>;
   graphConversation(input: string): Promise<string>;
+  runVibeCommand(userPrompt: string, systemPrompt: string): Promise<string>;
   runbrownfieldStep(step: string, options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse>;
   continueBrownfieldStep(sessionId: string, userAnswer: string, options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse>;
   graphify(options?: AgentHarnessInitializeOptions, includedFolders?: string[]): Promise<string>;

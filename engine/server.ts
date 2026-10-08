@@ -18,6 +18,7 @@ import { WorkflowController } from './controllers/workflow.controller';
 import { WorkflowHistoryController } from './controllers/workflow-history.controller';
 import { ComplianceController } from './controllers/compliance.controller';
 import { AboutController } from './controllers/about.controller';
+import { VibeController } from './controllers/vibe.controller';
 import { PlatformStoreService } from './services/platform-store.service';
 import { WorkspaceService } from './services/workspace.service';
 import { CommandRunnerService } from './services/command-runner.service';
@@ -193,6 +194,9 @@ app.post('/api/spadd/onboard/graphify', adminOnly, InitController.runOnboardGrap
 app.post('/api/spadd/onboard/skills/import', adminOnly, InitController.importExternalSkill);
 app.get('/api/spadd/onboard/graphify/graph.html', engineerOrAdmin, InitController.getOnboardGraphHtml);
 app.post('/api/spadd/onboard/graphify/chat', engineerOrAdmin, InitController.runOnboardGraphifyChat);
+app.get('/api/vibe/history', engineerOrAdmin, VibeController.getHistory);
+app.post('/api/vibe/commands', engineerOrAdmin, VibeController.runCommand);
+app.get('/api/vibe/commands/:commandId/files/:fileId', engineerOrAdmin, VibeController.downloadGeneratedFile);
 app.post('/api/spadd/onboard/technology-platform', adminOnly, InitController.upsertOnboardTechnologyPlatform);
 app.get('/api/spadd/integrations/azure-devops/config', engineerOrAdmin, spaddController.getAzureDevOpsConnection);
 app.post('/api/spadd/integrations/azure-devops/config', adminOnly, InitController.upsertAzureDevOpsConnection);

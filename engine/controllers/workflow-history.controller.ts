@@ -357,7 +357,8 @@ export class WorkflowHistoryController {
   }
 
   private static buildPullRequestUrl(remoteUrl: string, branchName: string): string | null {
-    const branch = encodeURIComponent(branchName);
+    const normalizedBranchName = branchName.replace(/^refs\/heads\//, '');
+    const branch = encodeURIComponent(normalizedBranchName);
     const azureMatch = remoteUrl.match(/^https:\/\/[^@/]+@dev\.azure\.com\/([^/]+)\/([^/]+)\/_git\/([^/]+)$/i)
       || remoteUrl.match(/^https:\/\/dev\.azure\.com\/([^/]+)\/([^/]+)\/_git\/([^/]+)$/i);
     if (azureMatch) {

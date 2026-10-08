@@ -16,6 +16,7 @@ import QuickBuildMenuView from './QuickBuildMenuView';
 import SecurityMenuView from './SecurityMenuView';
 import SettingsMenuView from './SettingsMenuView';
 import UsageMenuView from './UsageMenuView';
+import VibeView from './VibeView';
 
 export type ActiveBugDetails = {
   workItemNumber: string;
@@ -578,6 +579,10 @@ export default function HomeView({
           currentUserKid={currentUserKid}
         />
       );
+    }
+
+    if (activeMenu === 'vibe') {
+      return <VibeView baseUrl={baseUrl} currentUserKid={currentUserKid} />;
     }
 
     if (activeMenu === 'token-usage') {
