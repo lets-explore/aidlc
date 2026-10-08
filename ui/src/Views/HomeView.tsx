@@ -581,10 +581,6 @@ export default function HomeView({
       );
     }
 
-    if (activeMenu === 'vibe') {
-      return <VibeView baseUrl={baseUrl} currentUserKid={currentUserKid} />;
-    }
-
     if (activeMenu === 'token-usage') {
       return (
         <UsageMenuView
@@ -791,7 +787,12 @@ export default function HomeView({
           ))}
         </section>
 
-        <section className="dashboard-content-wrap">{renderMenuView()}</section>
+        <section className={`dashboard-content-wrap${activeMenu === 'vibe' ? ' dashboard-content-wrap-vibe' : ''}`}>
+          <div className="dashboard-vibe-panel" hidden={activeMenu !== 'vibe'}>
+            <VibeView baseUrl={baseUrl} currentUserKid={currentUserKid} isActive={activeMenu === 'vibe'} />
+          </div>
+          {activeMenu !== 'vibe' ? renderMenuView() : null}
+        </section>
       </main>
     </div>
   );

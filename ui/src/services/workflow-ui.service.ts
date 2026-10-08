@@ -60,6 +60,21 @@ function normalizeStatus(value: unknown): RunStatus {
     : 'idle';
 }
 
+function normalizePullRequestUrl(value: string | null): string | null {
+  if (!value) return value;
+  try {
+    const url = new URL(value);
+    const sourceRef = url.searchParams.get('sourceRef');
+    if (!sourceRef) return value;
+    const normalizedSourceRef = sourceRef.replace(/^(?:refs\/heads\/)+/i, '');
+    if (normalizedSourceRef === sourceRef) return value;
+    url.searchParams.set('sourceRef', normalizedSourceRef);
+    return url.toString();
+  } catch {
+    return value;
+  }
+}
+
 function getStatusFromMessage(message: string): RunStatus | null {
   try {
     const result = JSON.parse(message) as { status?: unknown };
@@ -200,7 +215,12 @@ export function useWorkflowUi({ baseUrl, currentUserKid, workflowId, steps, step
     setClarificationAnswers((previous) => Object.fromEntries(
       Object.entries(previous).filter(([questionId]) => clarificationIds.has(questionId))
     ));
-    if (result.deliverables) setDeliverables(result.deliverables);
+    if (result.deliverables) {
+      setDeliverables({
+        ...result.deliverables,
+        pullRequestUrl: normalizePullRequestUrl(result.deliverables.pullRequestUrl)
+      });
+    }
     if (index !== null) setCurrentStepIndex(index);
     onStatusLoadedRef.current?.(result);
   }

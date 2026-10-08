@@ -5,6 +5,7 @@ import MarkdownViewer from '../components/MarkdownViewer';
 type VibeViewProps = {
   baseUrl: string;
   currentUserKid: string;
+  isActive: boolean;
 };
 
 type VibeHistoryEntry = {
@@ -99,7 +100,7 @@ function formatCommandTime(value: string): string {
   return Number.isNaN(timestamp.getTime()) ? value : timestamp.toLocaleString();
 }
 
-export default function VibeView({ baseUrl, currentUserKid }: VibeViewProps) {
+export default function VibeView({ baseUrl, currentUserKid, isActive }: VibeViewProps) {
   const [commands, setCommands] = useState<VibeHistoryEntry[]>([]);
   const [messages, setMessages] = useState<VibeMessage[]>([]);
   const [draft, setDraft] = useState('');
@@ -128,8 +129,8 @@ export default function VibeView({ baseUrl, currentUserKid }: VibeViewProps) {
   }, [currentUserKid, normalizedBaseUrl, showErrorToast]);
 
   useEffect(() => {
-    void loadHistory();
-  }, [loadHistory]);
+    if (isActive) void loadHistory();
+  }, [isActive, loadHistory]);
 
   useEffect(() => {
     messageListRef.current?.scrollTo({ top: 0, behavior: 'smooth' });

@@ -362,7 +362,7 @@ export class WorkflowHistoryController {
     const azureMatch = remoteUrl.match(/^https:\/\/[^@/]+@dev\.azure\.com\/([^/]+)\/([^/]+)\/_git\/([^/]+)$/i)
       || remoteUrl.match(/^https:\/\/dev\.azure\.com\/([^/]+)\/([^/]+)\/_git\/([^/]+)$/i);
     if (azureMatch) {
-      return `https://dev.azure.com/${azureMatch[1]}/${azureMatch[2]}/_git/${azureMatch[3]}/pullrequestcreate?sourceRef=refs%2Fheads%2F${branch}`;
+      return `https://dev.azure.com/${azureMatch[1]}/${azureMatch[2]}/_git/${azureMatch[3]}/pullrequestcreate?sourceRef=${branch}`;
     }
 
     const githubMatch = remoteUrl.match(/^https:\/\/github\.com\/([^/]+)\/([^/.]+)(?:\.git)?$/i);
