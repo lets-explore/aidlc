@@ -7459,6 +7459,12 @@ button:disabled {
   font-size: 0.8rem;
 }
 
+.vibe-working-indicator-right {
+  align-self: flex-end;
+  max-width: 88%;
+  text-align: right;
+}
+
 .vibe-composer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

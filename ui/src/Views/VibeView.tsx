@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToastService } from '../services/toast.service';
 import MarkdownViewer from '../components/MarkdownViewer';
 
@@ -132,7 +132,7 @@ export default function VibeView({ baseUrl, currentUserKid }: VibeViewProps) {
   }, [loadHistory]);
 
   useEffect(() => {
-    messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight, behavior: 'smooth' });
+    messageListRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, [messages, sending]);
 
   const sendCommand = async (event: FormEvent): Promise<void> => {
@@ -202,6 +202,17 @@ export default function VibeView({ baseUrl, currentUserKid }: VibeViewProps) {
     }
   };
 
+  const displayMessages: VibeMessage[] = [];
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index];
+    if (message.role === 'assistant' && index > 0 && messages[index - 1].role === 'user') {
+      displayMessages.push(messages[index - 1], message);
+      index -= 1;
+    } else {
+      displayMessages.push(message);
+    }
+  }
+
   return (
     <main className="vibe-view menu-panel">
       {Toast}
@@ -216,22 +227,26 @@ export default function VibeView({ baseUrl, currentUserKid }: VibeViewProps) {
         </form>
         <div className="vibe-message-list" ref={messageListRef} role="log" aria-live="polite">
           {messages.length === 0 ? <p className="empty-text">Describe a change or ask for help in this repository.</p> : null}
-          {messages.map((message) => (
-            <article className={`vibe-message vibe-message-${message.role}`} key={message.id}>
-              <span className="vibe-message-role">{message.role === 'user' ? 'You' : 'Copilot'}</span>
-              {message.role === 'assistant' ? <MarkdownViewer content={message.content} /> : <p>{message.content}</p>}
-              {message.role === 'assistant' && message.commandId && message.files?.length ? (
-                <div className="vibe-generated-files" aria-label="Generated files">
-                  {message.files.map((file) => (
-                    <button type="button" className="vibe-generated-file" key={file.id} onClick={() => { void downloadFile(message.commandId!, file); }}>
-                      <span>{file.name}</span><span>Download · {formatFileSize(file.size)}</span>
-                    </button>
-                  ))}
-                </div>
+          {displayMessages.map((message) => (
+            <Fragment key={message.id}>
+              <article className={`vibe-message vibe-message-${message.role}`}>
+                <span className="vibe-message-role">{message.role === 'user' ? 'You' : 'Copilot'}</span>
+                {message.role === 'assistant' ? <MarkdownViewer content={message.content} /> : <p>{message.content}</p>}
+                {message.role === 'assistant' && message.commandId && message.files?.length ? (
+                  <div className="vibe-generated-files" aria-label="Generated files">
+                    {message.files.map((file) => (
+                      <button type="button" className="vibe-generated-file" key={file.id} onClick={() => { void downloadFile(message.commandId!, file); }}>
+                        <span>{file.name}</span><span>Download · {formatFileSize(file.size)}</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </article>
+              {sending && message.role === 'user' && message.id === messages[messages.length - 1]?.id ? (
+                <p className="vibe-working-indicator vibe-working-indicator-right" role="status">Vibe in motion: bringing your idea to life in this repository...</p>
               ) : null}
-            </article>
+            </Fragment>
           ))}
-          {sending ? <p className="vibe-working-indicator" role="status">Vibe in motion: bringing your idea to life in this repository...</p> : null}
         </div>
       </section>
 
