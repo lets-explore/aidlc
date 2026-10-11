@@ -15,7 +15,7 @@ branch_template: ""
 branch_prefix: "aidlc/implementation"
 
 # Commit message used by `git commit` during repository initialization
-init_commit_message: "Initial Commit (WOCE AI Powered)"
+init_commit_message: "Initial Commit (AI Powered)"
 
 # Commit message style used by auto-commit hooks (speckit.git.commit):
 # "fixed"        - default; use the configured/static messages below.
@@ -35,67 +35,67 @@ auto_commit:
   default: true
   before_bug_assess:
     enabled: true
-    message: "Bug Scaffolding Created (WOCE AI Powered)"
+    message: "Bug Scaffolding Created (AI Powered)"
   before_specify:
     enabled: true
-    message: "Feature Scaffolding Created (WOCE AI Powered)"
+    message: "Feature Scaffolding Created (AI Powered)"
   after_bug_assess:
     enabled: true
-    message: "Bug Root Cause Analysis Completed (WOCE AI Powered)"
+    message: "Bug Root Cause Analysis Completed (AI Powered)"
   after_bug_fix:
     enabled: true
-    message: "Bug Fix Completed (WOCE AI Powered)"
+    message: "Bug Fix Completed (AI Powered)"
   after_bug_test:
     enabled: true
-    message: "Bug Test Completed (WOCE AI Powered)"
+    message: "Bug Test Completed (AI Powered)"
   before_clarify:
     enabled: true
-    message: "Feature Business Design Clarification Starting (WOCE AI Powered)"
+    message: "Feature Business Design Clarification Starting (AI Powered)"
   before_plan:
     enabled: true
-    message: "Feature Planning Starting (WOCE AI Powered)"
+    message: "Feature Planning Starting (AI Powered)"
   before_tasks:
     enabled: true
-    message: "Feature Task Generation Starting (WOCE AI Powered)"
+    message: "Feature Task Generation Starting (AI Powered)"
   before_implement:
     enabled: true
-    message: "Feature Implementation Starting (WOCE AI Powered)"
+    message: "Feature Implementation Starting (AI Powered)"
   before_checklist:
     enabled: true
-    message: "Feature Traceability Checklist Starting (WOCE AI Powered)"
+    message: "Feature Traceability Checklist Starting (AI Powered)"
   before_analyze:
     enabled: true
-    message: "Feature Analysis Starting (WOCE AI Powered)"
+    message: "Feature Analysis Starting (AI Powered)"
   before_taskstoissues:
     enabled: true
-    message: "Feature Tasks to Issues Sync Starting (WOCE AI Powered)"
+    message: "Feature Tasks to Issues Sync Starting (AI Powered)"
   after_constitution:
     enabled: true
-    message: "Project Constitution Drafted (WOCE AI Powered)"
+    message: "Project Constitution Drafted (AI Powered)"
   after_specify:
     enabled: true
-    message: "Feature Business Design Completed (WOCE AI Powered)"
+    message: "Feature Business Design Completed (AI Powered)"
   after_clarify:
     enabled: true
-    message: "Feature Business Design Clarification Completed (WOCE AI Powered)"
+    message: "Feature Business Design Clarification Completed (AI Powered)"
   after_plan:
     enabled: true
-    message: "Feature Technical Design Completed (WOCE AI Powered)"
+    message: "Feature Technical Design Completed (AI Powered)"
   after_tasks:
     enabled: true
-    message: "Feature Task Generation Completed (WOCE AI Powered)"
+    message: "Feature Task Generation Completed (AI Powered)"
   after_implement:
     enabled: true
-    message: "Feature Implementation Completed (WOCE AI Powered)"
+    message: "Feature Implementation Completed (AI Powered)"
   after_checklist:
     enabled: true
-    message: "Feature Traceability Checklist Completed (WOCE AI Powered)"
+    message: "Feature Traceability Checklist Completed (AI Powered)"
   after_analyze:
     enabled: true
-    message: "Feature Analysis Completed (WOCE AI Powered)"
+    message: "Feature Analysis Completed (AI Powered)"
   after_taskstoissues:
     enabled: true
-    message: "Feature Tasks to Issues Sync Completed (WOCE AI Powered)"
+    message: "Feature Tasks to Issues Sync Completed (AI Powered)"
   after_test:
     enabled: true
-    message: "Feature Test Plan Completed (WOCE AI Powered)"
+    message: "Feature Test Plan Completed (AI Powered)"

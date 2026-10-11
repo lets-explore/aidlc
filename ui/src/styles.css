@@ -4282,6 +4282,28 @@ button:disabled {
   font-weight: 700;
 }
 
+.git-auto-commit-message-list .configure-process-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  justify-content: initial;
+  column-gap: 0.6rem;
+}
+
+.git-auto-commit-message-list {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.git-auto-commit-message-list > .configure-no-agents {
+  grid-column: 1 / -1;
+}
+
+.git-auto-commit-message-list .configure-process-row input {
+  width: 100%;
+  min-width: 0;
+}
+
 .configure-process-toggle-on {
   min-width: 76px;
   padding: 0.35rem 0.48rem;

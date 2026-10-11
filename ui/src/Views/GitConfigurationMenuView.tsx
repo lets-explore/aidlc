@@ -134,7 +134,7 @@ export default function GitConfigurationMenuView({ baseUrl, currentUserKid }: Gi
               <h3>Auto-Commit Messages</h3>
               <span className="configure-chip configure-chip-muted">Reference</span>
             </div>
-            <div className="configure-input-grid">
+            <div className="configure-input-grid git-auto-commit-message-list">
               {loading ? <p className="configure-no-agents">Loading Git configuration...</p> : null}
               {!loading && !configuration?.autoCommitMessages ? <p className="configure-no-agents">No auto-commit messages configured.</p> : null}
               {!loading && configuration ? Object.entries(configuration.autoCommitMessages).map(([key, message]) => (
