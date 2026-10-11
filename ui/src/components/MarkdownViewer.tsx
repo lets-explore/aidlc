@@ -1,4 +1,46 @@
-import type { ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import mermaid from 'mermaid';
+
+mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'dark', fontFamily: 'Manrope' });
+
+function MermaidDiagram({ content }: { content: string }) {
+  const renderId = useId().replace(/:/g, '');
+  const [svg, setSvg] = useState('');
+  const [renderError, setRenderError] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    setSvg('');
+    setRenderError(false);
+
+    void mermaid.render(`markdown-mermaid-${renderId}`, content)
+      .then((result) => {
+        if (isMounted) setSvg(result.svg);
+      })
+      .catch(() => {
+        if (isMounted) setRenderError(true);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [content, renderId]);
+
+  if (renderError) {
+    return (
+      <div className="markdown-mermaid markdown-mermaid-error" role="group" aria-label="Mermaid diagram source">
+        <p>Unable to render Mermaid diagram. Source:</p>
+        <pre><code>{content}</code></pre>
+      </div>
+    );
+  }
+
+  return (
+    <div className="markdown-mermaid" role="img" aria-label="Mermaid diagram">
+      {svg ? <div className="markdown-mermaid-output" dangerouslySetInnerHTML={{ __html: svg }} /> : <p aria-live="polite">Rendering diagram...</p>}
+    </div>
+  );
+}
 
 function renderMarkdownInline(value: string): ReactNode[] {
   const tokens = value.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g);
@@ -66,6 +108,7 @@ export default function MarkdownViewer({ content }: { content: string }) {
   let paragraph: string[] = [];
   let list: string[] = [];
   let code: string[] = [];
+  let codeLanguage = '';
   let inCodeBlock = false;
 
   const flushParagraph = () => {
@@ -87,11 +130,18 @@ export default function MarkdownViewer({ content }: { content: string }) {
     if (line.trim().startsWith('```')) {
       flushParagraph();
       flushList();
-      inCodeBlock = !inCodeBlock;
-      if (!inCodeBlock) {
-        blocks.push(<pre key={`code-${blocks.length}`}><code>{code.join('\n')}</code></pre>);
+      if (inCodeBlock) {
+        if (codeLanguage === 'mermaid') {
+          blocks.push(<MermaidDiagram key={`mermaid-${blocks.length}`} content={code.join('\n')} />);
+        } else {
+          blocks.push(<pre key={`code-${blocks.length}`}><code>{code.join('\n')}</code></pre>);
+        }
         code = [];
+        codeLanguage = '';
+      } else {
+        codeLanguage = line.trim().slice(3).trim().split(/\s+/, 1)[0]?.toLowerCase() ?? '';
       }
+      inCodeBlock = !inCodeBlock;
       lineIndex += 1;
       continue;
     }
@@ -179,7 +229,11 @@ export default function MarkdownViewer({ content }: { content: string }) {
   flushParagraph();
   flushList();
   if (inCodeBlock && code.length > 0) {
-    blocks.push(<pre key={`code-${blocks.length}`}><code>{code.join('\n')}</code></pre>);
+    if (codeLanguage === 'mermaid') {
+      blocks.push(<MermaidDiagram key={`mermaid-${blocks.length}`} content={code.join('\n')} />);
+    } else {
+      blocks.push(<pre key={`code-${blocks.length}`}><code>{code.join('\n')}</code></pre>);
+    }
   }
 
   return <div className="adapt-response-markdown">{blocks}</div>;

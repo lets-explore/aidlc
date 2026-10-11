@@ -134,6 +134,7 @@ export default function HomeView({
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchMessage, setSearchMessage] = useState('');
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [workflowRunToLoad, setWorkflowRunToLoad] = useState<WorkflowSearchMatch | null>(null);
   const notificationsPanelRef = useRef<HTMLDivElement | null>(null);
 
@@ -672,18 +673,29 @@ export default function HomeView({
   }
 
   return (
-    <div className={`dashboard-scene theme-${themeMode}`}>
-      <aside className="dashboard-sidebar">
+    <div className={`dashboard-scene theme-${themeMode}${isSidebarCollapsed ? ' dashboard-scene-sidebar-collapsed' : ''}`}>
+      <aside className={`dashboard-sidebar${isSidebarCollapsed ? ' dashboard-sidebar-collapsed' : ''}`}>
         <MenuControlBar
           activeMenu={activeMenu}
-          domainName={currentDomainName}
           onSelectMenu={onMenuChange}
         />
 
         <div className="sidebar-hint-card">
-          <p className="sidebar-hint-label">{APP_NAME} Powered Development</p>
-          <p>Harness advanced LLM reasoning with enterprise-grade security on forward-deployed infrastructure, while enforcing adherence to existing process and architecture with complete end-to-end auditability.</p>
         </div>
+        <button
+          type="button"
+          className="dashboard-sidebar-toggle"
+          onClick={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
+          aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!isSidebarCollapsed}
+          title={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            {isSidebarCollapsed
+              ? <path d="m9 5 7 7-7 7" />
+              : <path d="m15 5-7 7 7 7" />}
+          </svg>
+        </button>
       </aside>
 
       <main className="dashboard-main">

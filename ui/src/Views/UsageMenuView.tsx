@@ -450,7 +450,7 @@ export default function UsageMenuView({ baseUrl, currentUserKid }: UsageMenuView
     >
       <div className="panel-title-row">
         <div>
-          <p className="eyebrow">{APP_NAME_TITLE_CASE} Token Utilization</p>
+          <p className="eyebrow">Token Utilization</p>
         </div>
         <div className="usage-title-row-right">
           <div className="usage-inline-stats">

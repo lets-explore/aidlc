@@ -1,11 +1,7 @@
-import { APP_NAME } from '../constants/branding';
-import woceLogo from '../../woce-logo.png';
-
 export type HomeMenu = 'adapt' | 'bug-fix' | 'build' | 'quick-build' | 'vibe' | 'constitution' | 'knowledge-graph' | 'usage' | 'history' | 'token-usage' | 'otlp-telemetry' | 'onboard' | 'configure' | 'git-configuration' | 'security' | 'settings' | 'help';
 
 type MenuControlBarProps = {
   activeMenu: HomeMenu;
-  domainName: string;
   onSelectMenu: (menu: HomeMenu) => void;
 };
 
@@ -158,7 +154,7 @@ function MenuLogo({ menuKey }: MenuLogoProps) {
   );
 }
 
-export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }: MenuControlBarProps) {
+export default function MenuControlBar({ activeMenu, onSelectMenu }: MenuControlBarProps) {
   const workflowItems: Array<{ key: HomeMenu; label: string }> = [
     { key: 'bug-fix', label: 'Bug Fix' },
     { key: 'quick-build', label: 'User Story Build' },
@@ -173,7 +169,7 @@ export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }:
   ];
 
   const utilityItems: Array<{ key: HomeMenu; label: string }> = [
-    { key: 'onboard', label: `${APP_NAME} Onboarding` },
+    { key: 'onboard', label: `System Onboarding` },
     { key: 'configure', label: 'Agent Configuration' },
     { key: 'git-configuration', label: 'Git Configuration' },
     { key: 'security', label: 'Security' },
@@ -190,8 +186,9 @@ export default function MenuControlBar({ activeMenu, domainName, onSelectMenu }:
   return (
     <nav className="home-menu-bar" aria-label="Home menu control bar">
       <div className="menu-brand-block">
-        <img className="menu-brand-logo-image" src={woceLogo} alt={`${APP_NAME} logo for ${domainName}`} />
-        {/* <span className="menu-brand-domain">{domainName}</span> */}
+        <span className="menu-brand-wordmark" aria-label="TradingXL">
+          <span>Trading</span><span className="menu-brand-wordmark-accent">XL</span>
+        </span>
       </div>
 
       <div className="menu-group">
