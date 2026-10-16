@@ -12,6 +12,10 @@
   --danger: #ff8f9c;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 /* Modern themed scrollbars, applied globally so every internal scroll region (Firefox + WebKit) matches the app's palette. */
 * {
   scrollbar-width: thin;
@@ -4768,7 +4772,6 @@ button:disabled {
 }
 
 .dashboard-main {
-  min-width: 0;
   border-radius: 8px;
   background: linear-gradient(180deg, rgba(8, 25, 42, 0.9) 0%, rgba(10, 31, 50, 0.94) 100%);
   border: 1px solid rgba(97, 132, 171, 0.22);
@@ -7138,6 +7141,58 @@ button:disabled {
     height: 100% !important;
   }
 }
+
+  @media (max-width: 1100px) and (min-width: 781px) {
+    .bug-workflow-console > .workflow-workspace {
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.75fr) !important;
+      grid-template-rows: minmax(0, 1fr) !important;
+    }
+
+    .bug-workflow-console > .workflow-workspace > .workflow-left-panel,
+    .bug-workflow-console > .workflow-workspace > .workflow-right-panel {
+      display: flex !important;
+      height: 100% !important;
+    }
+
+    .bug-workflow-console > .workflow-workspace > .workflow-left-panel {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+    }
+
+    .bug-workflow-console > .workflow-workspace > .workflow-right-panel {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+    }
+
+    .bug-workflow-console .workflow-left-lower {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      height: auto !important;
+    }
+
+    .bug-workflow-console .workflow-left-lower .workflow-steps-panel,
+    .bug-workflow-console .workflow-left-lower .workflow-inspector {
+      grid-column: auto !important;
+      grid-row: auto !important;
+    }
+
+    .bug-workflow-console .workflow-inspector {
+      display: grid !important;
+      height: auto !important;
+    }
+
+    .bug-workflow-console .workflow-input-strip,
+    .bug-workflow-console .workflow-live-console {
+      grid-column: auto !important;
+      grid-row: auto !important;
+    }
+  }
+
+  @media (max-width: 900px) and (min-width: 781px) {
+    .bug-workflow-console .bug-workflow-inputs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 
 .knowledge-graph-header h3,
 .knowledge-chat-header h3 {
