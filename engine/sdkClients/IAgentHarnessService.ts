@@ -24,6 +24,12 @@ export type CopilotByokProfile = {
   azureApiVersion?: string;
 };
 
+export type AgentHarnessImageAttachment = {
+  data: string;
+  displayName: string;
+  mimeType: string;
+};
+
 export type BrownfieldStepResponse = {
   status: 'completed' | 'needs_input';
   message: string;
@@ -57,7 +63,7 @@ export type AgentHarnessRefineInstructionsResponse =
 export interface IAgentHarnessService {
   initialize(options?: AgentHarnessInitializeOptions): Promise<string>;
   graphConversation(input: string): Promise<string>;
-  runVibeCommand(userPrompt: string, systemPrompt: string): Promise<string>;
+  runVibeCommand(userPrompt: string, systemPrompt: string, images?: AgentHarnessImageAttachment[]): Promise<string>;
   runbrownfieldStep(step: string, options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse>;
   continueBrownfieldStep(sessionId: string, userAnswer: string, options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse>;
   graphify(options?: AgentHarnessInitializeOptions, includedFolders?: string[]): Promise<string>;

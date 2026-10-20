@@ -1,5 +1,6 @@
 import {
   BrownfieldStepResponse,
+  AgentHarnessImageAttachment,
   AgentHarnessInitializeOptions,
   AgentHarnessRefineInstructionsResponse,
   IAgentHarnessService
@@ -31,7 +32,7 @@ export class CodexService implements IAgentHarnessService {
     return input;
   }
 
-  public async runVibeCommand(_userPrompt: string, _systemPrompt: string): Promise<string> {
+  public async runVibeCommand(_userPrompt: string, _systemPrompt: string, _images?: AgentHarnessImageAttachment[]): Promise<string> {
     if (!this.initialized) {
       throw new Error('CodexService must be initialized before runVibeCommand is called.');
     }

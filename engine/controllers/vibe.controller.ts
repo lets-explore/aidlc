@@ -4,8 +4,81 @@ import os from 'os';
 import path from 'path';
 import { Request, Response } from 'express';
 import { AgentHarnessWrapper } from '../sdkClients/agentHarnessWrapper';
-import type { AgentHarnessInitializeOptions, CopilotByokProfile, IAgentHarnessService } from '../sdkClients/IAgentHarnessService';
+import type { AgentHarnessImageAttachment, AgentHarnessInitializeOptions, CopilotByokProfile, IAgentHarnessService } from '../sdkClients/IAgentHarnessService';
 import { CommandHelperService } from '../services/command-helper.service';
+
+const MAX_VIBE_SCREENSHOTS = 4;
+const MAX_VIBE_SCREENSHOT_BYTES = 2 * 1024 * 1024;
+const MAX_VIBE_SCREENSHOT_TOTAL_BYTES = 6 * 1024 * 1024;
+const MAX_VIBE_SCREENSHOT_BASE64_LENGTH = 4 * Math.ceil(MAX_VIBE_SCREENSHOT_BYTES / 3);
+const VIBE_SCREENSHOT_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const VIBE_AGENT_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+
+type VibeScreenshotParseResult =
+  | { ok: true; images: AgentHarnessImageAttachment[] }
+  | { ok: false; error: string; status: number };
+
+type VibeAgent = {
+  id: string;
+  name: string;
+};
+
+function matchesImageSignature(bytes: Buffer, mimeType: string): boolean {
+  if (mimeType === 'image/jpeg') return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (mimeType === 'image/png') return bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  return mimeType === 'image/webp' && bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
+}
+
+function parseVibeScreenshots(value: unknown): VibeScreenshotParseResult {
+  if (value === undefined) return { ok: true, images: [] };
+  if (!Array.isArray(value)) return { ok: false, error: 'Screenshots must be an array.', status: 400 };
+  if (value.length > MAX_VIBE_SCREENSHOTS) {
+    return { ok: false, error: `Attach no more than ${MAX_VIBE_SCREENSHOTS} screenshots per prompt.`, status: 400 };
+  }
+
+  const images: AgentHarnessImageAttachment[] = [];
+  let totalBytes = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const candidate = value[index];
+    if (!candidate || typeof candidate !== 'object') {
+      return { ok: false, error: 'A screenshot attachment is invalid.', status: 400 };
+    }
+    const item = candidate as { data?: unknown; displayName?: unknown; mimeType?: unknown };
+    const mimeType = String(item.mimeType ?? '').trim().toLowerCase();
+    const data = String(item.data ?? '');
+    if (!VIBE_SCREENSHOT_MIME_TYPES.has(mimeType)) {
+      return { ok: false, error: 'Screenshots must be JPEG, PNG, or WebP images.', status: 400 };
+    }
+    if (!data || data.length > MAX_VIBE_SCREENSHOT_BASE64_LENGTH || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data)) {
+      return { ok: false, error: 'A screenshot is not valid base64 image data.', status: 400 };
+    }
+
+    const bytes = Buffer.from(data, 'base64');
+    if (bytes.length === 0 || bytes.toString('base64') !== data || !matchesImageSignature(bytes, mimeType)) {
+      return { ok: false, error: 'A screenshot does not match its declared image type.', status: 400 };
+    }
+    if (bytes.length > MAX_VIBE_SCREENSHOT_BYTES) {
+      return { ok: false, error: 'Each screenshot must be 2 MB or smaller.', status: 413 };
+    }
+    totalBytes += bytes.length;
+    if (totalBytes > MAX_VIBE_SCREENSHOT_TOTAL_BYTES) {
+      return { ok: false, error: 'Screenshots must total 6 MB or less per prompt.', status: 413 };
+    }
+
+    const rawName = String(item.displayName ?? `screenshot-${index + 1}`);
+    const displayName = path.basename(rawName.replace(/\\/g, '/')).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 120)
+      || `screenshot-${index + 1}`;
+    images.push({ data, displayName, mimeType });
+  }
+  return { ok: true, images };
+}
+
+function getAgentName(agentId: string, content: string): string {
+  const frontmatter = content.replace(/^\uFEFF/, '').match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  const rawName = frontmatter?.[1].match(/^name:\s*(.+)$/m)?.[1]?.trim();
+  if (!rawName) return agentId;
+  return rawName.replace(/^(["'])(.*)\1$/, '$2').trim() || agentId;
+}
 
 type VibeOnboardingConfig = {
   clonePath?: unknown;
@@ -59,6 +132,51 @@ export class VibeController {
 
   private static async readOnboardingConfig(): Promise<VibeOnboardingConfig> {
     return JSON.parse(await fsPromises.readFile(VibeController.getOnboardingConfigPath(), 'utf8')) as VibeOnboardingConfig;
+  }
+
+  private static async getAgentDirectory(clonePath: string): Promise<string | null> {
+    const root = await fsPromises.realpath(clonePath);
+    const agentDirectory = await fsPromises.realpath(path.join(root, '.github', 'agents')).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return null;
+      throw error;
+    });
+    if (!agentDirectory) return null;
+    const relativePath = path.relative(root, agentDirectory);
+    if (!relativePath || relativePath === '..' || relativePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativePath)) return null;
+    const stats = await fsPromises.stat(agentDirectory);
+    return stats.isDirectory() ? agentDirectory : null;
+  }
+
+  private static async listRepositoryAgents(clonePath: string): Promise<VibeAgent[]> {
+    const agentDirectory = await VibeController.getAgentDirectory(clonePath);
+    if (!agentDirectory) return [];
+    const entries = await fsPromises.readdir(agentDirectory, { withFileTypes: true });
+    const agents: VibeAgent[] = [];
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.endsWith('.agent.md')) continue;
+      const id = entry.name.slice(0, -'.agent.md'.length);
+      if (!VIBE_AGENT_ID_PATTERN.test(id)) continue;
+      const content = await fsPromises.readFile(path.join(agentDirectory, entry.name), 'utf8');
+      agents.push({ id, name: getAgentName(id, content) });
+    }
+    return agents.sort((left, right) => left.name.localeCompare(right.name, undefined, { sensitivity: 'base' }));
+  }
+
+  private static async readRepositoryAgent(clonePath: string, agentId: string): Promise<string | null> {
+    if (!VIBE_AGENT_ID_PATTERN.test(agentId)) return null;
+    const agentDirectory = await VibeController.getAgentDirectory(clonePath);
+    if (!agentDirectory) return null;
+    const agentPath = path.join(agentDirectory, `${agentId}.agent.md`);
+    const entry = await fsPromises.lstat(agentPath).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return null;
+      throw error;
+    });
+    if (!entry?.isFile()) return null;
+    const resolvedPath = await fsPromises.realpath(agentPath);
+    const relativePath = path.relative(agentDirectory, resolvedPath);
+    if (!relativePath || relativePath === '..' || relativePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativePath)) return null;
+    const content = (await fsPromises.readFile(resolvedPath, 'utf8')).replace(/^\uFEFF/, '').trim();
+    return content || null;
   }
 
   private static async readHistory(clonePath: string): Promise<VibeHistoryEntry[]> {
@@ -228,6 +346,20 @@ export class VibeController {
     }
   }
 
+  public static async getAgents(_req: Request, res: Response): Promise<void> {
+    try {
+      const config = await VibeController.readOnboardingConfig();
+      const clonePath = String(config.clonePath ?? '').trim();
+      if (!clonePath) {
+        res.status(400).json({ ok: false, error: 'Clone a repository before using Vibe.' });
+        return;
+      }
+      res.status(200).json({ ok: true, agents: await VibeController.listRepositoryAgents(clonePath) });
+    } catch (error) {
+      res.status(500).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    }
+  }
+
   public static async downloadGeneratedFile(req: Request, res: Response): Promise<void> {
     const commandId = String(req.params.commandId ?? '').trim();
     const fileId = String(req.params.fileId ?? '').trim();
@@ -279,13 +411,24 @@ export class VibeController {
   }
 
   public static async runCommand(req: Request, res: Response): Promise<void> {
-    const userPrompt = String((req.body as { command?: unknown }).command ?? '').trim();
+    const body = req.body as { command?: unknown; screenshots?: unknown; agentId?: unknown };
+    const userPrompt = String(body.command ?? '').trim();
+    const agentId = String(body.agentId ?? '').trim();
     if (!userPrompt) {
       res.status(400).json({ ok: false, error: 'A Vibe command is required.' });
       return;
     }
     if (userPrompt.length > 20000) {
       res.status(400).json({ ok: false, error: 'Vibe commands must be 20,000 characters or fewer.' });
+      return;
+    }
+    const screenshotResult = parseVibeScreenshots(body.screenshots);
+    if (!screenshotResult.ok) {
+      res.status(screenshotResult.status).json({ ok: false, error: screenshotResult.error });
+      return;
+    }
+    if (agentId && !VIBE_AGENT_ID_PATTERN.test(agentId)) {
+      res.status(400).json({ ok: false, error: 'Invalid Vibe agent ID.' });
       return;
     }
 
@@ -303,6 +446,19 @@ export class VibeController {
       res.status(400).json({ ok: false, error: 'Complete repository and GitHub Copilot onboarding before using Vibe.' });
       return;
     }
+    let selectedAgentPrompt: string | null = null;
+    if (agentId) {
+      try {
+        selectedAgentPrompt = await VibeController.readRepositoryAgent(clonePath, agentId);
+      } catch (error) {
+        res.status(500).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+        return;
+      }
+      if (!selectedAgentPrompt) {
+        res.status(404).json({ ok: false, error: 'The selected agent is no longer available in the cloned repository.' });
+        return;
+      }
+    }
     if (String(config.codingAgent ?? '').trim().toLowerCase() !== 'copilot') {
       res.status(409).json({ ok: false, error: 'Vibe currently requires GitHub Copilot as the configured agent.' });
       return;
@@ -313,13 +469,14 @@ export class VibeController {
     const importedSkills = Array.isArray(config.externalSkills)
       ? config.externalSkills.map((skill) => String(skill ?? '').trim()).filter(Boolean)
       : [];
-    const systemPrompt = [
+    const defaultSystemPrompt = [
       'You are a solution architect responding to the user prompt in the connected repository.',
       `The configured technology platform is ${technologyPlatform}${technologyVersion ? ` ${technologyVersion}` : ''}.`,
       'Before answering, inspect the repository .github/skills directory. Identify and read the relevant platform-specific SKILL.md files that were loaded during onboarding, and follow their technical guidance in your response.',
       importedSkills.length ? `Additional skills imported during onboarding: ${importedSkills.join(', ')}.` : 'Use the relevant platform-specific skills discovered under .github/skills.',
       'Treat the user prompt as the task to address. Be specific to this repository and platform; ask a concise clarification when required information is missing.'
     ].join('\n');
+    const systemPrompt = selectedAgentPrompt ?? defaultSystemPrompt;
 
     const entryBase = { id: randomUUID(), command: userPrompt, createdAt: new Date().toISOString() };
     const repositoryId = createHash('sha256').update(path.resolve(clonePath).toLowerCase()).digest('hex');
@@ -341,7 +498,7 @@ export class VibeController {
     try {
       before = await VibeController.getRepositorySnapshot(clonePath);
       await agentHarness.initialize(initializeOptions);
-      const response = await agentHarness.runVibeCommand(userPrompt, systemPrompt);
+      const response = await agentHarness.runVibeCommand(userPrompt, systemPrompt, screenshotResult.images);
       const files = await VibeController.getGeneratedFiles(clonePath, entryBase.id, before);
       const entry: VibeHistoryEntry = { ...entryBase, status: 'completed', files };
       await VibeController.appendHistory(clonePath, entry);

@@ -1,5 +1,6 @@
 import {
   BrownfieldStepResponse,
+  AgentHarnessImageAttachment,
   AgentHarnessInitializeOptions,
   AgentHarnessRefineInstructionsResponse,
   IAgentHarnessService,
@@ -114,7 +115,7 @@ export class GithubCopilotService implements IAgentHarnessService {
     }
   }
 
-  public async runVibeCommand(userPrompt: string, systemPrompt: string): Promise<string> {
+  public async runVibeCommand(userPrompt: string, systemPrompt: string, images: AgentHarnessImageAttachment[] = []): Promise<string> {
     if (!this.initialized) {
       throw new Error('GithubCopilotService must be initialized before running a Vibe command.');
     }
@@ -134,7 +135,15 @@ export class GithubCopilotService implements IAgentHarnessService {
     });
 
     try {
-      const result = await session.sendAndWait(normalizedUserPrompt, 900000);
+      const result = await session.sendAndWait({
+        prompt: normalizedUserPrompt,
+        attachments: images.map((image) => ({
+          type: 'blob' as const,
+          data: image.data,
+          displayName: image.displayName,
+          mimeType: image.mimeType
+        }))
+      }, 900000);
       return this.extractContent(result);
     } finally {
       await client.stop();

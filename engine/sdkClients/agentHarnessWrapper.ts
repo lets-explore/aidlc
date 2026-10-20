@@ -1,5 +1,6 @@
 import {
   BrownfieldStepResponse,
+  AgentHarnessImageAttachment,
   AgentHarnessInitializeOptions,
   AgentHarnessRefineInstructionsResponse,
   IAgentHarnessService
@@ -41,12 +42,12 @@ export class AgentHarnessWrapper implements IAgentHarnessService {
     return this.activeService.graphConversation(input);
   }
 
-  public async runVibeCommand(userPrompt: string, systemPrompt: string): Promise<string> {
+  public async runVibeCommand(userPrompt: string, systemPrompt: string, images?: AgentHarnessImageAttachment[]): Promise<string> {
     if (!this.activeService) {
       throw new Error('AgentHarnessWrapper must be initialized before runVibeCommand is called.');
     }
 
-    return this.activeService.runVibeCommand(userPrompt, systemPrompt);
+    return this.activeService.runVibeCommand(userPrompt, systemPrompt, images);
   }
 
   public async runbrownfieldStep(step: string, options?: AgentHarnessInitializeOptions): Promise<BrownfieldStepResponse> {

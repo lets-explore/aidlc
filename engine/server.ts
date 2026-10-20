@@ -195,6 +195,7 @@ app.post('/api/spadd/onboard/skills/import', adminOnly, InitController.importExt
 app.get('/api/spadd/onboard/graphify/graph.html', engineerOrAdmin, InitController.getOnboardGraphHtml);
 app.post('/api/spadd/onboard/graphify/chat', engineerOrAdmin, InitController.runOnboardGraphifyChat);
 app.get('/api/vibe/history', engineerOrAdmin, VibeController.getHistory);
+app.get('/api/vibe/agents', engineerOrAdmin, VibeController.getAgents);
 app.post('/api/vibe/commands', engineerOrAdmin, VibeController.runCommand);
 app.get('/api/vibe/commands/:commandId/files/:fileId', engineerOrAdmin, VibeController.downloadGeneratedFile);
 app.post('/api/spadd/onboard/technology-platform', adminOnly, InitController.upsertOnboardTechnologyPlatform);
