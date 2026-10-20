@@ -1,0 +1,32 @@
+﻿ID,Test Case Name,Day,Name,Description,Expected Result,Test Case Complexity
+TC01_ICE,TS_ICEGatway_EndurConfiguration,2,Step 1,Login to Endur --> Launch Openlink --> Open Service Manager ,Service Manager is opened ,Medium
+,,,Step 2,Go to Server Management tab.  Ensure appropriate Server Nodes are online.  These are the server nodes related to the following 3 steps,,
+,,,Step 3,Go to Grid Management >> Scheduler.  Ensure GridScheduler is online.  Check server nodes assigned to Schedulers are online in server management tab (see above),,
+,,,Step 4,"Go to Grid Management >> Connex Grid.  Ensure GridCluster_Connex >> XmlEngine1 and XmlEngine2 are online.  Check server nodes assigned to XmlEngines are online in server management tab (see above)
+
+Right click on XmlEngine 1 >> Edit Method Configurations.   Check that the PreProcessing, Post Processing and Exception scripts are defined for Method Interface Name = ICEAdapterTradeProcess",,
+,,,Step 5,Go to Connex Services >> Gateway --> ICEOTCGateway and check whether the server nodes assigned to ICEOTCGateway are Online ,ICEOTCGateway Servernodes are Online ,
+,,,Step 6,"Right Click on ICEOTCGateway1 , Go to Edit Gateway , Go to Gateway Process Definition
+When the executable path field is left as blank, it is defaulted to AB_JRE_HOME
+Leave executable path blank
+Arguments: -Xms32M -Xmx1024M -classpath ""%OLF_BIN%/connex/iceotc/IceFixGateway.jar"" COM.olf.adapter.framework.OrienAdapter
+Click Save ",Validate the Executable Path and the Arguments strings in the ICE OTC Gateway Process Definition. The values should be valid and the path should have respective JAR files installed ,
+,,,Step 7,"Modify the following Gateway properties from PROD  so ICE feed works from live prod deals
+Right Click on ICEOTCGateway1 , Go to Edit Properties:
+FixICEPartyHost: *********M401
+FixICEPartyPort:****
+FixSenderParty: ***/* CompID – *** SubID – *
+ICEOTC.Username:***3-dcfx
+ICEOTC.Password:********
+GatewayPropertiesPath:%OLF_BIN%\connex\iceotc
+LogFilePath:The path needs to be in OUTDIR/iceotc Directory
+Click Saveall ",Gateway properties are modified ,
+,,,,Please check with Client/Infra Team prior to testing.  The username: ********* is used by other teams to test.  Running 2 instances with the same username will cause conflicts.,,
+,,,Step 8,Repeat steps 1-7 in pre and post environments and compare results,Results should match between environments,
+TC02_ICE,TS_ICEGatway_Ice Deals Creation,2,Step 1,Login to Endur --> Launch Openlink --> Open Service Manager ,Service Manager is opened ,Low
+,,,Step 2,Go to Gateway --> Make sure Gateway is up and running.,ICEOTCGateway is online ,
+,,,Step 3,"Launch Trading Manager, Query Book -> ICEOTCGateway and Last Updated DateTime >= today's date",You can see live prod deals coming into that environment.,
+,,,Step 4,Repeat steps 1-3 in pre and post environments and compare results,Results should match between environments,
+TC03_ICE,TS_ICEGatway_Ice Deals Data Comparison,2,Step 1,Make sure ICE Prod feed for 5 days on both pre and post environments,Deal flow happens,Low
+,,,Step 2,"After all the deals have flowed through,  extract the deal booked in both instance for all 5 days and compare ",Data should match,
+,,,Step 3,Repeat steps 1-2 in pre and post environments and compare results,Results should match between environments,

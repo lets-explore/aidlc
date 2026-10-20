@@ -1,0 +1,180 @@
+﻿Sl.No.,Name,Description,Id,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+1,TCO1_Admin_Screen,Admin Manager_screencheck,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+2,TCO2_Admin_Screen,Admin Manager_unit conversion,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for general administration tab,Unit conversion module will be  present there ,
+,,,,,,4,click on unit conversion  module tab,Unit definition/conversion window will b open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+3,TCO3_Admin_Screen,Admin Manager_Static data,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for general administration tab,Static Data module will be  present there ,
+,,,,,,4,Execute steps 1-3 in pre and post environments and compare output,Results are the same in both environments,
+4,TCO4_Admin_Screen,Admin Manager_Holiday schedule,,,,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,New,Manual,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for general administration tab,Static Data module will be there ,
+,,,,,,4,Click on Static data module,General Static data  window will be open and holiday schedule will b present in that list,
+,,,,,,5,Click on holiday schedule,Holiday schedule window will be open,
+,,,,,,6,Execute steps 1-5 in pre and post environments and compare output,Results are the same in both environments,
+5,TCO5_Admin_Screen,Admin Manager_Portfoliogroups,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for general administration tab,Portfolio groups module will be present  there ,
+,,,,,,4,Click on Portfolio groups module,Portfolio groups editor screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+6,TCO6_Admin_Screen,Admin Manager_Date sequence,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for general administration tab,Date sequence module will be  present there ,
+,,,,,,4,Click on date sequence module,Date Sequence screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+7,TCO7_Admin_Screen,Admin Manager_System wide Configuration,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for general administration tab,System wide Configuration module will be present  there ,
+,,,,,,4,Click on System wide Configuration tab,System wide Configuration  screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+8,TCO8_Admin_Screen,Admin Manager_User table,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Data Model Extension  tab,user table  module will be present  there ,
+,,,,,,4,Click on User Table  tab,User Table  screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+9,TCO9_Admin_Screen,Admin Manager_Commodity Delivery (***),,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Energy administration  tab,Commodity Delivery  module will be present  there ,
+,,,,,,4,Click on Commodity Delivery tab,Commodity Delivery  screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+10,TC10_Admin_Screen,Admin Manager_Products,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Energy administration  tab,Products  module will be present  there ,
+,,,,,,4,Click onProducts tab,Products  screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+11,TC11_Admin_Screen,Admin Manager_Projection Method,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for general administration tab,Projection Method module will be present  there ,
+,,,,,,4,Click on Projection Method tab,Projection Method screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+12,TC12_Admin_Screen,Admin Manager_User pick lists,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Data Model Extension  tab,user pick lists  module will be present  there ,
+,,,,,,4,Click on User pick lists tab,pick lists configuration  screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+13,TC13_Admin_Screen,Admin Manager_Rate definitions,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Energy administration  tab,Rate Definitions  module will be present  there ,
+,,,,,,4,Click on Rate Definitions   tab,Rate Definitions   screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+14,TC14_Admin_Screen,Admin Manager_Security groups,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Compliance  tab,Security groups  module will be present  there ,
+,,,,,,4,Click on Security groups   tab,Security  screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+15,TC15_Admin_Screen,Admin Manager_Broad cast channel,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for General administration tab,Broad cast channel administration module will be present  there ,
+,,,,,,4,Click on Broad cast channel administration  tab,Broad cast channel administration screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+16,TC16_Admin_Screen,Admin Manager_Configure Trade blotter links,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for General administration tab,Configure Trade blotter links module will be present  there ,
+,,,,,,4,Click on Configure Trade blotter links tab,Configure Trade blotter links screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+17,TC17_Admin_Screen,Admin Manager_Error log viewer,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Compliance  tab,Error log viewer  module will be present  there ,
+,,,,,,4,Click on Error log viewer   tab,Error log & console viewer screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+18,TC18_Admin_Screen,Admin Manager_Password Administration,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Compliance tab,Password Administration module will be present  there ,
+,,,,,,4,Click on Password Administration tab,Password Administration screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+19,TC19_Admin_Screen,Admin Manager_Result Type groups,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for General administration tab,Result Type groups module will be present  there ,
+,,,,,,4,Click on Result Type groups tab,Result Type groups screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+20,TC20_Admin_Screen,Admin Manager_Structured fees,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for General administration tab,Structured fees module will be present  there ,
+,,,,,,4,Click on Structured fees tab,Structured fees screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+21,TC21_Admin_Screen,Admin Manager_External application registration,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Compliance tab,External Apps Registration module will be present  there ,
+,,,,,,4,Click on External Apps Registration tab,External Applications Registration screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+22,TC22_Admin_Screen,Admin Manager_Agreement Info,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Data Model Extension  tab,Agreement Info module will be present  there ,
+,,,,,,4,Click on Agreement Info  tab,Agreement Info   screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+23,TC23_Admin_Screen,Admin Manager_Fee Info,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Data Model Extension  tab,Fee Info module will be present  there ,
+,,,,,,4,Click on Fee Info  tab,Fee  Info   Type screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+24,TC24_Admin_Screen,Admin Manager_Instrument Builder,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Data Model Extension  tab,Instrument Builder module will be present  there ,
+,,,,,,4,Click on Instrument Builder  tab,Instrument Builder  screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+25,TC25_Admin_Screen,Admin Manager_Location Info,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Data Model Extension  tab,Location info  module will be present  there ,
+,,,,,,4,Click on Location info tab,Location info window  will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+26,TC26_Admin_Screen,Admin Manager_Nomination Info,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Data Model Extension  tab,Nomination info  module will be present  there ,
+,,,,,,4,Click on Nomination info tab,Nomination info window  will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+27,TC27_Admin_Screen,Admin Manager_Party Info,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Data Model Extension  tab,Party info  module will be present  there ,
+,,,,,,4,Click on Party  info tab,Party  info window  will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+28,TC28_Admin_Screen,Admin Manager_Pipeline Info,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Data Model Extension  tab,Pipeline Info  module will be present  there ,
+,,,,,,4,Click on Pipeline Info tab,Pipeline Info window  will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+29,TC29_Admin_Screen,Admin Manager_Portfolio Info,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Data Model Extension  tab,Portfolio info  module will be present  there ,
+,,,,,,4,Click on Portfolio info tab,Portfolio  info Types  window  will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+30,TC30_Admin_Screen,Admin Manager_Simulation Result Config,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Data Model Extension  tab,Simulation Result Configuration  module will be present  there ,
+,,,,,,4,Click on Simulation Result Configuration   tab,Simulation Result Configuration  window  will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+31,TC31_Admin_Screen,Admin Manager_User Data Worksheet,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Data Model Extension  tab,User Data worksheet module will be present  there ,
+,,,,,,4,Click on User Data worksheet   tab,list with differe definition will open,
+,,,,,,5,select any definition,user Data worksheet  with associated definition will be open ,
+,,,,,,6,Execute steps 1-5in pre and post environments and compare output,Results are the same in both environments,
+32,TC32_Admin_Screen,Admin Manager_Energy Conversion,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Energy administration  tab,Energy Conversion module will be present  there ,
+,,,,,,4,Click on Energy Conversion   tab,Energy Conversion screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+33,TC33_Admin_Screen,Admin Manager_Fee Type Definitions,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Energy administration  tab,Fee Type Definition module will be present  there ,
+,,,,,,4,Click on Fee Type Definition   tab,Fee Type Definitions screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+34,TC34_Admin_Screen,Admin Manager_User Defined Paths,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Energy administration  tab,User Defined Paths module will be present  there ,
+,,,,,,4,Click on User Defined Paths   tab,User Defined Paths screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+35,TC35_Admin_Screen,Admin Manager_Adhoc Query,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for System Administration  tab,Adhoc query  module will be present  there ,
+,,,,,,4,Click on Adhoc query  tab,Adhoc Query Viewer screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+36,TC36_Admin_Screen,Admin Manager_Volume type definitions,,New,Manual,1,Login to Endur and select Administartion tab from Open link Central screen,Administration tab will b open,Low
+,,,,,,2,"In Administration tab,click  on admin manager ",Admin Manager window(open link central administation sidebar) should open,
+,,,,,,3,In Admin Manager window select for Energy administration  tab,Volume type definitions module will be present  there ,
+,,,,,,4,Click on Volume type definitions tab,Volume type definitions screen will be open,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,

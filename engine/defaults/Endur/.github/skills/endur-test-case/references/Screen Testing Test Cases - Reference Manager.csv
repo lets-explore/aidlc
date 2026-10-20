@@ -1,0 +1,112 @@
+﻿Sl.No.,Name,Description,Id,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+1,TC01_ReferenceMgr,TS_ReferenceManger_ScreenCheck,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+2,TC02_ReferenceMgr_Party Group Listing,TS_ReferenceManger_Party Group Listing_Load_ScreenCheck,,New,Manual,1,"Login to Endur and open launch available service
+ and search for party listing",Endur is logged in and party group listing window opens up,Low
+,,,,,,2,Go to listing tab in right panel screen ,Party group listing show all the party groups,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+3,TC03_ReferenceMgr_Party Group Listing,TS_ReferenceManger_AddNew_Party Group,,New,Manual,1,"Login to Endur and open launch available service
+ and search for party listing",Endur is logged in and party listing window opens up,Low
+,,,,,,2,Go to listing tab in right panel screen ,Party gruop listing show all the party groups,
+,,,,,,3,Select any group name by double clicking,Party group Editor screen will open,
+,,,,,,4,Go to the icon of new party groups on the left side of the screen and select,New party group editor window with all colume blanck will open,
+,,,,,,5,"Edit the filelds Group name,group type and discription and click on save ",New party gruop will be saved with new updated version number,
+,,,,,,6,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+4,TC04_ReferenceMgr_Party Group Listing,TS_ReferenceManger_Edit_Party Group,,New,Manual,1,"Login to Endur and open launch available service
+ and search for party listing",Endur is logged in and party listing window opens up,Low
+,,,,,,2,Go to listing tab in right panel screen ,Party gruop listing show all the party groups,
+,,,,,,3,Select any Group Name by double clicking,Party group Editor screen will open,
+,,,,,,4,"Edit the filelds Group name,group type and discription and click on save ",New party gruop will be saved with new updated version number,
+,,,,,,5,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+5,TC05_ReferenceMgr_Party Group Listing,TS_ReferenceManger_Delete_Party Group,,New,Manual,1,"Login to Endur and open launch available service
+ and search for party listing",Endur is logged in and party listing window opens up,Low
+,,,,,,2,Go to listing tab in right panel screen ,Party group listing show all the party groups,
+,,,,,,3,Select which listing entry is deleted and right click on it and select delete party group option,Party group entery should be deleted,
+,,,,,,4,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+6,TC06_ReferenceMgr_LE Addition/Management,TS_ReferenceManger_AddNew_LE Addition/Management,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select internal legal entities tab",All Internal legal entities should be open sucessfully,
+,,,,,,3,Right Click and select new legal entity->select group type and group name,"organanization detail-""New legal entity"" window shoul be open ",
+,,,,,,4,"Edit the filelds (Short name, Status,party aggreement required, Full name,DUNS,LEI Code) and click on save ",New Legal entity will be  added with new updated version number and saved in database,
+,,,,,,5,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+7,TC07_ReferenceMgr_LE Addition/Management,TS_ReferenceManger_Edit_LE Addition/Management,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select internal legal entities tab",All Internal legal entities should be open sucessfully,
+,,,,,,3,Select any  internal legal entities by double clicking,internal legal entities Editor screen will open,
+,,,,,,4,"Edit the filelds (Short name, Status,party aggreement required, Full name,DUNS,LEI Code) and click on save ",New  internal legal entities will be saved with new updated version number,
+,,,,,,5,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+8,TC08_ReferenceMgr_LE Addition/Management,TS_ReferenceManger_Delete_LE Addition/Management,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select internal legal entities tab",All Internal legal entities should be open sucessfully,
+,,,,,,3,Select which internal legal entities  is deleted and right click on it and select delete legal entity option,Iegal entity  entery should be deleted,
+,,,,,,4,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+9,TC09_ReferenceMgr_Personnel Maintenance,TS_ReferenceManger_Personnel Maintenance_Load_ScreenCheck,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select Personnel tab",All Personnel entry should be open sucessfully,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+10,TC10_ReferenceMgr_Personnel Maintenance,TS_ReferenceManger_AddNew_Personnel Maintenance,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select Personnel tab",All Personnel entry should be open sucessfully,
+,,,,,,3,Right Click and select new Personnel,"New  personnel entity"" window shoul be open ",
+,,,,,,4,"Edit the filelds (Peronnel ID,Status,title,last name,Employee Id etc..) and click on save ",New Personnel entity will be  added with new updated version number and saved in database,
+,,,,,,5,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+11,TC11_ReferenceMgr_Personnel Maintenance,TS_ReferenceManger_Delete_Personnel Maintenance,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select Personnel tab",All Personnel entry should be open sucessfully,
+,,,,,,3,Select which personnel entry is deleted and right click on it and select delete Personnel option,Personeel entery should be deleted successfully,
+,,,,,,4,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+12,TC12_ReferenceMgr_Portfolio Listing,TS_ReferenceManger_Portfolio Listing_Load_ScreenCheck,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select Portfolio tab",All Portfolio Listing entry should be open sucessfully,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+13,TC13_ReferenceMgr_Portfolio Listing,TS_ReferenceManger_AddNew_Portfolio Listing,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select Portfolio tab",All Portfolio Listing entry should be open sucessfully,
+,,,,,,3,Right Click and select new Portfolio,New  Portfolio entity  should be open ,
+,,,,,,4,"Edit the filelds ( Portfoilo short name,portfoilo type,portfoilio status etc..) and click on save ",New Portfoilio entity will be  added with new updated version number ,
+,,,,,,5,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+14,TC14_ReferenceMgr_Portfolio Listing,TS_ReferenceManger_Delete_Portfolio Listing,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select Portfolio tab",All Portfolio Listing entry should be open sucessfully,
+,,,,,,3,Select which Portfolio entry is deleted and right click on it and select delete Portfoilio option,Portfoilio entery should be deleted successfully,
+,,,,,,4,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+15,TC15_ReferenceMgr_Portfolio Listing,TS_ReferenceManger_Edit_Portfolio Listing,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select Portfolio tab",All Portfolio Listing entry should be open sucessfully,
+,,,,,,3,Select any  portfoilio entities by double clicking,portfoilio entities Editor screen will open,
+,,,,,,4,"Edit the filelds (Portfoilo short name,portfoilo type,portfoilio status etc..) and click on save ",New Portfoilio  will be saved with new updated version number,
+,,,,,,5,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+16,TC16_ReferenceMgr_Agreement Creation/Management,TS_ReferenceManger_Agreement Creation/Management_Load_ScreenCheck,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select Agreement Condition tab",All Agreement Condition entry should be open sucessfully,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+17,TC17_ReferenceMgr_Agreement Creation/Management,TS_ReferenceManger_AddNew_Agreement Creation/Managemen,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select Agreement Condition tab",All Agreement Condition entry should be open sucessfully,
+,,,,,,3,Right Click and select new Agreement condition,New  Agreement condition entity  should be open ,
+,,,,,,4,"Edit the filelds ( Agreement condition ID,Agreement condition Type,Agreement condition name,Discription etc..) and click on save ",New Agreement condition entity will be  added with new updated version number ,
+,,,,,,5,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+18,TC18_ReferenceMgr_Agreement Creation/Management,TS_ReferenceManger_Delete_Agreement Creation/Managemen,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to right panel screen and select Agreement Condition tab",All Agreement Condition entry should be open sucessfully,
+,,,,,,3,Select which Agreement condition is deleted and right click on it and select delete Agreement condition option,Agreement condition entery should be deleted successfully,
+,,,,,,4,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+19,TC19_ReferenceMgr_Settlement Instructions - Load/Add/Edit/Del,TS_ReferenceManger_Settlement Instructions - Load/Add/Edit/Del,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to left panel screen and select Settlement Instructions tab",All  Settlement Instructions entities should be open sucessfully,
+,,,,,,3,Select any Settlement Instructions by double clicking on it.,Settlement Instructions Editor screen will open and user will be able to edit it,
+,,,,,,4,Go to File tab. click on New ,New  Settlement Instructions Editor screen will open and user will able to enter the details,
+,,,,,,5,Go to File tab. click on Load,User should be able to select any agreement type and then save it.,
+,,,,,,6,Go to File tab. click on Edit,Settlement Instructions Editor screen will open and user will able to enter the details,
+,,,,,,7,"Right click on any Settlement Instructions, select delete Settlement Instructions",Settlement Instructions should be deleted.,
+,,,,,,8,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+20,TC20_ReferenceMgr_Agreement condition - Load/Add/Edit/Del,TS_ReferenceManger_Agreement condition - Load/Add/Edit/Del,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to left panel screen and select Agreement condition tab",All Agreement condition entities should be open sucessfully,
+,,,,,,3,Select any agreement condition by double clicking on it.,Agreement condition Editor screen will open and user will be able to edit it,
+,,,,,,4,Go to File tab. click on New ,New Agreement condition Editor screen will open and user will able to enter the details,
+,,,,,,5,Go to File tab. click on Load,User should be able to select any agreement type and then save it.,
+,,,,,,6,"Right click on any agreement condtion, select delete agreement condition",Agreement condition should be deleted.,
+21,TC21_ReferenceMgr_Accounts - Load/Add/Edit/Del,TS_ReferenceManger_Accounts - Load/Add/Edit/Del,,New,Manual,1,Login to Endur and open Reference manager screen,Endur is logged in and Reference manager opens up,Low
+,,,,,,2,"In Reference manager, Go to left panel screen and select Accounts tab",All Accounts entities should be open sucessfully,
+,,,,,,3,Select any accounts by double clicking on it.,Accounts Editor screen will open and user will be able to edit it,
+,,,,,,4,Open any account entity by double click on it Account editor will open and click on New account tab,New account editor should be open.,
+,,,,,,5,Go to File tab. click on Load,User should be able to select any accounts  and then save it.,
+,,,,,,6,"Right click on any accounts row, select delete account",Accounts should be deleted.,
+22,TC22_Tax Rate,TS_Tax Rate _Load/Add/Edit/Del,,New,Manual,1,Login to Endur and Go launch available service and search tax rate,Endur is logged in and tax rate window opens up,Low
+,,,,,,2,In tax rate window load all entry ,Tax rate entry screen should be loaded,
+,,,,,,3,In tax rate window go to plus sign to add the entry  and save it,Tax rate entry should be added,
+,,,,,,4,In tax rate window go to execting entry and edit the entry and save it,Tax rate entry should be edited,
+,,,,,,5,In tax rate window go to minus sign to delete the entry  and save it,Tax rate entry should be deleted,
+,,,,,,6,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+23,TC23_Tax Exemptions,TS_Tax Exemptions- Re-Load/Create and View link,,New,Manual,1,Login to Endur and Go launch available service and search Tax Exemptions,Endur is logged in and Tax Exemptions-  window opens up,Low
+,,,,,,2,In Tax Exemptions window go to the reload tab ,Tax Exemptions entry screen should be reloaded,
+,,,,,,3,In Tax Exemptions window go to plus sign to add the entry  and save it,Tax Exemptions entry should be added,
+,,,,,,4,In Tax Exemptions window go to the create link tab and click on it,In Tax Exemptions create link should be present,
+,,,,,,5,In Tax Exemptions window go to the view link tab and click on it,In Tax Exemptions view link should be present,
+,,,,,,6,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,

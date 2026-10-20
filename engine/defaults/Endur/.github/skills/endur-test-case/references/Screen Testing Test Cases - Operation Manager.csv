@@ -1,0 +1,54 @@
+﻿Description,Id,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+TS_OperationManger_ScreenCheck,,New,Manual,1,Login to Endur and select openlink tab from openlink central window,Openlink Tab will open,Low
+,,,,2,"In Openlink tab, click on Operations Sidebar",Operations Sidebar Window will open,
+,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+TS_OperationManger_RollSystemdates,,New,Manual,1,Login to Endur and select openlink tab from openlink central window,Openlink Tab will open,Low
+,,,,2,"In Openlink tab, click on Operations Sidebar",Operations Sidebar Window will open,
+,,,,3,"In Operations Slidebar, click on Daily Operations Tab",Daily Operations Tab Opens,
+,,,,4,"In Daily Operations tab, click on system Date Roll",System Date Roll window will Open,
+,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+TS_OperationManger_OptionExercise,,New,Manual,1,Login to Endur and select openlink tab from openlink central window,Openlink Tab will open,Low
+,,,,2,"In Openlink tab, click on Operations Sidebar",Operations Sidebar Window will open,
+,,,,3,"In Operations Slidebar, click on Daily Operations Tab",Daily Operations Tab Opens,
+,,,,4,"In Daily Operations tab, click on Option Exercise",Option Query and Option Exercise window will Open,
+,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+TS_OperationManger_OperationServices (pre/post Processing),,New,Manual,1,Login to Endur and select openlink tab from openlink central window,Openlink Tab will open,Low
+,,,,2,"In Openlink tab, click on Operations Sidebar",Operations Sidebar Window will open,
+,,,,3,"In Operations Slidebar, click on Services Tab",Services Tab Opens,
+,,,,4,"In Services tab, click on Operation Services",Operation Services window will Open,
+,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+TS_OperationManger_ManaulInstrumentFixing,,New,Manual,1,Login to Endur and select openlink tab from openlink central window,Openlink Tab will open,Low
+,,,,2,"In Openlink tab, click on Operations Sidebar",Operations Sidebar Window will open,
+,,,,3,"In Operations Slidebar, click on Daily Operations Tab",Daily Operations Tab Opens,
+,,,,4,"In Daily Operations tab, click on Instrument Fixings",Instrument Query and Instrument Fixing window will Open,
+,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+TS_OperationManger_BatchValidation,,New,Manual,1,Login to Endur and select openlink tab from openlink central window,Openlink Tab will open,Low
+,,,,2,"In Openlink tab, click on Operations Sidebar",Operations Sidebar Window will open,
+,,,,3,"In Operations Slidebar, click on Daily Operations Tab",Daily Operations Tab Opens,
+,,,,4,"In Daily Operations tab, click on Batch Validation",Batch Query and Batch Validation window will Open,
+,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+TS_OperationManger_BrokerFees,,New,Manual,1,Login to Endur and select openlink tab from openlink central window,Openlink Tab will open,Low
+,,,,2,"In Openlink tab, click on Operations Sidebar",Operations Sidebar Window will open,
+,,,,3,"In Operations Slidebar, click on Daily Operations Tab",Daily Operations Tab Opens,
+,,,,4,"In Daily Operations tab, click on Broker Fees",Fee/Commission Query and Fee/Commission will open,
+,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+TS_OperationManger_PPAApprovals,,New,Manual,1,Login to Endur and select openlink tab from openlink central window,Openlink Tab will open,Low
+,,,,2,"In Openlink tab, click on Operations Sidebar",Operations Sidebar Window will open,
+,,,,3,"In Operations Slidebar, click on Daily Operations Tab",Daily Operations Tab Opens,
+,,,,4,"In Daily Operations tab, click on PPA Approvals",PPA Approval window will open,
+,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+TS_OperationManger_ConfigurationMigrationManager,,New,Manual,1,Login to Endur and select openlink tab from openlink central window,Openlink Tab will open,Low
+,,,,2,"In Openlink tab, click on Operations Sidebar",Operations Sidebar Window will open,
+,,,,3,"In Operations Slidebar, click on Daily Operations Tab",Daily Operations Tab Opens,
+,,,,4,"In Daily Operations tab, click on Configuration Migration Manager",Configuration Migration Manager window will open,
+,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+TS_OperationManger_StandardImportExport,,New,Manual,1,Login to Endur and select openlink tab from openlink central window,Openlink Tab will open,Low
+,,,,2,"In Openlink tab, click on Operations Sidebar",Operations Sidebar Window will open,
+,,,,3,"In Operations Slidebar, click on Daily Operations Tab",Daily Operations Tab Opens,
+,,,,4,"In Daily Operations tab, click on Standard Import/Export",Standard Import/Export window will open,
+,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+TS_OperationManger_BatchSimulation,,New,Manual,1,Login to Endur and select openlink tab from openlink central window,Openlink Tab will open,Low
+,,,,2,"In Openlink tab, click on Operations Sidebar",Operations Sidebar Window will open,
+,,,,3,"In Operations Slidebar, click on Services Tab",Services Tab Opens,
+,,,,4,"In Services tab, click on Batch Simulation",Batch Simulation Definition window will open,
+,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,

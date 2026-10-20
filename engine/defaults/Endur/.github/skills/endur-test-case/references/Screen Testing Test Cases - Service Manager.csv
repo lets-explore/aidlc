@@ -1,0 +1,30 @@
+﻿Sl.No.,Name,Description,Id,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+1,TC01_ServiceMgr,TS_ServiceManger_ScreenCheck,,New,Manual,1,Login to Endur and open Service manager,Endur is logged in and Service manager opens up,Low
+,,,,,,2,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+2,TC02_ServiceMgr,TS_ServiceManger_DomainServicesCreation_Management,,New,Manual,1,Login to Endur and open Service manager,Endur is logged in and Service manager opens up,Low
+,,,,,,2,"In Service manager window,Click on workflow mangement tab and open the Admin Tab",In service manger window can see all the workflows,
+,,,,,,3,Right click and select new workflow ,Workflow defination window should be open successfully.,
+,,,,,,4,In workflow defination window add required fileds and save it,New workflow should be added successfully,
+,,,,,,5,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+3,TC03_ServiceMgr,TS_ServiceManger_workflowCreation_Management,,New,Manual,1,Login to Endur and open Service manager,Endur is logged in and Service manager opens up,Low
+,,,,,,2,In Service manager window go to the workflow mangement tab and open the Admin Tab,In service manger window can see all the workflows,
+,,,,,,3,Right click and select new workflow ,Workflow definition window should be open successfully.,
+,,,,,,4,In workflow definition window add required fileds and save it,New workflow should be added successfully,
+,,,,,,5,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+4,TC04_ServiceMgr,TS_ServiceManger_Connex services Creation_Management,,New,Manual,1,Login to Endur and open Service manager,Endur is logged in and Service manager opens up,Low
+,,,,,,2,In Service manager window go to the connex service tab and open the Gateway Tab,In service manger window can see all the Connex service gateways,
+,,,,,,3,right click and select new Gateway ,select a gateway defination window should be open successfully.,
+,,,,,,4,In select a gateway defination window fill select a defination fileds and click on ok,open the gateway Deployment window successfully,
+,,,,,,5,In Gateway Deployment window edit the feilds number of hot backup and distrubution proccess and click on ok button,New Connex gateway should be added successfully,
+,,,,,,6,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+5,TC05_ServiceMgr,TS_ServiceManger_Server Management_ScreenCheck,,New,Manual,1,Login to Endur and open Service manager,Endur is logged in and Service manager opens up,Low
+,,,,,,2,"In Service manager window, click on the service Management tab ",Service mangement window should be open successfully,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+6,TC06_ServiceMgr,TS_ServiceManger_Grid Managment_ScreenCheck,,New,Manual,1,Login to Endur and open Service manager,Endur is logged in and Service manager opens up,Low
+,,,,,,2,"In Service manager window, click on the Grid Managment tab ",Grid Managment window should be open successfully,
+,,,,,,3,"In Grid Managment tab, Click on all tabs (Application Grid,Connex Grid,schduler and Data Grid)","All tabs (Application Grid,Connex Grid,schduler and Data Grid) should be open successfully",
+,,,,,,4,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+7,TC07_ServiceMgr,TS_ServiceManger_Application Services_ScreenCheck,,New,Manual,1,Login to Endur and open Service manager,Endur is logged in and Service manager opens up,Low
+,,,,,,2,"In Service manager window, click on the Application Services tab",Application Services tab should be open successfully,
+,,,,,,3,"In Application Services tab, Click on Admin tabs (Admin, Log,Grid monitor, Request monitor)","Admin tabs (Admin, Log,Grid monitor, Request monitor) should be open successfully",
+,,,,,,4,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,

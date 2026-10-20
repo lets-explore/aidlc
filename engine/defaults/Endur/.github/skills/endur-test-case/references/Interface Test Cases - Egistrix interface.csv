@@ -1,0 +1,53 @@
+﻿Sl.No.,Name,Description,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+1,TC01_Egistix Interface and Recon - EOD,EOD_ReconCO_****-US_ExceptionReport.pdf,New,Manual,1,"Navigate to Path->
+\\Client\MapDrive$\OLDData\Endur\Environments\Test1\outdir\reports\EOD_Rundate
+
+\\Client\MapDrive$\OLDData\Endur\Environments\Test2\outdir\reports\EOD_Rundate",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'ReconCO_****-US_ExceptionReport.pdf' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+2,TC02_Egistix Interface and Recon - EOD,EOD_ReconCO_****-US_SummaryReport.pdf,New,Manual,1,"Navigate to Path->
+\\Client\MapDrive$\OLDData\Endur\Environments\Test1\outdir\reports\EOD_Rundate
+
+\\Client\MapDrive$\OLDData\Endur\Environments\Test2\outdir\reports\EOD_Rundate",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'ReconCO_****-US_ExceptionReport.pdf' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+3,TC03_Egistix Interface and Recon - EOD,EOD_ReconCO_****-CDA_ExceptionReport.pdf,New,Manual,1,"Navigate to Path->
+\\Client\MapDrive$\OLDData\Endur\Environments\Test1\outdir\reports\EOD_Rundate
+
+\\Client\MapDrive$\OLDData\Endur\Environments\Test2\outdir\reports\EOD_Rundate",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'ReconCO_****-CDA_ExceptionReport.pdf' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+4,TC04_Egistix Interface and Recon - EOD,EOD_ReconCO_****-CDA_SummaryReport.pdf,New,Manual,1,"Navigate to Path->
+\\Client\MapDrive$\OLDData\Endur\Environments\Test1\outdir\reports\EOD_Rundate
+
+\\Client\MapDrive$\OLDData\Endur\Environments\Test2\outdir\reports\EOD_Rundate",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'ReconCO_****-CDA_SummaryReport.pdf' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+5,TC05_Egistix Interface and Recon - EOD,EOD_ReconCO_****-CDA_ExceptionReport.pdf,New,Manual,1,"Navigate to Path->
+\\Client\MapDrive$\OLDData\Endur\Environments\Test1\outdir\reports\EOD_Rundate
+
+\\Client\MapDrive$\OLDData\Endur\Environments\Test2\outdir\reports\EOD_Rundate",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'ReconCO_****-CDA_ExceptionReport.pdf' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+6,TC06_Egistix Interface and Recon - EOD,EOD_ReconCO_****-CDA_SummaryReport_Interco.pdf,New,Manual,1,"Navigate to Path->
+\\Client\MapDrive$\OLDData\Endur\Environments\Test1\outdir\reports\EOD_Rundate
+
+\\Client\MapDrive$\OLDData\Endur\Environments\Test2\outdir\reports\EOD_Rundate",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'ReconCO_****-CDA_SummaryReport_Interco.pdf' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+7,TC07_Egistix Interface and Recon - Ad-hoc,Adhoc_ReconCO_****_US_ExceptionReport.pdf,New,Manual,1,Login to Endur,Login should be successful,Low
+,,,,,2,"Navigate to Service Manager, go to workflow management and search the task RPT_Recon****CO and run the job",Job should be ran successfully,
+,,,,,3,"Navigate to Path->
+\\Client\MapDrive$\OLDData\Endur\Environments\Test1\outdir\reports\Rundate
+
+\\Client\MapDrive$\OLDData\Endur\Environments\Test2\outdir\reports\Rundate",Able to access the paths ,
+,,,,,4,Copy the path of the 'ReconCO_****_US_ExceptionReport' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+8,TC08_Egistix Interface and Recon - Ad-hoc,Adhoc_ReconCO_****_US_SummaryReport.pdf,New,Manual,1,Login to Endur,Login should be successful,Low
+,,,,,2,"Navigate to Service Manager, go to workflow management and search the task RPT_Recon****CO and run the job",Job should be ran successfully,
+,,,,,3,"Navigate to Path->
+\\Client\MapDrive$\OLDData\Endur\Environments\Test1\outdir\reports\Rundate
+
+\\Client\MapDrive$\OLDData\Endur\Environments\Test2\outdir\reports\Rundate",Able to access the paths ,
+,,,,,4,Copy the path of the 'ReconCO_****_US_SummmaryReport' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,

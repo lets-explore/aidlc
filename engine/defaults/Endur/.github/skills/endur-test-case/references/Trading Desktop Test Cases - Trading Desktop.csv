@@ -1,0 +1,938 @@
+﻿TC ID,Test Case Name,Test Step No.,Description,Expected Result,Test Case Complexity
+TC01_Trading_Desktop,TS_Trading_Desktop_*** Trading Manager,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select '*** Trading Manager' Desktop ,User should be able to open '*** Trading Manager' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,"Click on the Run Task Tab, Select any task, and click on cancel button",Run Task- Input Request window should be open,
+,,Step 5,Click on the New Instrument List Tab and select Ins type = Commodity ,User Should be able to open Commodity Input_Com-phys window successfully,
+,,Step 6,Click on the Task Editor Tab ,User should be able to open Task Editor window ,
+,,Step 7,"Click on the Task Listing Tab and select any task name and double click it
+Note:Plesae hit on X button after verification",User should be able to open Task Listing window with list of task name & task id,
+,,Step 8,"Click on the Script Listing Tab and select any task name and double click it
+Note:Plesae hit on X button after verification",User should be able to open Script List Viewer window successfully,
+,,Step 9,Click on the Calendar Tab ,Calendar window should be open successfully and user should be see Current date,
+,,Step 10,Click on the Modify Sys info for current session Tab,Modify Sys info for current session window should be open successfully,
+,,Step 11,Click on the Olisten Tab,Open link window should be open successfully,
+,,Step 12,"Go to *** Trading Manager on left side panel
+ and click on plus sign ",User should be see all Ins list which populate deals,
+,,Step 13,Click on New Instrument on left side panel and select toolset: Ins Type=Commodity,User should be able to open Comm-Phys template deal ,
+,,Step 14,Repeat steps 1-13 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC02_Trading_Desktop,TS_Trading_Desktop_1.1 *** Trading Manager,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select '*** Trading Manager' Desktop ,User should be able to open '*** Trading Manager' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,"Click on the Run Task Tab, Select any task, and click on cancel button",Run Task- Input Request window should be open,
+,,Step 5,Click on the New Instrument List Tab and select Ins type = Commodity ,User Should be able to open Commodity Input_Com-phys window successfully,
+,,Step 6,Click on the Task Editor Tab ,User should be able to open Task Editor window ,
+,,Step 7,"Click on the Task Listing Tab and select any task name and double click it
+Note:Plesae hit on X button after verification",User should be able to open Task Listing window with list of task name & task id,
+,,Step 8,"Click on the Script Listing Tab and select any task name and double click it
+Note:Plesae hit on X button after verification",User should be able to open Script List Viewer window successfully,
+,,Step 9,Click on the Calendar Tab ,Calendar window should be open successfully and user should be see Current date and user id,
+,,Step 10,Click on the Modify Sys info for current session Tab,Modify Sysinfo for current session window should be open Successfully,
+,,Step 11,Click on the Olisten Tab,Open link window should be open successfully,
+,,Step 12,Click on the Print tab,User should be open the Print window successfully,
+,,Step 13,Click on the Run Simulation Tab,User should be able to open Portfolio Reval:AVS Generic simulation window successfully,
+,,Step 14,Repeat steps 1-13 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC03_Trading_Desktop,TS_Trading_Desktop_2.0 *** NG Trader Desktop,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select '*** NG Trader Desktop' Desktop ,User should be able to open '*** Trading Manager' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,"Following steps for test the all tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Commodity Pricing tab
+4. Click on the Fees  tab
+5. Click on the Formulas tab
+6. Click on the Clear All tab
+7. click on the Price Tab
+8. Click on the Deal Comments tab
+9. Click on the Edit Trade tab
+10.Click on the Run Task Tab, Select any task, and click on cancle button
+11. Click on the Update Tab
+12. Click on Open Trade Listing Query","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Commodity Pricing' window successfully
+4. User should be able to open 'Itemized Fees' window successfully
+5. User should be able to open 'Commodity Pricing Formula' window successfully
+6. User should be able to clear all the teamplate data
+7. User should be able to open 'Commodity Pricer' window successfully
+8. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+9. User should be able to Edit the deal
+10.'Choose simulation/Task Window' window should be open
+11. User should be able open query window
+12. New window shld open with 2.0 query",
+,,Step 5,Repeat steps 1-4 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC04_Trading_Desktop,TS_Trading_Desktop_*** NG SMS Desktop,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select '*** NG SMS Desktop' Desktop ,User should be able to open '*** NG SMS Desktop' Desktop,
+,,Step 3,"Following steps for test the all tab:
+1. Click on the Nom Creation Tab
+2. Click on the gMotion Nom Management Tab
+3. Click on the RTPE Unscheduled Tab
+4. Click on the RTPE/C Tab
+5. Click on the RTPE kUtilze Tab
+6. Click on the Shipper Trades Tab
+7. Click on the Transport Contracts Tab
+8. Click on the Storage Contracts Tab
+9. Click on the Gas Supply Deals Tab
+10. Click on gMotion Qty Management Tab
+11. Click on the RTPE Imbalance Tab
+12. click on the XREF Counterparty Tab
+13. Click on the XREF Locations Tab","1.User should be able to open 'Nom Creation' successfully
+2. User should be able to open 'gMotion Nom Management' successfully
+3. User should be able to open 'RTPE Unscheduled' successfully
+4.User should be able to open 'RTPE/C' successfully
+5. User should be able to open 'RTPE kUtilze' successfully
+6.User should be able to open 'Shipper Trades' successfully
+7. User should be able to open 'Transport Contracts' successfully
+8. User should be able to open 'Storage Contracts' successfully
+9. User should be able to open 'Gas Supply Trades' successfully
+10. User should be able to open 'Qty Management' successfully
+11.User should be able to open 'RTPE Imbalance' successfully
+12. User should be able to open 'RTPE Counterparty' successfully
+13.User should be able to open 'XREF Locations' successfully",
+,,Step 4,Repeat steps 1-4 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC05_Trading_Desktop,TS_Trading_Desktop_*** NG Trader Desktop,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select '*** NG Trader Desktop ' Desktop ,User should be able to open '*** NG Trader Desktop' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,"
+Follow the steps for test all tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Commodity Pricing tab
+4. Click on the Fees Pricing tab
+5. Click on the Formulas tab
+6. Click on the Clear All tab
+7. click on the Price Tab
+8. Click on the Deal Comments tab
+9. Click on the Edit Trade tab
+10.Click on the Run Task Tab, Select any task, and click on cancel button
+11. Click on the Update Tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Commodity Pricing' window successfully
+4. User should be able to open 'Itemized Fees' window successfully
+5. User should be able to open 'Commodity Pricing Formula' window successfully
+6. User should be able to clear all the template data
+7. User should be able to open 'Commodity Pricer Formula' window successfully
+8. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+9. User should be able to Edit the deal
+10.Choose simulation/Task Window' window should be open
+11. User should be able open query window ",
+,,Step 5,Repeat steps 1-4 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC06_Trading_Desktop,TS_Trading_Desktop_4.0 *** CAN NG Trader Desktop,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select '4.0 *** CAN NG Trader Desktop ' Desktop ,User should be able to open '4.0 *** CAN NG Trader Desktop' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,"Go to the physical Fee tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Commodity Pricing tab
+4. Click on the Fees tab
+5. Click on the Formulas tab
+6. Click on the Clear All tab
+7. click on the Price Tab
+8. Click on the Deal Comments tab
+9. Click on the Edit Trade tab
+10.Click on the Run Task Tab, Select any task, and click on cancel button
+11. Click on the Update Tab
+12. Click on Search (Open trade listing query)tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Commodity Pricing' window successfully
+4. User should be able to open 'Itemized Fees' window successfully
+5. User should be able to open 'Commodity Pricing Formula' window successfully
+6. User should be able to clear all the template data
+7. User should be able to open 'Commodity Pricer Formula' window successfully
+8. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+9. User should be able to Edit the deal
+10.'Choose simulation/Task Window' window should be open
+11. User should be able open query window
+12. 4.0 Query window should be open",
+,,Step 5,"Go to the Transport and Storage tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Schedule Detail  tab
+4. Click on the Fees tab
+5. Click on the Formulas tab
+6. Click on the Clear All tab
+7. click on the Price Tab
+8. Click on the Deal Comments tab
+9. Click on the Edit Trade tab
+10.Click on the Run Task Tab, Select any task, and click on cancel button
+11. Click on the Update Tab
+12. Click on Search (Open trade listing query)tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User get a pop-up message as  "" Schdule details could not displayed because a problem was found  on the side with thr following attributes:
+Commodity: None
+Product: None
+pipeline
+Zone
+Location:
+4. User should be able to open 'Itemized Fees' window successfully
+5. User should be able to open 'Commodity Pricing Formula' window successfully
+6. User should be able to clear all the teamplate data
+7. User should be able to open 'Commodity Pricer Formula' window successfully
+8. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+9. User should be able to Edit the deal
+10.'Choose simulation/Task Window' window should be open
+11. User should be able open query window
+12. 4.0 Query window should be open",
+,,Step 6,"Go to the Financial-Fixed tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the Edit Trade tab
+6. Click on the Run Task Tab, Select any task, and click on cancle button
+7. Click on Search (Open trade listing query)tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the teamplate data
+3. User should be able to open 'Commodity Pricer Formula' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to Edit the deal
+6.'Choose simulation/Task Window' window should be open
+7. 4.0 Query window should be open",
+,,Step 7,"Go to the Financial-Basis & Swing tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the Edit Trade tab
+6. Click on the Run Task Tab, Select any task, and click on cancel button
+7.Click on Search (Open trade listing query) tab
+8.Click on clear to template tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the template data
+3. User should be able to open 'Commodity Pricer Formula' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to Edit the deal
+6.'Choose simulation/Task Window' window should be open
+7. New window will open with 4.0 query
+8. When clicked on clear to template new tempalte should be visible.",
+,,Step 8,Repeat steps 1-7 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC7_Trading_Desktop,TS_Trading_Desktop_4.5 *** Power Trader,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select '4.5 *** Power Trader' Desktop ,User should be able to open '4.5 *** Power Trader' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,Clik on Clear INput window,Window screen should be clear,
+,,Step 5,Click on the Run Named Simulation Tab and select any one of drop down,User should be able to open 'Choose Simulation/Task' window successfully,
+,,Step 6,"1. Go to the Config tab and Select any one record from the dropdown
+2. Go to the Query tab and Select any one record from the dropdown","User should be able to select the record and it should be displayed
+User should be able to select the record and it should be displayed",
+,,Step 7,Click on Run Full Simulation,Pop-uo message aapear as Unalbe to run Full simulation. There are no trade in the trading list,
+,,Step 8,Click on Toolset Win,Toolset standard window should be open,
+,,Step 9,Repeat steps 1-5 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC8_Trading_Desktop,TS_Trading_Desktop_4.6 *** Power Trader Desktop,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select '4.6 *** Power Trader Desktop' Desktop ,User should be able to open '4.6 *** Power Trader Desktop' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,Go to Daily Trades Tab ,Daily Trades tab should be open successfully,
+,,Step 5,Go to the Customer Book tab and select any Ext lentity and click on plus sign ,Customer Book tab should be open and user should be see all Ext Entity deals,
+,,Step 6,Go to the Short term Book tab,Short term Book tab should be open successfully,
+,,Step 7,Go to the Power Templates tab,User should be able to see all power templates deals,
+,,Step 8,Repeat steps 1-7 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC9_Trading_Desktop,TS_Trading_Desktop_7.0 *** CAN NG Trader Desktop,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select '7.0 *** CAN NG Trader Desktop ' Desktop ,User should be able to open '7.0 *** CAN NG Trader Desktop' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,"Go to the physical tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Commodity Pricing tab
+4. Click on the Fees tab
+5. Click on the Formulas tab
+6. Click on the Clear All tab
+7. click on the Price Tab
+8. Click on the Deal Comments tab
+9. Click on the Edit Trade tab
+10.Click on the Run Task Tab, Select any task, and click on cancel button","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Commodity Pricing' window successfully
+4. User should be able to open 'Itemized Fees' window successfully
+5. User should be able to open 'Commodity Pricing Formula' window successfully
+6. User should be able to clear all the template data
+7. User should be able to open 'Commodity Pricer Formula' window successfully
+8. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+9. User should be able to Edit the deal
+10.'Choose simulation/Task Window' window should be open",
+,,Step 5,"Go to the Transport & Storage tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Fees tab
+4. Click on the Formulas tab
+5. Click on the Clear All tab
+6. click on the Prices tab
+7. Click on the Deal Comments tab
+8. Click on the Edit Trade tab
+9.Click on the Run Task Tab, Select any task, and click on cancel button
+10. Click on the Schedule Detail  tab
+11.click on the Pricer Tab
+12.click on the Pricing Details Tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Itemized Fees' window successfully
+4. User should be able to open 'Commodity Pricing Formula' window successfully
+5. User should be able to clear all the template data
+6. User should be able to open 'Commodity Pricer Formula' window successfully
+7. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+8. User should be able to Edit the deal
+9.'Choose simulation/Task Window' window should be open
+10. User get a pop-up message as  "" Schdule details could not displayed because a problem was found  on the side with thr following attributes:
+Pay/Rec
+Commodity: None
+Product: None
+Pipeline :
+Zone :
+Location:
+11.Use should be able to open Commodity Pricer window
+12.User should be able to open Pricing Details For COMM-TRANS Discounting window",
+,,Step 6,"Go to the Financial tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the Edit Trade(s) tab
+6. Click on the Run Task Tab, Select any task, and click on cancel button","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the template data
+3. User should be able to open 'COMM Swap Pricer' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to Edit the deal
+6.'Choose simulation/Task Window' window should be open",
+,,Step 7,"Go to the Fees tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+6. Click on the Run Task Tab, Select any task, and click on cancel button
+7. Click on the CLEAR THE TEAMPLATE tab
+8.Click on the Fees Tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the template data
+3. User should be able to open 'Commodity Pricer ' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to Edit the deal
+6.Choose simulation/Task Window' window should be open
+7. User should be able to clear the template
+8. User should be able to open 'Itemized Fees' window successfully",
+,,Step 8,Repeat steps 1-7 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC10_Trading_Desktop,TS_Trading_Desktop_8.0 *** NG Trader Desktop,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select '8.0 *** NG Trader Desktop ' Desktop ,User should be able to open '8.0 *** NG Trader Desktop' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,"Go to the physical tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Commodity Pricing tab
+4. Click on the Fees tab
+5. Click on the Formulas tab
+6. Click on the Clear All tab
+7. click on the Price Tab
+8. Click on the Deal Comments tab
+9. Click on the Edit Trade tab
+10.Click on the Run Task Tab, Select any task, and click on cancel button","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Commodity Pricing' window successfully
+4. User should be able to open 'Itemized Fees' window successfully
+5. User should be able to open 'Commodity Pricing Formula' window successfully
+6. User should be able to clear all the template data
+7. User should be able to open 'Commodity Pricer Formula' window successfully
+8. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+9. User should be able to Edit the deal
+10.'Choose simulation/Task Window' window should be open",
+,,Step 5,"Go to the Transport & Storage tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Fees tab
+4. Click on the Formulas tab
+5. Click on the Clear All tab
+6. click on the Prices Tab
+7. Click on the Deal Comments tab
+8. Click on the Edit Trade tab
+9.Click on the Run Task Tab, Select any task, and click on cancel button
+10. Click on the Schedule Detail  tab
+11.click on the Pricer Tab
+12.click on the Pricing Details Tab
+13.Click on the CLEAR to TEAMPLATE tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Itemized Fees' window successfully
+4. User should be able to open 'Commodity Pricing Formula' window successfully
+5. User should be able to clear all the template data
+6. User should be able to open 'Commodity Pricer Formula' window successfully
+7. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+8. User should be able to Edit the deal
+9.'Choose simulation/Task Window' window should be open
+10. User get a pop-up message as  "" Schdule details could not displayed because a problem was found  on the side with thr following attributes:
+Pay/Rec
+Commodity: None
+Product: None
+Pipeline :
+Zone :
+Location:
+11.Use should be able to open Commodity Pricer window
+12.User should be able to open Pricing Details For COMM-TRANS Discounting window
+13. User should be able to clear the template",
+,,Step 6,"Go to the Financial tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the Edit Trade tab
+6. Click on the Run Task Tab, Select any task, and click on cancel button
+7.Click on the CLEAR to TEAMPLATE tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the template data
+3. User should be able to open 'COMM Swap Pricer' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to Edit the deal
+6.'Choose simulation/Task Window' window should be open",
+,,Step 7,"Go to the Fees tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the CLEAR to TEAMPLATE tab
+6.Click on the Fees tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the template data
+3. User should be able to open 'Commodity Pricer ' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to clear the template
+6. User should be able to open 'Itemized Fees' window successfully",
+,,Step 8,Repeat steps 1-7 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC11_Trading_Desktop,TS_Trading_Desktop_8.2 *** NG Trader Desktop,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select '8.2 *** NG Trader Desktop' Desktop ,User should be able to open '8.2 *** NG Trader Desktop' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,"Go to the physical tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Commodity Pricing tab
+4. Click on the Fees tab
+5. Click on the Formulas tab
+6. Click on the Clear All tab
+7. click on the Price Tab
+8. Click on the Deal Comments tab
+9. Click on the Edit Trade tab
+10.Click on the Run Task Tab, Select any task, and click on cancel button
+11. Click on update tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Commodity Pricing' window successfully
+4. User should be able to open 'Itemized Fees' window successfully
+5. User should be able to open 'Commodity Pricing Formula' window successfully
+6. User should be able to clear all the template data
+7. User should be able to open 'Commodity Pricer Formula' window successfully
+8. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+9. User should be able to Edit the deal
+10.'Choose simulation/Task Window' window should be open",
+,,Step 5,"Go to the Transport & Storage tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Fees Pricing tab
+4. Click on the Formulas tab
+5. Click on the Clear All tab
+6. click on the Price Tab
+7. Click on the Deal Comments tab
+8. Click on the Edit Trade tab
+9.Click on the Run Task Tab, Select any task, and click on cancel button
+10. Click on the Schedule Detail  tab
+11.click on the Pricer Tab
+12.click on the Pricing Details Tab
+13. Click on update tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Itemized Fees' window successfully
+4. User should be able to open 'Commodity Pricing Formula' window successfully
+5. User should be able to clear all the template data
+6. User should be able to open 'Commodity Pricer Formula' window successfully
+7. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+8. User should be able to Edit the deal
+9.'Choose simulation/Task Window' window should be open
+10. User should be able to open 'Schedule Detail' window successfully
+11.Use should be able to open Commodity Pricer window
+12.User should be able to open Pricing Details For COMM-TRANS Discounting window
+13. User should be able to update ",
+,,Step 6,"Go to the Financial tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the Edit Trade tab
+6. Click on the Run Task Tab, Select any task, and click on cancel button
+7. Click on the CLEAR to template tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the template data
+3. User should be able to open 'COMM Swap Pricer' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to Edit the deal
+6.'Choose simulation/Task Window' window should be open
+7. User should be able to clear the template",
+,,Step 7,"Go to the Fees tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the Edit Trade tab
+6. Click on the Run Task Tab, Select any task, and click on cancel button
+7. Click on the CLEAR TO TEAMPLATE tab
+8. Click on the Fees Pricing tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the template data
+3. User should be able to open 'Commodity Pricer' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to Edit the deal
+6.Choose simulation/Task Window' window should be open
+7. User should be able to clear the template
+8.User should be able to open 'Itemized Fees' window successfully",
+,,Step 8,Repeat steps 1-7 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC12_Trading_Desktop,TS_Trading_Desktop_8.4 *** NG Trader Desktop,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select '8.4 *** NG Trader Desktop ' Desktop ,User should be able to open '8.4 *** NG Trader Desktop' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,"Go to the physical tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Commodity Pricing tab
+4. Click on the Fees  tab
+5. Click on the Formulas tab
+6. Click on the Clear All tab
+7. click on the Price Tab
+8. Click on the Deal Comments tab
+9. Click on the Edit Trade tab
+10.Click on the Run Task Tab, Select any task, and click on cancel button
+11. Click on the Clear to template tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Commodity Pricing' window successfully
+4. User should be able to open 'Itemized Fees' window successfully
+5. User should be able to open 'Commodity Pricing Formula' window successfully
+6. User should be able to clear all the template data
+7. User should be able to open 'Commodity Pricer Formula' window successfully
+8. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+9. User should be able to Edit the deal
+10.'Choose simulation/Task Window' window should be open
+11. User should be able to clear the template",
+,,Step 5,"Go to the Transport & Storage tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Fees tab
+4. Click on the Formulas tab
+5. Click on the Clear All tab
+6. click on the Prices Tab
+7. Click on the Deal Comments tab
+8. Click on the Edit Trade tab
+9.Click on the Run Task Tab, Select any task, and click on cancel button
+10. Click on the Schedule Detail  tab
+11.click on the Pricer Tab
+12.click on the Pricing Details Tab
+13. Click on the Clear to template tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Itemized Fees' window successfully
+4. User should be able to open 'Commodity Pricing Formula' window successfully
+5. User should be able to clear all the template data
+6. User should be able to open 'Commodity Pricer Formula' window successfully
+7. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+8. User should be able to Edit the deal
+9.'Choose simulation/Task Window' window should be open
+10. User should be able to open 'Schedule Detail' window successfully
+11.Use should be able to open Commodity Pricer window
+12.User should be able to open Pricing Details For COMM-TRANS Discounting window
+13. User should be able to clear the template",
+,,Step 6,"Go to the Financial tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the Edit Trade tab
+6. Click on the Run Task Tab, Select any task, and click on cancel button
+7. Click on clear to template
+8.Click on the Fees Pricing tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the template data
+3. User should be able to open 'COMM Swap Pricer' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to Edit the deal
+6.'Choose simulation/Task Window' window should be open
+7.User should be able to clear the template
+8.User should be able to open 'Itemized Fees' window successfully",
+,,Step 7,"Go to the Fees tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the Edit Trade tab
+6. Click on the Run Task Tab, Select any task, and click on cancel button
+7. Click on the CLEAR to Template tab
+8. Click on the Fees Pricing tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the template data
+3. User should be able to open 'Commodity Pricer' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to Edit the deal
+6.Choose simulation/Task Window' window should be open
+7. User should be able to clear the template
+8.User should be able to open 'Itemized Fees' window successfully",
+,,Step 8,Repeat steps 1-7 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC13_Trading_Desktop,TS_Trading_Desktop_z5.0 *** Trading Manager Desktop,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On OpenLink Endur Master Console -> click on Desktops menu and select 'z5.0 *** Trading Manager Desktop ' Desktop ,User should be able to open 'z5.0 *** Trading Manager Desktop' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,"1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Commodity Pricing tab
+4. Click on the Fees tab
+5. Click on the Formulas tab
+6. Click on the Clear All tab
+7. click on the Price Tab
+8. Click on the Deal Comments tab
+9. Click on the Edit Trade tab
+10.Click on the Run Task Tab, Select any task, and click on cancel button
+11.Click on the CLEAR to Template tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Commodity Pricing' window successfully
+4. User should be able to open 'Itemized Fees' window successfully
+5. User should be able to open 'Commodity Pricing Formula' window successfully
+6. User should be able to clear data
+7. User should be able to open 'Commodity Pricer' window successfully
+8. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+9. User should be able to Edit the deal
+10.'Choose simulation/Task Window' window should be open
+11.User should be able to clear the template",
+,,Step 5,Repeat steps 1-4 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC14_Trading_Desktop,TS_Trading_Desktop_z6.0 *** CAN-Natural Gas,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select 'z6.0 *** CAN-Natural Gas' Desktop ,User should be able to open 'z6.0 *** CAN-Natural Gas' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,"Go to the physical tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Commodity Pricing tab
+4. Click on the Fees  tab
+5. Click on the Formulas tab
+6. Click on the Clear All tab
+7. click on the Price Tab
+8. Click on the Deal Comments tab
+9. Click on the Edit Trade tab
+10.Click on the Run Task Tab, Select any task, and click on cancel button
+11. Click on the Clear to template tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Commodity Pricing' window successfully
+4. User should be able to open 'Itemized Fees' window successfully
+5. User should be able to open 'Commodity Pricing Formula' window successfully
+6. User should be able to clear all the  data
+7. User should be able to open 'Commodity Pricer ' window successfully
+8. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+9. User should be able to Edit the deal
+10.'Choose simulation/Task Window' window should be open
+11. User should be able to clear the template",
+,,Step 5,"Go to the Financial-Fixed tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the Edit Trade tab
+6. Click on the Run Task Tab, Select any task, and click on cancel button
+7.Click on the Clear to template tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the  data
+3. User should be able to open 'COMM Swap Pricer' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to Edit the deal
+6.'Choose simulation/Task Window' window should be open
+7. User should be able to clear the template",
+,,Step 6,"Go to the Financial-Basis & Swing tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the Edit Trade(s) tab
+6. Click on the Run Task Tab, Select any task, and click on cancel button
+7.Click on the Clear to template tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the template data
+3. User should be able to open 'Commodity Pricer' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to Edit the deal
+6.'Choose simulation/Task Window' window should be open
+7. User should be able to clear the template",
+,,Step 7,Repeat steps 1-7 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC15_Trading_Desktop,TS_Trading_Desktop_z6.1 *** CAN - Crude and NGL,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select 'z6.1 *** CAN - Crude and NGL ' Desktop ,User should be able to open 'z6.1 *** CAN - Crude and NGL' Desktop,
+,,Step 3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,Trading Manager Window should be open successfully and respective deals will be populated,
+,,Step 4,"Go to the Physical-Crude tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Fees tab
+4. Click on the Formulas tab
+5. Click on the Clear All tab
+6. click on the Prices Tab
+7. Click on the Deal Comments tab
+8. Click on the Edit Trade tab
+9.Click on the Run Task Tab, Select any task, and click on cancel button
+10. Click on the Schedule Detail  tab
+11.click on the Pricer Tab
+12.click on the Pricing Details Tab
+13. Click on clear to template","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Itemized Fees' window successfully
+4. User should be able to open 'Commodity Pricing Formula' window successfully
+5. User should be able to clear all the template data
+6. User should be able to open 'Commodity Pricer Formula' window successfully
+7. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+8. User should be able to Edit the deal
+9.'Choose simulation/Task Window' window should be open
+10. User should be able to open 'Schedule Detail' window successfully
+11.Use should be able to open Commodity Pricer window
+12.User should be able to open Pricing Details For COMM-PHYS-STREAM B-S window
+13.User should be able to clear the template",
+,,Step 4,"Go to the Physical-NGL tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Fees Pricing tab
+4. Click on the Formulas tab
+5. Click on the Clear All tab
+6. click on the Prices Tab
+7. Click on the Deal Comments tab
+8. Click on the Edit Trade tab
+9.Click on the Run Task Tab, Select any task, and click on cancel button
+10. Click on the Schedule Detail  tab
+11.click on the Pricer Tab
+12.click on the Pricing Details Tab
+13. Click on Clear to Template","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Itemized Fees' window successfully
+4. User should be able to open 'Commodity Pricing Formula' window successfully
+5. User should be able to clear all the data
+6. User should be able to open 'Commodity Pricer Formula' window successfully
+7. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+8. User should be able to Edit the deal
+9.'Choose simulation/Task Window' window should be open
+10. User should be able to open 'Schedule Detail' window successfully
+11.Use should be able to open Commodity Pricer window
+12.User should be able to open Pricing Details For COMM-PHYS B-S window
+13. User should be able to clear the template",
+,,Step 5,"Go to the Financial-Fixed tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the Edit Trade tab
+6. Click on the Run Task Tab, Select any task, and click on cancle button
+7.Click on Clear to Template","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the data
+3. User should be able to open 'CommSwap Pricer' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able toEdit the deal
+6.'Choose simulation/Task Window' window should be open
+7. User should be able to clear the template",
+,,Step 6,"Go to the Financial-Basis & Swing tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5.Click on Clear to Template","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the data
+3. User should be able to open 'COMM Swap Pricer' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5.User should be able to clear the template",
+,,Step 6,"Go to the Financial-Futures tab:
+1. Click on the Deal History Tab
+2. Click on the Clear All tab
+3. Click on the Pricer Tab
+4. Click on the Deal Comments tab
+5. Click on the CLEAR THE TEAMPLATE tab","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to clear all the template data
+3. User should be able to open 'Comfort Pricer' window successfully
+4. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+5. User should be able to clear the template",
+,,Step 7,Repeat steps 1-7 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC16_Trading_Desktop,TS_Trading_Desktop_z6.2 *** US - Crude,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select 'z6.2 *** US - Crude ' Desktop ,User should be able to open 'z6.2 *** US - Crude' Desktop,
+,,Step 3,"Go to the Physical-Crude tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Fees tab
+4. Click on the Formulas tab
+5. Click on the Clear All tab
+6. click on the Prices Tab
+7. Click on the Deal Comments tab
+8. Click on the Edit Trade tab
+9.Click on the Run Task Tab, Select any task, and click on cancel button
+10. Click on the Schedule Detail  tab
+11.click on the Pricer Tab
+12.click on the Pricing Details Tab
+13. Click on clear to template","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Itemized Fees' window successfully
+4. User should be able to open 'Commodity Pricing Formula' window successfully
+5. User should be able to clear all the template data
+6. User should be able to open 'Commodity Pricer Formula' window successfully
+7. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+8. User should be able to Edit the deal
+9.'Choose simulation/Task Window' window should be open
+10. User should be able to open 'Schedule Detail' window successfully
+11.Use should be able to open Commodity Pricer window
+12.User should be able to open Pricing Details For COMM-PHYS Discounting window
+13-User should be able to clear the template",
+,,Step 4,"Go to the Physical-fee tab:
+1. Click on the Deal History Tab
+2. Click on the Volumes tab
+3. Click on the Fees tab
+4. Click on the Formulas tab
+5. Click on the Clear All tab
+6. click on the Prices Tab
+7. Click on the Deal Comments tab
+8. Click on the Edit Trade tab
+9.Click on the Run Task Tab, Select any task, and click on cancel button
+10. Click on the Schedule Detail  tab
+11.click on the Pricer Tab
+12.click on the Pricing Details Tab
+13.Click on Clear to Template","1. User should be able to open 'History for Deal 0' window successfully
+2. User should be able to open 'Volumes' window successfully
+3. User should be able to open 'Itemized Fees' window successfully
+4. User should be able to open 'Commodity Pricing Formula' window successfully
+5. User should be able to clear all the data
+6. User should be able to open 'Commodity Pricer Formula' window successfully
+7. User should be able to open 'Deal comments-Transaction<Pending>' window successfully
+8. User should be able to Edit the deal
+9.'Choose simulation/Task Window' window should be open
+10. User should be able to open 'Schedule Detail' window successfully
+11.Use should be able to open Commodity Pricer window
+12.User should be able to open Pricing Details For COMM-FEE
+Discounting window
+13. User should be able to clear the template",
+,,Step 5,Repeat steps 1-4 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC17_Trading_Desktop,TS_Trading_Desktop_z8.0 *** Trader Desktop,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select 'z8.0 *** Trader Desktop ' Desktop ,User should be able to open 'z8.0 *** Trader Desktop' Desktop,
+,,Step 3,"1. Click on the Deal History tab
+2. Click on the Volumes tab
+3.Click on Commodity Pricing tab
+4. Click on the Fees tab
+5. Click on the Formulas tab
+6. Click on the Clear All tab
+7.Click on the Clear To Template tab
+8. Click on the Price tab
+9.Click on Deal Comments tab
+10.Click on Deal Update tab
+11.Click on the Run Task Tab, Select any task, and click on cancel button","1. User should be open  History For Deal  0 window successfully
+2. User should be open Volumes window successfully
+3. User should be open commodity pricing window successfully
+4. User should be open Itemized Fees window successfully
+5.User should be open Commodity Pricing Formulas window successfully
+6.User should be able to clear
+7.User should be able to clear the template
+8. User should be open Commodity Pricer window successfully
+9. User should be open Deal Comments-Transaction <Pending> window successfully
+10. User should be open   window successfully
+11.Choose simulation/Task Window' window should be open",
+,,Step 4,Repeat steps 1-4 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC18_Trading_Desktop,TS_Trading_Desktop Environmental Credits,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select 'Environmental Credits' Desktop ,User should be able to open 'Environmental Credits' Desktop,
+,,Step 3,Go to the Inventory tab,User should be able to open Inventory tab ,
+,,Step 4,"Go to the Env Physical tab,REC-PHYSICAL deals are populated, Select any one deal and click on action button 'To One Step Amend' and process it",Env Physical tab should be open and Deal should be in 'Amend new' status ,
+,,Step 5,Go to the Env Financial tab,User should be able to open Env Financial tab ,
+,,Step 6,Go to the Trade Listing tab,user should be able to open trade listing and all REC-PHYSICAL deals are populated,
+,,Step 7,Repeat steps 1-6 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC19_Trading_Desktop,TS_Trading_Desktop RECS Desktop,Step 1,"Prerequisites: User should have rights to book the deals
+Login to Endur",User should be able to Login successfully,Medium
+,,Step 2,On Open Link Endur Master Console -> click on Desktops menu and select 'RECS Desktop ' Desktop ,User should be able to open 'RECS Desktop'  Desktop,
+,,Step 3,Go to the Inventory tab,User should be able to open Inventory tab ,
+,,Step 4,"Go to the Env Physical tab, REC-PHYSICAL deals are populated, Select any one deal and click on action button 'To One Step Amend' and process it",Env Physical tab should be open and Deal should be in 'Amend new' status ,
+,,Step 5,Go to the Env Financial tab,User should be able to open Env Financial tab ,
+,,Step 6,Go to the Position Report tab,user should be able to see all Position Reports,
+,,Step 7,Repeat steps 1-6 in pre and post environments and compare the results,Pre and post data Results should be match,
+TC20_Trading_Desktop,TS_Trading_Desktop_4.2 *** CAN CO Trader Desktop,Step 1,"Prerequisite: User should belong to *** LE and holds right to book deal from the *** Canada Crude desktop 4.2 *** CAN CO Trader Desktop
+Login to Endur ",User should be able to Login successfully,Medium
+,,Step 2,Go to 'Trading Manager' Desktop-> Click on Desktop menu and select ' 4.2 *** CAN CO Trader  Desktop' ,User should be able to open '*** US CO Trader  Desktop' successfully,
+,,Step 3,Open each of the existing Commodity deals as per TC01_Deal Entry Crude,User should be able to enter all test data ,
+,,Step 4,Go to File-> Clear Tran No-> Click on Action and select 'to Validated' option and process it ,User should be able to validate the deal ,
+,,Step 5,Click on Full Simulation and run MTM and PNL Detail sim on deals.,Full Simulation should be completed successfully,
+,,Step 6,compare the deals in pre and post environments and ensure that there are no mismatches ,Compared deals in both pre and post environments and data should be  matches,
+TC21_Trading_Desktop,TS_Trading_Desktop_4.3.1 *** CAN NGL Trader,Step 1,"Prerequisite: User should belong to *** LE and holds right to book deal from the *** NG desktop.
+Login to Endur ",User should be able to Login successfully,High
+,,Step 2,Go to 'Trading Manager' Desktop ,Trading Manager Desktop should be open successfully,
+,,Step 3,"On Desktop menu, select '4.3.1 *** CAN NGL Trader Desktop' ",User should be able to open *** CAN NGL Trader Desktop successfully,
+,,Step 4,"Click on query and Enter Ins type= COMM-PHYS
+Deal no.= *******
+Click on execute and close
+Go to File and select clear Tran no. ","New deal should be opened with:
+Tran no.= 0
+Deal no.= 0
+Status= Pending",
+,,Step 6,Click on Action and select 'New' status option and process it,User should be able book the deal with New status,
+,,Step 7,Click on Action and select 'to Validated' status option and process it,"User should be able to validate the deal and deal should be in validated status.
+Note: Note the new deal no. and Tran no.",
+,,Step 8,"Click on query and Enter Ins type= COMM-TRANS
+deal no.= *******
+Click on execute and close
+Go to File and select clear Tran no","New deal should be opened with:
+Tran no.= 0
+Deal no.= 0
+Status= Pending",
+,,Step 9,Click on Action and select 'New' status option and process it,User should be able book the deal with New status,
+,,Step 10,Click on Action and select 'to Validated' status option and process it,"User should be able to validate the deal and deal should be in validated status.
+Note: Note the new deal no. and Tran no.",
+,,Step 11,"Click on query and Enter Inst type= COMM-EXCH formula Price Deals
+Deal no.=*******
+Click on execute and close
+Go to File and select clear Tran no.","New deal should be opened with:
+Tran no.= 0
+Deal no.= 0
+Status= Pending",
+,,Step 12,Click on Action and select 'New' status option and process it,New deal should be created with a new status,
+,,Step 13,Click on Action and select 'to Validated option and process it ,"User should be able to validate the deal and deal should be in validated status.
+Note: Note the new deal no. and Tran no.",
+,,Step 13,"Click on query and Enter Inst type= COMM-STOR
+Deal no.=  *******
+Click on execute and close
+Go to File and select clear Tran no.","New deal should be opened with:
+Tran no.= 0
+Deal no.= 0
+Status= Pending",
+,,Step 14,Click on Action and select 'New' status option and process it,User should be able book the deal with New status,
+,,Step 15,Click on Action and select 'to Validated option and process it ,"User should be able to validate the deal and deal should be in validated status.
+Note: Note the new deal no. and Tran no.",
+,,Step 16,"1. Select all New deals having status validated
+2. Click on Full Simulation and run PNL Detail sim on deals ",Full Simulation should be completed successfully,
+,,Step 17,Repeat steps 1-16 in pre and post environments and compare the results ,Data in both pre and post environments should be match. ,
+TC22_Trading_Desktop,TS_Trading_Desktop_4.4 *** US CO Trader Desktop,Step 1,"Prerequisite: User should belong to *** LE and holds right to book deal from the *** US desktop
+Login to Endur ",User should be able to Login successfully,High
+,,Step 2,Go to 'Trading Manager' Desktop-> click on Desktop menu and select ' 4.4 *** US CO Trader  Desktop' ,User should be able to open '4.4 *** US Trader Desktop' successfully,
+,,Step 3,Enter the data for template *** and instrument type COMM-PHYS as per the test data (Refer the deal no.*******),User should be able to enter all test data ,
+,,Step 4,Update the start and end date with future dates and Click on Action and select 'New' status option and process it,New deal should be created with a new status,
+,,Step 5,Click on Action and select 'to Validated' status option and process it,"User should be able to validate and deal should be in validated status.
+Note: Note the new deal no. and Tran no.",
+,,Step 6,Enter the data for template *** and instrument type COMM-PHYS-STREAM as per the test data (Refer the deal no.*******) ,User should be able to enter all test data ,
+,,Step 7,Go to File and select clear Tran no.,"New deal should be opened with:
+Tran no.= 0
+Deal no.= 0
+Status= Pending",
+,,Step 8,Update the start and end date with future dates and Click on Action and select 'New' status option and process it,New deal should be created with a new status,
+,,Step 9,Click on Action and select 'to Validated' status option and process it,"User should be able to validate the deal and deal should be in validated status.
+Note: Note the new deal no. and Tran no.",
+,,Step 10,Enter the data for template ***and instrument type COMM-EXCH-STREAM as per the test data (Refer the deal no.*******),User should be able to enter all test data ,
+,,Step 11,Go to File and select clear Tran no.,"New deal should be opened with:
+Tran no.= 0
+Deal no.= 0
+Status= Pending",
+,,Step 12,Update the start and end date with future dates and Click on Action and select 'New' status option and process it,New deal should be created with a new status,
+,,Step 13,Click on Action and select 'to Validated' status option and process it,"User should be able to validate and deal should be in validated status.
+Note: Note the new deal no. and Tran no.",
+,,Step 14,Enter the data for template *** and instrument type COMM-EXCH-CRUDE-INV as per the test data (Refer the deal no. *******),User should be able to enter all test data ,
+,,Step 15,Go to File and select clear Tran no.,"New deal should be opened with:
+Tran no.= 0
+Deal no.= 0
+Status= Pending",
+,,Step 16,Update the start and end date with future dates and Click on Action and select 'New' status option and process it,New deal should be created with a new status,
+,,Step 17,Click on Action and select 'to Validated' status option and process it,"User should be able to validate the deal and deal should be in validated status.
+Note: Note the new deal no. and Tran no.",
+,,Step 18,Enter the data for Physical- Fee->select template *** and instrument type COMM-Fee as per the test data (Refer the deal no.*******),User should be able to enter all test data ,
+,,Step 19,Go to File and select clear Tran no.,"New deal should be opened with:
+Tran no.= 0
+Deal no.= 0
+Status= Pending",
+,,Step 20,Update the start and end date with future dates and Click on Action and select 'New' status option and process it,New deal should be created with a new status,
+,,Step 21,Click on Action and select 'to Validated' status option and process it,"User should be able to validate and deal should be in validated status.
+Note: Note the new deal no. and Tran no.",
+,,Step 22,Enter the data for Physical- Fee->select template*** and instrument type COMM-EXCH-BUYSELL as per the test data (Refer the deal no.*******),User should be able to enter all test data ,
+,,Step 23,Go to File and select clear Tran no.,"New deal should be opened with:
+Tran no.= 0
+Deal no.= 0
+Status= Pending",
+,,Step 24,Update the start and end date with future dates and Click on Action and select 'New' status option and process it,New deal should be created with a new status,
+,,Step 25,Click on Action and select 'to Validated' status option and process it,"User should be able to validate the deal and deal should be in validated status.
+Note: Note the new deal no. and Tran no.",
+,,Step 26,"1. Select all New deals having status validated
+2. Click on Full Simulation and run PNL Detail sim on deals ",Full Simulation should be completed successfully,
+,,Step 27,"Repeat the above steps in both prep and post environments and
+compare the deals in both environments and ensure that there are no mismatches ",Data in both pre and post environments should be match. ,

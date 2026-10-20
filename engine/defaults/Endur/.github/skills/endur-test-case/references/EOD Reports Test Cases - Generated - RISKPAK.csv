@@ -1,0 +1,41 @@
+﻿Case ID,Scenario,Status,Type,Test Case Complexity,Test Step No.,Test Step Description,Expected Result
+TC01_Riskpak,TS_Riskpak_PFR:PFE-Fin-Rollup,,,Medium,1,Login to Endur,Login successfully
+TC01_Riskpak,TS_Riskpak_PFR:PFE-Fin-Rollup,,,Medium,2,Click on View Directory Manager folder on Endur Console hompage,Directory Browser window should be open
+TC01_Riskpak,TS_Riskpak_PFR:PFE-Fin-Rollup,,,Medium,3,On the left panel Directory Name  click on user folder,New folder will open below
+TC01_Riskpak,TS_Riskpak_PFR:PFE-Fin-Rollup,,,Medium,4,Again Click on riskapplication folder,New folder will open below
+TC01_Riskpak,TS_Riskpak_PFR:PFE-Fin-Rollup,,,Medium,5,Again Click on Data folder,Year month date wise folder will be visible
+TC01_Riskpak,TS_Riskpak_PFR:PFE-Fin-Rollup,,,Medium,6,Click on the last run date of EOD,On the right panel Contents of Directory will open with list of records
+TC01_Riskpak,TS_Riskpak_PFR:PFE-Fin-Rollup,,,Medium,7,Double click on one record with name ***.sd,New window will open with tabl***mpl.cpp
+TC01_Riskpak,TS_Riskpak_PFR:PFE-Fin-Rollup,,,Medium,8,Double click on data table,New window will open with PFR:PFE-Fin-Rollup
+TC01_Riskpak,TS_Riskpak_PFR:PFE-Fin-Rollup,,,Medium,9,Compare the reports  in pre & post env,Report should be matched
+TC01_Riskpak,TS_Riskpak_PFR:PFE-Fin-Rollup,,,Medium,10,Repeat the step from 1 to 9 in post env,Report should be matched
+TC02_Riskpak,TS_Riskpak_MDB:***,,,Medium,1,Login to Endur,Login successfully
+TC02_Riskpak,TS_Riskpak_MDB:***,,,Medium,2,Click on View Directory Manager folder on Endur Console hompage,Directory Browser window should be open
+TC02_Riskpak,TS_Riskpak_MDB:***,,,Medium,3,On the left panel Directory Name  click on user folder,New folder will open below
+TC02_Riskpak,TS_Riskpak_MDB:***,,,Medium,4,Again Click on riskapplication folder,New folder will open below
+TC02_Riskpak,TS_Riskpak_MDB:***,,,Medium,5,Again Click on Data folder,Year month date wise folder will be visible
+TC02_Riskpak,TS_Riskpak_MDB:***,,,Medium,6,Click on the last run date of EOD,On the right panel Contents of Directory will open with list of records
+TC02_Riskpak,TS_Riskpak_MDB:***,,,Medium,7,Double click on one record with name ***.sd,New window will open with tabl***mpl.cpp
+TC02_Riskpak,TS_Riskpak_MDB:***,,,Medium,8,Double click on data table,New window will open with MDB:***
+TC02_Riskpak,TS_Riskpak_MDB:***,,,Medium,9,Compare the reports  in pre & post env,Report should be matched
+TC02_Riskpak,TS_Riskpak_MDB:***,,,Medium,10,Repeat the step from 1 to 9 in post env,Report should be matched
+TC03_Riskpak,TS_Riskpak_MDB:***,,,Medium,1,Login to Endur,Login successfully
+TC03_Riskpak,TS_Riskpak_MDB:***,,,Medium,2,Click on View Directory Manager folder on Endur Console hompage,Directory Browser window should be open
+TC03_Riskpak,TS_Riskpak_MDB:***,,,Medium,3,On the left panel Directory Name  click on user folder,New folder will open below
+TC03_Riskpak,TS_Riskpak_MDB:***,,,Medium,4,Again Click on riskapplication folder,New folder will open below
+TC03_Riskpak,TS_Riskpak_MDB:***,,,Medium,5,Again Click on Data folder,Year month date wise folder will be visible
+TC03_Riskpak,TS_Riskpak_MDB:***,,,Medium,6,Click on the last run date of EOD,On the right panel Contents of Directory will open with list of records
+TC03_Riskpak,TS_Riskpak_MDB:***,,,Medium,7,Double click on one record with name ***.sd,New window will open with tabl***mpl.cpp
+TC03_Riskpak,TS_Riskpak_MDB:***,,,Medium,8,Double click on data table,New window will open with MDB:***
+TC03_Riskpak,TS_Riskpak_MDB:***,,,Medium,9,Compare the reports  in pre & post env,Report should be matched
+TC03_Riskpak,TS_Riskpak_MDB:***,,,Medium,10,Repeat the step from 1 to 9 in post env,Report should be matched
+TC04_Riskpak,TS_Riskpak_MDB:***,,,Medium,1,Login to Endur,Login successfully
+TC04_Riskpak,TS_Riskpak_MDB:***,,,Medium,2,Click on View Directory Manager folder on Endur Console hompage,Directory Browser window should be open
+TC04_Riskpak,TS_Riskpak_MDB:***,,,Medium,3,On the left panel Directory Name  click on user folder,New folder will open below
+TC04_Riskpak,TS_Riskpak_MDB:***,,,Medium,4,Again Click on riskapplication folder,New folder will open below
+TC04_Riskpak,TS_Riskpak_MDB:***,,,Medium,5,Again Click on Data folder,Year month date wise folder will be visible
+TC04_Riskpak,TS_Riskpak_MDB:***,,,Medium,6,Click on the last run date of EOD,On the right panel Contents of Directory will open with list of records
+TC04_Riskpak,TS_Riskpak_MDB:***,,,Medium,7,Double click on one record with name ***.sd,New window will open with tabl***mpl.cpp
+TC04_Riskpak,TS_Riskpak_MDB:***,,,Medium,8,Double click on data table,New window will open with MDB:***
+TC04_Riskpak,TS_Riskpak_MDB:***,,,Medium,9,Compare the reports  in pre & post env,Report should be matched
+TC04_Riskpak,TS_Riskpak_MDB:***,,,Medium,10,Repeat the step from 1 to 9 in post env,Report should be matched

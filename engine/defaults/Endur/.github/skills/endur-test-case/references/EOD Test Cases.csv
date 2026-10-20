@@ -1,0 +1,306 @@
+﻿TC ID,Test Case Name,Test Step No.,Description,Expected Result,Test Case Complexity
+TC01_EOD,TS_EOD_Restart Services,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager.
+
+Confirm server dates are set to ""(current Business Date after server restart)
+Server dates and the Business Date should be same in both environments",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and point to the workflow { EOD.1.0 } Restart Services,Workflow management tab opens up and the workflow { EOD.1.0 } Restart is located ,
+,,Step 3,Ensure that all severs on which the workflow is running are online ,All the servers are online ,
+,,Step 4,Run all tasks in the workflow,Tasks starts running ,
+,,Step 5,Repeat Steps 1 to 4 in pre and post env. ,The complete workflow and its subtasks should complete successfully in both environments ,
+,,Step 6,"Confirm server dates are set to ""(current Business Date after a reboot",Server dates should reflect the current Business Date in both environments,
+TC02_EOD,TS_EOD_PRICING_Zema FX Rates Intaday,Step 1,Ensure curve and batch Status generated without any error or missing curves ,Workflow completes successfully in both environments ,Low
+TC03_EOD,TS_EOD_PRICING_Publish FX Data,Step 1,Ensure batch report generated without any error or missing curves ,Workflow completes successfully in both environments ,Low
+TC04_EOD,TS_EOD_PRICING_Zema IR/FX Credit Spreads,Step 1,Ensure curve and batch Status generated without any error or missing curves ,Workflow completes successfully in both environments ,Low
+TC05_EOD,TS_EOD_PRICING_Zema Publish Risk Inputs,Step 1,Ensure all files are available in network location. ,Workflow completes successfully in both environments ,Low
+TC06_EOD,TS_EOD_PRICING_Zema Nymex,Step 1, Ensure curve and batch Status generated without any error or missing curves ,Workflow completes successfully in both environments ,Low
+TC07_EOD,TS_EOD_PRICING_Power FTR LMP Hrly Ratios ,Step 1, Ensure Yesenergy website should be accessible. ,Workflow completes successfully in both environments ,Low
+TC08_EOD,TS_EOD_CREDIT_Rating,Step 1, Ensure Bloomberg secure connectivity and S&P plugin enabled in the resepective server App04. ,Workflow completes successfully in both environments ,Low
+TC09_EOD,TS_EOD_PRICING_*** Gas Push,Step 1, Ensure Bloomberg secure connectivity and S&P plugin enabled in the resepective server App04. ,Workflow completes successfully in both environments ,Low
+TC10_EOD,TS_EOD_PRICING_Zema Pull Prices,Step 1,Ensure Platts site should be accessible. ,Workflow completes successfully in both environments. Check imps and CSV files available in import_zema location. ,Low
+TC11_EOD,TS_EOD_Deal Maturation,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. "," 
+
+Validate that any deals not matured match between the report files in both environments",Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in the workflow {EOD.3.1} Deal Maturation ,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Validate that any deals not matured match between the report files in both environments",
+TC12_EOD,TS_EOD_Price Check,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in the workflow {EOD.1.5} Price Check ,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Verify the pricing summary data matches between environments",
+TC13_EOD,TS_EOD_Deal Validation,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in the workflow {EOD.3.0} Deal Validation,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Validate that any deals not validated match between the report files in both environments
+Ensure that the same number of deals generated (sleeve deals) or validated match between both environments",
+TC14_EOD,TS_EOD_Instrument Fixing Parallel,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.4.1} Instrument Fixing - Parallel ,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Note any deals missing from instrument fixing.  Deals missing should match between environments",
+TC15_EOD,TS_EOD_Instrument Fixing Round 2,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.4.2} Instrument Fixing - Round 2 ,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all deals fixed in TC08_EOD are now fixed
+Note any remaining deals missing from instrument fixing.  Deals missing should match between environments",
+TC16_EOD,TS_EOD_Fixup Resets,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.4.0} Fixup Resets ,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Data in Error logs and Reports should match between environments",
+TC17_EOD,TS_EOD_Deals WACOG,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.3.9} Deals WACOG,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,The  workflow completes successfully in both environments,
+,,Step 5,Compare generated reports in Report folder for both environments,Report data matches between environments,
+TC18_EOD,TS_EOD_Instrument Fixing Post WACOG,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.4.3} Instrument Fixing Post WACOG,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Note any deals missing from instrument fixing.  Deals missing should match between environments",
+TC19_EOD,TS_EOD_Missing Resets,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.4.4} Missing Resets,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Note any deals with missing resets.  Deals missing resets should match between environments",
+TC20_EOD,TS_EOD_Batch Simulations-Grid,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.5.0} Batch Simulations- Grid,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,The  workflow completes successfully in both environments,
+,,Step 5,Compare results of simulations in both environments,"Ensure the following match between enviornments:
+Row Counts match
+Blob size match
+Dates match
+Portfolios included match
+Extract data from both environments and compare the noted user tables from tab ""User Tables""",
+TC21_EOD,TS_EOD_Batch Simulations CVA-Grid,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.5.1.0} Batch Simulations CVA- Grid,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,The  workflow completes successfully in both environments,
+,,Step 5,Compare results of simulations in both environments,"Ensure the following match between enviornments:
+Row Counts match
+Blob size match
+Dates match
+Portfolios included match
+Extract data from both environments and compare the noted user tables from tab ""User Tables""",
+TC22_EOD,TS_EOD_Batch Simulations Normal-Grid,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.5.1.1} Batch Simulations Normal- Grid,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,The  workflow completes successfully in both environments,
+,,Step 5,Compare results of simulations in both environments,"Ensure the following match between enviornments:
+Row Counts match
+Blob size match
+Dates match
+Portfolios included match
+Extract data from both environments and compare the noted user tables from tab ""User Tables""",
+TC23_EOD,TS_EOD_Pre Date Roll Reporting,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.5.2} Pre Date Roll Reporting ,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,The  workflow completes successfully in both environments,
+,,Step 5,Compare reports generated by tasks in both environments,"All data in reports generated under Export Time Series, Export Indices and Generate Email Reports tasks match between environments",
+TC24_EOD,TS_EOD_Price Reporting,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.5.2.1} Price Reporting ,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,The  workflow completes successfully in both environments,
+,,Step 5,Compare reports generated by tasks in both environments,"All data in reports generated under Export Time Series, Export Indices and Generate Email Reports tasks match between environments",
+TC25_EOD,TS_EOD_Export Indices,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.5.2.1.1}Export Indices ,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,The  workflow completes successfully in both environments,
+,,Step 5,Compare reports generated by tasks in both environments,"All data in reports generated under Export Time Series, Export Indices and Generate Email Reports tasks match between environments",
+TC26_EOD,TS_EOD_Export Time Series,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.5.2.1.2}Export Time Series ,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,The  workflow completes successfully in both environments,
+,,Step 5,Compare reports generated by tasks in both environments,"All data in reports generated under Export Time Series, Export Indices and Generate Email Reports tasks match between environments",
+TC27_EOD ,TS_EOD_Exract DW Price,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.5.2.1.4}Extract DW Price,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,The  workflow completes successfully in both environments,
+,,Step 5,Compare reports generated by tasks in both environments,"All data in reports generated under Export Time Series, Export Indices and Generate Email Reports tasks match between environments",
+TC28_EOD ,"TS_EOD_Generate,Email Reports",Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,"Run all tasks in workflow {EOD.5.2.1.3}Generate, Email Reports",Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,The  workflow completes successfully in both environments,
+,,Step 5,Compare reports generated by tasks in both environments,"All data in reports generated under Export Time Series, Export Indices and Generate Email Reports tasks match between environments",
+TC29_EOD,TS_EOD_RPT_DebtExtract,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.5.2.2}RPT_DebtExtract,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,The  workflow completes successfully in both environments,
+,,Step 5,Compare reports generated by tasks in both environments,"All data in reports generated under Export Time Series, Export Indices and Generate Email Reports tasks match between environments",
+TC30_EOD,TS_EOD_Credit Integration,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.6.0} Credit Integrations,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC31_EOD,TS_EOD_Business Date Roll,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.7.0} Business Date Roll ,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure date has rolled to the proper date and matches in both environments",
+TC32_EOD,TS_EOD_Next Day Configuration,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.7.1} Next Day Configurationl ,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure date has rolled to the proper date and matches in both environments",
+TC33_EOD,TS_EOD_Change/Security Reporting,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.7.2} Change/Security Reporting,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure date has rolled to the proper date and matches in both environments",
+TC34_EOD,TS_EOD_Post Date Roll EOD Reporting,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.8.0} Post Date Roll EOD Reporting,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC35_EOD,TS_EOD_Reports and Processing,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.8.5} Reports and Processing,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC36_EOD ,TS_EOD_RPT_***TaxPlanning,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.8.5.0} RPT_***TaxPlanning,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC37_EOD ,"TS_EOD_PET Change, Contract Expiration",Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,"Run all tasks in workflow {EOD.8.5.1} RPT_PET Change, Contract Expiration",Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC38_EOD,TS_EOD_Operational Reporting,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.8.5.2} Operational Reporting,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC39_EOD,TS_EOD_Audit Reporting,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.8.5.3} Audit Reporting,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC40_EOD ,TS_EOD_SAP Extract,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.8.5.4} SAP Extract,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC41_EOD,TS_EOD_RiskPak Reports,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.8.4} RiskPak Reports,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC42_EOD,"TS_EOD_VaR, EaR & CFaR - Grid",Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,"Run all tasks in workflow {EOD.8.3} VaR, EaR & CFaR - Grid",Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC43_EOD,"TS_EOD_VaR, EaR & CFaR - Grid",Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,"Run all tasks in workflow {EOD.8.3.1} VaR, EaR & CFaR - Grid",Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC44_EOD,TS_EOD_Archiving,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.8.2} Archiving,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC45_EOD ,"TS_EOD_Data Warehouse, Credit Deal Extracts",Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,"Run all tasks in workflow {EOD.8.1} Data Warehouse, Credit Deal Extracts",Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC46_EOD,TS_EOD_Data Warehouse,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.8.1.1}Data Warehouse ,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC47_EOD,TS_EOD_Credit Deal Exracts,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {EOD.8.1.2} Credit Deal Extract,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure all reports are generated (none missing) in both environments",
+TC48_EOD ,TS_EOD_Begining of day Workflow,Step 1,"Pre-requisite - ensure you are following the Updated EOD Execution Guide and Executing EOD on non-Prod Endur Environment Document
+Ensure the service Scheduler is assigned to an application service not your personal node
+Login to Endur and open Service Manager. ",Login successful and Service Manager opens ,Low
+,,Step 2,Go to the Workflow Management tab and expand workflow { EOD.0.0 } End of Day Workflow,Workflow management tab opens up and the subfolders workflows under { EOD.0.0 } End of Day Workflows are visible,
+,,Step 3,Run all tasks in workflow {BOD.0.0} Begining of day Workflow,Tasks starts running ,
+,,Step 4,Repeat Steps 1 to 3 in pre and post env. ,"The  workflow completes successfully in both environments
+Ensure THE OUTCOME matches in both environments",

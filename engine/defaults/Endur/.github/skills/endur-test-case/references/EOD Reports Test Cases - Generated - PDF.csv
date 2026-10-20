@@ -1,0 +1,214 @@
+﻿Case ID,Scenario,Status,Type,Test Case Complexity,Test Step No.,Test Step Description,Expected Result
+TC_EOD_PDF_01,TC_EOD**_CAD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_01,TC_EOD**_CAD,New,Manual,Low,2,Copy the path of the '2025-05-05_****Gas Storage*** _CreditDailyExposureReport_CAD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_01,TC_EOD**_CAD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_02,TC_EOD**_CAD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_02,TC_EOD**_CAD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_CAD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_02,TC_EOD**_CAD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_03,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_03,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_03,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_04,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_04,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_04,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_05,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_05,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_05,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_06,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_06,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_06,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_07,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_07,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_07,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_08,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_08,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_08,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_09,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_09,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_09,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_10,TC_EOD**_CAD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_10,TC_EOD**_CAD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_CAD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_10,TC_EOD**_CAD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_11,TC_EOD**_CAD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_11,TC_EOD**_CAD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_CAD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_11,TC_EOD**_CAD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_12,TC_EOD**_CAD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_12,TC_EOD**_CAD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_CAD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_12,TC_EOD**_CAD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_13,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_13,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_13,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_14,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_14,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_14,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_15,TC_EOD**_CAD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_15,TC_EOD**_CAD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_15,TC_EOD**_CAD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_16,TC_DD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_16,TC_DD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_16,TC_DD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_17,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_17,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_17,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_18,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_18,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_18,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_19,TC_DD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_19,TC_DD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_19,TC_DD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_20,TC_EOD**_CAD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_20,TC_EOD**_CAD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_CAD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_20,TC_EOD**_CAD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_21,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_21,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_21,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_22,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_22,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_22,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_23,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_23,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_23,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_24,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_24,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_24,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_25,TC_DD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_25,TC_DD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_25,TC_DD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_26,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_26,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_26,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_27,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_27,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_27,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_28,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_28,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_28,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_29,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_29,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_29,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_30,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_30,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_30,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_31,TC_DD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_31,TC_DD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_31,TC_DD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_32,TC_DD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_32,TC_DD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_32,TC_DD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_33,TC_DD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_33,TC_DD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_33,TC_DD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_34,TC_EOD**_CAD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_34,TC_EOD**_CAD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_CAD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_34,TC_EOD**_CAD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_35,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_35,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_35,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_36,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_36,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_36,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_37,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_37,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_37,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_38,TC_EOD**_CAD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_38,TC_EOD**_CAD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_CAD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_38,TC_EOD**_CAD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_39,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_39,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the ***_LE_WalkForward_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_39,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_40,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_40,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the ***_LE_WalkForward_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_40,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_41,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_41,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_41,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_42,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_42,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_42,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_43,TC_EOD**_CAD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_43,TC_EOD**_CAD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_CAD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_43,TC_EOD**_CAD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_44,TC_EOD**_USD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_44,TC_EOD**_USD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_USD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_44,TC_EOD**_USD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_45,TC_EOD**_CAD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_45,TC_EOD**_CAD,New,Manual,Low,2,Copy the path of the 'YYYY_MMM_DD**_CAD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_45,TC_EOD**_CAD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_46,TC_EOD**_CAD,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_46,TC_EOD**_CAD,New,Manual,Low,2,Copy the path of the ***_LE_WalkForward_CAD' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_46,TC_EOD**_CAD,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_47,TC_EOD****_LE,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_47,TC_EOD****_LE,New,Manual,Low,2,Copy the path of the ***_LE' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_47,TC_EOD****_LE,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_48,TC_EOD****_LE,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_48,TC_EOD****_LE,New,Manual,Low,2,Copy the path of the ***_LE' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_48,TC_EOD****_LE,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_49,TC_EOD****_LE,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_49,TC_EOD****_LE,New,Manual,Low,2,Copy the path of the ***_LE' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_49,TC_EOD****_LE,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_50,TC_EOD****_LE,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_50,TC_EOD****_LE,New,Manual,Low,2,Copy the path of the ***_LE' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_50,TC_EOD****_LE,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_51,TC_EOD****_LE,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_51,TC_EOD****_LE,New,Manual,Low,2,Copy the path of the ***_LE' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_51,TC_EOD****_LE,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_52,TC_EOD_ReconCO_***-US_ExceptionReport.pdf,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_52,TC_EOD_ReconCO_***-US_ExceptionReport.pdf,New,Manual,Low,2,Copy the path of the 'ReconCO_***-US_ExceptionReport.pdf' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_52,TC_EOD_ReconCO_***-US_ExceptionReport.pdf,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_53,TC_EOD_ReconCO_***-US_SummaryReport.pdf,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_53,TC_EOD_ReconCO_***-US_SummaryReport.pdf,New,Manual,Low,2,Copy the path of the 'ReconCO_***-US_SummaryReport.pdf' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_53,TC_EOD_ReconCO_***-US_SummaryReport.pdf,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_54,TC_EOD_ReconCO_***-CDA_ExceptionReport.pdf,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_54,TC_EOD_ReconCO_***-CDA_ExceptionReport.pdf,New,Manual,Low,2,Copy the path of the 'ReconCO_***-CDA_ExceptionReport.pdf' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_54,TC_EOD_ReconCO_***-CDA_ExceptionReport.pdf,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_55,TC_EOD_ReconCO_***-CDA_SummaryReport.pdf,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_55,TC_EOD_ReconCO_***-CDA_SummaryReport.pdf,New,Manual,Low,2,Copy the path of the 'ReconCO_***-CDA_SummaryReport.pdf' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_55,TC_EOD_ReconCO_***-CDA_SummaryReport.pdf,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_56,TC_EOD_ReconCO_***-CDA_ExceptionReport.pdf,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_56,TC_EOD_ReconCO_***-CDA_ExceptionReport.pdf,New,Manual,Low,2,Copy the path of the 'ReconCO_***-CDA_ExceptionReport.pdf' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_56,TC_EOD_ReconCO_***-CDA_ExceptionReport.pdf,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_57,TC_EOD_ReconCO_***-CDA_SummaryReport_Interco.pdf,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_57,TC_EOD_ReconCO_***-CDA_SummaryReport_Interco.pdf,New,Manual,Low,2,Copy the path of the 'ReconCO_***-CDA_ExceptionReport.pdf' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_57,TC_EOD_ReconCO_***-CDA_SummaryReport_Interco.pdf,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_57,TC_EOD**_USD.pdf,New,Manual,Low,1,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May05,Able to access the paths
+TC_EOD_PDF_57,TC_EOD**_USD.pdf,New,Manual,Low,2,Copy the path of the ***LLC**_USD.pdf' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_57,TC_EOD**_USD.pdf,New,Manual,Low,3,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_58,TC_EOD**_USD.pdf,New,Manual,Low,4,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May06,Able to access the paths
+TC_EOD_PDF_58,TC_EOD**_USD.pdf,New,Manual,Low,5,Copy the path of the ***LLC**_USD.pdf' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_58,TC_EOD**_USD.pdf,New,Manual,Low,6,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_59,TC_EOD**_USD.pdf,New,Manual,Low,7,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May07,Able to access the paths
+TC_EOD_PDF_59,TC_EOD**_USD.pdf,New,Manual,Low,8,Copy the path of the ***_LE_WalkForward_USD.pdf' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_59,TC_EOD**_USD.pdf,New,Manual,Low,9,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_60,TC_EOD**_USD.pdf,New,Manual,Low,10,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May08,Able to access the paths
+TC_EOD_PDF_60,TC_EOD**_USD.pdf,New,Manual,Low,11,Copy the path of the ***_LE_WalkForward_USD.pdf' for both V22 and V25,Path should be copies to beyond compare tool
+TC_EOD_PDF_60,TC_EOD**_USD.pdf,New,Manual,Low,12,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_61,TC_EOD**_USD.pdf,New,Manual,Low,13,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May09,Able to access the paths
+TC_EOD_PDF_61,TC_EOD**_USD.pdf,New,Manual,Low,14,Copy the path of the ***_LE_WalkForward_USD.pdf' for both V22 and V29,Path should be copies to beyond compare tool
+TC_EOD_PDF_61,TC_EOD**_USD.pdf,New,Manual,Low,15,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_62,TC_EOD**_CAD.pdf,New,Manual,Low,16,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May10,Able to access the paths
+TC_EOD_PDF_62,TC_EOD**_CAD.pdf,New,Manual,Low,17,Copy the path of the ***_LE_WalkForward_CAD.pdf' for both V22 and V30,Path should be copies to beyond compare tool
+TC_EOD_PDF_62,TC_EOD**_CAD.pdf,New,Manual,Low,18,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_63,TC_EOD**_USD.pdf,New,Manual,Low,19,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May11,Able to access the paths
+TC_EOD_PDF_63,TC_EOD**_USD.pdf,New,Manual,Low,20,Copy the path of the ***_LE_WalkForward_USD.pdf' for both V22 and V31,Path should be copies to beyond compare tool
+TC_EOD_PDF_63,TC_EOD**_USD.pdf,New,Manual,Low,21,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_64,TC_EOD**_USD.pdf,New,Manual,Low,22,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May12,Able to access the paths
+TC_EOD_PDF_64,TC_EOD**_USD.pdf,New,Manual,Low,23,Copy the path of the ***_LE_WalkForward_USD.pdf' for both V22 and V32,Path should be copies to beyond compare tool
+TC_EOD_PDF_64,TC_EOD**_USD.pdf,New,Manual,Low,24,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_65,TC_EOD**_USD.pdf,New,Manual,Low,25,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May13,Able to access the paths
+TC_EOD_PDF_65,TC_EOD**_USD.pdf,New,Manual,Low,26,Copy the path of the ***_LE_WalkForward_USD.pdf' for both V22 and V33,Path should be copies to beyond compare tool
+TC_EOD_PDF_65,TC_EOD**_USD.pdf,New,Manual,Low,27,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_66,TC_EOD**_USD.pdf,New,Manual,Low,28,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May14,Able to access the paths
+TC_EOD_PDF_66,TC_EOD**_USD.pdf,New,Manual,Low,29,Copy the path of the ***_LE_WalkForward_USD.pdf' for both V22 and V34,Path should be copies to beyond compare tool
+TC_EOD_PDF_66,TC_EOD**_USD.pdf,New,Manual,Low,30,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_67,TC_EOD**_CAD.pdf,New,Manual,Low,31,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May15,Able to access the paths
+TC_EOD_PDF_67,TC_EOD**_CAD.pdf,New,Manual,Low,32,Copy the path of the ***_LE_WalkForward_CAD.pdf' for both V22 and V35,Path should be copies to beyond compare tool
+TC_EOD_PDF_67,TC_EOD**_CAD.pdf,New,Manual,Low,33,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_68,TC_EOD**_USD.pdf,New,Manual,Low,34,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May16,Able to access the paths
+TC_EOD_PDF_68,TC_EOD**_USD.pdf,New,Manual,Low,35,Copy the path of the ***_LE_WalkForward_USD.pdf' for both V22 and V36,Path should be copies to beyond compare tool
+TC_EOD_PDF_68,TC_EOD**_USD.pdf,New,Manual,Low,36,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_69,TC_EOD**_USD.pdf,New,Manual,Low,37,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May16,Able to access the paths
+TC_EOD_PDF_69,TC_EOD**_USD.pdf,New,Manual,Low,38,Copy the path of the ***_LE_WalkForward_USD.pdf' for both V22 and V36,Path should be copies to beyond compare tool
+TC_EOD_PDF_69,TC_EOD**_USD.pdf,New,Manual,Low,39,Compare the both the excel files using Beyond compare,Both the files should match
+TC_EOD_PDF_70,TC_EOD**_USD.pdf,New,Manual,Low,40,Navigate to Path->{{ENV_ROOT}}\outdir\reports\25May05 {{ENV_ROOT}}\outdir\reports\25May17,Able to access the paths
+TC_EOD_PDF_70,TC_EOD**_USD.pdf,New,Manual,Low,41,Copy the path of the ***_LE_WalkForward_USD.pdf' for both V22 and V37,Path should be copies to beyond compare tool
+TC_EOD_PDF_70,TC_EOD**_USD.pdf,New,Manual,Low,42,Compare the both the excel files using Beyond compare,Both the files should match

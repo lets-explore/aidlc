@@ -1,0 +1,921 @@
+﻿Name,Description,Id,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+TC_EOD_RPT_01,***_OPL_TO_SAP_DealXRef_20250505.csv,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the '***_OPL_TO_SAP_DealXRef_20250505' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_02,***_OPL_TO_SAP_PartyAgreements_YYYYMMDD,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the '***_OPL_TO_SAP_PartyAgreements_YYYYMMDD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_03,Credit_Limit_Collateral_Recon_CONTRACT_DD_MMM_YYYY,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'Credit_Limit_Collateral_Recon_CONTRACT_DD_MMM_YYYY' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_04,Credit_Limit_Collateral_Recon_***_DD_MMM_YYYY,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'Credit_Limit_Collateral_Recon_***_DD_MMM_YYYY' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_05,Credit_Limit_Collateral_Recon_LINK_DD_MMM_YYYY,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'Credit_Limit_Collateral_Recon_LINK_DD_MMM_YYYY' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_06,Missing_Alias_Report_DD_MMM_YYYY,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'Missing_Alias_Report_DD_MMM_YYYY' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_07,PriceCheck_DD_MMM_YYYY,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'PriceCheck_DD_MMM_YYYY_Errors' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'PriceCheck_DD_MMM_YYYY_Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_08,RPT_DebtExtract_DDMMMYYYXX,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Very High
+,,,,,2,Copy the path of the 'RPT_DebtExtract_***GAS_LE_USD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'RPT_DebtExtract_***GAS_LE_USD_MTN' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'RPT_DebtExtract_***NG_LE_USD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'RPT_DebtExtract_***NG_LE_USD_MTN' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'RPT_DebtExtract_***_LE_USD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'RPT_DebtExtract_***_LE_USD_MTN' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'RPT_DebtExtract_S**_LE_USD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'RPT_DebtExtract_S**_LE_USD_MTN' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'RPT_DebtExtract_UN**_LE_CAD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the 'RPT_DebtExtract_UN**_LE_CAD_MTN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the 'RPT_DebtExtract_S***E***C***_LE_USD for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the 'RPT_DebtExtract_S***E***C***_LE_USD_MTN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,26,Copy the path of the 'RPT_DebtExtract_W***C***E***_LE_CAD for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,27,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,28,Copy the path of the 'RPT_DebtExtract_W***C***E***_LE_CAD_MTN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,29,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,30,Copy the path of the 'RPT_DebtExtract_S***L***SLP__CAD for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,31,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,32,Copy the path of the 'RPT_DebtExtract_S***L***SLP__CAD_MTN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,33,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,34,Copy the path of the 'RPT_DebtExtract_PipeS***L***_USD for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,35,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,36,Copy the path of the 'RPT_DebtExtract_PipeS***L***_USD_MTN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,37,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,38,Copy the path of the 'RPT_DebtExtract_EU*LE_USD_FRN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,39,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,40,Copy the path of the 'RPT_DebtExtract_EU*LE_USD_CP-B for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,41,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,42,Copy the path of the 'RPT_DebtExtract_ClientP_LE_USD for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,43,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,44,Copy the path of the 'RPT_DebtExtract_ClientP_LE_USD_CP-B for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,45,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,46,Copy the path of the 'RPT_DebtExtract_ClientP_LE_CAD for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,47,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,48,Copy the path of the 'RPT_DebtExtract_ClientP_LE_CAD_MTN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,49,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,50,Copy the path of the 'RPT_DebtExtract_ClientP_LE_CAD_CP-B for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,51,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,52,Copy the path of the 'RPT_DebtExtract_ClientLE_CAD for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,53,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,54,Copy the path of the 'RPT_DebtExtract_ClientLE_CAD_MTN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,55,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,56,Copy the path of the 'RPT_DebtExtract_ClientLE_CAD_CP-B for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,57,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,58,Copy the path of the 'RPT_DebtExtract_ClientLE_USD for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,59,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,60,Copy the path of the 'RPT_DebtExtract_EClientLE_USD_MTN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,61,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,62,Copy the path of the 'RPT_DebtExtract_OLP_LE_USD for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,63,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,64,Copy the path of the 'RPT_DebtExtract_OLP_LE_USD_MTN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,65,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,66,Copy the path of the 'RPT_DebtExtract_ClientLE_LE_USD for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,67,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,68,Copy the path of the 'RPT_DebtExtract_ClientLE_LE_USD_MTN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,69,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,70,Copy the path of the 'RPT_DebtExtract_ClientLE_LE_USD_FRN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,71,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,72,Copy the path of the 'RPT_DebtExtract_ClientLE_LE_USD_CP-B for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,73,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,74,Copy the path of the 'RPT_DebtExtract_ClientLE_LE_JPY_FRNfor both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,75,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,76,Copy the path of the 'RPT_DebtExtract_ClientLE_LE_CAD for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,77,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,78,Copy the path of the 'RPT_DebtExtract_ClientLE_LE_CAD_MTN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,79,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,80,Copy the path of the 'RPT_DebtExtract_ClientLE_LE_CAD_FRN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,81,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,82,Copy the path of the 'RPT_DebtExtract_ClientLE_LE_CAD_CP-B for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,83,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_09,RPT_TaxPlanning_DDMMMYYYXX,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'RPT_TaxPlanning_DDMMMYYYXX' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_10, CAD Crude Assessment Rpt,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Very High
+,,,,,2,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_Crude' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_Forwards' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_Argus Jun-25 for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_Blend Jun-25for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_Brent May-25 for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_FX May-25 for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_MktDiffsCAD May-25 for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_MktDiffs May-25 for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_NymexCal May-25 for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_PhysValCADGrades May-25 for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_PhysValCDA May-25 for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_PhysValUS May-25 for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,26,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_Brent May-25 Accrual  for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,27,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,28,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_FX May-25 Accrual  for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,29,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,30,Copy the path of the ' CAD Crude Assessment Rpt_XtractHistPricesNymexTrade_MktDiffsCAD May-25 Accrual  for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,31,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,32,Copy the path of the ' CAD Crude Assessment Rpt_MktDiffs May-25 Accrual  for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,33,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,34,Copy the path of the ' CAD Crude Assessment Rpt_NymexCal May-25 Accrual for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,35,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,36,Copy the path of the ' CAD Crude Assessment Rpt_PhysValCADGrades May-25 Accrual for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,37,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,38,Copy the path of the ' CAD Crude Assessment Rpt_PhysValCDA May-25 Accrual for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,39,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,40,Copy the path of the ' CAD Crude Assessment Rpt_PhysValUS May-25 Accrual for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,41,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_11, NGL Assessment Rpt,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the ' NGL Assessment Rpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_12,RPT_TaxPlanning_DDMMMYYYXX,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'RPT_TaxPlanning_DDMMMYYYXX' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_13,US Crude Assessment Rpt,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Very High
+,,,,,2,Copy the path of the 'US Crude Assessment Rpt_Abs Argus Jun-25_US Crude Assessment Rpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'US Crude Assessment Rpt_Abs ArgusCal May-25 Accrual_US Crude Assessment Rpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'US Crude Assessment Rpt_AGS Ingle Diff Argus Jun-25_US Crude Assessment Rpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'US Crude Assessment Rpt_AGS Ingle Diff May-25 Accrual_US Crude Assessment Rpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'US Crude Assessment Rpt_Argus Jun-25_US Crude Assessment Rpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'US Crude Assessment Rpt_ArgusCal May-25 Accrual_US Crude Assessment Rpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'US Crude Assessment Rpt_ArgusCal May-25_US Crude Assessment Rpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'US Crude Assessment Rpt_Assessment_US Crude Assessment Rpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'US Crude Assessment Rpt_Brent Jun-25_US Crude Assessmen' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the 'US Crude Assessment Rpt_BrentCal May-25 Accrual_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the 'US Crude Assessment Rpt_BrentCal May-25_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the 'US Crude Assessment Rpt_BForwards_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,26,Copy the path of the 'US Crude Assessment Rpt_MktDiffs Jun-25_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,27,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,28,Copy the path of the 'US Crude Assessment Rpt_MktDiffsCAD May-25 Accrual_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,29,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,30,Copy the path of the 'US Crude Assessment Rpt_MktDiffsCAD May-25_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,31,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,32,Copy the path of the 'US Crude Assessment Rpt_MktDiffsCal May-25 Accrual_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,33,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,34,Copy the path of the 'US Crude Assessment Rpt_MktDiffsCal May-25_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,35,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,36,Copy the path of the 'US Crude Assessment Rpt_Nymex Jun-25_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,37,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,38,Copy the path of the 'US Crude Assessment Rpt_NymexCal May-25 Accrual_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,39,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,40,Copy the path of the 'US Crude Assessment Rpt_NymexCal May-25_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,41,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,42,Copy the path of the 'US Crude Assessment Rpt_PhysVal May-25 Accrual_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,43,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,44,Copy the path of the 'US Crude Assessment Rpt_PhysVal May-25_US Crude Assessment Rptfor both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,45,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,46,Copy the path of the 'US Crude Assessment Rpt_PhysValCAD May-25 Accrual_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,47,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,48,Copy the path of the 'US Crude Assessment Rpt_PhysValCAD May-25_US Crude Assessment Rpt for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,49,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_14,UTIL_ExportHistPrices***,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportHistPrices***' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_15,UTIL_ExportHolidaySchedules,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Very High
+,,,,,2,Copy the path of the 'UTIL_ExportHolidaySchedules_ARGUSUS_UTIL' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'UTIL_ExportHolidaySchedules_BLND_UTIL' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'UTIL_ExportHolidaySchedules_BRENT_UTIL' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'UTIL_ExportHolidaySchedules_CAP_RESET' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'UTIL_ExportHolidaySchedules_CAPACITY_UTIL' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'UTIL_ExportHolidaySchedules_CGPR_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'UTIL_ExportHolidaySchedules_CME_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'UTIL_ExportHolidaySchedules_COLC_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'UTIL_ExportHolidaySchedules_DayLight Saving_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the 'UTIL_ExportHolidaySchedules_EDM_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the 'UTIL_ExportHolidaySchedules_EOD_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the 'UTIL_ExportHolidaySchedules_IndexExpirations_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,26,Copy the path of the 'UTIL_ExportHolidaySchedules_IndexInformation_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,27,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,28,Copy the path of the 'UTIL_ExportHolidaySchedules_LDN_UTIL  for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,29,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,30,Copy the path of the 'UTIL_ExportHolidaySchedules_NERC_UTIL  for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,31,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,32,Copy the path of the 'UTIL_ExportHolidaySchedules_NYC_UTIL  for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,33,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,34,Copy the path of the 'UTIL_ExportHolidaySchedules_NYM_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,35,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,36,Copy the path of the 'UTIL_ExportHolidaySchedules_OPIS_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,37,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,38,Copy the path of the 'UTIL_ExportHolidaySchedules_OPISCAD_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,39,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,40,Copy the path of the 'UTIL_ExportHolidaySchedules_PLATT_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,41,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,42,Copy the path of the 'UTIL_ExportHolidaySchedules_PYMT_ERCOT for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,43,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,44,Copy the path of the 'UTIL_ExportHolidaySchedules_PYMT_IESO for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,45,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,46,Copy the path of the 'UTIL_ExportHolidaySchedules_PYMT_ISONE for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,47,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,48,Copy the path of the 'UTIL_ExportHolidaySchedules_SIM_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,49,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,50,Copy the path of the 'UTIL_ExportHolidaySchedules_SOFRUS_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,51,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,52,Copy the path of the 'UTIL_ExportHolidaySchedules_SYD_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,53,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,54,Copy the path of the 'UTIL_ExportHolidaySchedules_TKY_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,55,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,56,Copy the path of the 'UTIL_ExportHolidaySchedules_TOR_UTIL for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,57,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,58,Copy the path of the 'UTIL_ExportHolidaySchedules_WMR_4PM_EASTERN for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,59,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,60,Copy the path of the 'UTIL_ExportHolidaySchedules_WMR_4PM_UK for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,61,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,62,Copy the path of the 'UTIL_ExportHolidaySchedules_WMR_5PM_UK for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,63,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_16,UTIL_ExportIndex_DatClientLEndex_BRENT,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_DatClientLEndex_BRENT' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_17,UTIL_ExportIndex_DatClientLEndex_CAD**Mkt,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_DatClientLEndex_CAD**Mkt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_18,UTIL_ExportIndex_DatClientLEndex_CADNGL,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_DatClientLEndex_CADNGL' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_19,UTIL_ExportIndex_DatClientLEndex_***,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_DatClientLEndex_***' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_20,UTIL_ExportIndex_DatClientLEndex_FXUSDCAD,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_DatClientLEndex_FXUSDCAD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_21,UTIL_ExportIndex_DatClientLEndex_HOCO,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_DatClientLEndex_HOCO' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_22,UTIL_ExportIndex_DatClientLEndex_NG,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_DatClientLEndex_NG' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_23,UTIL_ExportIndex_DatClientLEndex_RP,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_DatClientLEndex_RP' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_24,UTIL_ExportIndex_IndexDate_CrudeMktDiffs,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_IndexDate_CrudeMktDiffs' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_25,UTIL_ExportIndex_IndexDate_USCrudeArgus,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_IndexDate_USCrudeArgus' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_26,UTIL_ExportIndex_IndexDate_USCrudeArgusMkt,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_IndexDate_USCrudeArgusMkt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_27,UTIL_ExportIndex_IndexDate_USCrudeNymex,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_IndexDate_USCrudeNymex' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_28,UTIL_ExportIndex_IndexDate_USCrudePhysVal,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportIndex_IndexDate_USCrudePhysVal' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_29,UTIL_ExportTimeSeries_CommodIRFX,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportTimeSeries_CommodIRFX' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_30,UTIL_ExportVolsAndCors_***,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportVolsAndCors_***' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_31,UTIL_ExportVolsAndCors_NG,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'UTIL_ExportVolsAndCors_NG' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_32,WA***GasLiquidsAcctMonthMay,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'WA***GasLiquidsAcctMonthMay' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_33,WA***GasLiquidsCalMonthMay,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'WA***GasLiquidsCalMonthMay' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_34,XtractHistPricesAbsArgus,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesAbsArgus' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_35,XtractHistPricesAbsArgusCal,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesAbsArgusCal' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_36,XtractHistPricesAGSIngleDiff,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesAGSIngleDiff' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_37,XtractHistPricesAGSIngleDiffArgus,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesAGSIngleDiffArgus' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_38,XtractHistPricesArgusDiffs,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesArgusDiffs' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_39,XtractHistPricesArgusDiffsPrior,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesArgusDiffsPrior' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_40,XtractHistPricesArgusDiffsPrior2,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesArgusDiffsPrior2' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_41,XtractHistPricesArgusDiffsRpt,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesArgusDiffsRpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_42,XtractHistPricesBrent,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesBrent' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_43,XtractHistPricesBrentCal,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesBrentCal' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_44,XtractHistPricesBrentCalPrior,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesBrentCalPrior' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_45,XtractHistPricesBrentCalPrior2,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesBrentCalPrior2' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_46,XtractHistPricesInsideFerc,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesInsideFerc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_47,XtractHistPricesNatGasA**ODaily,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNatGasA**ODaily' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_48,XtractHistPricesNatGasA**OMonthly,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNatGasA**OMonthly' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_49,XtractHistPricesNatGasNGIMonthly,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNatGasNGIMonthly' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_50,XtractHistPricesNGL,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNGL' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_51,XtractHistPricesNymexArgusRpt,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexArgusRpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_52,XtractHistPricesNymexArgusWkndPrior,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexArgusWkndPrior' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_53,XtractHistPricesNymexArgusWkndPrior2,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexArgusWkndPrior2' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_54,XtractHistPricesNymexArgusWkndRpt,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexArgusWkndRpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_55,XtractHistPricesNymexCal,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexCal' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_56,XtractHistPricesNymexCalPrior,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexCalPrior' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_57,XtractHistPricesNymexCalPrior2,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexCalPrior2' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_58,XtractHistPricesNymexCalWknd,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexCalWknd' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_59,XtractHistPricesNymexNGCal,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexNGCal' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_60,XtractHistPricesNymexTrade,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexTrade for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_61,XtractHistPricesNymexTradePrior,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexTradePrior' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_62,XtractHistPricesNymexTradePrior,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexTradePrior2' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_63,XtractHistPricesNymexTradeRpt,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexTradeRpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_64,XtractHistPricesNymexTradeWkndRpt,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexTradeWkndRpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_65,XtractHistPricesNymexWTIO,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNymexWTIO' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_66,XtractHistPricesRBOB,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesRBOB' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_67,XtractHistPricesTempAGSCalc,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesTempAGSCalc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_68,XtractHistPricesTempAGSCalc2,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesTempAGSCalc2' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_69,XtractHistPricesTempAGSCalc2Argus,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesTempAGSCalc2Argus' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_70,XtractHistPricesTempAGSCalcArgus,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesTempAGSCalcArgus' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_71,XtractHistPricesCADBlend,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesCADBlend' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_72,XtractHistPricesCADBlendIndices,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesCADBlendIndices' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_73,XtractHistPricesCADMktDiffs,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesCADMktDiffs' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_74,XtractHistPricesCADNGL,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesCADNGL' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_75,XtractHistPricesCADNGLStorage,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesCADNGLStorage' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_76,XtractHistPricesCADPhysVal,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesCADPhysVal' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_77,XtractHistPricesCADPhysValBBL,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesCADPhysValBBL' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_78,XtractHistPricesCADPhysValUS,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesCADPhysValUS' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_79,XtractHistPricesNatGasCADGD,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNatGasCADGD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_80,XtractHistPricesUSMktDiffs,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSMktDiffs' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_81,XtractHistPricesNGIFMonthly,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNGIFMonthly' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_82,XtractHistPricesNGL,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNGL' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_83,XtractHistPricesNGLPhysVal,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesNGLPhysVal' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_84,XtractHistPricesUSArgus,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSArgus' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_85,XtractHistPricesUSArgusCal,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSArgusCal' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_86,XtractHistPricesUSArgusCalPrior,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSArgusCalPrior' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_87,XtractHistPricesUSArgusCalPrior2,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSArgusCalPrior2' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_88,XtractHistPricesUSBLND,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSBLND' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_89,XtractHistPricesUSCADPhysArgus,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSCADPhysArgus' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_90,XtractHistPricesUSCADPhysVal,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSCADPhysVal' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_91,XtractHistPricesUSMktDiffs.xlsx,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSMktDiffs' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_92,XtractHistPricesUSMktDiffsArgus.xlsx,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSMktDiffsArgus' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_93,XtractHistPricesUSPhysArgus,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSPhysArgus' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_94,XtractHistPricesUSPhysVal.xlsx,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSPhysVal' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_95,XtractHistPricesUSDtoCADFX,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'XtractHistPricesUSDtoCADFX' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_96,DW***redit,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,High
+,,,,,2,Copy the path of the 'Settlement with Fees CAD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'Settlement with Fees USD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'MTM with Fees CAD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'MTM with Fees USD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'Deal Detail Report' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'Errors' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'Constant' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'SQL Constant' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'Pivot Constant' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the 'Hide Lists' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the 'Titles' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the 'Available Fields ' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_97,_US_LE_WalkForward_CAD,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the '_US_LE_WalkForward_CAD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_98,_MKT_LE_WalkForward_CAD,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the '_MKT_LE_WalkForward_CAD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_99,_PWR_US_LE_WalkForward_CAD,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the '_PWR_US_LE_WalkForward_CAD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_100,_PWR_LE_WalkForward_CAD,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the '_PWR_LE_WalkForward_CAD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_101,_MKT_US_LE_WalkForward_CAD,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the '_MKT_US_LE_WalkForward_CAD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_102,_LE_WalkForward_CAD,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the '_LE_WalkForward_CAD' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_103,CAD Nat Gas Assessment Rpt,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Low
+,,,,,2,Copy the path of the 'CAD Nat Gas Assessment Rpt' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_104,DWCrudeNGLCredit,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,High
+,,,,,2,Copy the path of the 'Settlement with Fees CAD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'Settlement with Fees USD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'MTM with Fees CAD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'MTM with Fees USD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'Deal Detail Report' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'Errors' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'SQL Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'Pivot Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the 'Hide Lists' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the 'Titles' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the 'Available Fields ' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_105,DWRNGCredit,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,High
+,,,,,2,Copy the path of the 'Settlement with Fees CAD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'Settlement with Fees USD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'MTM with Fees CAD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'MTM with Fees USD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'Deal Detail Report' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'Errors' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'SQL Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'Pivot Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the 'Hide Lists' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the 'Titles' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the 'Available Fields ' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_106,DW****GasCredit,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,High
+,,,,,2,Copy the path of the 'CARE Deal Detail Report' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'ConTrax Deal Detail Report' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'Settlement with Fees CAD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'Settlement with Fees USD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'MTM with Fees CAD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'MTM with Fees USD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'Deal Detail Report' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'Errors' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the 'SQL Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the 'Pivot Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the 'Hide Lists' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,26,Copy the path of the 'Titles' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,27,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_107,DWUSPowerCredit,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,High
+,,,,,2,Copy the path of the 'Settlement with Fees CAD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'Settlement with Fees USD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'MTM with Fees CAD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'MTM with Fees USD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'Deal Detail Report' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'Errors' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'SQL Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'Pivot Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the 'Hide Lists' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the 'Titles' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the 'Available Fields ' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_108,DWUSNGCredit,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,High
+,,,,,2,Copy the path of the 'Settlement with Fees CAD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'Settlement with Fees USD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'MTM with Fees CAD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'MTM with Fees USD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'Deal Detail Report' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'Errors' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'SQL Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'Pivot Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the 'Hide Lists' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the 'Titles' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the 'Available Fields ' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_109,DWUSCrudeCredit,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,Very High
+,,,,,2,Copy the path of the 'Settlement with Fees CAD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'Settlement with Fees USD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'MTM with Fees CAD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'MTM with Fees USD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'Deal Detail Report' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'Cargo_Settle Fees CAD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'Cargo_Settle Fees USD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'Cargo_MTM with Fees CAD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'Cargo_MTM with Fees USD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the 'Cargo_Deal Detail Report' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the 'Errors' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the 'Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,26,Copy the path of the 'SQL Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,27,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,28,Copy the path of the 'Pivot Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,29,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,30,Copy the path of the 'Hide Lists' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,31,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,32,Copy the path of the 'Titles' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,33,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,34,Copy the path of the 'Available Fields ' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,35,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_110,DWPowerCredit,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,High
+,,,,,2,Copy the path of the 'Settlement with Fees CAD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'Settlement with Fees USD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'MTM with Fees CAD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'MTM with Fees USD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'Deal Detail Report' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'Errors' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'SQL Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'Pivot Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the 'Hide Lists' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the 'Titles' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the 'Available Fields ' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_111,DW****NGCredit,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,High
+,,,,,2,Copy the path of the 'Settlement with Fees CAD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'Settlement with Fees USD_UnDisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'MTM with Fees CAD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'MTM with Fees USD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'Deal Detail Report' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'Errors' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'SQL Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'Pivot Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,20,Copy the path of the 'Hide Lists' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,21,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,22,Copy the path of the 'Titles' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,23,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,24,Copy the path of the 'Available Fields ' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,25,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_112,DWFinancialCredit,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,High
+,,,,,2,Copy the path of the 'MTM with Fees CAD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'MTM with Fees USD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'Errors' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'SQL Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'Pivot Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'Hide Lists' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'Titles' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'Available Fields ' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,
+TC_EOD_RPT_113,DWNGCredit,,New,Manual,1,"Navigate to Path->\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName1\outdir\reports\25May05
+\\Client\mapdrive$\OLDData\Endur\Environments\TestEnvName2\outdir\reports\25May05",Able to access the paths ,High
+,,,,,2,Copy the path of the 'MTM with Fees CAD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,3,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,4,Copy the path of the 'MTM with Fees USD_Undisc' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,5,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,6,Copy the path of the 'Errors' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,7,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,8,Copy the path of the 'Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,9,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,10,Copy the path of the 'SQL Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,11,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,12,Copy the path of the 'Pivot Constants' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,13,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,14,Copy the path of the 'Hide Lists' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,15,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,16,Copy the path of the 'Titles' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,17,Compare the both the excel files using Beyond compare,Both the files should match,
+,,,,,18,Copy the path of the 'Available Fields ' for both V22 and V25,Path should be copies to beyond compare tool,
+,,,,,19,Compare the both the excel files using Beyond compare,Both the files should match,

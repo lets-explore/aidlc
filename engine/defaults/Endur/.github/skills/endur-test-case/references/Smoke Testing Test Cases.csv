@@ -1,0 +1,52 @@
+﻿Sl.No.,Name,Description,Id,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+1,TC01_ST,TS_Smoke Testing_Navigation_Validate_MKT EXPLR,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,"Navigate to load the index in Market Explorer
+Search Index
+Go to Query > select index > Enter Index Name = NYMEX_NG and Market = Commodities",Index is loaded as per mentioned Navigation,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+2,TC02_ST,TS_Smoke Testing_Navigation_MKT EXPLR_Suspend index,,New,Manual,1,"Pre-requisite: 1. User has access to Market Explorer
+2. User should have Security Privilege ""Suspend/Unsuspend Idx Definition"" (1000609) ",user has the rights,Low
+,,,,,,2,Login to Endur and open Market Explorer,Endur is logged in and Market Manager opens up,
+,,,,,,3,Load an index (Name = NYMEX_NG) and right click to Suspend Index,Index is suspended,
+,,,,,,4,Repeat steps 1-3 in pre and post environments and compare output in both environments,Results are the same in both environments,
+3,TC03_ST,TS_Smoke Testing_Navigation_Ref Exp_ValidateFind,,New,Manual,1,Pre-requisite - 1. User should have access to Reference Explorer Desktop,Endur is logged in,Low
+,,,,,,,2. User has access to BU and LE,,
+,,,,,,2,Go to Launch Available Services and open Reference Explorer Desktop,Reference Explorer Desktop opens up,
+,,,,,,3,Select party group to see the grid and treeview > Press Control + F to open find functionality and search for a BU or LE (eg - **Client** - LE),Find functionality is used to display BU or LE,
+,,,,,,4,Repeat steps 1-3 in pre and post environments and compare the output ,Same output is generated in both environments ,
+4,TC04_ST,TS_Smoke Testing_Navigation_Invoicing,,New,Manual,1,Login to Endur and  go to available services and open Document Center ,Endur is logged in and Document Center opens,Low
+,,,,,,2,Select the Invoices tab and go to view select  Doc_Invoices_Physical View from drop down list,Selected view opens and associated deals are visible in the main screen,
+,,,,,,3,"From left side  panel several grouping criteria will be availabe, Validate Grouping Criteria which is at the agreement level  by checking different check boxes ",Document Center should group folders accurately based on Grouping criteria ,
+,,,,,,4,Select a few deals for **Client**_MKT_LE from the left panel,associated deals should be open in output pane,
+,,,,,,5,Repeat Steps 1 to 4 in pre and post environments,The Grouping criteria in both the environments should be same ,
+5,TC05_ST,TS_Smoke Testing_Navigation_Export_to_Excel,,New,Manual,1,Login in Endur and launch Available Services,Endur is logged in,Low
+,,,,,,2,Select Trade listing to open the window,Trade listing window opens up,
+,,,,,,3,"Select definition ""NG Trade Listing"" and click on update button",Selected definition is displayed,
+,,,,,,4,Right Click on the header and under Reporting > Select MS Excel,Data is exported in MS excel,
+,,,,,,5,Execute the steps in pre and post environments and compare the values ,Validate the output generated in both environments matches,
+6,TC06_ST,TS_SmokeTesting_ReportBuilder_CMM_ExportReport,,New,Manual,1,Login in Endur and launch Available Services,Endur is logged in,Low
+,,,,,,2,"Select Report Builder > Load a Report ""DoA Audit Report""",Report builder opens up and report is loaded,
+,,,,,,3,Right Click on the header and under Import/Export > Select Text File > Save,Data is exported to Text File,
+,,,,,,4,Right Click on the header and under Reporting > Select  MS Excel > Save,Data is exported in MS excel,
+,,,,,,5,Execute the steps in pre and post  environments and compare the values in v22and v25 ,Same output generated in both environments,
+7,TC07_ST,TS_SmokeTesting_Compare_Last EOD Date,,New,Manual,1,Login in Endur and launch Available Services,Endur is logged in,Low
+,,,,,,2,Open Raw Result viewer ,,
+,,,,,,3,Check Last EOD run date,,
+,,,,,,4,Repeat step 2 to 3 for both envs,,
+,,,,,,5,Compare last EOD date for both Pre & post env,EOD date should match for both envs,
+8,TC08_ST,TS_SmokeTesting_Compare_DealCount,,New,Manual,1,Login in Endur and launch Available Services,Endur is logged in,Low
+,,,,,,2,Open Adhoc viewer->execute the below query,,
+,,,,,,3,sql: select tran_status count (*) from ab_tran groupby trans_status,,
+,,,,,,4,Compare both Pre & Post env,Count should match for both envs,
+9,TC09_ST,TS_SmokeTesting_Compare_DealCount,,New,Manual,1,Login in Endur and launch Available Services,Endur is logged in,Low
+,,,,,,2,Open Adhoc viewer->execute the below query,,
+,,,,,,3,"sql:select max(deal_tracking_num),max(tran_num) from ab_tran",,
+,,,,,,4,Compare both Pre & Post env,Count should match for both envs,
+10,TC10_ST,TS_SmokeTesting_Compare_System date,,New,Manual,1,Login in Endur and launch Available Services,Endur is logged in,Low
+,,,,,,2,Check the System date on V22 Environment.,User should be able to check the system date for V22 Environments.,
+,,,,,,3,Check the System date on V25 Environment.,User should be able to check the system date for V25 Environments.,
+,,,,,,4,Compare the values of system date for both V22 and V25 Environment.,System Date should be same on both the environments.,
+11,TC11_ST,TS_Smoke Testing_Compare_Operation services,,New,Manual,1,Login in Endur and launch Available Services,Endur is logged in,Low
+,,,,,,2,Navigate to Operations Services,,
+,,,,,,3,Open Operation Services and take a dump of all the services from both the envs and compare the same.,,
+,,,,,,4,Compare both Pre & Post env,All the operation services should be same on both the envs apart from expected differences.,

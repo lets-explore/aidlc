@@ -1,0 +1,314 @@
+﻿Sl.No.,Name,Description,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+1,TC01_CD,TS_Risk_COMMODITY DELIVERY_Create Pipeline,New,Manual,1,"Pre Requisites
+1. User should have access to Administration tab >>Admin manager tab>> Energy Administration  tab > Commodity Delivery
+2. User should have rights to create/modify pipeline
+Login into Endur and navigate to  Administration tab >>Admin manager tab>> Energy Administration  tab > Commodity Delivery",User should be  able to open Commodity Delivery  screen,Low
+,,,,,2,Click on the '+' sign  in the bottom left corner to add new row. ,A new row should get created. ,
+,,,,,3,"Fill the new  row with required data.
+
+Pipeline : TestUpgrade
+Allow Pathing : Yes
+Commodity : Hydrogen Gas
+Quantity Precision : 0
+Business Unit : TestUpgrade - BU (prerequiste set up as part of Credit testing)
+Legal Unit : TestUpgrade - LE (prerequiste set up as part of Credit testing)
+Region : ****
+Fuel Calc : Standard
+Unit : GJ
+Endur Nom Type : gMotion
+Country : Canada
+Rate Scheds only: No
+click on save button","Pipeline should be created and ID should be generated.
+Personnel_id and Version_num should be updated. ",
+,,,,,4,Click on the '+' in the bottom left corner to add new row. ,A new row should get created. ,
+,,,,,5,"Fill the row with required data.
+Pipeline : TestUpgradeCrude
+Allow Pathing : No
+Commodity : Crude Oil
+Quantity  Precision : FULL
+Business Unit : TestUpgrade - BU (prerequiste set up as part of Credit testing)
+Legal Unit : TestUpgrade - LE (prerequiste set up as part of Credit testing)
+Region : Region 1
+Fuel Calc :Crude Standard
+Unit :M3
+Endur Nom Type : cMotion
+Rate Scheds only: No
+and click on save button","Pipeline should be created and ID should be generated.
+Personnel_id and Version_num should be updated. ",
+,,,,,6,Repeat step 1 to 5 in pre and post environments and compare results,Results should match in both environments.,
+2,TC02_CD,TS_Risk_COMMODITY DELIVERY_Create Zone,New,Manual,1,"Pre Requisites
+1. User should have access to Administration tab >>Admin manager tab>> Energy Administration  tab > Commodity Delivery
+2. User should have rights to create/modify Zones
+Login into Endur and navigate to  Administration tab >>Admin manager tab>> Energy Administration  tab > Commodity Delivery",User  should be able to open Commodity Delivery  screen,Low
+,,,,,2,In commodity Deliversy screen navigate to Zones tab ,zones tab opens successfully,
+,,,,,3,Select the Pipeline = TestUpgrade from left hand side list ,updated zones list will be appear on right side  output pane,
+,,,,,4,Click on the '+' in the bottom left corner to add new row. ,A new row is created. ,
+,,,,,5,"Fill the row with the required data.
+Zone : Upgrade
+and Click on 'Save'  button",Zone should be created and ID should be generated ,
+,,,,,6,"Go to Locations tab
+Click on the '+' in the bottom left corner to add new row. ",Location tab opens and new row will be appear,
+,,,,,7,"
+Fill the row with the required data
+name = TestUpgrade
+location = Test AB
+Name = TEST AB
+Meter ID = Test
+Location Type = POINT
+Transport Class-Pipeline",zone is mapped to location,
+,,,,,8,"Click on  ""Save"" botton",location is created with new zone,
+,,,,,9,Repeat step 1 to 8 in pre and post environments and compare results,Results should match in both environments.,
+3,TC03_CD,TS_Risk_COMMODITY DELIVERY_Create Location,New,Manual,1,"Pre Requisites
+1. User should have access to Administration tab >>Admin manager tab>> Energy Administration  tab>> Commodity Delivery
+2. User should have rights to create/modify Locations
+Login into Endur and navigate to  Administration tab >>Admin manager tab>> Energy Administration  tab > Commodity Delivery",User should be  able to open Commodity Delivery  screen,Low
+,,,,,2,"In commodity Delivery screen,Navigate to Locations tab ",User  should be able to navigate to Locations tab ,
+,,,,,3,Select the  Pipeline '***' from the left hand side list of pipeline,Associated Locations list will be updated  on right side,
+,,,,,4,Click on the '+' in the bottom left corner to add new row. ,A new row should get created. ,
+,,,,,5,"Fill the row with the required data.
+Pipeline : TestUpgrade
+Zone : Upgrade
+Index Subgroup : None
+Location : Upgrade Test
+Name : Upgrade Test Delivery Point
+Meter ID : ***
+Location Type : Point
+State : AB
+Point Direct : Receipt
+Interconnect : Upgrade Test
+Value Pool : ****
+Trasport Class : Batch Pipeline
+Auto Nom : No
+ and click on save button","Location should be created and ID should be generated.
+Personnel_id and Version_num should be updated. ",
+,,,,,6,Repeat step 1 to 5 in pre and post environments and compare results,Results should match in both environments.,
+4,TC04_CD,TS_Risk_COMMODITY DELIVERY_Create Interconnection,New,Manual,1,"Pre Requisites
+1. User should have access to Administration tab >>Admin manager tab>> Energy Administration  tab>> Commodity Delivery
+2. User should have rights to create/Modify Charge Types
+Login into Endur and navigate to  Administration tab >>Admin manager tab>> Energy Administration  tab > Commodity Delivery",User able to open Commodity Delivery ,Low
+,,,,,2,in Commodity Delivery screen navigate to Interconnections tab ,User shoulb be able to  navigate to Interconnections tab ,
+,,,,,3,Click on the '+' in the bottom left corner to add new row in Interconnect list,A new row should get created under Interconnect ,
+,,,,,4,"Name the Interconnect""Test"" and 'Save' ",Interconnection is created and ID is generated ,
+,,,,,5,"Select the Interconnect Test and Click on '+' sign next to Interconnect pane and fill details as mentioned below
+Pipeline : TestUpgrade
+Zone : Upgrade
+Location : Upgrade Test","A new row should get created
+The details are saved.
+The Interconnect in the Upgrade Loc under Locations tab is updated with Upgrade IC. ",
+,,,,,6,Click on the 'Save' button,Interconnection is created and ID is generated ,
+,,,,,7,Repeat step 1 to 6 in pre and post environments and compare results,Results should match in both environments.,
+5,TC05_CD,TS_Risk_COMMODITY DELIVERY_Create Location Type,New,Manual,1,"Pre Requisites:-
+1. 1. User should have access to Administration tab >>Admin manager tab>> Energy Administration  tab > Commodity Delivery
+2. User should have rights to create/modify Location Types
+Login into Endur and navigate to  Administration tab >>Admin manager tab>> Energy Administration  tab > Commodity Delivery",User  should be able to open Commodity Delivery  screen,Low
+,,,,,2,"In Commodity Delivery screen,navigate to Location Types tab ",User navigate to Location Types tab ,
+,,,,,3,Click on the '+' in the bottom left corner to add new row. ,A new row should get created under Location Type ,
+,,,,,4,"Fill the row with the required data.Loc Type : Upgrade LT
+Pool : Check
+and click on save button
+Pop up message will be displayed and click on ok button",Location Type should be created and ID should be generated. ,
+,,,,,5,Repeat step 1 to 4 in pre and post environments and compare results,Results should match in both environments.,
+6,TC06_CD,TS_Risk_COMMODITY DELIVERY_Create Region,New,Manual,1,"Pre Requisites
+""Pre Requisites:-
+1. 1. User should have access to Administration tab >>Admin manager tab>> Energy Administration  tab > Commodity Delivery
+
+2. User should have rights to create/modify Location Types ""
+Login into Endur and navigate to  Administration tab >>Admin manager tab>> Energy Administration  tab > Commodity Delivery",User should be  able to open Commodity Delivery  screen,Low
+,,,,,2,"In commodity Delivery screen, navigate to Regions tab ",User  will be  able navigate to Regions tab  ,
+,,,,,3,Click on the '+' in the bottom left corner to add new row. ,A new row should get created under Region ,
+,,,,,4,"Fill the row with the required data.
+Region : UP -RE
+Long Name : Upgrade Region
+and click on save button ",Region should be created and ID should be generated. ,
+,,,,,5,Repeat step 1 to 4 in pre and post environments and compare results,Results should match in both environments.,
+7,TC07_CD,TS_Risk_COMMODITY DELIVERY_Modify Pipeline,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Commodity Delivery
+2. User should have rights to create/modify pipeline
+Login into Endur and navigate to Admin>Energy Administration>Commodity Delivery tab",User able to open Commodity Delivery ,Low
+,,,,,2,"In commodity Delivery screen, navigate to Pipeline tab you want to Modify (TestUpgrade) ",The pipeline is selected ,
+,,,,,3,"Change Allow Pathing to 'None' and Commodity to 'Crude Oil'
+and click on the save button",Changes are saved without any issue ,
+,,,,,4,Repeat step 1 to 3 in pre and post environments and compare results,Results should match in both environments.,
+8,TC08_CD,TS_Risk_COMMODITY DELIVERY_Modify Interconnection,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Commodity Delivery
+2. User should have rights to create/modify Interconnections
+Login into Endur and navigate to Admin>Energy Administration>Commodity Delivery tab",User able to open Commodity Delivery ,Low
+,,,,,2,"In commodity Delivery screen, navigate to Interconnect Tab that you want to Modify (Test) ",interconnect details seen in the right pane ,
+,,,,,3,"Make the below changes
+Zone : Upgrade Z (Change Upgrade to Upgrade Z)
+Location : Upgrade Loc2
+Click 'Save' ",Changes should get saved without issues ,
+,,,,,4,Repeat step 1 to 3 in pre and post environments and compare results,Results should match in both environments.,
+9,TC09_CD,TS_Risk_COMMODITY DELIVERY_Modify Location,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Commodity Delivery
+2. User should have rights to create/modify Locations
+Login into Endur and navigate to Admin>Energy Administration>Commodity Delivery>Locations tab",User able to open Commodity Delivery ,Low
+,,,,,2,Select Pipeline and select the Location from the list that you want to Modify,Location is seen on the right side pane ,
+,,,,,3,"Make the below changes:
+Pipeline : TestUpgrade
+Location : Upgrade Loc
+Location Type : Upgrade LT
+Point Direct : Delivery
+and click on Save button",Changes should get saved without issues ,
+,,,,,4,Repeat step 1 to 3 in pre and post environments and compare results,Results should match in both environments.,
+10,TC10_CD,TS_Risk_COMMODITY DELIVERY_Modify Location Type,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Commodity Delivery
+2. User should have rights to create/modify Location Types
+Login into Endur and navigate to Admin>Energy Administration>Commodity Delivery>Locations Type tab",User able to open Commodity Delivery ,Low
+,,,,,2,Select the Location Type you want to Modify (Upgrade LT) ,The selected Location Type is highlighted ,
+,,,,,3,Uncheck Pool and Check mark CTP.Click on 'Save' button ,Changes should be saved without issues ,
+,,,,,4,Repeat step 1 to 3 in pre and post environments and compare results,Results should match in both environments.,
+11,TC11_CD,TS_Risk_COMMODITY DELIVERY_Modify Region,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Commodity Delivery
+2. User should have rights to create/modify Regions
+Login into Endur and navigate to Admin>Energy Administration>Commodity Delivery>Regions tab",User able to open Commodity Delivery ,Low
+,,,,,2,Select the Region you want to Modify (UP - RE) ,The selected Region is highlighted ,
+,,,,,3,Change the name to Upgrade RE.Click 'Save' ,Changes should get saved without issues ,
+,,,,,4,Repeat step 1 to 3 in pre and post environments and compare results,Results should match in both environments.,
+12,TC12_CD,TS_Risk_COMMODITY DELIVERY_Modify Zone,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Commodity Delivery
+2. User should have rights to create/modify Zones
+Login into Endur and navigate to Admin>Energy Administration>Commodity Delivery>Zones tab",User able to open Commodity Delivery ,Low
+,,,,,2,"Select Pipeline and select the Zone from the list that you want to Modify
+Pipeline : TestUpgrade
+Zone : Upgrade ",Zone is seen on the right side pane ,
+,,,,,3,Change the Default Location to Upgrade Loc from the drop down and Click on 'Save' button,Changes are saved without any issue ,
+,,,,,4,Repeat step 1 to 3 in pre and post environments and compare results,Results should match in both environments.,
+1,TC01_RD,TS_Scheduling_Rates Definitions_Create Charge Type,New,Manual,1,"Pre Requisites
+User should have access to Administration tab >>Admin manager tab>> Energy Administration  tab > Rate Definition
+2. User should have rights to create/Modify Charge Types
+Login into Endur and navigate to  Administration tab >>Admin manager tab>> Energy Administration  tab >Rate Definition",User able to open Rate Definitions ,Low
+,,,,,2,"In the Rate Definition screen, navigate to Charge Types tab ",Charge Types should be loaded ,
+,,,,,3,"Select a Service Provider (*** Interconnect)
+Click on '+' in the right Bottom corner of the second pane. ",A new row should get created ,
+,,,,,4,"Fill the Row with required details :
+Name : TestUpgrade CT
+Description :TestUpgrade  CT type
+ Standard Charge Type : ***
+Start Date : Current Date
+ End Date : Blank
+Charge Unit : Percent
+Settlement Group : Commodity
+ Nom Tran Type : Pooling, Storage Injection, Storage Withdrawal interrubtible
+Click on the 'Save' button",A Charge Type is created ,
+,,,,,5,Repeat step 1 to 4 in pre and post environments and compare results,Results should match in both environments.,
+2,TC02_RD,TS_Scheduling_Rates Definitions_Create Rate Schedule,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Rate Definitions
+2. User should have rights to create/Modify Rate Schedules
+Login into Endur and navigate to Admin>Energy Administration>Rates Definitions",User able to open Rate Definitions ,Low
+,,,,,2,Navigate to Rate Schedules tab ,Rate schedule tab opened successfully.,
+,,,,,3,"Select a Service Provider (*** Interconnect)
+Click on '+' in the right Bottom corner of the second pane. ",A new row should get created ,
+,,,,,4,"Fill the Row with required details
+Name : Upgrade RS
+Description : Upgrade Rate Charge
+Service Type : Firm
+Start Date : Current Date
+End Date : Blank
+Charge Type : Upgrade CT (Charge Maintenance window pops up, add Upgrade CT to the list and select it)
+Charge Basis : Zone
+Currency : USD
+Default Rate Unit : GJ
+Click on the 'Save' button",A warning window pops up saying 'Validation Missing - Missing Rate Definition' Click Ok and continue to save.,
+,,,,,5,Repeat step 1 to 4 in pre and post environments and compare results,Results should match in both environments.,
+3,TC03_RD,TS_Scheduling_Rates Definitions_Create Season,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Rate Definitions
+2. User should have rights to create/Modify Seasons
+Login into Endur and navigate to Admin>Energy Administration>Rates Definitions",User able to open Rate Definitions ,Low
+,,,,,2,Navigate to Seasons tab ,,
+,,,,,3,"Select a Service Provider (*** Interconnect )
+Service Provider = ***
+Click on '+' in the right Bottom corner of the second pane. ",A new row should get created. ,
+,,,,,4,"Fill the Row with below details
+Name : INJ BASE
+Start Date : Current Date
+End Date : Blank
+Click on the 'Save' button",Season is created. ,
+,,,,,5,"Validate if the Season is appearing in ""Rate"" tab picklist for 'Season' column",Season should be visible in both v17 and v22,
+,,,,,6,Repeat step 1 to 5 in pre and post environments and compare results,Results should match in both environments.,
+4,TC04_RD,TS_Scheduling_Rates Definitons_Create TD Rate Definition,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Rate Definitions
+2. User should have rights to create/Modify Rate Definitions
+Login into Endur and navigate to Admin>Energy Administration>Rates Definitions",User able to open Rate Definitions ,Low
+,,,,,2,"Navigate to Rate Schedules tab
+Select a Service Provider (*** Interconnect )",Rate Schedule Tab opens,
+,,,,,3,"Name = UPG Test
+Description = UPG Test
+Service Type = Firm
+Charge Type = FTR - A",New rate schedule added,
+,,,,,4,Navigate to Rates tab ,Rates tab opened successfully.,
+,,,,,5,"Select a Service Provider (*** Interconnect). Click on '+' in the right Bottom corner of the second pane.
+Service Provider = ***",A new row should get created. ,
+,,,,,6,"Fill the Row with below details
+Rate Schedule : UPG Test
+Provider Charge Type : FTR-A
+Start Date : Current Date
+End Date : Blank
+Rate Category : TD (Tariff Discount)
+Rate : 0.250000
+Click on the 'Save' button",TD Rate Definition is saved. ,
+,,,,,7,Repeat step 1 to 6 in pre and post environments and compare results,Results should match in both environments.,
+5,TC05_RD,TS_Scheduling_Rates Definitions_Create TR Rate Definition,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Rate Definitions
+2. User should have rights to create/Modify Rate Definitions
+Login into Endur and navigate to Admin>Energy Administration>Rates Definitions",User able to open Rate Definitions ,Low
+,,,,,2,Navigate to Rate Schedules tab ,Rate Schedules Tab opens,
+,,,,,3,"Name = UPG Test
+Description = UPG Test
+Service Type = Firm
+Charge Type = FTR - A",New rate schedule added,
+,,,,,4,Navigate to Rates tab ,Rates tab opened successfully.,
+,,,,,5,"Select a Service Provider (*** Interconnect). Click on '+' in the right Bottom corner of the second pane.
+Service Provider = *** (pipeline used for both LE = *** CAN_LE and XXXX_XX_LE)",A new row should get created. ,
+,,,,,6,"Fill the Row with below details
+Rate Schedule : UPG Test
+Provider Charge Type : FTR-**
+Start Date : Current Date
+End Date : Blank
+Rate Category : TR (Tariff Recouse)
+Rate : 0.250000
+Click on the 'Save' button",TD Rate Definition is saved. ,
+,,,,,7,Repeat step 1 to 6 in pre and post environments and compare results,Results should match in both environments.,
+6,TC06_RD,TS_Scheduling_Rates Definitions_Import Rates,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Rate Definitions
+2. User should have rights to create/Modify Rate Definitions
+Login into Endur and navigate to Admin>Energy Administration>Rates Definitions",User able to open Rate Definitions ,Low
+,,,,,2,Navigate to Rates tab ,Rates tab opened successfully.,
+,,,,,3,"Select a Service Provider (*** Interconnect)
+Click on File > Import ",A new row should get created. ,
+,,,,,4,"Navigate to the CSV rates file to import to Openlink Fill the Row with below details ?? and Click 'Open'
+Click 'OK' on the message box",A message appears indicating import was successfull ,
+,,,,,5,Repeat step 1 to 4 in pre and post environments and compare results,Results should match in both environments.,
+7,TC07_RD,TS_Scheduling_Rates Definitions_Create Zone Rate,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Rate Definitions
+2. User should have rights to create/Modify Zone Rates
+Login into Endur and navigate to Admin>Energy Administration>Rates Definitions",User able to open Rate Definitions ,Low
+,,,,,2,Navigate to Zone Rates tab ,Zone Rates tab opened successfully.,
+,,,,,3,"Select a Service Provider = *** Interconnect
+Select the below
+Rate Schedule : Upgrade RS
+Charge Type : TEST Upgrade CT
+Rate Category : TR
+Charge Indicator : Delivery
+Upgrade to Upgrade Z : 0.052
+Click on the 'Save' button",Zone Rates are saved. ,
+,,,,,4,Repeat step 1 to 3 in pre and post environments and compare results,Results should match in both environments.,
+8,TC08_RD,TS_Scheduling_Rates Definitions_Modify Charge Type,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Rate Definitions
+2. User should have rights to create/Modify Charge Types
+Login into Endur and navigate to Admin>Energy Administration>Rates Definitions",User able to open Rate Definitions ,Low
+,,,,,2,Navigate to Charge Types tab ,Charge Types should be loaded ,
+,,,,,3,"Update the below changes to 'TEST Upgrade CT'
+Standard Charge Type : CEP
+Click on the 'Save' button",A Charge Type is Saved with new changes ,
+,,,,,4,Repeat step 1 to 3 in pre and post environments and compare results,Results should match in both environments.,
+9,TC09_RD,TS_Scheduling_Rates Definitions_Modify Rate Schedule,New,Manual,1,"Pre Requisites
+1. User should have access to Admin > Energy Administration > Rate Definitions
+2. User should have rights to create/Modify Rate Schedules
+Login into Endur and navigate to Admin>Energy Administration>Rates Definitions",User able to open Rate Definitions ,Low
+,,,,,2,Navigate to Rate Schedules tab , Rate Schedules tab opened successfully.,
+,,,,,3,"Update the below changes in 'Upgrade RS'
+Service Type : Non Firm
+Currency : CAD
+Click on the 'Save' button",>Rate Schedule is saved with new changes ,
+,,,,,4,Repeat step 1 to 3 in pre and post environments and compare results,Results should match in both environments.,

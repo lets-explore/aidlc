@@ -1,0 +1,104 @@
+﻿Sl.No.,Name,Description,Id,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+1,TC01_MarketMgr,TS_MarketManger_ScreenCheck,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+2,TC02_MarketMgr,TS_MarketManger_Curve Creation and Updation,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,"Go to Index tab-->New--> Standard Index
+Composite Index  & Template Index","New window should open as standard Custom Index
+unnamed
+composite custom index standard template index and user can create a curve",
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Behavior are the same in both environments,
+3,TC03_MarketMgr,TS_MarketManger_Load Universal Prices,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Index tab-->View--> Universal Prices and Rates,Index Load universal data window will open,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Behavior are the same in both environments,
+4,TC04_MarketMgr,TS_MarketManger_Save Universal Prices,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Index tab-->Save tab-->Universal Proce & Rates,Index- Save Universal dataset window will open and user select the curve from query dropdown and Go to save dataset button below to save the prices,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Behavior are the same in both environments,
+5,TC05_MarketMgr,TS_MarketManger_Load Closing Prices,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Index tab-->Load--> Closing Prices and Rates,Index Load closing dataset window will open and enter the details below as mention :,
+,,,,,,,,from query select the index,
+,,,,,,,,select closing dataset,
+,,,,,,,,and select closing date and Go to Load Dataset button ,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Behavior are the same in both environments,
+6,TC06_MarketMgr,TS_MarketManger_View  Historical Prices,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Index tab-->View -->Historical Prices,New window will open with historical prices,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+7,TC07_MarketMgr,TS_MarketManger_Save Closing Prices,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Index tab-->Save tab-->Closing Price & Rates,Index Save closing dataset window will open and enter the details below as mention :,
+,,,,,,,,from query select the index,
+,,,,,,,,select closing dataset,
+,,,,,,,,and select closing date and Go to Load Dataset button ,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+8,TC08_MarketMgr,TS_MarketManger_Save  Historical Prices,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Index tab-->Save tab-->Historical Price & Rates,Index Save historical prices window will open,
+,,,,,,,,from query select the curves and Go to Save Hist Prices button to save the historical prices.,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+9,TC09_MarketMgr,TS_MarketManger_Update an existing Price Curve,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,,,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+10,TC10_MarketMgr,TS_MarketManger_Deleting an existing Curve,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Query manager and click again on Execute and close ,All the index/curve will be displayed.,
+,,,,,,3,Go to Query manager  and search the index/curve that need to be deleted,Curve/Index will be displayed,
+,,,,,,4,Select the curve right click and select delete index. A new window pop-up will appear to confirm the index,Select yes index will be deleted.,
+,,,,,,5,Execute steps 1-4 in pre and post environments and compare output,Results are the same in both environments,
+11,TC11_MarketMgr,TS_MarketManger_Volatility Creation and Updation,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Volatility tab-->New--> select  Standard  Volatility,New window will  open as standard volatility definition,
+,,,,,,,Composite  Volatility,Composite  Volatility definition,
+,,,,,,,Standard  Volatility of Volatility,,
+,,,,,,,Composite  Volatility of Volatility,,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+12,TC12_MarketMgr,TS_MarketManger_Load Universal Volatilities,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Volatility tab-->Load--> Universal volatilities,New window will open with Volatility -Load Universal Dataset query the index and Go to the button Load dataset,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+13,TC13_MarketMgr,TS_MarketManger_Load Closing Volatilities,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Volatility  tab-->Load--> Closing Volatilities,Volatility Load Closing dataset window will open and enter the details below as mention :,
+,,,,,,,,from query select the index,
+,,,,,,,,select closing dataset,
+,,,,,,,,and select closing date and Go to Load Dataset button ,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+14,TC14_MarketMgr,TS_MarketManger_Save Universal Volatilities,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Volatility tab-->Save tab-->Universal Volatilities,Index- Save Universal dataset window will open and user select the curve from query dropdown and Go to save dataset button below to save the prices,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+15,TC15_MarketMgr,TS_MarketManger_Save Closing Volatilities,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Volatility tab-->Save tab-->Closing Volatilities,Volatility-Saving closing dataset window will open and enter the details below as mention :,
+,,,,,,,,from query select the index,
+,,,,,,,,select closing dataset,
+,,,,,,,,select closing date and Go to Load Dataset button below.,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+16,TC16_MarketMgr,TS_MarketMangerUpdate an existing Volatility,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,On the Left panel go to volatility folder click on it.,Volatility index will be displayed. Select any index volatility and right click select definition and make the changes as required.,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+17,TC17_MarketMgr,TS_MarketManger_Add a new Correlation,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to correlation folder on the left corner and open it.,select any curve and click on above correlation tab -->click on New and new window will open create correlation between volatilities,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+18,TC18_MarketMgr,TS_MarketManger_Update an existing Correlation,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,On the Left panel go to Correlation folder click on it.,Correlation  index will be displayed. Select any  index and right click select definition and make the changes as required.,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+19,TC19_MarketMgr,TS_MarketManger_Historical Price Configuration,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Index tab-->View-->Select Historical Price Configuration,New window will open with  Historical Price Configuration. Click below add button and new row will appear.,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+20,TC20_MarketMgr,TS_MarketManger_Time Series,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Time series tab,User will able to see,
+,,,,,,,,Data configuration,
+,,,,,,,,Save Current Data,
+,,,,,,,,View Saved Data,
+,,,,,,,,Analysis configuration,
+,,,,,,,,Save Analysis dataset,
+,,,,,,,,View saved historical dataset,
+,,,,,,,,Import,
+,,,,,,,,Export,
+,,,,,,,,Purged Saved data,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+21,TC21_MarketMgr,TS_MarketManger_spot FX creation/updation,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Index tab-->Spot FX-->Create Spot Index,New window will open as standard official Index Spot price.2  and user can create a curve/index,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+22,TC22_MarketMgr,TS_MarketManger_Viewing currency conversion rates,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+23,TC23_MarketMgr,TS_MarketManger_To Add a Spot FX Pair,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Index tab-->Spot FX-->FX Pair,New window will open SPOT FX Pair. Go to Add button an new row will be created and enter the details from the dropdown ,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+24,TC24_MarketMgr,TS_MarketManger_To Delete a Spot FX Pair,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Index tab-->Spot FX-->FX Pair,New window will open SPOT FX Pair. select the row  which need to be deleted. Go to delete button row will be deleted.,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,
+25,TC25_MarketMgr,TS_MarketManger_Historical Prices,,New,Manual,1,Login to Endur and open Market Explorer,Endur is logged in and Market Explorer opens up,Low
+,,,,,,2,Go to Index tab-->View-->Select Historical Price,New window will open with  Historical Price. Go to add button and new row will be added.,
+,,,,,,3,Execute steps 1-2 in pre and post environments and compare output,Results are the same in both environments,

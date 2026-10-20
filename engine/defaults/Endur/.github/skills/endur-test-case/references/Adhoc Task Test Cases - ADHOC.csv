@@ -1,0 +1,738 @@
+﻿Sl.No.,Name,Description,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+2,TC02_COG,TS_COG_SAP_AgmtExport_RPT,,,1,Login To Endur ,Logged in successfully. ,Low
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,This is part of EOD Workflow - ***** SAP Extract. Extract SAP active Agreements in active and suspended status updated since last time extract was run.Check if the export files get generated and has data when this task has been run.,RPT_SapAgmtExport_EOD task succeeds.,
+,,,,,4,Run the  Ad hoc version of the task RPT_SapAgmtExport. Extract SAP active Agreements for the current business day irrespective of when it was run last time.,RPT_SapAgmtExport task succeeds.,
+,,,,,5,"If no data present in report ,update few party agreement with ******. (Eg: party agreement  ids in party agreement tab) and rerun task.Check if the export files get generated and has data",Files generated to export file path is O:\Endur\Environments\*****\outdir\reports\,
+,,,,,6,Repeat steps 1-5  in pre and post environments.Compare export files in both environments,Results matches in both pre and post environments in export path noted above,
+3,TC03_COG,TS_COG_SAP_Deal_XRefExtract,New,Manual,1,Login To Endur ,Logged in successfully. ,Low
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,"This is part of EOD Workflow - ***** SAP Extract. Extract SAP Purchase ID to Open link deal number cross reference for deals booked for current business date.
+Check if the export files get generated and has data when this task has been run.",RPT_DealXRefExtractSAP_EOD task succeeds.,
+,,,,,4,Run the Ad hoc version of the task RPT_DealXRefExtractSAP. Extract all SAP Purchase ID to Openlink deal number cross reference data.,"RPT_DealXRefExtractSAP task succeeds.
+Export file path is O:\Endur\Environments\*****\outdir\reports\",
+,,,,,5,Repeat steps 1-4 in pre and environments. Compare files in both environments,Results matches in both pre and post environments in export path noted above,
+4,TC04_COG,TS_COG_SAP_Reconcile_RPT,New,Manual,1,Login To Endur ,Logged in successfully. ,Low
+,,,,,2,Run Ad hoc task RPT_COGReconSAP which reconciles attributes of Openlink booked deals and the data in files that came from SAP and creates a file in the folder.,RPT_COGReconSAP task succeeds. Export file path is \\*****\Openlink\Inbound,
+,,,,,3,Repeat steps 1-2 in pre and environments. Compare files in both environments,Results matches in both pre and post environments in export path noted above,
+5,TC05_COG,TS_COG_*****_DealExtract_RPT,New,Manual,1,Login To Endur ,Logged in successfully. ,Low
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,This is part of EOD Workflow - ***** Extract.Extracts active ****** ***** exchange deals.Ensure file is generated and data is present when this task runs,RPT_*****DealExtract task succeeds. Export file path is \\*****\Openlink\Inbound,
+,,,,,4,Repeat steps 1-3 in pre and environments. Compare files in both environments,Results matches in both pre and post environments in export path noted above,
+6,TC06_COG,TS_COG_*****_VolumeExtract_RPT,New,Manual,1,Login To Endur ,Logged in successfully. ,Low
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,This is part of EOD Workflow - ***** Extract. Extracts past two months trading volume associated with active ****** ***** exchange deals.  Ensure file is generated and data is present when this task runs.,RPT_*****VolumeExtract task succeeds.,
+,,,,,4,Repeat steps 1-3 in pre and environments. Compare files in both environments,export file path is \\*****\Openlink\Inbound.Results match in pre and post environments in export path noted above,
+9,TC09_EOD,`TS_COG_SAP_*****_UDW,New,Manual,1,"Login To Endur.
+Open User Data Worksheet and select the Definitions menu item. ",User logged in,Low
+,,,,,2,Navigate and select the SAP ***** UDW item.,SAP ***** UDW is launched.,
+,,,,,3,Click on Add row and enter values in few of the UDW ,Values entered and click on save button.,
+,,,,,4,Reload the table and ensure changes are reflected ,New added rows should be displayed,
+,,,,,5,Remove/Update the new row captured ,Details are removed/updated from user table ,
+,,,,,6,Repeat steps 1-5 in both pre and post environments and ensure both environments behave the same.,Results match in pre and post environments ,
+10,TC10_COG,TS_COG_SAP_*****_UDW,New,Manual,1,"Login To Endur.
+Open User Data Worksheet and select the Definitions menu item. ",User logged in,Low
+,,,,,2,Navigate and select the SAP ***** UDW item.,SAP ***** UDW is launched.,
+,,,,,3,Click on Add row and enter values in few of the UDW ,Values entered and click on save button.,
+,,,,,4,Reload the table and ensure changes are reflected ,New added rows should be displayed,
+,,,,,5,Remove/Update the new row captured ,Details are removed/updated from user table ,
+,,,,,6,Repeat steps 1-5 in both pre and post environments and ensure both environments behave the same.,Results match in pre and post environments ,
+11,TC11_Adhoc,TS_Adhoc_CFTC_RPT_*****,New,Manual,1,Login To Endur ,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - CFTC_RPT_***** from Trading Manager and run the task ",Task is loaded and runs successfully,
+,,,,,3,"Select the input for report as below:
+Scope : Quarterly
+Click OK ",Input parameters are provided and report runs successfully ,
+,,,,,4,"Enter the details of scope provided:
+Quarter: Current Quarter (Q3 in this case)
+Year: current year (2025 in this case)",Input parameters (these should default) are provided and report is run ,
+,,,,,5,Select the Crystal output method as view ,Report is generated and is viewable in Crystal Reports,
+,,,,,6,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+12,TC12_Adhoc,TS_Adhoc_RPT_CreditWalkForward,New,Manual,1,"Pre-condition -
+Login with valid credential and open Endur ",Logged in successfully. ,Low
+,,,,,2,Go into Trading Manager ,Trading manager open ,
+,,,,,3,"Click on the ""Load Task"" button and select RPT_CreditWalkForward from the dropdown list and click the ""Run"" button. ",List of task displayed. Param window should open to take the input ,
+,,,,,4,"Enter the input data: First Param window values
+Internal Legal Entity = *****_US_LE
+Currency = USD or CAD (be consistent between pre and post environments)
+
+Second Param window values
+Output method = View as Crystal Report",User should be able enter data. Task should succeed and the report should be generated. ,
+,,,,,5,Repeat the above steps in pre and post and compare the results ,Results should match in both the env,
+13,TC13_Adhoc,TS_Adhoc_RPT_DealExtract,New,Manual,1,"Pre-condition -
+Login with valid credential and open Endur",Logged in successfully. ,Low
+,,,,,2,Go into Trading Manager ,Trading manager open ,
+,,,,,3,"Click on the ""Load Task"" button and select Run RPT_DealExtract from the dropdown list and click the ""Run"" button. ",List of task displayed. Param window should open to take the input ,
+,,,,,4,"Enter the input data:
+First Param window values:
+Enter a Perspective
+Second Param window values:
+Report Period: Production or Settlement
+Start Date = 01/03/2025
+End Date = 31/03/2025
+Click OK",Task should succeed and the report should be generated. ,
+,,,,,5,Repeat steps 1 - 4 for multiple commodities (****),Run with multiple commodities,
+,,,,,6,Repeat  steps 1-5 in pre and post environments and compare the results ,Results should match in both the env,
+14,TC14_Adhoc,TS_Adhoc_UTIL_DealLoader,New,Manual,1,"Pre-Condition:
+Login with Valid credentials and open Endur",Logged in successfully. ,Low
+,,,,,2,Identify the deal IDs and there corresponding values which need to be changed via ad hoc task ,Deal attributes noted down ,
+,,,,,3,"Open Trading manager window and load task ""UTIL_DealLoader"" then click on ""Run Task"" ","Task loads successfully on Trading Manager window, and Param window will open ",
+,,,,,4,"Enter Values in Param Script  then click on Ok button.
+Note - csv file needed to identify.(sample input file attached. Need to get latest from prod) ",Task succeeds,
+,,,,,5,Open Trading manager and search the deal which was uploaded via csv file and compare the deal attributes  in csv file ,"Deal attribute values should match with csv file uploaded via file.
+Value of Prior month should also get updated",
+,,,,,6,Repeat the same steps in pre and post environments and compare the results. ,Results should match in both environments,
+15,TC15_Adhoc,TS_Adhoc_Non_EOD_Kill Script Engines EOD,New,Manual,,Pre-requisite: Make sure server are online  and dispatcher should also be online.,,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Utility: Kill Script Engines EOD task and click on Run ,Task should be succeeded,
+,,,,,4,Repeat the same steps in pre and post environments ,Task should be succeeded on both the env,
+16,TC16_Adhoc,TS_Adhoc_Non_EOD_Update Inventories ,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Update Inventories @ *** PM MDT and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+19,TC19_Adhoc,TS_Adhoc_Non_EOD_Doc Management Workflows,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Doc Management Workflows @*** MDT and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+20,TC20_Adhoc,TS_Adhoc_Non_EOD_ Doc Management Doc Process,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Doc Management Doc Process and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+23,TC23_Adhoc,TS_Adhoc_Non_EOD_ Expiring/LC_Report,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: Expiring/LC_Report at *** MDT and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+24,TC24_Adhoc,TS_Adhoc_Non_EOD_OTCPowerBIExtract,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: OTCPowerBIExtract at 6.00 AM MDT and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+25,TC25_Adhoc,TS_Adhoc_Non_EOD_***** Extract,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: ***** Extract at 11.00 AM MDT and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+26,TC26_Adhoc,TS_Adhoc_Non_EOD_RPT_WACOGNGReporting,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: RPT_WACOGNGReporting 6.00 AM MDT and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+27,TC27_Adhoc,TS_Adhoc_Non_EOD_RPT_Translog***NG_EOD,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: RPT_Translog***NG_EOD 2.30 PM MDT and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+28,TC28_Adhoc,TS_Adhoc_Non_EOD_RPT_TranslogRIN_EOD,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: RPT_TranslogRIN_EOD 3.25 PM MDT and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+29,TC29_Adhoc,TS_Adhoc_Non_EOD_RPT_TranslogNG_EOD,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: RPT_TranslogNG_EOD 3.30 PM MDT and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+30,TC30_Adhoc,TS_Adhoc_Non_EOD_RPT_TransLogs******SandT_EOD,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: RPT_TransLogs******SandT_EOD 4.00 PM CST and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+31,TC31_Adhoc,TS_Adhoc_Non_EOD_RPT_TransLogsUSCrude_EOD,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: RPT_TransLogsUSCrude_EOD 4.30 PM CST and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+33,TC33_Adhoc,TS_Adhoc_Non_EOD_RPT_TransLogsUSCrude_EOD,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: RPT_TransLogsUSCrude_EOD 5.00 PM CST and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+34,TC34_Adhoc,TS_Adhoc_Non_EOD_RPT_TransLogsCrudeNGL_EOD,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: RPT_TransLogsCrudeNGL_EOD 6.00 PM MDT and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+35,TC35_Adhoc,TS_Adhoc_Non_EOD_RPT_TranslogNG_EOD Weekly,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: RPT_TranslogNG_EOD Weekly 8.00 AM MDT and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+36,TC36_Adhoc,TS_Adhoc_Non_EOD_Rrference Exception daily,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: Reference Exception daily  9.00 AM MDT and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+37,TC37_Adhoc,TS_Adhoc_Non_EOD_License Report_EOM,New,Manual,,"Pre-requisite: Make sure server are online  and dispatcher should also be online.
+Olisten window should be open for report generation path",,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: License Report_EOM  5.00 PM CST and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+45,TC45_Adhoc,TS_Adhoc_RPT_DWStatusReport,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_DWStatusReport and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter
+View: ALL",Parameters should be selected and click on Ok and task should be succeed,
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+46,TC46_Adhoc,TS_Adhoc_Clientname_TRS_Consolidated_Cashflow,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,date ,Task should be loaded,
+,,,,,3,"Enter the parameter:
+Start Reporting Period: 1st March 25
+End Reporting Period: 31st March 25
+Counterparty Type: All
+Select a Treasury Responsibility: All
+Select output format : Crystal
+
+Note: Please take last month record whatever be the system date","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+47,TC47_Adhoc,TS_Adhoc_Clientname_TRS_Confirm_OTC_Letter,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - Clientname_TRS_Confirm_OTC_Letter and Click on ok",Task should be loaded,
+,,,,,3,"Enter the parameter:
+Reporting Date: Take last month date
+Select a Deal Type: All","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+48,TC48_Adhoc,TS_Adhoc_Clientname_TRS_KYRCflowExpert,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - Clientname_TRS_KYRCflowExpert and Click on ok",Task should be loaded,
+,,,,,3,"Repeat steps 1 - 2 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+49,TC49_Adhoc,TS_Adhoc_Clientname_TRS_Money_Market,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task -Clientname_TRS_Money_Market and Click on ok",Task should be loaded,
+,,,,,3,"Enter the parameter:
+Reporting Date: Take last month date
+Select a Loan Type: select any one
+
+Note: In Pre & Post both should be same","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+50,TC50_Adhoc,TS_Adhoc_TRS_TradeReportDaily,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task -TRS_TradeReportDaily and Click on ok",Task should be loaded,
+,,,,,3,"Repeat steps 1 - 2 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+51,TC51_Adhoc,TS_Adhoc_RPT_CptyGroupDashboard,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task -RPT_CptyGroupDashboard and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Counterparty Group: Select any one
+****** Entity: select any one
+
+Note: In Pre & Post both should be same",Parameters should be select and Ok and task should be succeed,
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+52,TC52_Adhoc,TS_Adhoc_RPT_PowerSettlement,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_PowerSettlement and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter :
+Counterparty/BU: *****
+Internal BU+LE:  *****
+Start Date: 1st March 2025
+End Date: 31st March 2025
+Currency: CAD
+Report Type: Crystal","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Once task is succeeded new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+53,TC53_Adhoc,TS_Adhoc_RPT_CreditSecurityAllocation,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_CreditSecurityAllocation and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter
+1. Party group name:  ALL
+2. Collateral type : LC
+
+Note: In Pre & Post both should be same",Parameters should be selected and Ok and task should be succeed,
+,,,,,4,"Once task is succeeded new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+54,TC54_Adhoc,TS_Adhoc_RPT_ChangeReport,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_ChangeReport and Click on ok",Task should be loaded,
+,,,,,3,Enter the parameter : Report type : Code Change Report,Report type should be selected and click Ok,
+,,,,,4,"Enter the parameter:
+StartDate: 1st March 2025
+End Date : 31st March 2025
+Only Show Exception : No
+Business Manager : *****
+Code Change types : Reports
+
+Note: In Pre & Post both should be same","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,5,"Once task is succeeded new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,6,"Repeat steps 1 - 5 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+55,TC55_Adhoc,TS_Adhoc_RPT_CreditPie,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_CreditPie and Click on ok",Task should be loaded,
+,,,,,3,"Enter the parameter:
+Business Date : Select any date","All the parameter should be enter and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+56,TC56_Adhoc,TS_Adhoc_RPT_CreditDailyExposure,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_CreditDailyExposure and Click on ok",Task should be loaded,
+,,,,,3,"Select the Parameter:
+Report Base : Internal","All the parameter should be selected and click on Ok and
+next selection window should open",
+,,,,,4,"Select the Parameter:
+Internal Entity : *****_MKT_LE
+Currency :CAD
+Run Date : 1st March 2025
+Show Limit When No Exposure : Yes
+Contracts with Activity : All Contracts
+Exclude Outbound Prepayments :  No
+Show Only ISDA : No
+Currency Display : Actual Dollars","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+57,TC57_Adhoc,TS_Adhoc_RPT_PowerFWDPosition,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_PowerFWDPosition and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Internal Portfolio :All
+Instrument Type :All
+Position Start Date : 1st March 2025
+Position End Date: 31 March 2025
+
+
+Note: In Pre & Post both should be same","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+58,TC58_Adhoc,TS_Adhoc_RPT_CreditE**Declaration,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task -RPT_CreditE**Declaration and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Business Date : Any one date
+
+Note: In Pre & Post both should be same","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+59,TC59_Adhoc,TS_Adhoc_RPT_PipelineThreeMonthExposure,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task -RPT_PipelineThreeMonthExposure and Click on OK",Task should be loaded,
+,,,,,3,"Select the parameter:
+Internal Legal Entity : Select any one
+Display Currency :CAD
+
+Note: In Pre & Post both should be same","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Once task is succeeded new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+60,TC60_Adhoc,TS_Adhoc_RPT_InventoryTusFin,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task -RPT_InventoryTusFin and Click on ok",Task should be loaded,
+,,,,,3,"Repeat steps 1 - 2 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+61,TC61_Adhoc,TS_Adhoc_RPT_CommStoragClientnamealance,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task -RPT_CommStoragClientnamealance and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter
+Start Date :1st Match 2025
+End Date : 31 March 2025
+Counterparty : Select any one
+
+Note: In Pre & Post both should be same","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Select the parameter
+User reference source
+Report Unit","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,5,"Once task is succeeded new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,6,"Repeat steps 1 - 5 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+62,TC62_Adhoc,TS_Adhoc_RPT_***Schedules,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task -RPT_***Schedules and Click on ok",Task should be loaded,
+,,,,,3,Enter **** Reference,Data should display on screen and also crystal report should be generated ,
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+63,TC63_Adhoc,TS_Adhoc_RPT_TreasuryAmortization,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_TreasuryAmortization and Click on ok",Task should be loaded,
+,,,,,3,Enter Bond Deal,Data should display on screen and also crystal report should be generated ,
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+64,TC64_Adhoc,TS_Adhoc_Clientname_TRS_DClientnamet_Report,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - Clientname_TRS_DClientnamet_Report and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter
+Reporting Month : Any previous month
+Select a Report Type :External
+Select a Treasury Responsibility : All
+Select a Report Style : Normal
+
+
+Note: In Pre & Post both should be same","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Once task is succeeded new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+65,TC65_Adhoc,TS_Adhoc_RPT_PowerSettlementRecon,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_PowerSettlementRecon and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+ISO : ***
+Flow Date From : 1st March 2025
+Flow Date To :Pre : 31 March 2025
+Currency :CAD
+
+
+Note: In Pre & Post both should be same","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+66,TC66_Adhoc,TS_Adhoc_RPT_CreditMainlineExpReport,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_CreditMainlineExpReport and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter
+Include Negative Values : No","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+67,TC67_Adhoc,TS_Adhoc_Clientname_TRS_Loan_Demand,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - Clientname_TRS_Loan_Demand and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter
+Reporting Month :Previous Month
+Select a Book Type :CAD
+
+Note: In Pre & Post both should be same","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+68,TC68_Adhoc,TS_Adhoc_Clientname_TRS_Internal Facility,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - Clientname_TRS_Internal Facility  and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter
+Reporting Month : March
+Select a Book Type : CAD","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,3,"Repeat steps 1 - 2 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+69,TC69_Adhoc,TS_Adhoc_RPT_ConsolidatedCashflow,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_ConsolidatedCashflow  and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Start Reporting Period : 1st March 2025
+End Reporting Period : 31 March 2025
+Trans Status : All
+Toolset : All
+Instrument Type: All
+Counterparty Type : External
+Select a Treasury Responsibility :CAD Forecast
+Select output format
+
+
+Note: In Pre & Post both should be same","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+70,TC70_Adhoc,TS_Adhoc_Clientname_TRS_Swap_Accural,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - Clientname_TRS_Swap_Accural  and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Reporting Month : Previous Month","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+71,TC71_Adhoc,TS_Adhoc_Clientname_TRS_Swap_Settlement,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - Clientname_TRS_Swap_Settlement and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Reporting Month :Previous Month","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+72,TC72_Adhoc,TS_Adhoc_Clientname_TRS_CP_Dealer_Performance,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - Clientname_TRS_CP_Dealer_Performance and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Reporting Month :Previous Month","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+73,TC73_Adhoc,TS_Adhoc_RPT_WorkkingInterestVaR,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_WorkkingInterestVaR and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Operation Type : End of Day/Consolidated VaR Report","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Select the parameter:
+Query Type : Portfolio using CON_* Queries
+Close Date : 31st March 2025
+Legal Entity : *****_MKT_LE
+Exposure Type : All
+Sim Definition : EOD_VaR
+Currency : CAD
+VaR Definition : All Commodities
+Results to Output : All
+Load Closing Datasets : No
+Seed : *********
+Number of Trials : 10000
+On Matrix Decomposition :  Continue when errors are detected
+Service : Local","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+74,TC74_Adhoc,TS_Adhoc_RPT_FERCTransparency,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_FERCTransparency and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+US Pipelines : All US pipelines
+Internal Legal Entities : *****_MKT_LE
+External Legal Entities :   All External Legal Entities
+Delivery Month Start : 1 Jan 2024
+Delivery Month End  : 31 Dec 2024
+Buy/Sell : Buy & Sell
+Internal/External Counterparties : Internal & External
+Include Triggers : No","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+75,TC75_Adhoc,TS_Adhoc_RPT_LicenseReview,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_LicenseReview and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Report Type :Full","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+76,TC76_Adhoc,TS_Adhoc_RPT_TreasuryDClientnametQuery,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_TreasuryDClientnametQuery and Click on ok",Task should be loaded,
+,,,,,3,"Enter the parameter:
+Select a Query
+Filter By Deal# >","All the parameter should be enter and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+77,TC77_Adhoc,TS_Adhoc_RPT_TreasuryDClientnametAmortization,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_TreasuryDClientnametAmortization and Click on ok",Task should be loaded,
+,,,,,3,"Enter the parameter:
+Reporting Month :Previous Month
+Select Internal Entity :All","All the parameter should be enter and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+78,TC78_Adhoc,TS_Adhoc_RPT_CreditExposureHistory,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_CreditExposureHistory and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+External LE","All the parameter should be select and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+79,TC79_Adhoc,TS_Adhoc_RPT_CommStorBAV,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_CommStorBAV and Click on ok",Task should be loaded,
+,,,,,3,"Repeat steps 1 - 2 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+80,TC80_Adhoc,TS_Adhoc_Clientname_TRS_Currency_Swap,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_Clientname_TRS_Currency_Swap and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Reporting Month :Previous Month","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+81,TC81_Adhoc,TS_Adhoc_Clientname_TRS_Fwd_Hedge_Rolls,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task -Clientname_TRS_Fwd_Hedge_Rolls and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Start Date : 1st March 2025
+End Date : 31 March 2025
+Select Output format : Crystal/Excel","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+82,TC82_Adhoc,TS_Adhoc_RPT_WACOGNG*****,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task -RPT_WACOGNG***** and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter
+Perspective :Summary","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Select the parameter:
+Start Date : 1st March 2025
+End Date : 31 sat March 2025
+Deal Num(s) (Optional)
+Report Currency :CAD
+Report Unit : GJ
+FX Ref Source : W**_12PM_Eastern","All the parameter should be select and click on Ok and
+task should be succeeded",
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+83,TC83_Adhoc,TS_Adhoc_RPT_WACOGGasLiquids*****,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task -RPT_WACOGGasLiquids***** and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Accounting Month  :March
+Contract Deal :All
+Save Results : No","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+84,TC84_Adhoc,TS_Adhoc_RPT_PhyBalancing,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_PhyBalancing and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Start Date : 1st March  2025
+End Date : 31st March 2025
+Internal LE : All
+Instrument Type :All
+Pipeline :All","All the parameter should be select and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+85,TC85_Adhoc,TS_Adhoc_Clientname_TRS_CreditFacilities,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - Clientname_TRS_CreditFacilities and Click on ok",Task should be loaded,
+,,,,,3,"Enter the parameters:
+Report as at start of : 1st March 2025
+Select report type : Facility Drawdowns","All the parameter should be enter and click on Ok and
+new window will open",
+,,,,,4,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+86,TC86_Adhoc,TS_Adhoc_RPT_Power_E**_CER,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_Power_E**_CER and Click on ok",Task should be loaded,
+,,,,,3,"Enter the parameters:
+Start Date : 1st March 2025
+End Date : 31st March 2025","All the parameter should be enter and click on Ok and
+new window will open",
+,,,,,4,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+87,TC87_Adhoc,TS_Adhoc_RPT_ConfirmExtract,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_ConfirmExtract and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Report Selection : 1.1 Trading Manager","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Enter the parameter:
+Deal Num(s)
+Deal Reference(s)","All the parameter should be enter and click on Ok and
+task should be succeeded",
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+88,TC88_Adhoc,TS_Adhoc_DOC_SubledgerExtractToOracle,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - DOC_SubledgerExtractToOracle and Click on ok",Task should be loaded,
+,,,,,3,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+89,TC89_Adhoc,TS_Adhoc_RPT_SecurityReport,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_SecurityReport and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Report Type :Security Report","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Select the parameter:
+Personnel : All
+Only show exceptions : No","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,5,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,6,"Repeat steps 1 - 5 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+90,TC90_Adhoc,TS_Adhoc_RPT_CreditMissingAlias,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_CreditMissingAlias and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Internal Entity :All
+Source System :All
+Source Object :All","All the parameter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+91,TC91_Adhoc,TS_Adhoc_RPT_WACOGNG***,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_WACOGNG*** and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Report Type :Summary
+Wacog Start Date : Previous Month
+Save Wacog : No","All the parameter should be selected and click on Ok and
+new window will open",
+,,,,,4,"Once task is successed new window will open and select the parameter Output Method ""View""",Data should display on screen and also crystal report should be generated ,
+,,,,,5,"Repeat steps 1 - 4 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+92,TC92_Adhoc,TS_Adhoc_RPT_PowerPosition,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_PowerPosition and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Internal Portfolio :All
+Instrument Type :All
+Position Start Date : 1st March 2025
+Position End Date : 31 March 2025","All the paramter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+93,TC93_Adhoc,TS_Adhoc_RPT_MissingInventory,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task - RPT_MissingInventory and Click on ok",Task should be loaded,
+,,,,,3,"Select the parameter:
+Report Name :Missing Inventory Deals
+Start Date :1st March 2025
+End Date : 1st March 2025","All the paramter should be selected and click on Ok and
+task should be succeeded",
+,,,,,4,"Repeat steps 1 - 3 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+94,TC94_Adhoc,TS_Adhoc_RPT_Recon*****CO,New,Manual,1,Login to Endur,Logged in successfully. ,Low
+,,,,,2,"Go to Trading manager desktop--> Click on Run task
+Load the task -RPT_Recon*****CO and Click on ok",Task should be loaded,
+,,,,,3,"Repeat steps 1 - 2 in pre and post environments.
+Compare the report in both.",Report should match in both the environments,
+99,TC99_Adhoc,TS_Adhoc_Non_EOD_ACCT_DA_POSTINGS,New,Manual,,Pre-requisite: Make sure server are online  and dispatcher should also be online.,,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task:ACCT_DA_POSTINGS and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,
+100,TC100_Adhoc,TS_Adhoc_Non_EOD_RPT_TransLogsPowerCrudeNGL_EOD,New,Manual,,Pre-requisite: Make sure server are online  and dispatcher should also be online.,,Low
+,,,,,1,Login to Endur,Logged in successfully. ,
+,,,,,2,Go to service Manager -->Click on Workflow Management tab,User should be on workflow management tab,
+,,,,,3,Search for Scheduled Task: Scheduled Task: RPT_TransLogsPowerCrudeNGL_EOD 3.30 PM and click on Run,Task should be succeeded and open the olisten window it will give the path if the report generate,
+,,,,,4,Go to the path where report generated Compare the result in both pre & post env,Results should match in both the env,

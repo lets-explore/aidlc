@@ -1,0 +1,918 @@
+﻿Sl.No.,,Test Case Name,Description,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+1,,TC01_Credit,TC_Credit_CollateralManager_TerminateCSA,Step 1,Launch Credit Center desktop and navigate to the 'Reference Manager' tab ,Reference Manager tab must open without any errors ,Low
+,,,,Step 2,Query for Collatoral agreement ( of type 'CREDIT - Credit Support Annex' which should have CSA assoaciated with it and query view should be set at party agreement).Change the status of CSA Agreement from Authorized to Terminatd the  and click on save. A pop up will appear to ask for revision comments. Let the revision comment be none and click on ok..,The CSA agreement is terminated ,
+,,,,Step 3,"Launch the Adhoc query viewer and view table 'user_coll_rating_threshold' and verify that the rows for the CSA agreements are not present in the table
+Note - Credit User will not have access to this table",The rows for the CSA agreement are deleted and no rows for the CSA agreement are present in the user table ,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+2,,TC02_Credit,TC_Credit_CollateralManager_NewCSA,Step 1,Go to Reference Explorer and click on Pary Agreement on Left side,Reference Explorer opens and Party Agreemnts are visible,Low
+,,,,Step 2,"Apply filter on Party agreement type and select any Collateral agreement ( of type 'CREDIT - Credit Support Annex' ). Open the selected party agreement and click on create copy party agreement tab, name the new party agreement as **** and change the party agreemnt type to ISDA Master agreemnts from Credit-Credit Support Annex(CSA) and change the status to Authorized.Click on save, a popup box will open asking for revision comment, let it be none and click on ok. Change the Internal/External BU if needed.",The new CSA agreement is created.,
+,,,,Step 3,"Launch the Adhoc query viewer and load table 'user_coll_rating_threshold' and verify if new rows are created for rating sources 'Moody's SU and S&P SU' with all rows as 'Zero'
+(Note - Credit users will not have access to do this )",New rows are created for the new CSA agreement with rating sources of Moody's SU and S&P SU with all values of 'Zero' ,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+3,,TC03_Credit,TS_Credit_Alternate_security_Add_Inbound_cash_Security,Step 1,Login to Endur ,Login successful ,Medium
+,,,,Step 2,Go To 'Credit Center Desktop' ,Credit Center Desktop opens ,
+,,,,Step 3,Click on 'Prepayments & Cash Securities' tab -> Click on Add Row ,Cash Securities tab opens and a new row is added,
+,,,,Step 4,"Go to Credit Manager from Openlink Central window ->
+Select Credit Limit option from drop down 'Exposure Definition'
+
+Click on Refresh button,uncheck online def
+Select the facility for the combination of Internal and external entities selected in step 3
+Right Click on the selected Row -> Click on 'Limit Details'
+Verify whether the ""Cash Securities"" row has been added with the details entered in step 3
+Note - Make sure that the 'Bank', 'Commingled Funds' and 'Description/Free text' will be shown in Credit manager
+- Agreement id in 'Linked_agreement_Id' column.
+- Next Review Date field should be blank.
+- sub_type :NA","There should be a credit line item added for the ""Cash Securities"" saved in the User Data Worksheet : 'Prepayments & Cash Securities'",
+,,,,Step 5,Repeat steps 1-4 in pre and post environments.  Compare results,Results should match in both environments,
+4,,TC04_Credit,TS_Credit_Alternate_security_Amendment_Cash_Security,Step 1,"Pre-requisites : Log in to Endur using Credit User.Go to 'Credit Center Desktop' -> Click on 'Prepayments & Cash Securities' tab -> Select Any existing ""Cash Securities"" row ","Prepayments & Cash Securities' tab opens and the ""Cash Securities"" row selected ",Medium
+,,,,Step 2,"Go to Credit Manager from Openlink Central window ->
+Select Credit Limit option from drop down 'Exposure Definition'
+Click on Refresh button,uncheck online def
+Select the facility for the combination of Internal and external entities selected in the above step
+Right Click on the selected Row -> Click on 'Limit Details'
+Make sure the credit line item exist for the selected Cash Securities
+
+Note the values of the Credit line detail fields
+
+Note - Make sure that the 'Bank', 'Commingled Funds' and 'Description/Free text' will be shown in Credit manager
+- Agreement id in 'Linked_agreement_Id' column.
+- Next Review Date field should be blank.
+- sub_type :NA",Values of the Credit line detail fields are noted ,
+,,,,Step 3,Click on 'Prepayments & Cash Securities' tab on Credit Center Desktop-> Go to the Cash Securities row selected in step 1 -> Change the amount -> Click on Save ,Amount saved successfully ,
+,,,,Step 4,"Go to Credit Manager from Openlink Central window ->
+Select Credit Limit option from drop down 'Exposure Definition'
+
+uncheck online def, click on Refresh button
+
+Select the facility for the combination of Internal and external entities selected in the step 1
+
+Right Click on the selected Row -> Click on 'Limit Details'
+
+Verify whether the 'Cash Security' row has been updated with the amount
+
+Note: Make sure the existing row has been updated and not the new row is created ",The amount has been updated in the Credit line ,
+,,,,Step 5,Repeat steps 1-4 in pre and post environments.  Compare results,Results should match in both environments,
+5,,TC05_Credit,TS_Credit_Alternate_security_Audit Trail,Step 1,Login to Endur ,Login successful ,Low
+,,,,Step 2,"Go to Credit Manager from Openlink Central window ->
+Select Credit Limit option from drop down 'Exposure Definition'
+
+Click on Refresh button,uncheck online def
+
+Select the facility for the combination of Internal and external entities which has some available Credit Limit
+
+Right Click on the selected Row -> Click on 'Limit Details'
+
+Click on ""Credit Line History"" button ",The history of the corresponding Prepayment should be displayed ,
+,,,,Step 3,Repeat steps 1-2 in pre and post environments.  Compare results,Results should match in both environments,
+7,,TC07_Credit,TS_Credit_Collateral_Rating_Threshold_Grid_Access,Step 1,Login into Endur,Logged in succesfully ,Low
+,,,,Step 2,"Open Credit Center and  Open ""Collateral Rating Threshold Grid info"" Tab ","Collateral Rating Threshold Grid info"" Tab should be displayed ",
+,,,,Step 3,Repeat steps 1-2 in pre and post environments.  Compare results,Results should match in both environments,
+8,,TC08_Credit,TS_Credit_Contract_Agreement_Management_Credit Grid_Internal_External_Threshold,Step 1,Login to Endur ,Login successful ,Medium
+10,,TC10_Credit,TS_Credit_Contract_Agreement_Management_Duplicate_Verification,Step 1,Login to Endur,Login successful ,Low
+,,,,Step 2,"Go to Reference manager tab and Click on Party agreement -> Create a ""CSA"" collateral agreement (Fill all mandatory field and Save) ",CSA collateral agreement is created ,
+,,,,Step 3,"Try to create a new ""CSA"" collateral agreement for the same Internal and external entity pair used in Step 2 ",System should not allow the users to book an agreement between the same party pair of the same agreement type ,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+11,,TC11_Credit,TS_Credit_Contract_Agreement_Management_Fixed Threshold_Modification,Step 1,Login to Endur ,Verify user is logged into Endur ,Medium
+,,,,Step 2,Open 'Credit center' desktop. ,Credit center window will be open successfully. ,
+,,,,Step 3,Click on Reference Manager tab in Credit center desktop. ,Reference manager tab contents will be shown. ,
+,,,,Step 4,"Expand the Party Agreement and select Any agreement with special provision as 'Fixed threshold'.
+
+Use this sql to get list of such trading agreemnts
+SELECT party_agreement_id,
+party_agreement_name
+FROM party_agreement pa
+JOIN doc_info di
+ON di.doc_id = pa.party_agreement_id
+WHERE di.type_id = 20022
+AND pa.doc_status != 2
+AND di.value = 'Fixed Threshold'
+
+OR
+
+Use reference ID  - *****
+User can verify Special provisions through Agreement info tab (3- Credit category) -> special provision field. ",The party agreement screen will open. ,
+,,,,Step 5,"Go to 'Collateral terms' Tab of the associated 'Collateral agreement' of that agreement(trading).
+
+
+Note- User will find the name of collateral agreement through the field 'Collateral agreement' in the trading agreement main screen.
+
+NOTE: Test Data (Collateral agreements for Fix threshold) needs to be created during Functional testing. ",User will get the list of collateral terms for Internal and External. ,
+,,,,Step 6,"Verify that the user can enter the below specified values on both Internal and External (*** bound & Counterparty bound) and Save:
+- Independent amount
+- Threshold amount
+- Minimum Transfer amount
+- Threshold type - 'Unsecured'
+- Rounding amount
+- Rounding rule
+- Valuation currency ",The data will be saved successfully. ,
+,,,,Step 7,Repeat steps 1-6 in pre and post environments.  Compare results,Results should match in both environments,
+12,,TC12_Credit,TS_Credit_Contract_Agreement_Management_user_coll_rating_threshold_verification,Step 1,Pre-requisites : Create a New CSA agreement,User logged into Endur ,Low
+,,,,Step 2,Login to Endur .Go to Reference manager tab and Click on Party agreement. Select one collateral agreement of of type 'CREDIT - Credit Support Annex' and create a new collateral agreement,User will get the list of party agreements. Collateral agreement created ,
+,,,,Step 3,"Press ""Ctrl+F9"" -> Load the user table 'user_coll_rating_threshold' ",Table loaded ,
+,,,,Step 4,Search the name of collateral agreement in table ,"Table loaded with newly inserted row of collateral agreement having zero values for ‘Threshold amount’, ‘Independent amount’ and ‘Minimum transfer’ amount. ",
+,,,,Step 5,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+13,,TC13_Credit,TS_Credit_Counterparty_Management_Add_Party_Group,Step 1,"Login to Endur as
+
+Endur_ReadOnly
+TrdMgr_ViewDeals
+CdtMgr_ReadOnly
+MktMgr_ReadOnly
+RefMgr_Party
+RefMgr_PartyAgmt
+Personnel_***
+Personnel_*****US
+Personnel_*****
+Personnel_*****
+RefMgr_ReadOnly
+TrdMgr_ReadOnly
+Endur_Reporting
+CdtMgr_ManageCredit
+Personnel_***** ",User able to logged in successfully. ,High
+,,,,Step 2,Open Credit center desktop ,credit center desktop will be open. ,
+,,,,Step 3,Click on Reference Manager tab,reference manager tab will open. ,
+,,,,Step 4,Click on CounterParty group folder icon on left pane of the window ,Browser and list will be display on right pane of the window ,
+,,,,Step 5,Right click on party group icon and select New party group ,"Right lower Panel of window will display to enter Group name, Group type (default value external), enter description ",
+,,,,Step 6,After entering all information (make sure group name should end with Group) then click on save button,Group should be created ,
+,,,,,Note- the BU & LE should be authorized after creating Group ,,
+,,,,Step 7,Click on party group on left pane folder structure then click on listing button on right panel of the window ,Created group will be displayed on window ,
+,,,,Step 8,Search the name which is created under step 6 ,List should display created group ,
+,,,,Step 9,Double click on created group ,Listed group automatically selected on left paynel of the window ,
+,,,,Step 10,"Right click on created group name and select ""created legal entity"" ",New window will be open to enter all mandatory and non mandatory fields ,
+,,,,Step 11,"Verify and enter fields information for existing and new fields and enter the values accordingly
+Select LE to verify the fields value under created new party group
+default value should be blank, and all are non mandatory fields
+Additional (new) Field
+1) Last Name Fore Name (Reference Manager -> Internal / External Legal Entities -> Personnel)
+2) Phone (Reference Manager -> Internal / External Legal Entities -> Personnel)
+3) Email (Reference Manager -> Internal / External Legal Entities -> Personnel)
+4) Credit Event Type (Reference Manager -> Internal / External Legal Entities -> Credit Events)
+5) Credit Event Date ( Reference manager -Internal/External Legal entities -> credit events section)
+6) Notes (Reference manager -> party -> credit events section)
+7) Credit_Analyst (Reference Manager ->External Legal Entities -> Party Info)
+
+Existing Field
+1) Credit Rating from Various Sources (Reference Manager -> Internal / External Legal Entities -> Credit Rating)
+2) Address (Reference Manager -> Internal / External Legal Entities -> Address)
+3) Agreement / Contract (Reference Manager -> Internal / External Legal Entities -> Agreement)
+
+mandatory field information, fields are mentioned below on counterparty level under LE.
+Default Value as ""Blank""
+1) Short Name (Reference Manager -> Internal / External Legal Entities -> Main screen)
+2) Long Name (Reference Manager -> Internal / External Legal Entities -> Main screen)
+3) Party Id (System will generated)
+Default Value as not blank
+4) Status (""Auth Pending"")
+5) Credit Event - (Reference Manager -> Internal / External Legal Entities -> Credit Events)
+
+
+Enter all mandatory and non mandatory information by checking default value on associated fields, also verify with reference document if any changes happen on last minute then click on Save button ","All mandatory and non mandatory information should save, make sure without mandatory information system should not allowed to save the values
+Note - All the fields value should be selected as per reference document ",
+,,,,Step 12,"Enter ratings value of credit ratings under LE (Credit rating tab)
+Note - Enter the two three sources and corresponding ratings then click on save button ",Value saved under Credit rating of that LE ,
+,,,,Step 13,"Run the task which calculate the derived rating
+Note- 'counterpartyderivedrating' & 'counterparty groupderived rating' task should be run from service manager. That will be part of EOD. ",Derived rating should be displayed in Credit rating tab of that LE ,
+,,,,Step 14,After successful creation go to credit center desktop and select party group info tab ,Created party group should be listed under this tab ,
+,,,,Step 15,Verify the derived rating and its corresponding approved values ,Derived rating and corresponding approved values will be displayed on party group info tab ,
+,,,,Step 16,Verify the value of Derived rating from user table (user_policy_group_limits) ,All five LE approved limit will be displayed on the screen of Party group info tab ,
+,,,,Step 17,Verify the Default value on Party group info screen,Default value should display as per reference data sheet ,
+,,,,Step 18,Go to Credit desktop - > Verify the facility ,Facility should be created with the party group name. ,
+,,,,Step 19,Go to reference manager -> Change the name of the created party group,Facility name should be updated with the new party group name. ,
+,,,,,Go to Credit desktop - > Verify the facility ,,
+,,,,Step 20,Repeat steps 1-19 in pre and post environments.  Compare results,Results should match in both environments,
+14,,TC14_Credit,TS_Credit_Counterparty_Management_Party group_Verification,Step 1,"1> Logged in to Endur
+
+2> Click on Openlink Desktop and select Credit Center in the dropdown list
+3> Party Group present but not listed in the party Group list
+
+Note  - To list down in counterparty group in counterparty group Info screen need to create new counterparty group which will be display in ""counterparty group Info screen"" ",New row will be added to the list only when new counterparty has been created by credit user. ,Medium
+,,,,Step 2,"Verify the Non mandatory fields mentioned below
+
+Mandatory fields & Non mandatory fields are mentioned below
+1) Derived Rating
+2) Rating override child entity
+
+Mandatory fields are
+1) Group Limit Review Due Date
+2) Group Limit Last Review Date
+3) Entity Type
+Default value should be blank.
+4) Industry","Default value should be blank.
+
+Non mandatory fields are
+1) Derived Rating (non editable)
+2) Rating override child entity (List of all child entities associated to the Party Group)
+
+Mandatory fields are
+1) Group Limit Review Due Date
+2) Group Limit Last Review Date
+3) Entity Type (Drop down value are • Financial and • Non Financial)
+Default value should be blank.
+4) Industry
+
+(for existing LE industry field value should be prepopulated) ",
+,,,,Step 3,Mandatory fields & Non mandatory fields are mentioned below,Non mandatory fields are,
+,,,,Step 4,"Select the Party group Name from the dropdown that is not in the list
+Enter all the below fields:
+Industry
+Group Limit Review due Date
+Last Review date ","Ensure able to select the Party Group Name, Industry, Group Limit Review due Date and Last Review date
+
+Values that will be a part of the dropdown for Industry : -
+- Refining
+- Integrated Oil & Gas
+- E&P
+- Trading Companies
+- Banks
+- Regulated Gas & Electric Utilities
+- Independent Power Producers
+- Oil & Gas Pipelines
+- Insurance
+- Government & Local municipals
+- Other ",
+,,,,Step 5,Click on Save button ,Ensure Party Group Name is saved successfully ,
+,,,,Step 6,Click on Reload button ,Ensure newly added Party Group is listed in the Party Group info list and all the fields are correctly displayed ,
+,,,,Step 7,Repeat steps 1-5 in pre and post environments.  Compare results,Results should match in both environments,
+15,,TC15_Credit,TS_Credit_DOA_Approve and Assign Group limit check_Neg Check,Step 1,Login to Endur,Login successful ,Low
+,,,,Step 2,"Go to 'Credit Center' -> 'Limit Entry' tab -> Select any Counterparty Group and Enter the Proposed Group Limit  of Client LE such that
+Proposed Group limit of Client LE such that proposed Group limit=Approved Group Limt
+Click on SAVE and then Click on Initiate DOA",Limits shouldn’t be saved and error message should be displayed that proposed amount has already been approved,
+,,,,Step 3,"Go to 'Credit Center' -> 'Limit Entry' tab -> Select any Counterparty Group and Enter the Proposed Group Limit  of  Client LE such that  (there is no propposed group limit for Client LE)
+Click on SAVE ",Limits shouldn’t be saved and error message should be displayed to ask user to confirm if script belongs to the correct category,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+16,,TC16_Credit,TS_Credit_DOA_Approve and Assign Group limit check_Pos Check,Step 1,Login to Endur ,Login successful ,Low
+,,,,Step-2,"Go to 'Credit Center' -> 'Limit Entry' tab -> Select any Counterparty Group and Enter the Proposed Group Limit  of  Client LE  such that
+Approved Group limit of Client LE > = Assigned Group Limit of Client LE
+Click on SAVE ",Limits should be saved. ,
+,,,,Step-3,Go to 'Credit Center' -> 'DOA' tab ->Verify the DOA request generated for the counterparty group selected in step 2 ,Single DOA request should be generated ,
+,,,,Step-4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+17,,TC17_Credit,TS_Credit_LCAmendmentfields,Step 1,Launch Credit Center desktop ,Launch shoud be successful,Low
+,,,,Step 2,"Go to Reference Manager tab, Letter of Credit -
+1. Select a PARTY AGREEMENT
+2. Go to Agreement Info tab and update one of the fields Amendment/ Amendment version and save ",User should be able to update both fields ,
+,,,,Step 3,Repeat steps 1-2 in pre and post environments.  Compare results,Results should match in both environments,
+18,,TC18_Credit,TS_Credit_Letter_of_Credit_Agreement Association with LC,Step 1,"1> Logged in to Endur
+2> In Openlink tab go to 'Reference Explorer Desktop'
+3> Click on Reference Manager desktop and select Party Agreement
+Select any Party agreement whose Party agreement type is 'CREDIT - Letter of Credit'
+
+Note  - Reference ID can be taken as *****",User is able to select Party Agreement whose Party agreement type is 'CREDIT - Letter of Credit' ,Low
+,,,,Step 2,Select 'Associations' tab ,User is able to select 'Associations tab' ,
+,,,,Step 3,Go to Party Agreement tab and Click on ''Add Row' button ,System should be able to add one row into the panel ,
+,,,,Step 4,"Select the agreement from the drop down list of 'Linked Party Agreement' and click on save button
+Note: Note Party agreement id ",User is able to add the multi agreement in LC-party agreement ,
+,,,,Step 5,"Pre-Req- Task/workflow DealBookingforCS
+Open Trading Manager and click on query button to retrieve the deal enter the following fields in query window
+1. Toolset : 'LoanDep'
+2. Asset Type:Collatertal Pledge'
+3. Change the Query View : ""Tran Info""
+4. Enter the Party Agreement id in Linked_Collateral_Ref_id (Noted in Step 4)
+5. Click on Execute button ",User is able to retrieve and open the associated deal ,
+,,,,Step 6,Go to View menu and select agreement ,User should be able to select agreement and Agreements window should be opened ,
+,,,,Step 7,Verify added row in Agreement window ,User should be able to see associated party agreement id details instead of LC party agreement id details ,
+,,,,Step 8,Repeat steps 1-7 in pre and post environments.  Compare results,Results should match in both environments,
+19,,TC19_Credit,TS_Credit_Letter_of_Credit_Amendment,Step 1,"1> Logged in to Endur
+2> In Openlink tab go to 'Reference Explorer Desktop'
+3> Click on Reference Manager desktop and select Party Agreement
+Click on any party agreement with filter as party agreement type as CREDIT - Letter of Credit
+
+Note: Note LC Party agreement id ",User should be able to select and open 'Party Agreement' as CREDIT - Letter of Credit ,Low
+,,,,Step 2,"Change below mentioned fields to verify changes in Party Agreement:
+Currency
+Effective Amount ","User is able to change below mentioned fields of CREDIT - Letter of Credit party agreement:
+Currency
+Effective Amount ",
+,,,,Step 3,Click on Save button to reflect updated field ,User should be able to save updated fields of Letter of Credit party agreement ,
+,,,,Step 4,"Verify updated fields is getting reflected correctly in credit line item in Credit Manager as a limit type Letter of Credit for LC party agreement
+a)Click on Credit Manager from Openlink Central window""
+b)Select Credit Limit option from drop down 'Exposure Definition'
+c) Click on Refresh button
+d)Select the line item whose LC is created with the Internal and External legal entity combination and click right mouse button and select limit Details ","User should be able to open Credit limit line item of LC party agreement and able to see updated values in below mentioned fields:
+Limit_Currency
+Amount
+
+""Note:if changed currency is different then the exposure definition then the amount field should contain the converted effective amount using the Spot FX conversion rate in Credit detail screen
+Spot FX rate: Market Manager->Spot FX menu-> Spot FX. for example multiple effective amount with respective currency rate """,
+,,,,Step 5,"Open Trading Manager and click on query button to retrieve the deal enter the following fields in query window
+1. Toolset : 'LoanDep'
+2. Asset Type:Collatertal Pledge'
+3. Change the Query View : ""Tran Info""
+4. Enter the Party Agreement id in Linked_Collateral_Ref_id (Noted in Step 1)
+5. Click on Execute button ",User should be able to retrieve associated deal for LC-Party agreement ,
+,,,,Step 6,"Open the deal and verify following fields:
+1. Internal LE
+2. External BU
+3. Notional
+4. Linked_Collateral_Ref_id from tran info ","User should be able to check the following fields with respective value as mentioned while add Letter of Credit
+1. Internal LE
+2. External BU
+3. Notional
+4. Linked_Collateral_Ref_id from tran info ",
+,,,,Step 7,Verify Notional value after updating the Effective amount and currency in LC party agreement while clicking Profile tab ,"User should be able to see updated notional value
+Note: For ex. If LC agreement is booked with amount of 500 (CAD) from Jan-17 to Dec-17. The profile of the LC deal will show 500 across all days/months of the year. After a amendment in LC and effective amount and currency changed to 400 from June. Deal profile should have value 500 from Jan to May and 400*SpotFX rate from June to Dec ",
+,,,,Step 8,Repeat steps 1-7 in pre and post environments.  Compare results,Results should match in both environments,
+20,,TC20_Credit,TS_Credit_Letter_of_Credit_Audit trail Verification,Step 1,Logged in to Endur ,User should be able to select Party Agreement type as Credit - Letter of Credit ,Low
+,,,,,Click on any party agreement which has party agreement type as Credit - Letter of Credit ,,
+,,,,Step 2,Update any field and save ,user should be able to save ,
+,,,,,"Note  - amount, date will be preferable ",,
+,,,,Step 3,Version field get update and click on dropdown and verify the history of LC party agreement ,User should be able to validate the data and view the version,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+21,,TC21_Credit,TS_Credit_Letter_of_Credit_Creation,Step 1,Login to Endur ,Endur system should be launched. ,Medium
+,,,,Step 2,In Openlink tab go to 'Reference Explorer Desktop' ,User is navigated to 'Reference Explorer Desktop' ,
+,,,,Step 3,"Click on 'Reference Manager Desktop' and select ' Party Agreement'
+Note  - Take reference data mentioned below
+Inbound Party agreement ID - ***** OR
+Outbound Party agreement ID - ***** ",User should be able to select 'Party Agreement' ,
+,,,,Step 4,"Pre-requisites : Agreement Condition should be created in the system and It should be linked in LC party agreement through 'Agreement Condition' tab .
+Create New Party Agreement by creating copy of Ref ID-*****
+Change Status to -Authorized
+
+End Date should be of future
+
+In the agreement info tab, Amendment _version and Amendment filed should be blank
+
+Click on save, pop will come to put revision comments, let it be none and click ok",User is able to enter data in all mandatory field with Party Agreement Type as 'CREDIT - Letter of Credit' ,
+,,,,Step 5,"In Associations tab, associate one trading agreement in party agreements window by adding one row.",User is able to associate trading agreement.,
+,,,,Step 6,"Click on Save button
+Note: Please note down the Party Agreement ID ",User is able to create New party agreement as Party Type- CREDIT - Letter of Credit ,
+,,,,Step 7,"Verify if the credit line item is getting reflected correctly in Credit Manager as a limit type Letter of Credit for LC party agreement
+a)Click on Credit Manager from Openlink Central window""
+b)Select Credit Limit option from drop down 'Exposure Definition'
+c) Click on Refresh button
+d)Select the line item whose LC is created with the Internal and External legal entity combination and click right mouse button and select limit Details","User should be able to validate Credit limit line item of LC party agreement. It should have status Authorized and same value as mentioned in LC party agreement in Limit Detail window and credit line item should be of white color
+""Description"" should be Blank
+""Linked_agreement_id"" : Party Agreement ID of LC ",
+,,,,Step 8,"Open Trading Manager and click on query button to retrieve the deal enter the following fields in query window
+1. Toolset : 'LoanDep'
+2. Asset Type:Collatertal ,Collateral Pledge'
+3. Change the Query View : ""Tran Info""
+4. Enter the Party Agreement id in Linked_Collateral_Ref_id (Noted in Step 5)
+5. Click on Execute button
+
+Before querying the deal, Run Task from services manager-> workflow-> Scheduled Task: DealBookingForCS daily at 4:00 PM MDT",User should be able to retrieve associated deal for LC-Party agreement ,
+,,,,Step 9,"Open the deal and verify following fields:
+1. Internal LE
+2. External LE
+3. Notional
+4. Linked_Collateral_Ref_id from tran info ","User should be able to check the following fields with respective value as mentioned while added Letter of Credit
+1. Internal LE
+2. External LE
+3. Notional
+4. Linked_Collateral_Ref_id from tran info ",
+,,,,Step 10,"Open the deal and verify the tran info field:
+“LOB Description” ","The tran info field “LOB Description” exist and its value is ""NONE"" ",
+,,,,Step 11,Repeat steps 1-9 in pre and post environments.  Compare results,Results should match in both environments,
+22,,TC22_Credit,TS_Credit_Letter_of_Credit_Fee amount calculation,Step 1,1) Login to Endur,User will be able to go to LC fee tab. ,Low
+,,,,,2) Open Credit center desktop,,
+,,,,,Go to LC fee tab ,,
+,,,,Step 2,Click on Add row. ,New blank row will be created. ,
+,,,,Step 3,Select LC from dropdown 'LC contract name' ,verify that only the Outbound LC will be there in dropdown. ,
+,,,,Step 4,"Verify the Autopopulate field values like: LC Effective date, LC end date and facility. ",User will be able to validate these field values. ,
+,,,,Step 5,"Enter Fee start date, end date and fee rate. ","1.User will be able to enter fee start date and fee end date and fee rate.
+2.Also verify the fee amount reflected there.
+[Calculation: (Notional * fee rate *total fee days) / Yield Basis ]
+Note- Yield basis will be considered from Loan - LC deal. ",
+,,,,Step 6,"Click Reload, Verify each and every value of the added row. ",User will be able to validate these field values after performing similar steps in pre and post environments.  Values should match between pre and post environments. ,
+,,,,Step 7,Repeat steps 1-6 in pre and post environments.  Compare results,Results should match in both environments,
+23,,TC23_Credit,TS_Credit_Letter_of_Credit_Loan and Depo Deal Verification,Step 1,"1> Logged in to Endur
+2> In Openlink tab go to 'Reference Explorer Desktop'
+3> Click on Reference Manager desktop and select Party Agreement
+Agreement Condition should be created in the system and It should be linked in LC party agreement through 'Agreement Condition' tab.
+
+
+Create a new Party agreement as selected Credit - Letter of Credit party agreement type by copying ref id *****
+
+Note  - Reference can be taken by LC party Agreement ID mentioned below
+
+***** (Inbound)  ",User should be able to create new LC party agreement with direction inbound ,Medium
+,,,,Step 2,"Verify positive value is getting reflected correctly in credit line item in Credit Manager as a limit type Letter of Credit for LC party agreement
+
+a)Click on Credit Manager from Openlink Central window""
+b)Select Credit Limit option from drop down 'Exposure Definition'
+c) Click on Refresh button
+d)Select the line item whose LC is created with the Internal and External legal entity combination and click right mouse button and select limit Details ",User should be able to see positive value amount and limit_amount fields in credit line item ,
+,,,,Step 3,"Open Trading Manager and click on query button to retrieve the deal enter the following fields in query window
+1. Toolset : 'LoanDep'
+2. Asset Type:Collatertal Pledge'
+3. Change the Query View : ""Tran Info""
+4. Enter the Party Agreement id in Linked_Collateral_Ref_id
+5. Click on Execute button ",User should be able to retrieve associated deal for LC-Party agreement ,
+,,,,Step 4,Verify in Primary Input tab ->Buy/Sell field ,User should be able to see Investing value and system should be created Template as 'LC-Inbound Template' ,
+,,,,Step 5,Create a new Party agreement as selected Credit - Letter of Credit party agreement type creating copy of Ref id: ***** (Outbound) ,User should be able to create new LC party agreement with direction Outbound ,
+,,,,Step 6,"Verify negative value is getting reflected correctly in credit line item in Credit Manager as a limit type Letter of Credit for LC party agreement
+a)Click on Credit Manager from Openlink Central window""
+b)Select Credit Limit option from drop down 'Exposure Definition'
+c) Click on Refresh button
+d)Select the line item whose LC is created with the Internal and External legal entity combination and click right mouse button and select limit Details ",User should be able to see negative value in amount and limit_amount fields in credit line item ,
+,,,,Step 7,"Open Trading Manager and click on query button to retrieve the deal enter the following fields in query window
+1. Toolset : 'LoanDep'
+2. Asset Type:Collatertal Pledge'
+3. Change the Query View : ""Tran Info""
+4. Enter the Party Agreement id in Linked_Collateral_Ref_id
+5. Click on Execute button ",User should be able to retrieve associated deal for LC-Party agreement ,
+,,,,Step 8,Verify in Primary Input tab ->Buy/Sell field ,User should be able to see Borrowing value ,
+,,,,Step 9,Repeat steps 1-8 in pre and post environments.  Compare results,Results should match in both environments,
+24,,TC24_Credit,TS_Credit_Limit Entry & CAF Form_0LimitEntry,Step 1,"Pre condition -
+1. Login to Endur
+2. Ensure to make approver of Credit limit to a test user.
+Launch Credit Center desktop ",Credit centre window opens ,Low
+,,,,Step 2,1. Select Tab 'Limit Entry & CAF Form' and choose a party group which has some approved limit.,"User should be able to select party group, set Proposed limit to 0, save",
+,,,,,2.Click on Initiate DOA,A TPM request is initiated. ,
+,,,,,,,
+,,,,Step 3,3.TPM request for Proposed limit to be 0 should be approved,User should see the approved limit as 0.,
+,,,,,Select Tab 'Limit Entry & CAF Form' and choose party group as chosen in step 2 ,,
+,,,,Step 4,Repeat steps 1-4 in pre and post environments.  Compare results,Results should match in both environments,
+25,,TC25_Credit,TS_Credit_Limit Entry & CAF Form_Party,Step 1,"Pre condition -
+1. Login to Endur
+2. Ensure to make approver of Credit limit to a test user.
+Launch Credit Center desktop ",Credit centre window opens ,Low
+,,,,Step 2,"Go to Reference Manager tab, right click and create New Party.
+1. Add name and description and save.
+2. Select Party LE and authorise.
+3. Goto Credit Rating tab and select an appropriate rating ",User should be able to save New party group. ,
+,,,,Step 3,"Pre-condition: Credit rating for the LE should be selected.
+1. Select Tab 'Limit Entry & CAF Form' and choose the newly created party group from dropdown.
+2. Add 'Proposed Group limit' for Client LE and click Initiate DOA. The proposed approved limit will go for approv ",User should be able to select new party group and initiate DOA ,
+,,,,Step 4,"Login as Test user to whom DOA approval is assigned.
+Goto DOA tab and approve the proposed limit ",User should be able to view proposed limit for approval ,
+,,,,Step 5,"Pre-condition: Proposed limit should have been approved
+Login as Credit user
+1. Select Tab 'Limit Entry & CAF Form' and choose the created party group from dropdown.
+2. Add assigned limit, less than the Approved limit and save ","User should be able to see the approved limit.
+User should be able to save the assigned limit. ",
+,,,,Step 6,Repeat steps 1-5 in pre and post environments.  Compare results,Results should match in both environments,
+26,,TC26_Credit,TS_Credit_Limit Entry & CAF Form_PGInboundlimit,Step 1,Pre condition - Login to Endur. Launch Credit Center desktop ,Credit centre window opens ,Low
+,,,,Step 2,"Select Tab 'Limit Entry & CAF Form' and choose an entitypairing  that has PG Inbound as N(****). For the entity, update the assigned limit and save ",No error regarding Guratee Exceed should be seen and record should be updated with new assigned limit ,
+,,,,Step 3,Select the entity chosen in step above and reload.,The updated Assigned limit should be visible ,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+27,,TC27_Credit,TS_Credit_Limit_Management_Approval history_OOS,Step 1,"Pre-requisite : Trade Process Management application service should be online in Service manager.
+1) Login to Endur
+2) Open credit center desktop and go to 'Limit Entry and CAF form' tab.
+Select any counterparty group and enter tha proposed group limit for Client LE
+Note- To check the limit at each level please refer user_doa_limit_matrix ",User will be able to enter the proposed group limit. ,Low
+,,,,Step 2,Click 'Save' ,User will be able to save the screen. ,
+,,,,Step 3,Go to DOA tab and click 'Refresh'. ,The tab will be refreshed and the DOA approval requests (step-1) will be shown to the user. ,
+,,,,Step 4,"Click on DOA request. And go to details section and verify the Approved field value (It would be 'Yes'), right click on DOA request and select complete task.",The DOA will be sent to the appropraite level of authority for approval.,
+,,,,Step 5,"Note- If it is 'No' in Approved field in details section, please move it to 'Yes' ",Note- User can verify this from task column. ,
+,,,,Step 6,Right click on DOA request and go to task assign to and assign it to your(tester) id. Note:  If you enter the DOA request you cannot be the one approving.,DOA request assigned for approval ,
+,,,,Step 7,Go to 'Credit Center' -> 'DOA' tab ->Verify the DOA request generated for the counterparty group selected in step 2 ,Single DOA request should be generated per Counterparty group ,
+,,,,Step 8,Go to the 'Detail' table in the DOA screen and verify the 'Authority Level' among the different proposed group limit. ,Authority Level' has been noted ,
+,,,,Step 9,Reload the same group in 'Limit Entry & CAF form',You will see the new Approved Group Limit,
+,,,,Step 10,Repeat steps 1-8 in pre and post environments.  Compare results,Results should match in both environments,
+28,,TC28_Credit,TS_Credit_Limit_Management_Assigned group limit with CAF form,Step-1,"Pre-requisite : Trade Process Management application service should be online in Service manager.
+1) Login to Endur
+2) Open credit center desktop
+in the Limit entry & CAF form screen, Go to counterparty group field and select any one counterparty group. (Eg: *** group) ",User will be able to select that and the List of detail will be reflected there in below screen. ,Low
+,,,,Step-2,Note the Approved group limit ,Approved group limit has been noted ,
+,,,,Step-3,"Enter the assigned group limit for the different internal and external entity pair in such a way that the total sum should not exceed Approved group limit(Consider the SPOT FX conversion also)
+ -> Click Save ",Assigned group limit saved successfully and the toal assigned group limit should be visible in the top window ,
+,,,,Step 4,Enter the assigned group limit for any pair of internal and external entity in such a way that the total assigned group limit for that group exceeds the 'Aproved group limit' .Click SAVE ,System should not allow to save the limits and should throw the error message ,
+,,,,Step 5,Repeat steps 1-4 in pre and post environments.  Compare results,Results should match in both environments,
+29,,TC29_Credit,TS_Credit_Limit_Management_DOA_allow Restriction and Audit,Step-1,"Pre-requisite : Trade Process Management application service should be online in Service manager.
+1) Login to Endur
+2) Open credit center desktop and go to 'Limit Entry & CAF form' tab. ",Limit Entry & CAF form' tab opens ,Low
+,,,,Step-2,Select any Counterparty Group and Enter the (non zero amount) Proposed Group Limit for Client LE -> Click on Initiate DOA ,Proposed group limits are saved ,
+,,,,Step-3,1) Go to the 'DOA' tab and re assign the request to the other user , The DOA will be assigned to the user ,
+,,,,Step-4,Ask the User for whom DOA is assigned to Approve the request ," “proposed group limit” which comes under that counterparty group will be Approved and it will be set to Non-Zero in limit entry screen.
+Approved group limit will have the new approved value ",
+,,,,Step 5,Ask other users to approve the DOA request (Other than the one to whom the DOA is assigned) ,System should not allow other users to approve the DOA ,
+,,,,Step-6,Login to Endur with Credit user security rights. (Ex: *****) ,User is able to login to Endur. ,
+,,,,Step-7,Press 'F12'. And Open the 'Report Builder' ,Report builder - will open. ,
+,,,,Step-8,Select 'DOA_Audit_report' from the drop down. ,User will be able to select 'DOA_Audit_report' report. ,
+,,,,Step-9,Press 'OK',Report builder will open it will show the data of 'user doa report' table will open and data will be reflected. ,
+,,,,Step 10,Repeat steps 1-9 in pre and post environments.  Compare results,Results should match in both environments,
+30,,TC30_Credit,TS_Credit_Limit_Management_DOA_second Approval assignment_Check_OOS,Step 1,,User will be able to enter the proposed group limit. ,Medium
+,,,,Step 2,Click 'Save' ,User will be able to save the screen. ,
+,,,,Step 3,Press 'F12'. ,Launch available service window will open. ,
+,,,,Step 4,"in filter service field, type 'TPM Admin desktop' and select 'TPM admin desktop' and click 'Launch' ",TPM admin desktop will open. ,
+,,,,Step 5,Go to Assignments tab and click 'Refresh'. ,The tab will be refreshed and the DOA approval requests (step-1) will be shown to the user. ,
+,,,,Step 6,"Click on DOA request. And go to details section and verify the Approved field value (It would be 'Yes'), right click on DOA request and select complete task.
+Note- If it is 'No' in Approved field in details section, please move it to 'Yes' ","The DOA will be sent to the Manager for approval.
+Note- User can verify this from task column. ",
+,,,,Step 7,Click 'Refresh and right click on above DOA request and select task assign to. ,User will get the list of users to whom he/she can assign to. ,
+,,,,Step 8,"Select the any Manager and press enter.
+Note- This delegation can be to Manager only, No downward delegation
+- For testing purpose, he/she will assign to any other tester id and execute the scenario. ",User will get the id reflected in assign to column. ,
+,,,,Step 9,login to endur with the id (selected in above step while assignment of DOA) and open 'TPM admin desktop' and go to 'Assignments' tab. ,User will be able to see the DOA request in assignments tab. ,
+,,,,Step 10,Right click on DOA request and select task assign to. ,User will get the list of users to whom he/she can assign to. ,
+,,,,Step 11,"Select any Manager/Director and press enter.
+Note- For testing purpose, he/she will assign to any other tester id and execute the scenario. ",User will get the id reflected in assign to column. ,
+,,,,Step 12,login to endur with the id (selected in above step while assignment of DOA) and open 'TPM admin desktop' and go to 'Assignments' tab. ,User will be able to see the DOA request in assignments tab. ,
+,,,,Step 13,"Click on DOA request. And go to details section and verify the Approved field value (It would be 'Yes'), right click on DOA request and select complete task.
+Note- If it is 'No' in Approved field in details section, please move it to 'Yes'
+Validate if the accept and complete button blink.","The DOA will be sent to the Director for approval.
+Note- User can verify this from task column. ",
+,,,,Step 14,Repeat steps 1-11 in pre and post environments.  Compare results,Results should match in both environments,
+31,,TC31_Credit,TS_Credit_Limit_Management_E-Mail Notification for Approval,Step 1,"Pre-requisites:
+Trade Process Management application service should be online in Service manager.
+1) Login to Endur
+2) Open credit center desktop and go to 'Limit entry and CAF form' tab
+ 
+Select any Counterparty Group and Enter the  Proposed Group Limit for Client LE -> Save ",Proposed group limits are saved ,Low
+,,,,Step 2,Go to 'Credit Center' -> 'DOA' tab ->Verify the DOA request generated for the counterparty group selected in step 1 , DOA request should be generated per Counterparty group ,
+,,,,Step 3,"Go to trading manager -> Load and run the task ""UTIL_CreditDoaMailNotifier"" (Make sure atleast one DOA request exist and assigned to the approver ) ",E-mail notification about the pending DOA has been sent to the approver ,
+,,,,Step 4,Withdraw the DOA request by Submitter's ID ,"All the “proposed group limit” which comes under that counterparty group will be rejected and it will be set to original value in limit entry screen.
+All the approved group limit will remain the same ",
+,,,,Step 5,Verify whether the withdrawal mail has been sent to the Submitter and Approver. ,An email informing about the withdrawal has been sent to Submitter and Approver. ,
+,,,,Step 6,Repeat the step 2 and get the DOA approved by the assigned user ,Request has been approved by assigned user ,
+,,,,Step 7,Verify whether the Approval mail has been sent to the Submitter and Approver. ,An email informing about the approval has been sent to Submitter and Approver. ,
+,,,,Step 8,Repeat steps 1-7 in pre and post environments.  Compare results,Results should match in both environments,
+32,,TC32_Credit,TS_Credit_Limit_Management_Individual limit restriction,Step-1,"Pre-requisite : Trade Process Management application service should be online in Service manager.
+1) Login to Endur
+2) Open credit center desktop
+in the 'Limit entry and CAFform' screen, Go to counterparty group field and select any one counterparty group. (Ex: ***) ",User will be able to select the counterparty group ,Low
+,,,,Step-2,Enter Proposed group limit (Should exceed Approved value) and click on 'Initiate DOA' ,DOA has been generated in the DOA screen ,
+,,,,Step-3,Try to enter a new DOA value and click on  'Initiate DOA' ,User not allowed to save and the system will notify user with an appropriate error message. ,
+,,,,Step 4,Enter the Assigned group limit for any entity pair and click on Save ,User not allowed to save and the system will notify user with an appropriate error message. ,
+,,,,Step 5,Repeat steps 1-4 in pre and post environments.  Compare results,Results should match in both environments,
+33,,TC33_Credit,TS_Credit_Limit_Management_Multilateral PG and Trading Agreement,Step 1,"1) Login to Endur
+2) Open credit center desktop
+3) Open Reference explorer desktop.
+
+Click on Party agreement in Reference explorer desktop. ",The list of party agreements will be displayed. ,Low
+,,,,Step 2,Create one trading agreement and associate it to the multilateral PG agreement (Select external entities of one group) . ,User will be able to create trading agreement and associate trading agreement to PG agreement. ,
+,,,,Step 3,Go to CAF form and select the counterparty group in counterparty group field. ,User will get the list of entity pair of that group in screen. ,
+,,,,Step 4,Go to Entity pairs and verify the latest PG limit and status of Inbound and Outbound PG of entity pair in that list bet both env.,For respective entity pair for which you have created PG will have 'Y' in PG INBOUND/OUTBOUND and PG Lmt matches in both env,
+,,,,Step 5,Repeat steps 1-4 in pre and post environments.  Compare results,Results should match in both environments,
+34,,TC34_Credit,TS_Credit_Limit_Management_Multiple DOA Request_Check_OOS,Step 1,"Pre-requisite : Trade Process Management application service should be online in Service manager.
+1) Login to Endur
+2) Open credit center desktop and go to counterparty group info tab.
+
+
+Select any counterparty group from the list and go to Proposed group limits columns. Enter the proposed limit for atelast two Counterparty Groups",User will be able to Save and DOA will be triggered. ,Low
+,,,,Step 2,Verify in the detail section all approver name should be available ,Eligible Approver name should display in screen ,
+,,,,Step 3,Right click on each row and assign to Approver on DOA screen                ,Approver assigned successfully ,
+,,,,Step 4,Ask approver to Approve one request and reject one request ,System should allow to approve and reject the status at one go ,
+,,,,Step 5,Come to limit entry screen and verify the values ,"Only Approved values will reflect, rejected status value should be reverted ",
+,,,,Step 6,Verify the email ,System should generate ,
+,,,,Step 7,Repeat steps 1-6 in pre and post environments.  Compare results,Results should match in both environments,
+35,,TC35_Credit,TS_Credit_Limit_Management_Proposed Group Limit,Step 1,"Pre-requisite : Trade Process Management application service should be online in Service manager.
+1) Login to Endur  
+2) Open credit center desktop and go to 'Limit entry & CAF form'",Limit entry & CAF form'  Loaded ,Low
+,,,,Step 2,Select any counterparty group -> Enter the Proposed group limit same as Approved group limit -> Click save and then click 'Initiate DOA' ,User should not be able to initiate the DOA and proper error message should be displayed that proposed amount has already been approved for this group.,
+,,,,Step 3,"Enter the proposed group limit more than Approved group limit -> Click save and then Click 'Initiate DOA'
+Verify the DOA screen ",DOA should get initiated ,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+36,,TC36_Credit,TS_Credit_Limit_Management_Proposed group limit Approval_OOS,Step 1,"Pre-requisite : Trade Process Management application service should be online in Service manager.
+Login to Endur ",User is able to login to Endur. ,Medium
+,,,,Step 2,Press 'F12'. ,Launch available service window will open. ,
+,,,,Step 3,"In filter service field, type 'Credit center' and select 'Credit center - desktop' and click 'Launch' ",Credit center desktop will open. ,
+,,,,Step 4,Go to Limit entry & CAF Form tab ,Limit Entry & CAF Form tab will be displayed. ,
+,,,,Step 5,Select any group name (****) and change the proposed approved group limit for Client LE ( Ex: ****),User will be able to enter new limit,
+,,,,Step 6,Click 'Save' ,User will be able to save the screen and Initiate DOA button will get enabled,
+,,,,Step 7,"Click on Initiate DOA, Go to DOA tab in credit center desktop and click 'Refresh'. ","The tab will be refreshed and the DOA approval request will be shown to the user.
+Go to the 'Detail' table in the DOA screen and verify the highest 'Authority Level' among the different proposed group limit. ",
+,,,,Step 8,"Select the DOA request, right click and select the complete task. Verify whether the DOA is assigned to the 'Authority Level' noted in step 8 for all the “proposed group limit” of the counterparty group ","Whole DOA request for the counterparty group will be assigned to the Highest  'Authority Level' of all the different proposed group limit under that counterparty group (if value entered to all LE level)
+Note  - After assignment submitter can verify the name of Assigned person name on DOA screen. ",
+,,,,Step 9,Go back to the Credit center desktop. (Limit entry tab) ,User will be redirected to the credit center desktop. ,
+,,,,Step 10,Go to the field which was selected in Step-5. and try to change the value and click 'Save' and then click 'Initiate DOA',"After clicking 'Initiate DOA'user will get an popup/error window saying : 'There is already an existing process for the group, please cancel this before initiating a new approval for this party group'. ",
+,,,,Step 11,Repeat steps 1-10 in pre and post environments.  Compare results,Results should match in both environments,
+37,,TC37_Credit,TS_Credit_Margining_Collateral_Management_Add_Remove Collateral Agreement,Step 1,"Pre condition:The Opscript should be online
+
+This opscript is responsible to associate all the Active PG to the corresponding collateral agreement and remove the association once the are expired ",,Low
+,,,,Step 2,Login to Endur,Login successful ,
+,,,,Step 3,Go to Reference manager -> Query for the Collateral agreement which was associated to the trading agreement used in precondition -> Check in the association tab of the collateral manager ,The Active PG is associated to the trading agreement ,
+,,,,Step 4,Roll the current date to future so that the PG date range should fall in past ,Dates are rolled ,
+,,,,Step 5,Go to Reference manager -> Query for the Collateral agreement which was associated to the trading agreement used in precondition -> Check in the association tab of the collateral manager ,The Inactive PG is removed from the trading agreement ,
+,,,,Step 6,Repeat steps 1-5 in pre and post environments.  Compare results,Results should match in both environments,
+43,,TC43_Credit,TS_Credit_Parental_Guarantee_Bilateral_effective amount Verfication,Step 1,"Pre requisites:
+1> Logged in to Endur
+2> In Openlink tab go to 'Reference Explorer Desktop'
+3> Click on Reference Explorer Desktop and select Party Agreement
+Click on any party agreement which has party agreement type as Credit - Parental Guarantees ",User is able to select Bilateral Credit - Parental Guarantees ,Low
+,,,,Step 2,Verify the Credit - Parental Guarantees effective amount under Agreement Info tab ,Note down the Credit - Parental Guarantees effective amount to further verify from Limit amount of Guarantee ,
+,,,,Step 3,"Verify the limit for entity which cannot exceed the effective amount of the Guarantee.
+Click on Credit Manager from Openlink Central window ",User is able to open Credit Manager,
+,,,,Step 4,Select Credit Limit option from drop down 'Exposure Definition' ,User is able to select credit limit option ,
+,,,,Step 5,Untick show online def only and Click on Refresh button ,User is able to retrieve the entity data of respective line item ,
+,,,,Step 6,Select the line item whose Guarantee limit amount to verify and click right mouse button and select limit Details ,User is able to open Credit Line details window ,
+,,,,Step 7,Verify the Limit Amount column ,Match the Credit - Parental Guarantees effective amount which is captured on 'Step 2' of entity pairs with Limit amount of Guarantee. User is able to match Limit amount column ,
+,,,,Step 8,Repeat steps 1-7 in pre and post environments.  Compare results,Results should match in both environments,
+44,,TC44_Credit,TS_Credit_Parental_Guarantees,Step 1,Login to Endur ,Credit Users should be able to launched Endur system. ,Medium
+,,,,Step 2,In Openlink tab go to 'Reference Explorer Desktop' ,User is navigate 'Reference Explorer Desktop' ,
+,,,,Step 3,Click on 'Reference Explorer Desktop' and select ' Party Agreement' ,User should be able to select 'Party Agreement' ,
+,,,,Step 4,"Pre-requisite : Agreement Condition-NON TRANSACTIONAL should be created in the system and It should be linked in PG party agreement through 'Agreement Condition' tab
+
+
+Create a New PG Party Agreement by copying Ref Id
+
+Note Reference can be taken by below existing PG
+Inbound - *****
+Outbound - ***** ",User is able to enter data in all mandatory field with Party Agreement Type as 'Credit - Parental Guarantees' ,
+,,,,Step 5,Click on Save button ,User is able to create New party agreement as Credit - Parental Guarantees Type ,
+,,,,Step 6,"""Click on Save button
+Verify if the credit line item is getting reflected correctly in Credit Manager as a limit type guaranty for PG party agreement
+a)Click on Credit Manager from Openlink Central window""""
+b)Select Credit Limit option from drop down 'Exposure Definition'
+c)Click on Refresh button""
+a)Click on Credit Manager from Openlink Central window""
+b)Select Credit Limit option from drop down 'Exposure Definition'
+c)Click on Refresh button
+d)Select the line item whose PG is created with the Internal and External legal entity combination and click right mouse button and select limit Details ","User should be able to validate the values as same mentioned in PG – Party Agreement for Limit Type - Guaranty credit line details
+
+Note: 1. Effective date - Start Date of PG
+2. Expiration date - end date of the PG
+""3. Next Review Date - should be blank and should not be populated
+4. Currency - currency from PG Party agreement
+5. Limit amount - effective amount from PG agreement
+
+6.""""Description"""" should be Blank
+
+7. """"ref_id"""" : Party Agreement ID of PG """,
+,,,,Step 7,Repeat steps 1-6 in pre and post environments.  Compare results,Results should match in both environments,
+45,,TC45_Credit,TS_Credit_Part_InternalLimitChange,Step 1,"Pre condition -
+1. Login to Endur
+
+Launch Credit Center desktop ",Credit centre window opens ,Low
+,,,,Step 2,"Go to Reference Manager tab, right click and create New Party Group.
+1. Add name and description and save.
+2. Select Party LE and authorise.
+3. Goto Credit Rating tab and add a manual internal rating ",Internal rating field should save on newl LE,
+,,,,Step 3,"Go to Reference Manager taband select an exising Party
+Goto Credit Rating tab and update the manual internal rating ",Internal rating field should on existing LE,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+46,,TC46_Credit,TS_Credit_Rating Counterparty_Derived-rating_Child Entity,Step 1,"Pre-requisites : *Child entity belong to same group entities are overridden for the child group
+""**The following tasks should be executed
+-UTIL_CreditDerivedRating_EOD
+-UTIL_CreditDerivedGroupRating_EOD""
+Login to Endur  and go to Endur Main Window ",Endur Desktop should be launched ,Low
+,,,,Step 2,Press F12 and type Credit Center ,Credit Center should be launched ,
+,,,,Step 3,Navigate to Counterparty group Info tab,Legal Entity window should be opened ,
+,,,,Step 4,"Select the Counterparty Group -> Check the values in the drop down for the field ""Rating Override Child Entity""
+Note  - Identify those Counterparty group which has multiple child entity and having different rating and select those child entiy whose Internal rating is different (not same as group derived rating) ",                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ,
+,,,,Step 5,"Select the Counterparty Group and select Child Entity from dropdown, and select the corresponding Child Entity to Derive rating override.Save and Reload",The changes should be saved ,
+,,,,Step 6,Derived rating override by selecting Child entity for that ‘Counterparty Group’ will be reflected in the user_party_group table ,*Derived rating override by selecting Child entity for that ‘Counterparty Group’ should be reflected in the party_credit_rating table ,
+,,,,Step 7,"Run the task ""UTIL_Creditderivedrating_EOD"" and ""UTIL_Credirderivedgrouprating_EOD"" ",task should run successfully ,
+,,,,Step 8,"After running task no rating change should happen ""Until some one change the rating value of child entity ",*Derived rating override by selecting Child entity for that ‘Counterparty Group’ should be reflected in the party_credit_rating table ,
+,,,,Step 9,Repeat steps 1-8 in pre and post environments.  Compare results,Results should match in both environments,
+47,,TC47_Credit,TS_Credit_Rating Source_InternalRating_Modification,Step 1,Login to Endur ,Ensure you are logged into Endur. ,Low
+,,,,Step 2,Go to Reference Manager ,Reference manager should open. ,
+,,,,Step 3,Click on 'Internal legal entities' on left of desktop ,The list of entities will come in right portion of the desktop ,
+,,,,Step 4,Select any one from the list of legal entities.. ,The party details will be shown in below part of the desktop. ,
+,,,,Step 5,Go to Credit Rating section and try changing the ratings and save ,User should not be allowed to save and proper error message should be displayed ,
+,,,,Step 6,Repeat steps 1-5 in pre and post environments.  Compare results,Results should match in both environments,
+48,,TC48_Credit,TS_Credit_RPT__CreditPie,Step 1,"Login to Endur
+Go into Trading Manager ",Trading manager opens ,Low
+,,,,Step 2,"Click on the ""Load Task"" button and select Run RPT__CreditPie from the dropdown list and click the ""Run"" button. ",List of task displayed. Param window should open to take the input ,
+,,,,Step 3,"Enter the input data:
+Param window values-
+Business date ",User should be able enter data. Task should get succeeded and the report should be generated on the screen. ,
+,,,,Step 4,"Repeat the above steps in pre and post environments and compare the results
+Ensure derived_rating column is displayed in report
+Ensure Credit review team is displayed in report ","Both the reports should match.
+Specified column should be there in report ",
+,,,,Step 5,Repeat steps 1-4 in pre and post environments.  Compare results,Results should match in both environments,
+49,,TC49_Credit,TS_Credit_RPT_Assigned Group Limit over Approved Group Limit,Step 1,"Pre condition - Login to Endur 
+Start the OpenLink Central Control Panel ",Login Successfully ,Low
+,,,,Step 2,Click the “Credit Center” icon ,Credit center window will open ,
+,,,,Step 3,Go to the ‘Reports’ tab ,Report output section will display in lower payme ,
+,,,,Step 4,Select the report ‘Assigned Group Limit over Approved Group Limit’ in the dropdown. The Run Report button can be used to re-run the report ,In Lower section of screen output result will display ,
+,,,,Step 5,Download all information of this report in to XLS file (if count is more than 50),Both Environment output result should match ,
+,,,,Step 6,Repeat steps 1-5 in pre and post environments.  Compare results,Results should match in both environments,
+50,,TC50_Credit,TS_Credit_RPT_ContractExpireTicker_Collateral_EOD,Step-1,Login to Endur,,Low
+,,,,Step 2,IMP NOTE: Please change the mail ID of the credit team to your ID in the param script or else the mail will be sent clients and creates unnecessary complications,,
+,,,,Step 3,"Run Task RPT_ContractExpireTicker_Collateral_EOD
+Verify that the task 'RPT_ContractExpireTickler_Collateral_EOD' sends mail to the your ID with attached LC/PG expiry report in pdf format (with Following criteria).
+- No of days = 60
+- Agreement type = Collateral
+- Tickler = No ",,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+51,,TC51_Credit,TS_Credit_RPT_Counterparty_Dashboard_Client LE,Step 1,Login in to Endur ,Login Successfully ,Low
+,,,,Step 2,"Open Trading manager and load the task ""RPT_CptyGroupDashBoard"" and run the task selecting Client LE as the parameter","Task should get loaded successfully, and Param window will open ",
+,,,,Step 3,Enter Counterparty Group name and click on Ok button ,"Task should run successfully and another Param script will open to provide input how to display results, like View, Print, Export or Generate TTX. ",
+,,,,Step 4,"Select View and Export option then click on Ok button, once again a window will display to select file format for Export then select ""Microsoft Excel"" format and click on OK button. ",Xls and crystal viewer will display on screen ,
+,,,,Step 5,Repeat steps 1-4 in pre and post environments.  Compare results,Results should match in both environments,
+52,,TC52_Credit,TS_Credit_RPT_CreditDaily Report_C2,Step 1,Login to Endur ,Login successful ,Low
+,,,,Step-2,"Open Credit center and Go to Trading manager load task ""2 - RPT_CreditDailyExposure Report"" then click on Run Task ","A param window will open with Heading ""Select from below to generate Report ",
+,,,,Step-3,"Enter below mentioned fields
+1) Internal Entity - (***** MKT)
+2) Currency - USD
+3) Show Limit When No exposure - No
+4) Exclude Outbound payments - Yes
+5) Show only ISDA - Yes ","Report will generate in Report folder for their respective environment and dates in PDF format and report name will be ""Daily Credit Report"" with time stamp ",
+,,,,Step 4,Verify the report will be save in respective environment / Outdir/report ,"Report name will be <Daily Credit Report’> with date and time stamp
+Path  - ClientMapDrive:\Endur\Environments\Development**\outdir\reports\  ",
+,,,,Step 5,"Repeat steps 1 to 4 and generate the report in pre and post environments.
+Make sure to generate the report for different combinations of 'Surety Bond' , 'Cash security' and LC ",Results should match in both environments,
+53,,TC53_Credit,TS_Credit_RPT_Exposure above Approved Group Limits,Step 1,"Pre condition - Login to Endur
+Start the OpenLink Central Control Panel ",Login Successfully ,Low
+,,,,Step 2,Click the “Credit Center” icon ,Credit center window will open ,
+,,,,Step 3,Go to the ‘Reports’ tab ,Report output section will display in lower payme ,
+,,,,Step 4,Select the report ‘Exposure above Approved Group Limit’ in the dropdown. The Run Report button can be used to re-run the report ,In Lower section of screen output result will display ,
+,,,,Step 5,Download all information of this report in to XLS file (if count is more than 50) ,Both Environment output result should match ,
+,,,,Step 6,Repeat steps 1-5 in pre and post environments.  Compare results,Results should match in both environments,
+54,,TC54_Credit,TS_Credit_RPT_LC PG Surety Bond,Step 1,Login to Endur ,Login successful ,Low
+,,,,Step 2,Open Credit center desktop and Go to 'Reports' tab. ,User will be able to open Reports tab. ,
+,,,,Step 3,"Select ""LC PG SB Report"" value from drop down of Report label ","LC PG Report selected and page will refresh with LC PG report
+Or click on Run Report button ",
+,,,,Step 4,Right Click on column header of report and select --> Reporting --> MS Excel then click on Ok button ,Xls format report will be open in user's system and user able to save on appropriate location. ,
+,,,,Step 5,Repeat steps 1-4 in pre and post environments.  Compare results,Results should match in both environments,
+55,,TC55_Credit,TS_Credit_RPT_Main_Line_Report_Positive,Step 1,Login in to Endur ,Login Successfully ,Low
+,,,,Step 2,Open trading Manager from Endur Central Window ,Trading manager open successfully ,
+,,,,Step 3,"Click on load task and select "" RPT_CreditMainlineExpReport"" as task name ",Task should get selected successfully ,
+,,,,Step 4,Click on Run task button ,"Param script window will open to select Include Negative value "" Yes or No"" ",
+,,,,Step 5,"Click on Ok button after selecting ""No"" as -ve value ","After successful run another window will open to show report in below format
+1. View
+2. Print
+3. Export
+4. Generate TTX ",
+,,,,Step 6,Select View and click on Ok button ,*** Exposure Report will open ,
+,,,,Step 7,Repeat steps 1-6 in pre and post environments.  Compare results,Results should match in both environments,
+56,,TC56_Credit,TS_Credit_RPT_Missing_Alias,Step 1,"1) Login to Endur
+2) Open trading manager and select report name "" RPT_CreditMissingAlias""
+In 'RPT_CreditMissingAlias' and click 'Run report' button. ",Endur opens,Low
+,,,,Step 2,"In Param pop-up, the below fields will be there.
+Internal Entity - All
+Source System - All
+Source Object - All
+Run Date - ","The param fields should have the below options:
+- List / Name of internal entities
+- Oil Accounting / Right Angle / Oracle Fin/ All
+- Sub category
+- Date",
+,,,,Step 3,"In Report field, select 'Missing Alias Report' and click 'Run report' button -> Select all the input parameters ",The system will fetch the information from data base and will reflect in PDF format. ,
+,,,,Step 4,Verify the PDF report generated ,"Report should have values coming from ‘Oracle’, ‘Oil accounting’, and 'Right Angle' for which entity name mapping is missing in Endur ",
+,,,,Step 5,Verify when ‘Source entity name’ and ‘Endur internal entity name’ mapping is missing ,System should use the ‘source entity name’ coming from source system ,
+,,,,Step 6,Verify when there’s a requisite mapping already present ,Those exposure lines(coming from Satellite systems) should be shown against the respective ‘Endur entity name’ ,
+,,,,Step 7,Repeat steps 1-6 in pre and post environments.  Compare results,Results should match in both environments,
+57,,TC57_Credit,TS_Credit_RPT_Prepayment Cash Security Info,Step 1,Pre condition - Login to Endur,Login Successfully ,Low
+,,,,,Open trading Manager from Endur Central Window ,,
+,,,,,,,
+,,,,Step 2,Click the “Credit Center” icon ,Credit center window will open ,
+,,,,Step 3,Go to the ‘Reports’ tab ,Report output section will display in lower payme ,
+,,,,Step 4,Select the report ‘Prepayment_CashSecurity_Info’ in the dropdown. The Run Report button can be used to re-run the report ,In Lower section of screen output result will display ,
+,,,,Step 5,Download all information of this report in to XLS file (if count is more than 50) ,Both Environment output result should match ,
+,,,,Step 6,Repeat steps 1-5 in pre and post environments.  Compare results,Results should match in both environments,
+58,,TC58_Credit,TS_Credit_RPT_Walk_Forward,Step 1,Login in to Endur ,Login Successfully ,Medium
+,,,,Step 2,Open trading Manager from Endur Central Window ,Trading manager open successfully ,
+,,,,Step 3,"Click on load task and select "" RPT_CreditWalkForward"" as task name ",Task should get selected successfully ,
+,,,,Step 4,Click on Run task button ,"Param script window will open to select below mentioned option
+1. Internal Entity
+2. Currency
+ ",
+,,,,Step 5,Try to select more than one internal entity at a time ,System should not allow to enter more than one Intrnal entity at a time. ,
+,,,,Step 6,"Select one internal entity (use ***** MKT) for that Walk Forward report need to generate then select Currency, system should also not allowed to select more than one currency at a time ",user able to select only one Internal and one currency at a time. ,
+,,,,Step 7,Verify the Values (total count) listed in Internal entity and Currency option are the same in both environments,Internal entity values and Currency selection option should be same ,
+,,,,Step 8,Click on Ok button after Internal and currency option ,"Report should generate and save one report folder
+
+Path - ClientMapDrive:\Endur\Environments\XXX(Env name)\outdir\reports\XXJun25
+Note - Change env name and date accordingly ",
+,,,,Step 9,Repeat step 1 to Step 8 for different Intrnal and currency selection ,,
+,,,,Step 10,Repeat steps 1-9 in pre and post environments.  Compare results,Results should match in both environments,
+59,,TC59_Credit,TS_Credit_STD_Report_3Month Pipe Line,Step 1,Login to Endur,,Low
+,,,,Step 2,Open Trading manager ,Trading manager open successfully ,
+,,,,Step 3,"Load the task ""RPT_PipelineThreeMonthExposure"" ",Task loaded successfully ,
+,,,,Step 4,Click on Run Task ,Popup of Param window will open to enter Internal Legal Entity and Display currency ,
+,,,,Step 5,"Select Internal Entity as ""Client LE ."" and display currency as ""CAD""
+After entering counterparty group click on ""OK"" button ,
+Click ok on Outpout Method -View",,
+,,,,Step 6,Repeat the same step from step 1 to 5 for other data set (atleast 5 different CPTY which has huge deal and exposure) ,,
+,,,,Step 7,Repeat steps 1-6 in pre and post environments.  Compare results,Results should match in both environments,
+61,,TC61_Credit,TS_Credit_UDW_Exposure_Threshold,step 1,Login to Endur ->Launch Available services-> Go to Credit Center desktop->,Credit Center Desktop should open,High
+,,,,Step 2,Verify the below UDW by adding/Modifying/deleting the rows in it,Corresponding UDW screens should open,
+,,,,step 3,Select Manual Exposure,The system should display the Manual Exposure page,
+,,,,step 4,Click on Add Row,A row will be added below on the page,
+,,,,step 5,"Add Below Details:
+From System: Manual
+Deal Key: Aging Receivables
+Internal Entity:***
+External Entity:****
+Billed:0
+Cash Month:10000
+Currency:USD
+User Comments:April",Details should be added,
+,,,,step 6,click on save button,Added details should be saved,
+,,,,step 7,Modify Step 5 save details,Details should be added,
+,,,,step 8,click on save button,Added details should be saved,
+,,,,step 9,select above added row ->Click on Delete Row,Selected row should delete,
+,,,,step 10,Select Virtual Agreement,The system should display the Virtual Agreement page,
+,,,,step 11,Select External System Mappings,The system should display the External System Mappings,
+,,,,step 12,Click on Add Row,A row will be added below on the page,
+,,,,step 13,"Add Below Details:
+Source System: ******
+Source Object:DAILY_EXP
+Value Type:EXP_PARTY
+External System Legal Entity Name:*********
+Endur Legal Entity Name:*****_LE",Details should be added,
+,,,,step 14,click on save button,Added details should be saved,
+,,,,step 15,Modify Step 13 save details,Details should be added,
+,,,,step 16,click on save button,Added details should be saved,
+,,,,step 17,select above added row ->Click on Delete Row,Selected row should delete,
+,,,,step 18,Select Credit pipeline Rule Mappings,The system should display the Credit pipeline Rule Mappings,
+,,,,step 19,Click on Add Row,A row will be added below on the page,
+,,,,step 20,"Add Below Details:
+Schedule ID: ***
+Entity ID:0
+Entity Name:*****
+Source Object: SHIPPER_BAL",Details should be added,
+,,,,step 21,click on save button,Added details should be saved,
+,,,,step 22,Modify Step 20 save details,Details should be added,
+,,,,step 23,click on save button,Added details should be saved,
+,,,,step 24,select above added row ->Click on Delete Row,Selected row should delete,
+,,,,step 25,Repeat step 2 to 24 in pre and post environments.   Compare results,Results should match in both environments,
+60,,TC60_Credit,TS_Credit_Surety Bond_Addition,Step 1,Pre-requisites: LC post process services should be online->Login to Endur,Endur system should be launched.,Medium
+,,,,Step 2,Launch Availables service-> Reference Explorer Desktop,Reference Explorer Desktop should open,
+,,,,Step 3,Select ' Party Agreement'  folder on Left Side pane,On Right side pane Party Agreement list should display,
+,,,,Step 4,Pre-reqisites : Agreement Condition should be created in the system and It should be linked in Surety Bond party agreement through 'Agreement Condition' tab .,User is able to enter data in all mandatory field with Party Agreement Type as 'CREDIT - Surety Bond',
+,,,,Step 5,"Filter the following condition:
+1.Agreement Condition:CR-COLLATERAL
+2.Party Agreement Type:CREDIT-Surety Bond
+Note : Agreement condition should be collateral",Party Agreement Page should display filtered Agreements,
+,,,,Step 6,"Right click on Party Agreement and select on New Party Agreement option. Enter the data in following fields:
+Party Agreement Name:******_Test
+IParty Agreement Type:CREDIT - Surety Bond
+Internal Legal:******
+ External Legal:******
+Start Date:30-May-2025
+End Date-30-Aug-2025
+Under Agreement Info tab:
+Effective_Amount:****
+Currency:USD
+Issuer
+Direction
+Status
+Margining_applicable",Details should be added,
+,,,,Step 7,"In Associations tab, associate one trading agreement in party agreements window by adding one row.",User is able to associate trading agreement.,
+,,,,Step 8,Click on Save button,"User is able to create New party agreement as Party Type- CREDIT - Surety Bond.
+Note: Please note down the Party Agreement ID",
+,,,,Step 9,Verify if the credit line item is getting reflected correctly in Credit Manager as a limit type as Other for Surety Bond party agreement,Need to Check this in Credit Manager,
+,,,,Step 10,"Navigate to Credit Manager from Openlink Central window""",Credit Manager should open,
+,,,,Step 11,"Select Credit Limit option from  'Exposure Definition' drop down->Click on Refresh button
+Note: Uncheck the 'show online Definition Only'",Results should display,
+,,,,Step 12,Select the line item whose Surety Bond is created with the Internal and External legal entity combination and click right mouse button and select limit Details,User should be able to validate Credit limit line item of Surety Bond party agreement. It should have status Authorized and same value as mentioned in Surety Bond party agreement in Limit Detail window and credit line item should be of white color,
+,,,,Step 13,"Open Trading Manager and click on query button to retrieve the deal ,enter the following fields in query window
+1. Toolset : 'LoanDep'
+2. Asset Type:Collatertal Pledge'/ 'Collateral'
+3. Change the Query View : ""Tran Info""
+4. Enter the Party Agreement id in Linked_Collateral_Ref_id (Noted in Step 5)
+5. Click on Execute button
+6. Go to Profile tab and verify the notional value as per mentioned on agreement",User should be able to retrieve associated deal for Surety Bond-Party agreement,
+,,,,Step 14,"Open the deal and verify following fields:
+1. Internal LE
+2. External BU
+3. Notional
+4. Linked_Collateral_Ref_id from tran info
+5. Currency
+6. Go to Profile tab and verify the notional value as per mentioned on agreement","User should be able to check the following fields with respective value as mentioned while added Surety Bond
+1. Internal LE
+2. External BU
+3. Notional
+4. Linked_Collateral_Ref_id from tran info
+5. Currency
+6. Go to Profile tab and verify the notional value as per mentioned on agreement",
+,,,,Step 15,Repeat steps 1-14 in pre and post environments.   Compare results,Results should match in both environments,
+62,,TC62_Credit,TS_Credit_UT_credit_exp_src_stage,Step 1,"Pre condition - The tables comparison should happen post EoD run
+Launch Admin manager -> Data Model Extension-> User Table ",User table screen opens ,Low
+,,,,Step 2,Click View Table and select user table- user_credit_exp_src_stage ,Table is loaded in the window ,
+,,,,Step 3,Click Export and add name with.csv extension ,Data Table export saved in selected location ,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+63,,TC63_Credit,TS_Credit_UT_dw_credit_exposure,Step 1,"Pre condition - The tables comparison should happen post EoD run
+Launch Admin manager -> Data Model Extension-> User Table ",User table screen opens ,Low
+,,,,Step 2,Click View Table and select user table- ***_credit_exposure ,Table is loaded in the window ,
+,,,,Step 3,Click Export and add name with.csv extension ,Data Table export saved in selected location ,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+64,,TC64_Credit,TS_Credit_UT_dw_credit_net_exposure,Step 1,"Pre condition - The tables comparison should happen post EoD run
+Launch Admin Central -> Data Model Extension-> User Table ",User table screen opens ,Low
+,,,,Step 2,Click load user Table and select user table- ***_credit_net_exposure ,Table is loaded in the window ,
+,,,,Step 3,Click Export and add name with.csv extension ,Data Table export saved in selected location ,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+65,,TC65_Credit,TS_Credit_Report Builder_LoadReport,Step 1,1) Login to Endur , Endur is logged in,Low
+,,,,Step 2,2) Go to Launch Available Services and open Credit center desktop,Credit center desktop opens up,
+,,,,Step 3,"3. Go to ""Reports"" Tab, Load a report from drop-down and select ""Run Report"" button",Selected report is displayed,
+,,,,Step 4,Repeat steps 1-3 in pre and post environments.  Compare results,Results should match in both environments,
+66,,TC66_Credit,TS_Credit_ReportBuilder_Refresh Report,Step 1,Login to Endur. Launch Credit Center desktop ,Endur is logged in and  open Credit Center Desktop,Low
+,,,,Step 2,Go to the ‘Reports’ tab  ,Report tab is opened,
+,,,,Step 3,"Select a report ""Assigned group Limits Above approved Group Limits"" and press 'Run Report' button","Report Builder Parameter window will open, click on ok, Selected report is executed",
+,,,,Step 4,Go to Edit > Refresh lists to check Refresh option is working fine,Report is refreshed,
+,,,,Step 5,Repeat steps 1-4 in pre and post environments.  Compare results,Results should match in both environments,
+67,,TC67_Credit,TS_Credit_ReportBuilder_ApplicationCrash,Step 1,Login to Endur.  Launch Credit Center desktop ,Endur is logged in and  open Credit Center Desktop,Low
+,,,,Step 2,Go to the ‘Reports’ tab ,Report screen is displayed,
+,,,,Step 3,"Run the report "" Assigned Group Limits above approved group limits""","Report Builder Parameter window will open, click on ok, Selected report is executed",
+,,,,Step 4,Go to system monitor > New engine > Select the running engine and Stop Engine,Engine on which report is running should stop,
+,,,,Step 5,Repeat steps 1-4 in pre and post environments.  Compare results,Results should match in both environments,
+68,,TC68_Credit,TS_Credit_DOA Approval Request by Entitiy,Step 1,Log into Endur Credit Center and open the Limit Entry and CAF Form Screen,Log in successful and screen opens,Low
+,,,,Step 2,Select a Group Name,Group Name displays,
+,,,,Step 3,Submit a Proposed Group Limit increase for Client LE (more than assigned group limit),amount is displayed in proposed appoved Group limit field under Client LE,
+,,,,Step 4,Click save,DOA should get initiated (Initiate DOA Button will be enabled),
+,,,,Step 5,Click on Initiate DOA and Go to the DOA tab,DOA tab opens,
+,,,,Step 6,Refresh tab if needed,Initiated request is displayed,
+,,,,Step 7,View the DOA approval request and ensure that a line for Client LE is present,Only one row appears for Client LE (*** do not have an approval request row displayed) ,
+,,,,Step 8,Repeat steps 1-7 in pre and post environments.  Compare results,Results should match in both environments,
+69,,TC69_Credit,TS_General_Desktop_Delegation of Authority,Step 1,Login to Endur ,Login successful ,Low
+,,,,Step 2,"Go to 'Launch Available Services'. Enter Delegation of Authority
+in Filter service ",User is able to see desktop ,
+,,,,Step 3,"Click on Add button and add the data as below:  authority level: Financial_Manager_Crude
+legal entity: ****
+commodity: ***
+physfin: Fin
+trantype: BasisSwaps
+maxterm: 5
+termunit: month
+limit: ****
+limitunit: MMBTU
+leadtime: 12
+limitperunit: month
+maxlimit:****",Able to add row ,
+,,,,Step 4,"Delete the UDW row which is created above and verify below mentioned steps: - Select the created row
+- Click on Delete button
+- Click on Save button and reload the UDW ",Row should be deleted ,
+,,,,Step 5,Repeat steps 1-5 in pre and post environments and compare results,Results should match in both environments,

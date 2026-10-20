@@ -1,0 +1,103 @@
+﻿SI.No,Name,Description,Id,Status,Type,Test Step #,Test Step  Description,Test Step Expected Result,Test Case Complexity
+1,TC01_EC,TS_EC_REC_Physical_Trade_Entry,,New,Manual,1,Login to Endur,User should be successfully logged in to the Endur.,Low
+,,,,,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'Trading Explorer Desktop' ,The 'Trading Explorer Desktop' should open successfully,
+,,,,,,3,"Click on the 'Open Query Manager' button and Select Ins Type as REC-Physical and Status as Template
+and click on execute and close button",Trading Manager Window should be open successfully and respective deal will be populated,
+,,,,,,4,"- Double-click to open the template.
+- Check the Template Deal # displayed.
+- If the deal number is *******, proceed with it.
+- If a different Template Deal # is retrieved, use the one that appears in the query","The template opens successfully, displaying the correct Template Deal # *******retrieved from the query.",
+,,,,,,5,"Go to File, then click on Clear Tran No. to proceed","New deal should be opened with:
+Tran no.= 0
+Deal no.= 0
+Status=Pending",
+,,,,,,6,,The selected parameters should be applied successfully,
+,,,,,,7,"From the Action menu bar, select ""to Validated"" status from the drop-down list, then click the Process button.","User should successfully book the deal, generating and displaying the Deal No. and Tran No. for the Physical RECS trade.
+
+Note:Note down the deal number.",
+2,TC02_EC,TS_EC_REC_Physical_Inventory_Trade_Verification,,New,Manual,1,Login to Endur,User should be successfully logged in to the Endur.,Low
+,,,,,,2,"Note down the Product, Vinatge and Internal Portfolio from TC01_EC","The user should be able to note the Product, Vintage, and Internal Portfolio from TC01_EC for reference",
+,,,,,,3,On Open Link Endur Master Console -> click on Desktops menu and select 'Trading Explorer Desktop' ,The 'Trading Explorer Desktop' should open successfully,
+,,,,,,4,"Select ins_Type as REC-Inventory and Refrence as NJ_C1_RY** inventory
+and Click on  execute and close button",Rec Inventory trade should be listed on Trading Explorer,
+,,,,,,5,"Go to View->Balance->Get Summary, and you will see the quantity booked on Physical deal reflecting here as well.",Internal portfolio should be the same on this inventory trade and REC Inventory deal should be updated ,
+3,TC03_EC,TS_EC_REC_Physical_Inventory_Update,,New,Manual,1,Login to Endur,User should be successfully logged in to the Endur.,Low
+,,,,,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'Trading Explorer Desktop' ,The 'Trading Explorer Desktop' should open successfully,
+,,,,,,3,Click on the 'Open Query Manager' button and select the Deal Number from TC01_EC and click on execute and close button,User should be successfully open the Deal,
+,,,,,,4,"Go to File, then click on Clear Tran No. to proceed","New deal should be opened with:
+Tran no.= 0
+Deal no.= 0
+Status=Pending",
+,,,,,,5,"Choose the following parameters:
+Quantity = 8,459
+Price - 7.
+Start date = 1 Aug, 2025
+End Date = 31 Aug, 2025
+ Keep Product, Vintage and Portfolio to be the same. ",The selected parameters should be applied successfully,
+,,,,,,6,"From the Action menu bar, select ""to Validated"" status from the drop-down list, then click the Process button.","user should successfully book the deal, generating and displaying the Deal No. and Tran No. for the Physical RECS trade.
+
+Note:Note down the deal number.",
+,,,,,,7,Go to 'Trading Explorer Desktop'-> Click on the 'Open Query Manager' button->selecet the Ins Type= REC-INVENTORY and Reference= NJ_C1_RY**.,REC Inventory trade should be listed on Trading Explorer Successfully,
+,,,,,,8,"Go to View->Balances and filter on Non-Zero inv_adj_quantity rows
+You'll notice that no new inventory trade has been created but the inventory trade from TC02_EC has been updated","No new inventory trade should be created and existing inventory trade should get updated for same Product, Vintage and Portfolio combination.",
+4,TC04_EC,TS_EC_REC_Ledger Balance,,New,Manual,1,Login to Endur,User should be successfully logged in to the Endur.,Low
+,,,,,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'Trading Explorer Desktop' ,The 'Trading Explorer Desktop' should open successfully,
+,,,,,,3,"Click on the 'Open Query Manager' button and select the Rec-Inventory deal pulled from TC03_EC
+and click on execute and close button",User should be successfully open the Deal,
+,,,,,,4,In Rec Inventory deal->Go to View->Balance,User should be able to open Balance window,
+,,,,,,5,"Select Start Date as Jul 01, 2025 and End Date as Aug 31, 2025. Click on ""Get Summary""",The Balance should be queries on the UI,
+,,,,,,6,Filter out all the 0s on inv_adj_quantity column,You should see a balance of 4000 respectively on flow date of End of Jul and Aug in Balance UI,
+5,TC05_EC,TS_EC_REC_Link Certificates_Fully Delivered,,New,Manual,1,Login to Endur,User should be successfully logged in to the Endur.,Low
+,,,,,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'Trading Explorer Desktop' ,The 'Trading Explorer Desktop' should open successfully,
+,,,,,,3,Click on the 'Open Query Manager' button  and select the  previously booked REC-PHYSICAL deal from TC03_EC,User should be successfully open the Deal,
+,,,,,,4,"Go to File, then click on Clear Tran No. to proceed","New deal should be opened with:
+Tran no.= 0
+Deal no.= 0
+Status=Pending",
+,,,,,,5,"Select Start and End Date to be of Past month i.e. 01 May 2025 and 31 May 2025.
+Add another leg as Start Date = 01 Jun 2025 and End Date = 30 Jun 2025 and Quantities as 5000 and 7000 respectively.",Added two legs with the specified dates and quantities—5000 for May and 7000 for June.,
+,,,,,,6,"From the Action menu bar, select ""to Validated"" status from the drop-down list, then click the Process button.","user should successfully book the deal, generating and displaying the Deal No. and Tran No. for the Physical RECS trade.
+
+Note:Note down the deal number.",
+,,,,,,7,"Click on Certificates Tab after the deal is booked.
+Click on link->Click on Line Item with Remaining Quantity as 5000 and say OK.
+On the next prompt, change the date to May 21 and keep the quantity as 5000 and Say Ok again.
+Click on Save.","A line record should be created on the Certificates mail UI.
+On Primary tab, the May line Item should now be ""Fully Delivered under ""EC Delivery Complete"" column",
+6,TC06_EC,TS_EC_REC_Link Certificates_Partially Delivered,,New,Manual,1,Login to Endur,User should be successfully logged in to the Endur.,Low
+,,,,,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'Trading Explorer Desktop' ,The 'Trading Explorer Desktop' should open successfully,
+,,,,,,3,"Click on the 'Open Query Manager' button  and select the  previously booked REC-PHYSICAL deal from TC05_EC
+Click on certificates and Go to Link button",User should be able to open EC selection window,
+,,,,,,4,"Click on Line Item with 7000 volume and say Ok.
+On the Next Prompt, Select Date as current session date and put the volume as 2000. Say Ok and Save.",A line record should be created on the Certificates mail UI.,
+,,,,,,5,"The June line Item should say ""Partially Delivered"" in EC Delivery Complete column","On Primary tab, the May line Item should now be ""Partially Delivered under ""EC Delivery Complete"" column",
+,,,,,,6,Go to the primary tab and select One Step Amend the trade from Action dropdown and click on process.,User should be able to Amended the deal and deal should be in Validated status.,
+7,TC07_EC,TS_EC_REC_Partial And Full Ledger Balance,,New,Manual,1,Login to Endur,User should be successfully logged in to the Endur.,Low
+,,,,,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'Trading Explorer Desktop' ,The 'Trading Explorer Desktop' should open successfully,
+,,,,,,3,"Click on the 'Open Query Manager' button  and Select ins_Type as REC-Inventory and Refrence as NJ_C1_RY** inventory
+and click on Execute and close button",User should be successfully open the Deal,
+,,,,,,4,"Go to View -> Balance.
+Select start and End Date as May 01, 2025 and July 31, 2025 and click on 'Get Summary' button
+ Filter on All Non-Zero items under inv_adj_quantity","Delivered balances should appear, both Partially Delivered and Fully Delivered in the settled months.",
+8,TC08_EC,TS_EC_REC_Fee_Check,,,,1,Login to Endur,User should be successfully logged in to the Endur.,Low
+,,,,,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'Trading Explorer Desktop' ,The 'Trading Explorer Desktop' should open successfully,
+,,,,,,3,"Click on the 'Open Query Manager' button  and Select Ins type=REC Physical
+and click on Execute and close button
+Open any of the REC-Physical Deal on which volumes were recorded",User should be successfully open the Deal,
+,,,,,,4,"Go to the Fees Tab on the Deal.
+You should see EC delivery Fees which will have same Fee as the Price recorded on Deal Leg. Fee status should be Delivered for the volume that has been linked in TC_06. For any Pending Volumes (Partially Delivered), there would be another row as Undelivered for the remaining quantity.","
+User should see the EC Delivery Fees on the deal leg.",
+9,TC09_EC,TS_EC_REC_Confirmations,,New,Manual,1,Login to Endur,User should be successfully logged in to the Endur.,Low
+,,,,,,2,Go to the Launch Avaliable Services and select the Document Center-Desktop,User should be able to open Document Center desktop successfully,
+,,,,,,3,Click on Confirms tab,User should be able to open Confirms tab,
+,,,,,,4,Query for view - DOC_Confirms_Phys_Power,User should be able to see all records,
+,,,,,,5,Expand EC and Select External LE as *** in the Tree.,Confirmations should appear on UI on Right Side of the Confirmations Tab,
+,,,,,,6,Select on the line item pertaining to REC-Physical Deal that was was queried in TC08_EC,The system should display the queried REC-Physical Deal from TC08_EC for review.,
+,,,,,,7,"Click on Preview Event Data Icon (White Color Small Icon representing a document) that Appears just above the ""View"".",Document will mention Buyer and Seller Information with Basic Commercial Items and Product Specific Terms.,
+10,TC10_EC,TS_EC_REC_Invoicing,,New,Manual,1,Open Doc Center as done in TC09_EC,Document Center should Open,Low
+,,,,,,2,Go to Invoices tab,Invoices tab should open.,
+,,,,,,3,"Query for ""Doc_Invoices_Physical Power"" from View",Query should bring in data in a Tree Structure,
+,,,,,,4,Click on ***COMMODITIES under Tree view/External Legal Entity,Documents should appear on Right Hand Side of Invoices UI,
+,,,,,,5,Select on Deal number used in TC08_EC and TC09_EC (For verifying Confirmations),The system should display the deal number from TC08_EC and TC09_EC,
+,,,,,,6,"Click on ""Preview Event Data"" icon as done in TC09_EC","Invoice document will appear with Deal Number, Volume and Settlement Amount. Header will contain the information of Parties, invoice date and other relevant information.",
+,,,,,,,,,

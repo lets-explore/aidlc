@@ -1,0 +1,626 @@
+﻿TC ID,Test Case Name,Test Step No.,Description,Expected Result,Test Case Complexity
+TC01_General_Desktop_Corporate_Risk,TS_General_Desktop_Corporate Risk,1,"Prerequisites: User should have rights to Add,Save,Delete or Reload Rows
+Login to Endur",User should be able to Login successfully,High
+,,2,On OpenLink Endur Master Console -> click on Desktops menu and select 'Corporate Risk' Desktop ,User should be able to open 'Corporate Risk' Desktop,
+,,3,Click on the 'Legal Entities' Tab ,User should be able to open 'Legal Entities' Tab and records should be displayed,
+,,4,"Click on the Add Row button and enter the value mentioned below:
+1. Legal Entity
+2. Child Legal Entity
+3. Exclude?",User should be able to add new record and New Row should be displayed ,
+,,5,Click on Save button ,User should be able to save the record,
+,,6,Select the created row and click on Delete button,user should be able to Delete the record,
+,,7,Click on the Reload button,Record should be displayed again,
+,,8,Select the created row and click on Delete button,user should be able to Delete the record,
+,,9,Click on Save button,"Pop up message will be displayed- ""Warning! Deleted Row have been detected Click 'OK' to Save""  .Click at the ok button.",
+,,10,Click on the Reload button,Record should not be displayed,
+,,11,Click on the 'Portfolios' Tab ,User should be able to open 'Portfolios' Tab and records should be displayed,
+,,12,"Click on the Add Row button  and enter the value mentioned below:
+1. Portfolio
+2. Exclude?
+3.Qury Name
+4. Show Hedges?",User should be able to add new record and New Row should be displayed ,
+,,13,Click on Save button ,User should be able to save the record,
+,,14,Select the created row and click on Delete button,user should be able to Delete the record,
+,,15,Click on the Reload button,Record should be displayed again,
+,,16,Select the created row and click on Delete button,user should be able to Delete the record,
+,,17,Click on Save button,"Pop up message will be displayed- ""Warning! Deleted Row have been detected Click 'OK' to Save"". Click at the ok button.",
+,,18,Click on the Reload button,Record should not be displayed,
+,,19,Click on the 'Consolidated Risk Report' Tab ,User should be able to open 'Consolidated Risk Report' Tab and records should be displayed,
+,,20,"Click on the Add Row button and   enter the value mentioned below:
+1. Legal Entity
+2. Close Date
+3. VaR Type
+4. Currency
+5. Tax Rate
+6. Forecast Cashflow
+7. Policy Limit",User should be able to add new record and New Row should be displayed ,
+,,21,Click on Save button ,User should be able to save the record,
+,,22,Click Reload the UDW,User should be able to Reload the record,
+,,23,Select the created row and click on Delete button,user should be able to Delete the record,
+,,24,Click on the Reload button,Record should be displayed again,
+,,25,Select the created row and click on Delete button,user should be able to Delete the record,
+,,26,Click on Save button,"Pop up message will be displayed- ""Warning! Deleted Row have been detected Click 'OK' to Save"". Click at the ok button.",
+,,27,Click on the Reload button,Record should not be displayed,
+,,28,Click on the 'Consolidated Risk Plugs' Tab ,User should be able to open 'Consolidated Risk Plugs' Tab and records should be displayed,
+,,29,"Click on the Add Row button  and enter the value mentioned below:
+1. Legal Entity
+2. Close Date
+3. Plug Type
+4. Sequence
+5. Explosure Type
+6. Description
+7. Value at Risk
+8. Tax Adjusted?",User should be able to add new record and New Row should be displayed ,
+,,30,Click on Save button ,User should be able to save the record,
+,,31,Click on the reload button.,User should be able to Reload the record,
+,,32,Select the created row and click on Delete button,user should be able to Delete the record,
+,,33,Click on the Reload button,Record should be displayed again,
+,,34,Select the created row and click on Delete button,user should be able to Delete the record,
+,,35,Click on Save button,"Pop up message will be displayed- ""Warning! Deleted Row have been detected Click 'OK' to Save"". Click at the ok button.",
+,,36,Click on the Reload button,Record should not be displayed,
+,,37,Click on the 'Collateral by Counterparty' Tab ,User should be able to open 'Collateral by Counterparty' Tab and records should be displayed,
+,,38,"Click on the Add Row button  and enter the value mentioned below:
+1. Internal Legal Entity
+2. External Legal Entity
+3. Collateral
+4. Collateral Currency",User should be able to add new record and New Row should be displayed,
+,,39,Click on Save button ,User should be able to save the record,
+,,40,Click Reload the UDW,User should be able to Reload the record,
+,,41,Select the created row and click on Delete button,user should be able to Delete the record,
+,,42,Click on the Reload button,Record should be displayed again,
+,,43,Select the created row and click on Delete button,user should be able to Delete the record,
+,,44,Click on Save button,"Pop up message will be displayed- ""Warning! Deleted Row have been detected Click 'OK' to Save"". Click at the ok button.",
+,,45,Click on the Reload button,Record should not be displayed,
+,,46,Click on the 'VaR Config' Tab ,User should be able to open 'VaR Config' Tab and records should be displayed,
+,,47,"Click on the Add Row button  and enter the value mentioned below:
+1. VaR Type
+2. VaR Sub Type
+3. SIM Def
+4. Int Entity
+5. Query Name
+6. Currently
+7. Active
+8. EOD Only
+9. Priority",User should be able to add new record and New Row should be displayed ,
+,,48,Click on Save button ,User should be able to save the record,
+,,49,Click Reload the UDW,User should be able to Reload the record,
+,,50,Select the created row and click on Delete button,user should be able to Delete the record,
+,,51,Click on the Reload button,Record should be displayed again,
+,,52,Select the created row and click on Delete button,user should be able to Delete the record,
+,,53,Click on Save button,"Pop up message will be displayed- ""Warning! Deleted Row have been detected Click 'OK' to Save"". Click at the ok button.",
+,,54,Click on the Reload button,Record should not be displayed,
+TC02_General_Desktop_UDW_Trade_Listing,TS_General_Desktop_UDW Trade Listing,1,Login to Endur,User should be able to Login successfully,Medium
+,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'UDW Trade Listing' Desktop ,User should be able to open 'UDW Trade Listing' Desktop,
+,,3,Click on the 'Open Query Manager' button and Select any Ins type/Deal NO./Tran no./Tran Status and click on execute and close button,User should be able to Query successfully and respective deals will be populated,
+,,4,"Click on the 'Run Named Simulation' Tab, Select any task and click on Cancel button ","User should be able to open ""Choose Simulation/Task Window"" successfully",
+,,5,"Go to the Definition dropdown, Select any one and click on the update button",User should be able to see the records  ,
+,,6,Go to the Loaded Query dropdown and select any query from the list,User should be able to see the records based on new query ,
+,,7,Click on the Run Full Simulation Tab. ,User should be able to open 'Portfolio Reval:AVS Generic simulation' window Successfully,
+,,8,Click on the Configure tab,User should be able to open 'Trade Listing Definition Attributes' window,
+TC03_General_Desktop_UTM_Desktop,TS_General_Desktop_UTM_Desktop,1,"Prerequisites: User should have rights to Add,Save,Delete Rows
+Login to Endur",User should be able to Login successfully,Medium
+,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'UTM Desktop' Desktop ,User should be able to open 'UTM Desktop' Desktop,
+,,3,Click on the 'Config' Tab and hit Run button,User should be able to open 'Config' Tab and records should be displayed,
+,,4,"Click on the Add Row button  and enter the value mentioned below:
+1. Table Name
+2. Sort Order
+3. Column Name
+4. Column Title
+5. Column Type
+6. Cell Type
+7. Menu
+8. MultiMenu
+9. Sort By This Column
+10. Selection Filter
+11. Format
+12. Project Name
+
+Note- You can also hit the ""Copy Down "" button to copy the previous field value in the cell.",User should be able to add new record and New Row should be displayed,
+,,5,Click on the Save button,User should be able to save the record,
+,,6,Select  the newly created Row and Click on the 'Copy Row' button,User should be able to Copy same row ,
+,,7,Select the created row and click on Delete button,user should be able to Delete the record,
+,,8,Click on the Save button,User should be able to save the record,
+,,9,Click on the 'Menus' Tab and hit Run button,User should be able to open 'Menus' Tab and records should be displayed,
+,,10,"Go to the Menus, Click on the Add Row button  and enter the value mentioned below:
+1. Menu Name
+2. Menu Table
+3. Menu Column
+4. Sort Column
+5. ID Column
+6. Where Clause
+7. None-Item
+8. None-Item ID
+9. Show IDs
+10. Project Name
+
+Note- You can also hit the ""Copy Down "" button to copy the previous field value in the cell.",User should be able to add new record and New Row should be displayed,
+,,11,Click on the Save button,User should be able to save the record,
+,,12,Select  the newly created Row and Click on the 'Copy Row' button,User should be able to Copy row ,
+,,13,Select the created row and click on Delete button,user should be able to Delete the record,
+,,14,Click on the Save button,User should be able to save the record,
+,,15,Click on the 'Menus' Tab ,User should be able to open 'Menus' Tab and records should be displayed,
+,,16,Go to the Multi Menus and hit Run Button.,Data should be loaded at the muti menus section,
+,,17,"Click on the Add Row button  and enter the value mentioned below:
+1. Multi Menu Name
+2. Menu Name
+3. Criteria 1 Column
+4. Criteria 1
+5. Criteria 2 Column
+6. Criteria 2
+7. Project Name
+
+Note- You can also hit the ""Copy Down "" button to copy the previous field value in the cell.",User should be able to add new record and New Row should be displayed ,
+,,18,Click on the Save button,User should be able to save the record,
+,,19,Select  the newly created Row and Click on the 'Copy Row' button,User should be able to Copy row ,
+,,20,Select the created row and click on Delete button,user should be able to Delete the record,
+,,21,Click on the Save button,User should be able to save the record,
+TC04_General_Desktop_XREF_Maintenance,TS_General_Desktop_XREF_Maintenance,1,"Prerequisites: User should have rights to Add,Save,Delete or Reload Rows
+Login to Endur",User should be able to Login successfully,High
+,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'XREF Maintenance' Desktop ,User should be able to open 'XREF Maintenance' Desktop,
+,,3,Click on the 'XREF Counterparty' Tab ,User should be able to open 'XREF Counterparty' Tab and records should be displayed,
+,,4,"Click on the Add Row button  and enter the value mentioned below:
+1. Account ID
+2. From System
+3. From Company
+4. olflegalentity
+5. olfbusinessunit
+6. Description
+7. Comments
+8. Int/Ext
+9. ID",User should be able to add new record and New Row should be displayed ,
+,,5,Click on Save button ,User should be able to save the record,
+,,6,Select the created row and click on Delete button,user should be able to Delete the record,
+,,7,Click on the Reload button,Record should be displayed again,
+,,8,Select the created row and click on Delete button,user should be able to Delete the record,
+,,9,Click on Save button,"Pop up message will be displayed- ""Warning! Deleted Row have been detected Click 'OK' to Save"" and Click the ok button ",
+,,10,Click on the Reload button,Record should not be displayed,
+,,11,Click on the 'XREF Location' Tab ,User should be able to open 'XREF Location' Tab and records should be displayed,
+,,12,"Click on the Add Row button and   enter the value mentioned below:
+1. From Pipeline
+2. From System
+3. From Zone
+4. From Location
+5. OLF Pipeline ID
+6. OLF Pipeline Name
+7. OLF Zone ID
+8. OLF Zone Name
+9. OLF Location ID
+10.OLF Location Name
+11. Daily Index
+12. Monthly Index
+13. Portfolio Name",User should be able to add new record and New Row should be displayed ,
+,,13,Click on Save button ,User should be able to save the record,
+,,14,Select the created row and click on Delete button,user should be able to Delete the record,
+,,15,Click on the Reload button,Deleted record should be displayed again,
+,,16,Select the created row and click on Delete button,user should be able to Delete the record,
+,,17,Click on Save button,"Pop up message will be displayed- ""Warning! Deleted Row have been detected Click 'OK' to Save"" and Click the ok button ",
+,,18,Click on the Reload button,Record should not be displayed,
+,,19,Click on the 'XREF Trader' Tab ,User should be able to open 'XREF Trader' Tab and records should be displayed,
+,,20,"Click on the Add Row button  and enter the value mentioned below:
+1. From System
+2. From Deal Maker
+3. OLF Trader
+4. Portfolio Name",User should be able to add new record and New Row should be displayed ,
+,,21,Click on Save button ,User should be able to save the record,
+,,22,Select the created row and click on Delete button,user should be able to Delete the record,
+,,23,Click on the Reload button,Record should be displayed again,
+,,24,Select the created row and click on Delete button,user should be able to Delete the record,
+,,25,Click on Save button,"Pop up message will be displayed- ""Warning! Deleted Row have been detected Click 'OK' to Save"" and Click the ok button ",
+,,26,Click on the Reload button,Record should not be displayed,
+,,27,Click on the 'XREF Price Unit' Tab ,User should be able to open 'XREF Price Unit' Tab and records should be displayed,
+,,28,"Click on the Add Row button  and enter the value mentioned below:
+1. From Price Unit
+2. Currency
+3. Unit
+4. String Currency
+5.- String Unit
+6. ID",User should be able to add new record and New Row should be displayed ,
+,,29,Click on Save button ,User should be able to save the record,
+,,30,Select the created row and click on Delete button,user should be able to Delete the record,
+,,31,Click on the Reload button,Deleted record should be displayed again,
+,,32,Select the created row and click on Delete button,user should be able to Delete the record,
+,,33,Click on Save button,"Pop up message will be displayed- ""Warning! Deleted Row have been detected Click 'OK' to Save"" and Click the ok button ",
+,,34,Click on the Reload button,Record should not be displayed,
+,,35,Click on the 'XREF Grade' Tab ,User should be able to open 'XREF Grade' Tab and records should be displayed,
+,,36,"Click on the Add Row button  and enter the value mentioned below:
+1. Egistix Grade
+2. Openlink Grade
+3. From System",User should be able to add new record and New Row should be displayed ,
+,,37,Click on Save button ,User should be able to save the record,
+,,38,Select the created row and click on Delete button,user should be able to Delete the record,
+,,39,Click on the Reload button,Record should be displayed again,
+,,40,Select the created row and click on Delete button,user should be able to Delete the record,
+,,41,Click on Save button,"Pop up message will be displayed- ""Warning! Deleted Row have been detected Click 'OK' to Save"" and Click the ok button ",
+,,42,Click on the Reload button,Deleted record should not be displayed,
+TC05_General_Desktop_Static_Data,TS_General_Desktop_Static Data,1,"Prerequisites: User should have rights to Add,Save,Delete or Reload Rows
+Login to Endur",User should be able to Login successfully,Medium
+,,2,On Open Link Endur Master Console -> click on Launch Available Services menu and select 'Static Data' ,User should be able to open ' Generic Static Data' Desktop,
+,,3,"Click on the 'Delivery Event Type' Tab and hit on ""Edit"" button",User should be able to open 'Delivery Event Type' Tab and records should be displayed,
+,,4,"Click on the Add Row button  and enter the value mentioned below:
+1. Delivery Event Type Id
+2. Delivery Event Type Name
+3. Description
+4. Active",User should be able to add new record and Delivery Event Type Id by default come -1,
+,,5,Click on Save button ,User should be able to save the record,
+,,6,Select the created row and click on Delete button,user should be able to Delete the record,
+,,7,Click on the Reload button,"Pop up message will appear: Data has been modified. Would you like to save your changes? and  click on 'Yes' button
+New pop up message appear- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button",
+,,8,"Create one more record by hitting ""Add Row"" button and filling the necessary field and save. Now select the created row and click on Delete button",user should be able to Delete the record,
+,,9,Click on Save button ,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,10,Click on the Reload button,Record should not be displayed,
+TC06_General_Desktop_Risk_Control,TS_General_Desktop_Risk Control,1,Login to Endur ,User should be able to Login successfully,Very High
+,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'Risk Control' Desktop ,User should be able to open 'Risk Control' Desktop,
+,,3,"In Risk Control screen validate the following tabs are present. Navigate on each tab and ensure data is populated on tab :
+- DOA Matrix
+- Book Strategy Group
+- Legal Entity Group
+- Book Strategy
+- Book Strategy Group by Book Strategy
+- Auto Sleeve
+- User Sleeve Deal
+- Collateral By Counterparty
+- Portfolio To Book
+- Index Grouping",User should be able to see various mentioned tabs at Risk Control Desktop. Data should also be populated for each tab.,
+,,4,Click on 'Book Strategy Group' Tab,User should be able to open 'Book Strategy Group' Tab and records should be displayed,
+,,5,"Click on Add Row button and enter the value mentioned below:
+1. Book Strategy Group: ***",User should be able to add new record and New Row should be displayed  ,
+,,6,Click on Save button ,User should be able to save the record,
+,,7,Select the created row and click on Delete button,Record should be removed from the screen,
+,,8,Click on the Reload button,Record should be displayed again,
+,,9,Select the created row and click on Delete button,Record should be removed from the screen,
+,,10,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,11,Click on the Reload button,Record should not be displayed,
+,,12,Click on 'DOA Matrix' Tab,User should be able to open 'DOA Matrix' Tab and records should be displayed,
+,,13,"Click on Add Row button and enter the value mentioned below:
+1.Trader Name
+2. Authority Level
+3.Party Name
+4.Commodity Name
+5.Phys/Fin
+6.Tran Type
+7.Mahimum Term
+8.Term Unit
+9. Limit
+10.Limit Unit
+11.Lead Time
+12. Max Limit
+13. Max Limit Unit",User should be able to add new record fill the values in the mentioned fields,
+,,14,Click on Save button ,User should be able to save the record,
+,,15,Select the created row and click on Delete button,Created record should not be displayed,
+,,16,Click on the Reload button,Record should be displayed again,
+,,17,Select the created row and click on Delete button,Created record should not be displayed,
+,,18,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,19,Click on the Reload button,Deleted Record should not be displayed,
+,,20,Click on 'Legal Entity Group' Tab,User should be able to open 'Legal Entity Group' Tab and records should be displayed,
+,,21,"Click on Add Row button and enter the value mentioned below:
+1. Legal Entity : ***
+2. Book Strategy :***",User should be able to add new record and New Row should be displayed  ,
+,,22,Click on Save button ,User should be able to save the record,
+,,23,Select the created row and click on Delete button,user should be able to Delete the record,
+,,24,Click on the Reload button,Deleted record should be displayed again,
+,,25,Select the created row and click on Delete button,user should be able to Delete the record,
+,,26,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,27,Click on the Reload button,Record should not be displayed,
+,,28,Click on 'Book Strategy' tab,User should be able to open 'Book Strategy' Tab and records should be displayed,
+,,29,"Click on Add Row button and enter the value mentioned below::
+1. Book Strategy
+2. Book Order
+3. Active ",User should be able to add new record and New Row should be displayed  ,
+,,30,Click on Save button ,User should be able to save the record,
+,,31,Select the created row and click on Delete button,user should be able to Delete the record,
+,,32,Click on the Reload button,Record should be displayed again,
+,,33,Select the created row and click on Delete button,user should be able to Delete the record,
+,,34,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,35,Click on the Reload button,Record should not be displayed,
+,,36,Click on 'Book Strategy Group by Book Strategy' tab,User should be able to open 'Book Strategy Group by Book Strategy' Tab and records should be displayed,
+,,37,"Click on Add Row button and enter the value mentioned below:
+1. Book Strategy Group: ***
+2. Book Strategy: ***
+3. Book Strategy Active",User should be able to add new record and New Row should be displayed  ,
+,,38,Click on Save button ,User should be able to save the record,
+,,39,Select the created row and click on Delete button,user should be able to Delete the record,
+,,40,Click on the Reload button,Record should be displayed again,
+,,41,Select the created row and click on Delete button,user should be able to Delete the record,
+,,42,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,43,Click on the Reload button,Record should not be displayed,
+,,44,Click on 'Auto Sleeve' tab,User should be able to open 'Auto Sleeve' Tab and records should be displayed,
+,,45,"Click on Add Row button and enter the value mentioned below:
+1. Internal BU: ***
+2. Internal Entity: ***
+3. Internal Portfolio: ***
+4. Offset BU: ***
+5. Offset Entity: ***
+6. Offset Portfolio: ***
+7. Active: Yes",User should be able to add new record and New Row should be displayed  ,
+,,46,Click on Save button ,User should be able to save the record,
+,,47,Select the created row and click on Delete button,user should be able to Delete the record,
+,,48,Click on the Reload button,Deleted Record should be displayed again,
+,,49,Select the created row and click on Delete button,user should be able to Delete the record,
+,,50,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,51,Click on the Reload button,Record should not be displayed,
+,,52,Click on 'User Sleeve Deal' tab ,User should be able to open 'User Sleeve Deal' Tab and records should be displayed,
+,,53,"Click on Add Row button and enter the value mentioned below:
+1. Deal No.:***- reference deal number
+2. Sleeve deal Num: *** -reference deal number
+3. Sleeve Tran Type:Original Offset
+4. Sleeve allocation: ***",User should be able to add new record and New Row should be displayed  ,
+,,54,Click on Save button ,User should be able to save the record,
+,,55,Select the created row and click on Delete button,user should be able to Delete the record,
+,,56,Click on the Reload button,Record should be displayed again,
+,,57,Select the created row and click on Delete button,user should be able to Delete the record,
+,,58,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,59,Click on the Reload button,Record should not be displayed,
+,,60,"1. Click on Import button
+2. Pop up name 'Import CVS File' will appear
+3. Load the correct parameters in the felid name
+-Import CSV File
+-File contains A Header Rows? (Y/N)
+and Click on Cancel button","Pop up message will be displayed- Java.lang.NullPointerException
+Unable to execute script '***':Plugin Failed. Please Confirm Script belongs to the correct category,
+and Click on 'OK'  ",
+,,61,"Click on Export button
+2. Pop up name 'Export CVS File' will appear
+3. Load the correct parameters in the felid name
+-Export CSV File
+and Click on OK button",Popup should be displayed with message File exported successfully along with the path of the file as well.,
+,,62,Click on 'Collateral by Counterparty' tab,User should be able to open 'Collateral by Counterparty' Tab and records should be displayed,
+,,63,"Click on Add Row button and select the value from the drop down mentioned below:
+1. Internal Legal Entity:***
+2. External Legal Entity: ***
+3. Collateral: 0
+4. Collateral Currency: USD",User should be able to add new record and New Row should be displayed  ,
+,,64,Click on Save button ,User should be able to save the record,
+,,65,Select the created row and click on Delete button,user should be able to Delete the record,
+,,66,Click on the Reload button,Record should be displayed again,
+,,67,Select the created row and click on Delete button,user should be able to Delete the record,
+,,68,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,69,Click on the Reload button,Record should not be displayed,
+,,70,Click on 'Portfolio to book' tab,User should be able to open 'Portfolio to book' Tab and records should be displayed,
+,,71,"Click on Add Row button and enter the value mentioned below:
+1. Portfolio: ***
+2. Book Strategy: Financial - ***",User should be able to add new record and New Row should be displayed  ,
+,,72,Click on Save button ,User should be able to save the record,
+,,73,Select the created row and click on Delete button,user should be able to Delete the record,
+,,74,Click on the Reload button,Deleted Record should be displayed again,
+,,75,Select the created row and click on Delete button,user should be able to Delete the record,
+,,76,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,77,Click on the Reload button,Record should not be displayed,
+,,78,Click on 'Index Grouping' tab,User should be able to open 'Index Grouping' Tab and records should be displayed,
+,,79,"Click on Add Row button and enter the value mentioned below:
+1. group_Id
+2. group_name
+3. Index Name
+4.ID - (this will be auto generated)",User should be able to add new record and New Row should be displayed  ,
+,,80,Click on Save button ,User should be able to save the record,
+,,81,Select the created row and click on Delete button,user should be able to Delete the record,
+,,82,Click on the Reload button,Record should be displayed again,
+,,83,Select the created row and click on Delete button,user should be able to Delete the record,
+,,84,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,85,Click on the Reload button,Record should not be displayed,
+,,86,Execute the above steps 1-85 in pre and post environment both the data matches,user should be able to match the data in both pre and post environment,
+TC07_General_Desktop_System_Administration,TS_General_Desktop_System Administration,1,Login to Endur ,User should be able to Login successfully,High
+,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'System Administration' Desktop ,User should be able to open 'System Administration' Desktop ,
+,,3,"In System Administration screen, there are following tabs and also navigate on each tab and ensure data is populated on tab :
+ -Email Distribution
+-Client Pick Lists
+-Plugin Registry
+-Power Payment Calendar ",User should be able to see all tabs ,
+,,4,Click on 'Email Distribution' tab,User should be able to open 'Email Distribution' Tab and records should be displayed,
+,,5,Click on 'Add Distribution list' button and enter the Name of whom you want to enter and Click on OK button and check distribution list is added ,User should be able to add new record and New Row should be displayed  ,
+,,6,Click on Save button ,User should be able to save the record,
+,,7,Select the created row and click on Delete button,user should be able to Delete the record,
+,,8,Click on the Reload button,Record should be displayed again,
+,,9,Select the created row and click on Delete Row  button,user should be able to Delete the record,
+,,10,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,11,Click on the Reload button,Record should not be displayed,
+,,12,Click on the Remove Dist. List button,"1. Pop up message will be displayed-'Parameter' window open
+2. Select any Distrubution List in dropdown
+and Click on Cancle button",
+,,13,Click on the Remove Invalid mails  button,"1. Pop up message will be displayed-'Remove all Invalid mails addresses from all Distribution List '
+Click on  Cancel button",
+,,14,"Click on 'Client Pick List' tab
+Enter the data in picklist dropdown(acctg_deal_type) and Click on Ok Button",User should be able to open 'Client Pick List' Tab and records should be displayed,
+,,15,"Click on Add Row button and enter the value mentioned below:
+acctg_deal_type_id:200
+acctg_deal_type: Baseload
+active: 1",User should be able to add new record and New Row should be displayed  ,
+,,16,Click on Save button ,User should be able to save the record,
+,,17,Select the created row and click on Delete button,user should be able to Delete the record,
+,,18,"1. Click on the Reload button
+2. Parameter window will be open, Enter the data in picklist dropdown(acctg_deal_type)
+and click on OK button",Record should be displayed again,
+,,19,Select the created row and click on Delete button,user should be able to Delete the record,
+,,20,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,21,"1. Click on the Reload button
+2. Parameter window will be open, Enter the data in picklist dropdown(acctg_deal_type)
+and click on OK button",Record should be displayed again,
+,,22,Click on 'Plugin Registry' tab,User should be able to open 'Plugin Registry' Tab and records should be displayed,
+,,23,"Click on Add Row button and select the value mentioned below:
+1. plugin Name:***
+2. Parameter Data Type: COL_DOUBLE
+3. Parameter Value: 0.02
+4. Parameter Description: Test add button",User should be able to add new record and New Row should be displayed  ,
+,,24,Click on Save button ,User should be able to save the record,
+,,25,Select the created row and click on Delete button,user should be able to Delete the record,
+,,26,Click on the Reload button,Record should be displayed again,
+,,27,Select the created row and click on Delete button,user should be able to Delete the record,
+,,28,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,29,Click on the Reload button,Record should not be displayed,
+,,30,Click on 'Power Payment Calendar' tab,User should be able to open 'Power Payment Calendar'  Tab and records should be displayed,
+,,31,"Click on Add Row button and enter the value mentioned below:
+1. Market: ***
+2. Billing Cycle: Monthly
+3. Flow Date: 03/01/2025
+4. Invoice Date: 04/17/2025
+5. Payment Date: 04/20/2025
+Note: Please do change the date as per the system date ",User should be able to add new record and New Row should be displayed  ,
+,,32,Click on Save button ,User should be able to save the record,
+,,33,Select the created row and click on Delete button,user should be able to Delete the record,
+,,34,Click on the Reload button,Record should be displayed again,
+,,35,Select the created row and click on Delete button,user should be able to Delete the record,
+,,36,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,37,Click on the Reload button,Record should not be displayed,
+,,38,"Click on Export button
+2. Pop up name 'Export CVS File' will appear
+3. Load the correct parameters in the felid name
+-Export CSV File
+and Click on Cancel button","Pop up message will be displayed- Java.lang.NullPointerException
+Unable to execute script '***':Plugin Failed. Please Confirm Script belongs to the correct category,
+and Click on 'OK'  ",
+,,39,Execute the above steps 1-38 in pre and post environment both the data matches,user should be able to match the data in both pre and post environment,
+TC08_General_Desktop_Treasury,TS_General_Desktop_Treasury,1,Login to Endur ,User should be able to Login successfully,High
+,,2,On Open Link Endur Master Console -> click on Desktops menu and select 'Treasury' Desktop ,User is able to see Treasury,
+,,3,"In Treasury screen there are following tabs and also navigate on each tab and ensure data is populated on tab: -
+- User Investment Security
+- CP Limits
+- User Deal Type
+-ACCT LOB Desc",User should be able to see Mentioned Tabs at the Treasury Screen,
+,,4,Click on 'User Investment Security' tab ,User should be able to open 'User Investment Security'  Tab and records should be displayed,
+,,5,"Click on Add Row button and enter the value mentioned below:
+1. Security :***
+2. Rating: A1/P1",User should be able to add new record and New Row should be displayed  ,
+,,6,Click on Save button ,User should be able to save the record,
+,,7,Select the created row and click on Delete button,user should be able to Delete the record,
+,,8,Click on the Reload button,Record should be displayed again,
+,,9,Select the created row and click on Delete button,user should be able to Delete the record,
+,,10,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,11,Click on the Reload button,Record should not be displayed,
+,,12,Click on 'CP Limits' tab ,User should be able to open 'CP Limits'  Tab and records should be displayed,
+,,13,"Click on Add Row button and enter the value mentioned below:
+1. Counterparty=<***>
+2. Currency= <GBP>
+3.  Counterparty limit=  <111111111>",User should be able to add new record and New Row should be displayed  ,
+,,14,Click on Save button ,User should be able to save the record,
+,,15,Select the created row and click on Delete button,user should be able to Delete the record,
+,,16,Click on the Reload button,Record should be displayed again,
+,,17,Select the created row and click on Delete button,user should be able to Delete the record,
+,,18,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,19,Click on the Reload button,Record should not be displayed,
+,,20,Click on User Deal Type tab,User should be able to open 'User Deal Type'  Tab and records should be displayed,
+,,21,"Click on Add Row button and enter the value mentioned below:
+1. Deal Type:***
+2. Class",User should be able to add new record and New Row should be displayed  ,
+,,22,Click on Save button ,Newly created row should be save .,
+,,23,Select the created row and click on Delete Row button And Save.,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,24,Click on the Reload button,Record should not be displayed,
+,,25,Click on 'ACCT LOB Desc' tab,User should be able to open 'ACCT LOB Desc'  Tab and records should be displayed,
+,,26,"Click on Add Row button and enter the value mentioned below:
+1. LOB Description
+2. LOB Account
+3. LOB Segment
+4. OLF Short Name
+5. Toolset",User should be able to add new record and New Row should be displayed  ,
+,,27,Click on Save button ,User should be able to save the record,
+,,28,Select the created row and click on Delete button,user should be able to Delete the record,
+,,29,Click on the Reload button,Record should be displayed again,
+,,30,Select the created row and click on Delete button,user should be able to Delete the record,
+,,31,Click on Save button,Pop up message will be displayed- Warning! Deleted Row have been detected Click 'OK' to Save and Click the ok button ,
+,,32,Click on the Reload button,Record should not be displayed,
+,,33,Repeat steps 1-32 in pre and post environments.  Compare results,Results should match in both environments,
+TC09_General_Desktop_Reference_Manager,TS_General_Desktop_Reference Manager,1,Login to Endur ,Login successfully,High
+,,2,Click on Openlink Endur Master Console-->Click On Desktop Menu-->Select Reference Explorer Desktop,Reference Explorer Desktop window should be open ,
+,,3,Click on Business Unit on left panel,Business Unit all records should be displayed ,
+,,4,Double click on any record,New window should be open with that  record,
+,,5,User click on upper left(under File button) conner on New Business Unit,All the filed should be blank and user should enter the new details,
+,,6,"User enter below details:
+Short Name:
+Status:",All the details should be enter and status should be Authorized,
+,,7,Click on Save Business Unit,Window pops ups and asked to save the changes. Click on Yes ,
+,,8,Click on filter and search the record created,User should be able to find the record,
+,,9,Right click on record and select Delete Business Unit,"Pop- up window will appear and ask for the confirmation.
+Deleting party  destroy all data pertaining to this party  (There is no way to recover the data). Click on Yes.
+Record should be deleted",
+,,10,Search again for the same record on business unit,Record should not be found,
+,,11,Click on Legal Entity tab  on left panel,Legal Entity all records should be displayed ,
+,,12,Double click on any record,New window should be open with that  record,
+,,13,User click on upper left(under File button) conner on New Legal Entity,All the filed should be blank and user should enter the new details,
+,,14,"User enter below details:
+Short Name:
+Status:
+Full Name:
+Description:",All the details should be eneter and status should be Authorized,
+,,15,Click on Save Legal Entity,Window pops ups and asked to save the changes. Click on Yes ,
+,,16,Again new pop-up window appears and ask for please overwrite and accept shortname created,Click On OK and record will be saved,
+,,17,Click on filter and search the record created,User should be able to find the record,
+,,18,Right click on record and select Delete Legal Entity,"Pop- up window will appear and ask for the confirmation (and once deleted it cannot be recovered). Click on Yes.
+Record should be deleted",
+,,19,Search again for the same record on legal entity ,Record should not be found,
+,,20,Click on Personnel tab on left panel,Personnel records should be displayed ,
+,,21,Double click on any record,New window should be open with personnel editor for that record name,
+,,22,User click on upper left(under File button) conner on New Personnel,All the filed should be blank and user should enter the new details on personnel editor,
+,,23,"User enter below details:
+Short Ref  Name:
+Short Alias Name:
+Status:
+Last Name:
+Forename:
+Phone No:
+Business Unit:
+Legal Entities",All the record should be saved and status should be authorized,
+,,24,Click on filter and search the record created,User should be able to find the record,
+,,25,Right click on record and select Delete Personnel,"Pop- up window will appear and ask for the confirmation . Click on Yes.
+Record should be deleted",
+,,26,Search again for the same record on legal entity ,Record should not be found,
+,,27,Click on Portfolio tab on left panel,Portfolio records should be displayed ,
+,,28,Double click on any record,New window should be open with portfolio editor for that record name,
+,,29,User click on upper left(under File button) conner on New Portfolio,All the filed should be blank and user should enter the new details on portfolio editor,
+,,30,"User enter below details:
+Portfolio Short  Name:
+Portfolio Long Name:
+Portfolio Status:
+Under Info type:
+Select from dropdown Exposure Type:",All the record should be selected and  status should be authorized,
+,,31,Click on Save Button,Records should be saved,
+,,32,Go to portfolio tab and search from filter for the record created,Record should be displayed ,
+,,33,Right Click on record and select delete portfolio,"Pop- up window will appear and ask for the confirmation . Click on Yes.
+Record should be deleted",
+,,34,Click on Account tab on left panel,Account records should be displayed ,
+,,35,Double click on any record,New window should be open with account editor for that record name,
+,,36,User click on upper left(under File button) conner on New Portfolio,All the filed should be blank and user should enter the new details on portfolio editor,
+,,37,"User enter below details:
+Account Name:
+Account type:
+Account number:
+Holding Bank:
+From bottom section of the screen please select below Tabs and fill the necessary fields
+Currencies
+Delivery Type
+Select from the dropdown:
+From Account Info : Legal Entity
+From Genral tab : Select sweep enabled checkbox","All the details,  dropdown should be entered, selected and status should be authorized.",
+,,38,Click on Save Button,Records should be saved,
+,,39,Go to Account  tab and search from filter for the record created,Record should be displayed ,
+,,40,Right Click on record and select delete portfolio,"Pop- up window will appear and ask for the confirmation . Click on Yes.
+Record should be deleted",
+,,41,Click on Part Agreement tab on left panel,Party  Agreement records should be displayed ,
+,,42,Double click on any record,New window should be open with party agreement editor for that record name,
+,,43,User click on upper left(under File button) conner on New Party Agreement,All the filed should be blank and user should enter the new details on portfolio editor,
+,,44,"User enter below details:
+Party Agreement:
+Status:
+From Agreement Info Tab select below to confirm:
+Direction :
+PG Type:
+Issuing Bank:
+Currency :
+Margining Applicable:
+Issuer :",All the details should be entered and selected ,
+,,45,Click on Save Button,Pop- up window will appear and ask to save new party agreement to the database. Click on OK. Record should be saved.,
+,,46,Go to Party Agreement  tab and search from filter for the record created,Record should be displayed ,
+,,47,Right Click on record and select delete portfolio,"Pop- up window will appear and ask for the confirmation . Click on Yes.
+Record should be deleted",
+TC_10_General_Desktop_Party_Listing,TS_General_Desktop_Party Listing,1,Login to Endur ,Login successfully,Medium
+,,2,Click on Openlink Endur Master Console-->Click On Desktop Menu-->Select Party Listing,Party Listing window should be open ,
+,,3,Click On Party Listing tab,No data appears,
+,,4,Click on search tab below,"System display pop-op message ""Current folder does not support queries""",
+,,5,Click On Part Agreement tab,List of folder will be displayed,
+,,6,Click on search button ,Party group query' window should be open,
+,,7,Click On Banking Info tab,List of folder will be displayed,
+,,8,Click on search tab below,Party group query window  open,
+,,9,Click On Settlement desktop tab,Settlement desktop should be open,
+,,10,Click On Reporting tab and right click at the Task field,List of task should be displayed,
+TC11_General_Desktop_Deal_Mapping,TS_General_Desktop_Deal Mapping,1,Login to Endur ,Login successfully,Medium
+,,2,"Go to launch Avaialble services and search 'Data Series Deal Mapping Desktop -  Desktop', and hit the Launch button","""Data Series Deal Mapping Desktop"" window should be open",
+,,3,Click on trading explorer tab,Trade and Recent Trade folder should be displayed ath the left side of the screen,
+,,4,Click on search query below,Search window should be open,
+,,5,Click on Report Builder tab,Report Builder' screen should be open below,

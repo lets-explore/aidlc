@@ -1,0 +1,220 @@
+﻿Sl.No.,Name,Description,Id,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+1,TC01_UserTable,TS_Usertable_Client_DASHBOARD,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_Client_DASHBOARD,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+2,TC02_UserTable,TS_Usertable_USER***_RISK_HEDGE_VW,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER***_RISK_HEDGE_VW,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+3,TC03_UserTable,TS_Usertable_USERS_TO_GROUPS_HISTORY,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USERS_TO_GROUPS_HISTORY,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+4,TC04_UserTable,TS_Usertable USER_ICE_DEALS,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_ICE_DEALS,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+5,TC05_UserTable,TS_Usertable USER***_CREDIT_VW,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER***_CREDIT_VW,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+6,TC06_UserTable,TS_Usertable USER_CREDIT_EXP_CONTRACT,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_CREDIT_EXP_CONTRACT,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+7,TC07_UserTable,TS_Usertable USER_POWER_PAYMENT_CALENDAR,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_POWER_PAYMENT_CALENDAR,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+8,TC08_UserTable,TS_Usertable USERS_TO_GROUPS,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USERS_TO_GROUPS,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+9,TC09_UserTable,TS_Usertable USER_CREDIT_ACTUAL_EXP,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_CREDIT_ACTUAL_EXP,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+10,TC10_UserTable,TS_Usertable USER_CREDIT_TICKER,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_CREDIT_TICKER,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+11,TC11_UserTable,TS_Usertable USER_CREDIT_EXP_MAPPING_CFG,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_CREDIT_EXP_MAPPING_CFG,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+12,TC12_UserTable,TS_Usertable USER_****_COLLATERAL_AMEND_HST,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_****_COLLATERAL_AMEND_HST,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+13,TC13_UserTable,TS_Usertable USER_XREFCOUNTERPARTY,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_XREFCOUNTERPARTY,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+14,TC14_UserTable,TS_Usertable USER_ACCT_DIST,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_ACCT_DIST,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+15,TC15_UserTable,TS_Usertable USER_COLLATERAL_AUDIT,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_COLLATERAL_AUDIT,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+16,TC16_UserTable,TS_Usertable USER_**VAR_CONS_RISK_PLUGS,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_**VAR_CONS_RISK_PLUGS,Table should be generated,
+,,,,,,4,Click on Reporting-->Select MS Excel and click on OK  or Right click-->Reporting-->MS Excel ,Report should be extracted and save the file,
+,,,,,,5,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+17,TC17_UserTable,TS_Usertable USER_PLUGIN_REGISTRY,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_PLUGIN_REGISTRY,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+18,TC18_UserTable,TS_Usertable USER_GL_ACCOUNTS,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_GL_ACCOUNTS,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+19,TC19_UserTable,TS_Usertable USER_LOB_DESC,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_LOB_DESC,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+20,TC20_UserTable,TS_Usertable USER_BOOK_STRATEGY_BY_LE_GRP,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_BOOK_STRATEGY_BY_LE_GRP,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+21,TC21_UserTable,TS_Usertable USER_DOA_MATRIX,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_DOA_MATRIX,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+22,TC22_UserTable,TS_Usertable USER_ACCTG_LOB,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_ACCTG_LOB,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+23,TC23_UserTable,TS_Usertable USER_ACCTG_DA_BOOK_STRATEGY,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_ACCTG_DA_BOOK_STRATEGY,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+24,TC24_UserTable,TS_Usertable USER_DOC_OUTPUT_LOG,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_DOC_OUTPUT_LOG,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+25,TC25_UserTable,TS_Usertable USER_DOA_LIMIT_MATRIX,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_DOA_LIMIT_MATRIX,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+26,TC26_UserTable,TS_Usertable USER_XREF_SAP_MAPPING,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_XREF_SAP_MAPPING,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+27,TC27_UserTable,TS_Usertable USER_PARALLEL_**VAR,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_PARALLEL_**VAR,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+28,TC28_UserTable,TS_USER_ACCT_STAGING_DTL,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_ACCT_STAGING_DTL,Table should be generated,
+,,,,,,4,Execute steps 1-3 in  pre & post environments and see the screen behaviour,Screen behaviour should be same on both the env,
+29,TC29_UserTable,TS_USER_DEAL_EXTRACT,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_DEAL_EXTRACT,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+30,TC30_UserTable,TS_USER_DOC_SUBLEDGER_HIST,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_DOC_SUBLEDGER_HIST,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+31,TC31_UserTable,TS_USER_SCRIPT_EXEC_LOG,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_SCRIPT_EXEC_LOG,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+32,TC32_UserTable,TS_USER_CREDIT_EXP_VIRTUAL_AGGR,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_CREDIT_EXP_VIRTUAL_AGGR,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+33,TC33_UserTable,TS_USER_DOC_SUBLEDGER,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_DOC_SUBLEDGER,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+34,TC34_UserTable,TS_USER_CREDIT_EXP_SRC_STAGE,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_CREDIT_EXP_SRC_STAGE,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+35,TC35_UserTable,TS_USER_CREDIT_EXP_SRC_LIMITS,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_CREDIT_EXP_SRC_LIMITS,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+36,TC36_UserTable,TS_USER_CREDIT_EXP_EXECUTION_LOG,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_CREDIT_EXP_EXECUTION_LOG,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+37,TC37_UserTable,TS_USER_CFTC_MSP_CALC_RESULTS,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_CFTC_MSP_CALC_RESULTS,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+38,TC38_UserTable,TS_USER_DAILY_MCV_SEED,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_DAILY_MCV_SEED,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+39,TC39_UserTable,TS_USER_PUBLISH_EXTRACTION_LOG,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_PUBLISH_EXTRACTION_LOG,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+40,TC40_UserTable,TS_USER_ACCT_STAGING_PARTIES,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_ACCT_STAGING_PARTIES,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+41,TC41_UserTable,TS_USER_DOA_AUDIT,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_DOA_AUDIT,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+42,TC42_UserTable,TS_USER_PARTY_GROUP,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_PARTY_GROUP,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+43,TC43_UserTable,TS_USER_EOD_FREEZE,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_EOD_FREEZE,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+44,TC44_UserTable,TS_USER_***_XREFSCHEDULES,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_***_XREFSCHEDULES,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+45,TC45_UserTable,TS_USER_CREDIT_LIMIT,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_CREDIT_LIMIT,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+46,TC46_UserTable,TS_USER_DOC_XREF_MAPPING,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_DOC_XREF_MAPPING,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+47,TC47_UserTable,TS_USER_SL***_DEAL,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_SL***_DEAL,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+48,TC48_UserTable,TS_USER_BOOK_STRATEGY,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_BOOK_STRATEGY,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+49,TC49_UserTable,TS_USER_DOC_XREF_VENDOR,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_DOC_XREF_VENDOR,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+50,TC50_UserTable,TS_USER_PARALLEL_FIXUP_RESETS,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_PARALLEL_FIXUP_RESETS,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,
+51,TC51_UserTable,TS_USER_AUDIT_OBJECTS_TRACKING,,New,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,Right click on Endur -->Go to Launch Available Services--> Open Adhoc query ,Ad-hoc query window should be open,
+,,,,,,3,Click on View table and enter USER_AUDIT_OBJECTS_TRACKING,Table should be generated,
+,,,,,,4,Execute steps 1-4 in  pre & post environments and compare the result,Result should be matched,

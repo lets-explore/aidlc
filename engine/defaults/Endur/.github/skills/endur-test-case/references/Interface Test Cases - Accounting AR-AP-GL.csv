@@ -1,0 +1,462 @@
+﻿Sl.No.,Name,Description,Id,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+1,TC01_ACCTINTERFACE,TS_****_ProcessGrp_****_Phys_NG_Monthly,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '3.1 – **** -PHYS NG Monthly',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"On the Processing Monitor tab - Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '3.1 – **** -PHYS NG Monthly',"Based on the Posting date, data will be displayed",
+,,,,,,11,"Navigate to Journal Entry ->Under Saved Configuration in the bottom left corner, select -'3.1 – **** NG - Monthly'",Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+2,TC02_ACCTINTERFACE,TS_****_ProcessGrp_****_Fin_CAD_Actuals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '4.1 - **** - FIN CAD Actuals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '4.1 - **** - FIN CAD Actuals',"Based on the Posting date, data will be displayed",
+,,,,,,11,***** - Actuals + Accruals',Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract_R**' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+3,TC03_ACCTINTERFACE,TS_****_ProcessGrp_****_Fin_USD_Actuals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '4.2 - **** - FIN USD Actuals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '4.2 - **** - FIN USD Actuals',"Based on the Posting date, data will be displayed",
+,,,,,,11,***** - Actuals + Accruals',Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract_R**' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+4,TC04_ACCTINTERFACE,*****_Fin_USD_Actuals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,***** - FIN USD Actuals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,***** - FIN USD Actuals',"Based on the Posting date, data will be displayed",
+,,,,,,11,***** - Actuals + Accruals',Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract_R**' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+5,TC05_ACCTINTERFACE,TS_****_ProcessGrp_****_Fin_CAD_Accruals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '4.4 - **** - FIN CAD Accruals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '4.4 - **** - FIN CAD Accruals',"Based on the Posting date, data will be displayed",
+,,,,,,11,***** - Actuals + Accruals',Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract_R**' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+6,TC06_ACCTINTERFACE,*****_Fin_USD_Accruals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,***** - FIN USD Accruals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,***** - FIN USD Accruals',"Based on the Posting date, data will be displayed",
+,,,,,,11,***** - Actuals + Accruals',Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract_R**' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+7,TC07_ACCTINTERFACE,TS_ ****_ProcessGrp_****_Phys_NGL_Accruals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '5.1 - **** - PHYS NGL Accruals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '5.1 - **** - PHYS NGL Accruals',"Based on the Posting date, data will be displayed",
+,,,,,,11,"Navigate to Journal Entry ->Under Saved Configuration in the bottom left corner, select -'5.0 - **** - PHYS NGL Monthly'",Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract_R**' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+8,TC08_ACCTINTERFACE,TS_ ****_ProcessGrp_****_Phys_NGL_Actuals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '5.2 - **** - PHYS NGL Actuals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '5.2 - **** - PHYS NGL Actuals',"Based on the Posting date, data will be displayed",
+,,,,,,11,"Navigate to Journal Entry ->Under Saved Configuration in the bottom left corner, select -'5.0 - **** - PHYS NGL Monthly'",Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract_R**' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+9,TC09_ACCTINTERFACE,TS_ ****_ProcessGrp_****_Phys_Pwr_Accruals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '7.1 - **** - PHYS PWR Accruals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '7.1 - **** - PHYS PWR Accruals',"Based on the Posting date, data will be displayed",
+,,,,,,11,"Navigate to Journal Entry ->Under Saved Configuration in the bottom left corner, let default be selected.",Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+10,TC10_ACCTINTERFACE,TS_ ****_ProcessGrp_****_Phys_Pwr_Actuals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '7.2 - **** - PHYS PWR Actuals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '7.2 - **** - PHYS PWR Actuals',"Based on the Posting date, data will be displayed",
+,,,,,,11,"Navigate to Journal Entry ->Under Saved Configuration in the bottom left corner, let default be selected.",Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+11,TC11_ACCTINTERFACE,TS_ ****_ProcessGrp_****_Fin_Pwr_Fcm_Actuals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '7.3 - **** - FIN PWR FCM Actuals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '7.3 - **** - FIN PWR FCM Actuals',"Based on the Posting date, data will be displayed",
+,,,,,,11,"Navigate to Journal Entry ->Under Saved Configuration in the bottom left corner, let default be selected.",Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+12,TC12_ACCTINTERFACE,TS_ ****_ProcessGrp_***_Fin_CAD_Actuals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '8.1 - *** - FIN CAD Actuals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '8.1 - *** - FIN CAD Actuals',"Based on the Posting date, data will be displayed",
+,,,,,,11,***** - Actuals + Accruals',Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract_R**' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+13,TC13_ACCTINTERFACE,TS_ ****_ProcessGrp_***_Fin_USD_Actuals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '8.2 - *** - FIN USD Actuals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '8.2 - *** - FIN USD Actuals',"Based on the Posting date, data will be displayed",
+,,,,,,11,***** - Actuals + Accruals',Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract_R**' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+14,TC14_ACCTINTERFACE,*****_Fin_USD_Actuals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,***** - FIN USD Actuals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,***** - FIN USD Actuals',"Based on the Posting date, data will be displayed",
+,,,,,,11,***** - Actuals + Accruals',Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract_R**' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+15,TC15_ACCTINTERFACE,*****_Fin_USD_Accruals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,***** - FIN USD Accruals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,***** - FIN USD Accruals',"Based on the Posting date, data will be displayed",
+,,,,,,11,***** - FIN USD Accruals',Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract_R**' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+16,TC16_ACCTINTERFACE,TS_ ****_ProcessGrp_***_Crk_Phys_NG_Monthly,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '9.1 - *** Crk - PHYS NG Monthly',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '9.1 - *** C****K - PHYS NG Monthly',"Based on the Posting date, data will be displayed",
+,,,,,,11,"Navigate to Journal Entry ->Under Saved Configuration in the bottom left corner, select -'9.1 - *** C****K - NG Monthly'",Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+17,TC17_ACCTINTERFACE,TS_ ****_ProcessGrp_****_Fin_Pwr_Accruals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '7.4 - **** - FIN PWR Accruals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '7.4 - **** - FIN PWR Accruals',"Based on the Posting date, data will be displayed",
+,,,,,,11,"Navigate to Journal Entry ->Under Saved Configuration in the bottom left corner, let default be selected.",Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+18,TC18_ACCTINTERFACE,TS_ ****_ProcessGrp_****_Phys_REC_Actuals,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '7.5 - **** - PHYS REC Actuals',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '7.5 - **** - PHYS REC Actuals',"Based on the Posting date, data will be displayed",
+,,,,,,11,"Navigate to Journal Entry ->Under Saved Configuration in the bottom left corner, let default be selected.",Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+c,TC19_ACCTINTERFACE,TS_****_InvToLedger_****_MKT_COMM_TRAN,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Document Center tab,"Once launched, on top of the Window should state Document Center",
+,,,,,,3,Navigate to the Invoices tab,Invoices tab is launched ,
+,,,,,,4,"Select the ""DOC_Invoices_Physical"" as View in the top left corner of the tab","All the invoices which comes under the criteria of ""DOC_Invoices_Physical""  View gets displayed in the main grid.",
+,,,,,,5,"Select a particular invoice for
+Inst type = COMM-TRAN and
+LE = ****_MKT_LE
+Çurrent Status = Finalized status.",Current Status' and 'Move To Status'' - both should have Finalzied value.,
+,,,,,,6,"For the selected invoice, click on the 'Move to Status' column picklist, select ""Post to Subledger"" status. Then click on the 'Process Documents' button below the main grid view.",Invoice will move from 'Finalized state' to 'Post to Subledger' state.,
+,,,,,,7,"In the invoices tab, click on Run task icon. Select ""DOC_SubledgerExtractToOracle"" task and run.","Pop-up appears with two user input fields - ""Batch Id"" and ""Send To"".",
+,,,,,,8,"Select the latest batch id from the picklist related to the invoice which has been processed. Select ""User_Dir"" for the Send To field. Then click OK.",CSV file containing data related to the invoices moved to the subledger based on the selected batch id  will be dumped in the \userdir\(User_Id)\Doc Center\Subledger\Natural Gas\****_MKT_LE\AR/AP folder path.,
+,,,,,,9,Repeat steps 1 to 8 for pre and post envs. Compare the generated AR/AP CSV files using Beyond Compare.,"Apart from Audit columns and Batch Id, rest everything should match. Logical mismatches are to be ignored.",
+2,TC20_ACCTINTERFACE,TS_****_InvToLedger_****_MKT_COMM_PHYS,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Document Center tab,"Once launched, on top of the Window should state Document Center",
+,,,,,,3,Navigate to the Invoices tab,Invoices tab is launched ,
+,,,,,,4,"Select the ""DOC_Invoices_Physical"" as View in the top left corner of the tab","All the invoices which comes under the criteria of ""DOC_Invoices_Physical""  View gets displayed in the main grid.",
+,,,,,,5,"Select a particular invoice for
+Inst type = COMM-PHYS and
+LE = ****_MKT_LE
+Çurrent Status = Finalized status.",Current Status' and 'Move To Status'' - both should have Finalzied value.,
+,,,,,,6,"For the selected invoice, click on the 'Move to Status' column picklist, select ""Post to Subledger"" status. Then click on the 'Process Documents' button below the main grid view.",Invoice will move from 'Finalized state' to 'Post to Subledger' state.,
+,,,,,,7,"In the invoices tab, click on Run task icon. Select ""DOC_SubledgerExtractToOracle"" task and run.","Pop-up appears with two user input fields - ""Batch Id"" and ""Send To"".",
+,,,,,,8,"Select the latest batch id from the picklist related to the invoice which has been processed. Select ""User_Dir"" for the Send To field. Then click OK.",CSV file containing data related to the invoices moved to the subledger based on the selected batch id  will be dumped in the \userdir\(User_Id)\Doc Center\Subledger\Natural Gas\****_MKT_LE\AR/AP folder path.,
+,,,,,,9,Repeat steps 1 to 8 for pre and post envs. Compare the generated AR/AP CSV files using Beyond Compare.,"Apoart from Audit columns and Batch Id, rest everything should match. Logical mismatches are to be ignored.",
+3,TC21_ACCTINTERFACE,TS_****_InvToLedger_****_LE_COMM_FEE_NGL,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Document Center tab,"Once launched, on top of the Window should state Document Center",
+,,,,,,3,Navigate to the Invoices tab,Invoices tab is launched ,
+,,,,,,4,"Select the ""DOC_Invoices_Physical_NGL"" as View in the top left corner of the tab","All the invoices which comes under the criteria of ""DOC_Invoices_Physical_NGL""  View gets displayed in the main grid.",
+,,,,,,5,"Select a particular invoice for
+Inst type = COMM-FEE and
+LE = ****_LE
+Çurrent Status = Finalized status.",Current Status' and 'Move To Status'' - both should have Finalzied value.,
+,,,,,,6,"For the selected invoice, click on the 'Move to Status' column picklist, select ""Post to Subledger"" status. Then click on the 'Process Documents' button below the main grid view.",Invoice will move from 'Finalized state' to 'Post to Subledger' state.,
+,,,,,,7,"In the invoices tab, click on Run task icon. Select ""DOC_SubledgerExtractToOracle"" task and run.","Pop-up appears with two user input fields - ""Batch Id"" and ""Send To"".",
+,,,,,,8,"Select the latest batch id from the picklist related to the invoice which has been processed. Select ""User_Dir"" for the Send To field. Then click OK.",CSV file containing data related to the invoices moved to the subledger based on the selected batch id  will be dumped in the \userdir\(User_Id)\Doc Center\Subledger\Gas Liquid\****_LE\AP folder path.,
+,,,,,,9,Repeat steps 1 to 8 for pre and post envs. Compare the generated AR/AP CSV files using Beyond Compare.,"Apoart from Audit columns and Batch Id, rest everything should match. Logical mismatches are to be ignored.",
+4,TC22_ACCTINTERFACE,TS_****_InvToLedger_****_LE_COMM_PHYS,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Document Center tab,"Once launched, on top of the Window should state Document Center",
+,,,,,,3,Navigate to the Invoices tab,Invoices tab is launched ,
+,,,,,,4,"Select the ""DOC_Invoices_Physical_NGL"" as View in the top left corner of the tab","All the invoices which comes under the criteria of ""DOC_Invoices_Physical_NGL""  View gets displayed in the main grid.",
+,,,,,,5,"Select a particular invoice for
+Inst type = COMM-PHYS and
+LE = ****_LE
+Çurrent Status = Finalized status.",Current Status' and 'Move To Status'' - both should have Finalzied value.,
+,,,,,,6,"For the selected invoice, click on the 'Move to Status' column picklist, select ""Post to Subledger"" status. Then click on the 'Process Documents' button below the main grid view.",Invoice will move from 'Finalized state' to 'Post to Subledger' state.,
+,,,,,,7,"In the invoices tab, click on Run task icon. Select ""DOC_SubledgerExtractToOracle"" task and run.","Pop-up appears with two user input fields - ""Batch Id"" and ""Send To"".",
+,,,,,,8,"Select the latest batch id from the picklist related to the invoice which has been processed. Select ""User_Dir"" for the Send To field. Then click OK.",CSV file containing data related to the invoices moved to the subledger based on the selected batch id  will be dumped in the \userdir\(User_Id)\Doc Center\Subledger\Gas Liquid\****_LE\AP folder path.,
+,,,,,,9,Repeat steps 1 to 8 for pre and post envs. Compare the generated AR/AP CSV files using Beyond Compare.,"Apoart from Audit columns and Batch Id, rest everything should match. Logical mismatches are to be ignored.",
+5,TC23_ACCTINTERFACE,TS_****_InvToLedger_****_PWR_US_PWR_PHYS,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Document Center tab,"Once launched, on top of the Window should state Document Center",
+,,,,,,3,Navigate to the Invoices tab,Invoices tab is launched ,
+,,,,,,4,"Select the ""DOC_Invoices_Physical_Power"" as View in the top left corner of the tab","All the invoices which comes under the criteria of ""DOC_Invoices_Physical_Power""  View gets displayed in the main grid.",
+,,,,,,5,"Select a particular invoice for
+Inst type = PWR_PHYS
+LE = ****_PWR_US_LE
+Çurrent Status = Finalized status.",Current Status' and 'Move To Status'' - both should have Finalzied value.,
+,,,,,,6,"For the selected invoice, click on the 'Move to Status' column picklist, select ""Post to Subledger"" status. Then click on the 'Process Documents' button below the main grid view.",Invoice will move from 'Finalized state' to 'Post to Subledger' state.,
+,,,,,,7,"In the invoices tab, click on Run task icon. Select ""DOC_SubledgerExtractToOracle"" task and run.","Pop-up appears with two user input fields - ""Batch Id"" and ""Send To"".",
+,,,,,,8,"Select the latest batch id from the picklist related to the invoice which has been processed. Select ""User_Dir"" for the Send To field. Then click OK.",CSV file containing data related to the invoices moved to the subledger based on the selected batch id  will be dumped in the \userdir\(User_Id)\Doc Center\Subledger\Power\****_PWR_US_LE\AP folder path.,
+,,,,,,9,Repeat steps 1 to 8 for pre and post envs. Compare the generated AR/AP CSV files using Beyond Compare.,"Apoart from Audit columns and Batch Id, rest everything should match. Logical mismatches are to be ignored.",
+6,TC24_ACCTINTERFACE,TS_ ****_ProcessGrp_T*NG_PHYS_NG_Monthly,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '10.1 - T*NG - PHYS NG Monthly',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '10.1 - T*NG - PHYS NG Monthly',"Based on the Posting date, data will be displayed",
+,,,,,,11,"Navigate to Journal Entry ->Under Saved Configuration in the bottom left corner, select -'10.0 - T*NG - PHYS NG Monthly'",Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"In the same Journal Entries tab, click on the ""Run Task"" icon and select 'ÄCCT-JournalEntriesExtract' task and run it.",Pop-up opens with a picklist to select the available process group as per the view,
+,,,,,,14,"In the pop-up, select an appropriate process group and click OK.",Pop-up opens with 4 different user inputs.,
+,,,,,,15,"In the pop-up, select appropriate Posting Log run, ROLL_UP_SINGLE_FILE as Extract Type input ,CSV as FILE Type input, UserDir as Send To input. And then click OK",CSV file will be generated in the OUTDIR folder of the respective environment.,
+,,,,,,16,Repeat steps 14 to 16 for both Pre and Post environments and compare the CSV files generated in both the environments.,"CSV files should match with valid discrepancies, if any.",
+1,TC25_ACCTINTERFACE,TS_****_InvToLedger_****_PWR_US_LE_PWR_SWAP,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Document Center tab,"Once launched, on top of the Window should state Document Center",
+,,,,,,3,Navigate to the Invoices tab,Invoices tab is launched ,
+,,,,,,4,"Select the ""DOC_Invoices_Financial_Power"" as View in the top left corner of the tab","All the invoices which comes under the criteria of ""DOC_Invoices_Financial_Power""  View gets displayed in the main grid.",
+,,,,,,5,"Select a particular invoice for
+Inst type = PWR_SWAP and
+LE = ****_PWR_US_LE
+Çurrent Status = Finalized status.",Current Status' and 'Move To Status'' - both should have Finalzied value.,
+,,,,,,6,"For the selected invoice, click on the 'Move to Status' column picklist, select ""Post to Subledger"" status. Then click on the 'Process Documents' button below the main grid view.",Invoice will move from 'Finalized state' to 'Post to Subledger' state.,
+,,,,,,7,"In the invoices tab, click on Run task icon. Select ""DOC_SubledgerExtractToOracle"" task and run.","Pop-up appears with two user input fields - ""Batch Id"" and ""Send To"".",
+,,,,,,8,"Select the latest batch id from the picklist related to the invoice which has been processed. Select ""User_Dir"" for the Send To field. Then click OK.",CSV file containing data related to the invoices moved to the subledger based on the selected batch id  will be dumped in the \userdir\(User_Id)\Doc Center\Subledger\Power\****_PWR_US_LE\AR(or AP) folder path.,
+,,,,,,9,Repeat steps 1 to 8 for pre and post envs. Compare the generated AR/AP CSV files using Beyond Compare.,"Apart from Audit columns and Batch Id, rest everything should match. Logical mismatches are to be ignored.",
+2,TC26_ACCTINTERFACE,TS_****_ProcessGrp_****_MTM,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – **** tab,"Once launched, on top of the Window should state Acctg Desktop - ****",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  processing group as '2.1 - **** MTM',Tick mark should be there on selected processing group ,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"On the Processing Monitor tab - Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '2.1 - **** MTM',"Based on the Posting date, data will be displayed",
+,,,,,,11,"Navigate to Journal Entry ->Under Saved Configuration in the bottom left corner, select -'2.1 - **** MTM'",Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"Navigate to the Extract Process tab, click on the ""Task"" dropdown and select 'ÄCCT_DA_CRC_ExtractProcess' task and run it.",Pop-up opens with 4 user input boxes,
+,,,,,,14,"In the pop-up, select following values as user inputs.
+Operation Type = Create Batch
+Internal Le = All
+Process To = Preliminary
+Posting Start Date = Desired start date
+Posting End Date = Desired End Date
+Run Type = Development
+And then click OK.",.JNN files will be generated in the Environments\(Specific env)\userdir\(user) folder of the respective environment.,
+,,,,,,15,Repeat steps 13 and 14 for both Pre and Post environments and compare the .JNN files generated in both the environments.,"JNN files should match with valid discrepancies, if any.",
+2,TC27_ACCTINTERFACE,TS_****_ProcessGrp_TREASURY_DAILY_&_MONTHLY_MTM,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. ,Medium
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – Treasury tab,"Once launched, on top of the Window should state Acctg Desktop - Treasury",
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched ,
+,,,,,,4,Select the  appropriate EOM day as “Processing Date” to process the G/L Postings.(ex:31-May-2025),Date should be selected from  Processing datecalendar,
+,,,,,,5,Select  both processing groups -  '1.1 - Treasury - Daily' &  '1.2 - Treasury - Monthly ',Tick mark should be there on both the selected processing groups,
+,,,,,,6,"Check mark - Update Posting date. Click “Start Processing”.
+Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately","Accounting Desktop will begin to process and create the G/L Postings;
+  ",
+,,,,,,7,"Once processing starts, 3 pops up will be triggered.If no error pops up, Click OK on all three.",Final OK should return a message that Account Processing succeeded,
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed",
+,,,,,,9,"On the Processing Monitor tab - Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed,
+,,,,,,10,Navigate to  Journal Entry-> Query - '1.1 - Treasury Daily + Monthly',"Based on the Posting date, data will be displayed",
+,,,,,,11,"Navigate to Journal Entry ->Under Saved Configuration in the bottom left corner, select -'1.1 - Treasury Daily + Monthly'",Data will be displayed based on saved configuration,
+,,,,,,12,"Repeat step-3 to step- 12 in pre and post environments,export the JE extract into excel and compare results on beyond compare",Results  should match in both environments,
+,,,,,,13,"Navigate to the  Posting Process tab, click on the ""Task"" dropdown and select 'ÄCCT_ExtractProcess' task and run it.",Pop-up opens with 4 user input boxes,
+,,,,,,14,"In the pop-up, select following values as user inputs.
+Operation Type = Create Batch
+Internal Le = All
+Process To = Preliminary
+Posting Start Date = Desired start date
+Posting End Date = Desired End Date
+And then click OK.",.JNN files will be generated in the Environments\(Specific env)\userdir\(user) folder of the respective environment.,
+,,,,,,15,Repeat steps 13 and 14 for both Pre and Post environments and compare the .JNN files generated in both the environments.,"JNN files should match with valid discrepancies, if any.",

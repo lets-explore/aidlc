@@ -1,0 +1,563 @@
+﻿Sl.No.,Name,Description,Id,Status,Type,Test Step #,Test Step Description,Test Step Expected Result
+1,TC01_ACCT,TS_***_Treasury-Daily_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – *** tab,"Once launched, on top of the Window should state Acctg Desktop - ***"
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(ex:31-March-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select  processing group as 1.1 – Treasury – Daily ,Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date  ,Click “Start Processing”
+,,,,,,7,Click “Start Processing”,"Accounting Desktop will begin to process and create the G/L Postings;
+ Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately "
+,,,,,,8,Click OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,9,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed"
+,,,,,,10,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed
+,,,,,,11,Navigate to  Journal Entry-> Query - 1.1 – Treasury – Daily + Monthly((ex:31-March-2025),"Based on the Posting date, data will be displayed"
+,,,,,,12,Under Saved Configuration select -1.1 – Treasury – Daily + Monthly,Data will be displayed based on saved configuration
+,,,,,,13,Repeat step-3 to step- 12 in pre and post environments and compare results,Results  should match in both environments
+,,,,,,14,Navigate to the Account Processing tab,Account Processing page should display
+,,,,,,15,Select 1.1 – Treasury – Daily from processing group,Tick mark should be there on selected processing group 
+,,,,,,16,"Under Processing Date, select the appropriate date of the Settlement Month that you are creating the accrual file for and select update posting date",Date should be selected from  Processing datecalendar
+,,,,,,17,Click Start Processing (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,18,Repeat steps 1 through 12 in pre and post environments and compare results,Results  should match in both environments
+2,TC02_ACCT,TS_***_Treasury-Monthly_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.,Date should be selected from  Processing datecalendar
+,,,,,,5,Select  processing group as 1.1 – Treasury – Monthly(ex:31-March-2025),Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Accounting Desktop will begin to process and create the G/L Postings;
+,,,,,,7,Click OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed"
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed
+,,,,,,10,Navigate to Journal Entry-> Query - 1.1 – Treasury – Daily + Monthly(ex:31-March-2025),"Based on the Posting date, data will be displayed"
+,,,,,,11,Under Saved Configuration select -1.1 – Treasury – Daily + Monthly,Data will be displayed based on saved configuration
+,,,,,,12,Repeat step-3 to step- 9 in pre and post environments and compare results,Results  should match in both environments
+3,TC03_ACCT,TS_***_*** - PHYS NG Monthly_Accounting,,New,Manual,1,Login to Endur with accounting user security rights.,user logged in and Acctg Desktop  opens
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,
+,,,,,,3,Navigate to the “Account Processing” tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(ex:30-April-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select “Process Groups” as '3.1 – *** - PHYS NG Monthly',Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Accounting Desktop will begin to process and create the G/L Postings; View the status bar for status 
+,,,,,,7,Click Yès (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed"
+,,,,,,9,"Validate Runs Grid , Jobs Grid , Rules Grid and Queries Grid",Processing details will be displayed
+,,,,,,10,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,11,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step4",Query is run and details are populated 
+,,,,,,12,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,13,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,14,Repeat steps 1 to 10 in pre and post environments and compare outputs,Results  should match in both environments
+4,TC04_ACCT,TS_***_*** - PHYS NGL Accruals_Accounting,,New,Manual,1,Login to Endur with accounting user security rights.,user logged in and Acctg Desktop opens
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,
+,,,,,,3,Navigate to the “Account Processing” tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(ex:30-April-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select “Process Groups” as '5.1 – *** -PHYS NGL Accruals',Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Accounting Desktop will begin to process and create the G/L Postings; View the status bar for status 
+,,,,,,7,Click Start Processing (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed"
+,,,,,,9,"Validate Runs, Jobs, Rules and Queries",Processing details will be displayed
+,,,,,,10,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,11,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step4",Query is run and details are populated 
+,,,,,,12,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,13,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,14,"Ensure that the sub-ledger/journal table is populated with correct values
+acs_journal_entries_view
+acct_subledger_entries
+acct_subledger_entries_view
+acs_journal_entries",Sub-ledger/journal entries are validated 
+,,,,,,15,Repeat steps 1 through 12 in pre and post environments and compare outputs,Results  should match in both environments
+5,TC05_ACCT,TS_***_*** - PHYS NGL Accruals Task_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the ACTi Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the “Journal Entry” tab,Journal Entry tab is launched 
+,,,,,,4,Under Journal Entry query select  5.1 *** - PHYS NGL Accruals,5.1 *** - PHYS NGL Accruals appears in the query box
+,,,,,,5,Click on the Run Task icon in the top left of the screen and select 'ACCT_JournalEntriesExtract R12'. ,Pop displayed with Yes/No options
+,,,,,,6,Click Yes,JE Processing Group Parameter Screen appears
+,,,,,,7,Select  JE Process Group '5.1 *** - PHYS NGL Accruals'  from drop down,Parameter screen appears
+,,,,,,8,"Select:
+JE Posting Log Run: The Journal Entry Result Set.
+Extract Type: ROLL_UP_SINGLE_FILE
+Send to Oracle: User Dir",File will be saved in User Dir
+,,,,,,9,Extract file will be saved into your User Directory.  ,Extract file is created successfully  OListen will display the full file path
+,,,,,,10,Repeat steps 1 through 9 in pre and post environments and compare results,Results should match in both environments
+6,TC06_ACCT,TS_ ***_*** - FIN CAD Actuals _Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the “Journal Entry” tab,Journal Entry tab is launched 
+,,,,,,4,Under Journal Entry query select 4.1 – *** - FIN CAD Actuals , 4.1 – *** - FIN CAD Actuals appears in the query box
+,,,,,,5,Click on the Run Task icon in the top left of the screen and select 'ACCT_JournalEntriesExtract R12'. ,Pop displayed with Yes/No options
+,,,,,,6,Click Yes,JE Processing Group Parameter Screen appears
+,,,,,,7,Select  JE Process Group '4.1 – *** - FIN CAD Actuals  from drop down,Parameter screen appears
+,,,,,,8,"Select:
+JE Posting Log Run: The Journal Entry Result Set.
+Extract Type: ROLL_UP_SINGLE_FILE
+Send to Oracle: User Dir",File will be saved in User Dir
+,,,,,,9,Extract file will be saved into your User Directory.  ,Extract file is created successfully  OListen will display the full file path
+,,,,,,10,Repeat steps 1 through 9 in pre and post environments and compare results,Results should match in both environments
+7,TC07_ACCT,TS_ *** - FIN CAD Actuals _Accounting_Accrual JE Extract File,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the “Journal Entry” tab,Journal Entry tab is launched 
+,,,,,,4,Under Journal Entry query select 4.2 – *** - FIN USD Actuals,4.2 – *** - FIN USD Actuals  Monthly appears in the query box
+,,,,,,5,Click on the Run Task icon in the top left of the screen and select 'ACCT_JournalEntriesExtract R12'. ,Pop displayed with Yes/No options
+,,,,,,6,Click Yes,JE Processing Group Parameter Screen appears
+,,,,,,7,Select  JE Process Group '4.2 – *** - FIN USD Actuals  from drop down,Parameter screen appears
+,,,,,,8,"Select:
+JE Posting Log Run: The Journal Entry Result Set.
+Extract Type: ROLL_UP_SINGLE_FILE
+Send to Oracle: User Dir",File will be saved in UserDir
+,,,,,,9,Extract file will be saved into your User Directory.  ,Extract file is created successfully  OListen will display the full file path
+,,,,,,10,Repeat steps 1 through 9 in pre and post environments and compare results,Results should match in both environments
+8,TC08_ACCT,TS_ ***_*** - FIN CAD Actuals _Accounting,,New,Manual,1,Login to Endur with accounting user security rights.,user logged in and Acctg Desktop  opens
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,
+,,,,,,3,Navigate to the “Account Processing” tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(ex:31-March-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select “Process Groups” as '4.3 – *** - FIN USD Actuals',Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Accounting Desktop will begin to process and create the G/L Postings; View the status bar for status 
+,,,,,,7,Click on OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,9,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step5",Query is run and details are populated 
+,,,,,,10,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,11,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,12,Repeat steps 1 through 10 in pre and post environments and compare outputs,Results  should match in both environments
+9,TC09_ACCT,TS_***_*** - FIN USD Accruals_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the “Journal Entry” tab,Journal Entry tab is launched 
+,,,,,,4,Under Journal Entry query select 4.4 – *** - FIN CAD Accruals , 4.4 – *** - FIN CAD Actuals  Monthly appears in the query box
+,,,,,,5,Click on the Run Task icon in the top left of the screen and select 'ACCT_JournalEntriesExtract R12'. ,Pop displayed with Yes/No options
+,,,,,,6,Click Yes,JE Processing Group Parameter Screen appears
+,,,,,,7,Select  JE Process Group '4.4 – *** - FIN CAD Actuals  from drop down,Parameter screen appears
+,,,,,,8,"Select:
+JE Posting Log Run: The Journal Entry Result Set.
+Extract Type: ROLL_UP_SINGLE_FILE
+Send to Oracle: User Dir",File will be saved in UserDir
+,,,,,,9,Extract file will be saved into your User Directory.  ,Extract file is created successfully  OListen will display the full file path
+,,,,,,10,Repeat steps 1 through 9 in pre and post environments and compare results,Results should match in both environments
+10,TC10_ACCT,TS_***_*** - FIN USD Accruals_Accounting,,New,Manual,1,Login to Endur with accounting user security rights.,user logged in and Acctg Desktop  opens
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,"Once launched, on top of the Window should state Acctg Desktop - ***"
+,,,,,,3,Navigate to the “Account Processing” tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.((ex:30-April-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select “Process Groups” as '4.5 – *** - FIN USD Accruals',Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Accounting Desktop will begin to process and create the G/L Postings; View the status bar for status 
+,,,,,,7,Click on OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,9,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step5 (posting_date:eom)",Query is run and details are populated 
+,,,,,,10,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,11,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,12,Repeat steps 1 to 10 in pre and post environments and compare outputs,Results  should match in both environments
+11,TC11_ACCT,TS_***_Treasury Task– Daily_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the ACTi Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the “Journal Entry” tab,Journal Entry tab is launched 
+,,,,,,4,Under Journal Entry query select  1.1 – Treasury – Daily + Monthly,1.1 – Treasury – Daily + Monthly appears in the query box
+,,,,,,5,Click on the Run Task icon in the top left of the screen and select 'ACCT_JournalEntriesExtract R12'. ,Pop displayed with Yes/No options
+,,,,,,6,Click Yes,JE Processing Group Parameter Screen appears
+,,,,,,7,Select  JE Process Group 'Treasury – Daily  from drop down,Parameter screen appears
+,,,,,,8,"Select:
+JE Posting Log Run: The Journal Entry Result Set.
+Extract Type: ROLL_UP_SINGLE_FILE
+Send to Oracle: User Dir",File will be saved in UserDir
+,,,,,,9,Extract file will be saved into your User Directory.  ,Extract file is created successfully  OListen will display the full file path
+,,,,,,10,Repeat steps 1 through 9 in pre and post environments and compare results,Results should match in both environments
+12,TC12_ACCT,TS_***_ **NG - PHYS NG Monthly Task_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the “Journal Entry” tab,Journal Entry tab is launched 
+,,,,,,4,Under Journal Entry query select  10.1 - **NG - PHYS NG Monthly,10.1 - **NG - PHYS NG Monthly appears in the query box
+,,,,,,5,Click on the Run Task icon in the top left of the screen and select 'ACCT_JournalEntriesExtract R12'. ,Pop displayed with Yes/No options
+,,,,,,6,Click Yes,JE Processing Group Parameter Screen appears
+,,,,,,7,Select  JE Process Group '10.1 - **NG - PHYS NG Monthly'  from drop down,Parameter screen appears
+,,,,,,8,"Select:
+JE Posting Log Run: The Journal Entry Result Set.
+Extract Type: ROLL_UP_SINGLE_FILE
+Send to Oracle: User Dir",File will be saved in UserDir
+,,,,,,9,Extract file will be saved into your User Directory.  ,Extract file is created successfully  OListen will display the full file path
+,,,,,,10,Repeat steps 1 through 9 in pre and post environments and compare results,Results should match in both environments
+13,TC13_ACCT,TS_***_*** - PHYS NGL Actuals_Accounting,,New,Manual,1,Login to Endur with accounting user security rights.,user logged in and Acctg Desktop opens
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,
+,,,,,,3,Navigate to the “Account Processing” tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(31-March-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select “Process Groups” as 5.2 – *** - PHYS NGL Actuals',Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Accounting Desktop will begin to process and create the G/L Postings; View the status bar for status 
+,,,,,,7,Click Start Processing (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,9,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step5",Query is run and details are populated 
+,,,,,,10,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,11,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,12,Repeat steps 1 to Step 10 in pre and post environments and compare outputs,Results  should match in both environments
+14,TC14_ACCT,TS_***_*** - PHYS Power Accruals_Accounting,,New,Manual,1,Login to Endur with accounting user security rights.,user logged in and Acctg Desktop opens
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,
+,,,,,,3,Navigate to the “Account Processing” tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(ex:30-April-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select “Process Groups” as 7.1 – *** - PHYS Power Accruals',Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Accounting Desktop will begin to process and create the G/L Postings; View the status bar for status 
+,,,,,,7,Click Start Processing (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,9,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step4",Query is run and details are populated 
+,,,,,,10,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,11,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,12,Repeat steps 1 to 10 in pre and post environments and compare outputs,Results  should match in both environments
+15,TC15_ACCT,TS_***_*** - FIN PWR FCM Actuals_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(ex:28-March-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select  processing group as 7.3 - *** - FIN PWR FCM Actuals ,Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,"Accounting Desktop will begin to process and create the G/L Postings;
+ Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately "
+,,,,,,7,Click on OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Select the Journal Entry Query - 7.3 - *** - FIN PWR FCM Actuals(ex:28-March-2025),"Based on the Posting date, data will be displayed"
+,,,,,,9,Under Saved Configuration select -7.3 - *** - FIN PWR FCM Actuals,Data will be displayed based on saved configuration
+,,,,,,10,Repeat step-3 to step- 8 in pre and post environments and compare results,Results  should match in both environments
+,,,,,,11,Navigate to the Account Processing tab,Account processing tab is launched 
+,,,,,,12,Select 7.3 - *** - FIN PWR FCM Actuals,Tick mark should be there on selected processing group 
+,,,,,,13,"Under Processing Date, select the appropriate date of the Settlement Month that you are creating the accrual file for and select update posting date",Date should be selected from  Processing datecalendar
+,,,,,,14,Click Start Processing (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,15,Repeat steps 1 through 10 in pre and post environments and compare results,Results  should match in both environments
+16,TC16_ACCT,TS_***_*** PHYS Power Actuals_Accounting,,New,Manual,1,Login to Endur with accounting user security rights.,user logged in and Acctg Desktop opens
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,
+,,,,,,3,Navigate to the “Account Processing” tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(ex:30-April-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select “Process Groups” as 7.2 –*** PHYS Power Actuals',Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Accounting Desktop will begin to process and create the G/L Postings; View the status bar for status 
+,,,,,,8,Click on OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,9,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,10,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step4",Query is run and details are populated 
+,,,,,,11,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,12,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,13,Repeat steps 1 to 10 in pre and post environments and compare outputs,Results  should match in both environments
+17,TC17_ACCT,TS_***_*** - FIN USD Accruals_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(ex:30-April-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select  processing group as  8.6 - *** - FIN USD Accruals,Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Click “Start Processing”
+,,,,,,7,Click on OK (you will need to click OK 3 times post starting the process),"Accounting Desktop will begin to process and create the G/L Postings;
+ Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately "
+,,,,,,8,Select the Journal Entry Query -  8.6 - *** - FIN USD Accruals(ex:28-March-2025),"Based on the Posting date, data will be displayed"
+,,,,,,9,Under Saved Configuration select - 8.6 - *** - FIN USD Accruals,Data will be displayed based on saved configuration
+,,,,,,10,Repeat step-3 to step- 9 in pre and post environments and compare results,Results  should match in both environments
+18,TC18_ACCT,TS_***_*** - FIN USD Actuals_Accounting,,New,Manual,1,Login to Endur with accounting user security rights.,user logged in and Acctg Desktop opens
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,
+,,,,,,3,Navigate to the “Account Processing” tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(ex:31-March-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select “Process Groups” as 8.5 - *** - FIN USD Actuals',Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Accounting Desktop will begin to process and create the G/L Postings; View the status bar for status 
+,,,,,,7,Click on OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,9,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step4",Query is run and details are populated 
+,,,,,,10,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,11,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,12,Repeat steps 1 to 10 in pre and post environments and compare outputs,Results  should match in both environments
+19,TC19_ACCT,TS_ ***_*** - FIN CAD Actuals_Accounting_Accrual JE View,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.,Date should be selected from  Processing datecalendar
+,,,,,,5,Select  processing group as 8.1 - *** - FIN CAD Actuals,Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Click “Start Processing”
+,,,,,,7,Click on OK (you will need to click OK 3 times post starting the process),"Accounting Desktop will begin to process and create the G/L Postings;
+ Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately "
+,,,,,,8,Select the Journal Entry Query -8.1 - *** - FIN CAD Actuals,"Based on the Posting date, data will be displayed"
+,,,,,,9,Under Saved Configuration select -8.1 - *** - FIN CAD Actuals,Data will be displayed based on saved configuration
+,,,,,,10,Repeat step-3 to step- 8 in pre and post environments and compare results,Results  should match in both environments
+20,TC20_ACCT,TS_***_*** - FIN USD Actuals_Accounting_Generate_Postings,,New,Manual,1,Login to Endur with accounting user security rights.,user logged in and Acctg Desktop opens
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,
+,,,,,,3,Navigate to the “Account Processing” tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(ex:31-March-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select “Process Groups” as 8.2 - *** - FIN USD Actuals',Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Click “Start Processing”
+,,,,,,8,Click on OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,9,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,10,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step4",Query is run and details are populated 
+,,,,,,11,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,12,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,13,Repeat steps 1 to 10 in pre and post environments and compare outputs,Results  should match in both environments
+21,TC21_ACCT,TS_***_*** *** - PHYS NG Monthly_Accounting_Generate_Postings,,New,Manual,1,Login to Endur with accounting user security rights.,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,"Once launched, on top of the Window should state Acctg Desktop - ***"
+,,,,,,3,Navigate to the “Account Processing” tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(ex:30-April-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select “Process Groups” as 9.1 - *** *** - PHYS NG Monthly',Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Click “Start Processing”
+,,,,,,7,Click on OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,9,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step4",Query is run and details are populated 
+,,,,,,10,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,11,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,12,Repeat steps 1 to Step 10 in pre and post environments and compare outputs,Results  should match in both environments
+22,TC22_ACCT,TS_***_*** - PHYS REC Actuals_Accounting,,New,Manual,1,Login to Endur with accounting user security rights.,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,"Once launched,on top of the Window should state Acctg Desktop - ***"
+,,,,,,3,Navigate to the “Account Processing” tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.,Date should be selected from  Processing datecalendar
+,,,,,,5,Select “Process Groups” as 7.5 - *** - PHYS REC Actuals',Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Click “Start Processing”
+,,,,,,7,Click on OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,9,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step5",Query is run and details are populated 
+,,,,,,10,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,11,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,12,Repeat steps 1 to 10  in pre and post environments and compare outputs,Results  should match in both environments
+23,TC23_ACCT,TS_ ***_*** - FIN PWR Accruals_Accounting,,New,Manual,1,Login to Endur with accounting user security rights.,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,"Once launched,on top of the Window should state Acctg Desktop - ***"
+,,,,,,3,Navigate to the “Account Processing” tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(30-April-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select “Process Groups” as 7.4 - *** - FIN PWR Accruals',Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Click “Start Processing”
+,,,,,,7,Click on OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,9,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step4",Query is run and details are populated 
+,,,,,,10,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,11,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,12,Repeat steps 1 to 10 in pre and post environments and compare outputs,Results  should match in both environments
+24,TC24_ACCT,TS_***_ **NG - PHYS NG Monthly_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.,Date should be selected from  Processing datecalendar
+,,,,,,5,Select  processing group as 10.1 - **NG - PHYS NG Monthly ,Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,"Accounting Desktop will begin to process and create the G/L Postings;
+ Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately "
+,,,,,,7,Click on OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Select the Journal Entry Query - 10.1 - **NG - PHYS NG Monthly,"Based on the Posting date, data will be displayed"
+,,,,,,9,Under Saved Configuration select -10.0 - **NG - PHYS NG Monthly,Data will be displayed based on saved configuration
+,,,,,,10,Repeat step-3 to step- 8 in pre and post environments and compare results,Results  should match in both environments
+,,,,,,11,Navigate to the Account Processing tab,Account Processing page should display
+,,,,,,12,Select 10.1 - **NG - PHYS NG Monthly,Tick mark should be there on selected processing group 
+,,,,,,13,"Under Processing Date, select the appropriate date of the Settlement Month that you are creating the accrual file for and select update posting date",Date should be selected from  Processing datecalendar
+,,,,,,14,Click Start Processing (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,15,Repeat steps 1 through 10 in pre and post environments and compare results,Results  should match in both environments
+25,TC25_ACCT,TS_ ***_*** - PHYS NGL Accruals Task_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the “Journal Entry” tab,Journal Entry tab is launched 
+,,,,,,4,Under Journal Entry query select  5.1 *** - PHYS NGL Accruals,5.1 *** - PHYS NGL Accruals appears in the query box
+,,,,,,5,Click on the Run Task icon in the top left of the screen and select 'ACCT_JournalEntriesExtract R12'. ,Pop displayed with Yes/No options
+,,,,,,6,Click Yes,JE Processing Group Parameter Screen appears
+,,,,,,7,Select  JE Process Group '5.1 *** - PHYS NGL Accruals'  from drop down,Parameter screen appears
+,,,,,,8,"Select:
+JE Posting Log Run: The Journal Entry Result Set.
+Extract Type: ROLL_UP_SINGLE_FILE
+Send to Oracle: User Dir",File will be saved in UserDir
+,,,,,,9,Extract file will be saved into your User Directory.  ,Extract file is created successfully  OListen will display the full file path
+,,,,,,10,Repeat steps 1 through 9 in pre and post environments and compare results,Results should match in both environments
+26,TC26_ACCT,TS_  ***- *** - PHYS NG Monthly Task_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the “Journal Entry” tab,Journal Entry tab is launched 
+,,,,,,4,Under Journal Entry query select 3.1 – *** - PHYS NG Monthly,3.1 – *** - PHYS NG Monthly appears in the query box
+,,,,,,5,Click on the Run Task icon in the top left of the screen and select 'ACCT_JournalEntriesExtract R12'. ,Pop displayed with Yes/No options
+,,,,,,6,Click  on Yes,JE Processing Group Parameter Screen appears
+,,,,,,7,Select  JE Process Group '3.1 – *** - PHYS NG Monthly'  from drop down,Parameter screen appears
+,,,,,,8,"Select:
+JE Posting Log Run: The Journal Entry Result Set.
+Extract Type: ROLL_UP_SINGLE_FILE
+Send to Oracle: User Dir",File will be saved in UserDir
+,,,,,,9,Extract file will be saved into your User Directory.  ,Extract file is created successfully  OListen will display the full file path
+,,,,,,10,Repeat steps 1 through 9 in pre and post environments and compare results,Results should match in both environments
+27,TC27_ACCT,TS_ ***- *** MTM_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.,Date should be selected from  Processing datecalendar
+,,,,,,5,Select  processing group as 2.1 -  *** MTM,Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,"Accounting Desktop will begin to process and create the G/L Postings;
+ Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately "
+,,,,,,7,Click OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed"
+,,,,,,9,"Validate Runs, Jobs, Rules and Queries",Proceessing details will be displayed
+,,,,,,10,Repeat step-3 to step- 8 in pre and post environments and compare results,Results  should match in both environments
+,,,,,,11,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,12,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step5",Query is run and details are populated 
+,,,,,,13,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,14,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,15,Repeat step-3 to step- 8 in pre and post environments and compare results,Results  should match in both environments
+28,TC27_ACCT,TS_ ***- *** - FIN CAD Accruals Task _Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to the “Journal Entry” tab,Journal Entry tab is launched 
+,,,,,,4,Under Journal Entry query select 4.4 – *** - FIN CAD Accruals , 4.4 – *** - FIN CAD Actuals  Monthly appears in the query box
+,,,,,,5,Click on the Run Task icon in the top left of the screen and select 'ACCT_JournalEntriesExtract R12'. ,Pop displayed with Yes/No options
+,,,,,,6,Click Yes,JE Processing Group Parameter Screen appears
+,,,,,,7,Select  JE Process Group '4.4 – *** - FIN CAD Actuals  from drop down,Parameter screen appears
+,,,,,,8,"Select:
+JE Posting Log Run: The Journal Entry Result Set.
+Extract Type: ROLL_UP_SINGLE_FILE
+Send to Oracle: User Dir",File will be saved in UserDir
+,,,,,,9,Extract file will be saved into your User Directory.  ,Extract file is created successfully  OListen will display the full file path
+,,,,,,10,Repeat steps 1 through 9 in pre and post environments and compare results,Results should match in both environments
+29,TC29_ACCT,TS_ *** Tabs-Accounting_Generate_Postings,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop – *** tab,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,"Validate DA LOB,DA LOB Mapping,Hedge Reference, Hedge strategy,Cook Strategy,Contribution Segment,Sub account,Adjustments,Rule Labels,Subaccount LE",All tabs will be displayed
+,,,,,,4,Click on DA LOB Mapping tab,DA LOB page will be displyed
+,,,,,,5,Click on reload page ,Data will be displayed
+,,,,,,6,Click on Hedge Reference tab,Hedge Reference page will be displayed
+,,,,,,7,Click on reload page ,Data will be displayed
+,,,,,,8,Click on Hedge Strategy tab,Hedge Strategy page will be displayed
+,,,,,,9,Click on reload page ,Data will be displayed
+,,,,,,10,Click on Cook Strategy tab,Cook Strategy page will be displayed
+,,,,,,11,Click on reload page ,Data will be displayed
+,,,,,,12,Click on Contribution Segment tab,Contribution Segment page will be displayed
+,,,,,,13,Click on reload page ,Data will be displayed
+,,,,,,14,Click on Sub account tab,Sub account page will be displayed
+,,,,,,15,Click on reload page ,Data will be displayed
+,,,,,,16,Click on Adjustments tab,Adjustments page will be displayed
+,,,,,,17,Click on reload page ,Data will be displayed
+,,,,,,18,Click onRule Labels tab,Rule Labels page will be displayed
+,,,,,,19,Click on reload page ,Data will be displayed
+,,,,,,20,Click on Subaccount LE tab,Subaccount LE page will be displayed
+,,,,,,21,Click on reload page ,Data will be displayed
+,,,,,,22,Repeat steps 1 t0 21 in pre and post environments and compare results,Results  should match in both environments
+30,TC30_ACCT,TS_***_Accounting_Accrual JE View,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab -> Acctg Desktop - ***,Once launched the top of the Window should state Acctg Desktop - ***
+,,,,,,3,Navigate to HL Rule Maintenance,HL Rule Maintenance page will displayed
+,,,,,,4,select  By Process group->2.1 *** MTM,In Right pane Rule details will be displayed
+,,,,,,5,Select any rule and check corresponding details,Corresponding details will be displayed
+,,,,,,6,check the  rule query ,Correspoding details should display
+31,TC31_ACCT,TS_ DA Maintenance- *** - PHYS NG Monthly_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab ->Acctg Desktop -DA Maintenance,Once launched the top of the Window should state Acctg Desktop -DA Maintenance
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.(30-April-2025),Date should be selected from  Processing datecalendar
+,,,,,,5,Select  processing group as 3.1 – *** - PHYS NG Monthly,Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,Click “Start Processing”
+,,,,,,7,Click on OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed"
+,,,,,,9,"Validate Runs, Jobs, Rules and Queries",Proceessing details will be displayed
+,,,,,,10,Repeat step-3 to step- 9 in pre and post environments and compare results,Results  should match in both environments
+,,,,,,11,Navigate to the “Journal Entry” tab ,Journal entry tab is displayed 
+,,,,,,12,"Query in the Journal Entries Query window and select from the existing saved queries, or click the ‘?’ button to create a custom query. Enter the date same as processing date selected in step4",Query is run and details are populated 
+,,,,,,13,Review the journal entries for the selected query and validate the posting for correctness and that there are no “100/200/300/400” postings to the DR Account no and CR Account no columns ,If there are 100/200/300/400 accounts then correct them and re-run. 
+,,,,,,14,Ensure that the journal table is populated with correct values,Journal entries need to be validated 
+,,,,,,15,Repeat step-11 to step- 14 in pre and post environments and compare results,Results  should match in both environments
+32,TC32_ACCT,TS_ DA Maintenance- *** - FIN CAD Accruals _Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab -> Acctg Desktop -DA Maintenance,Once launched the top of the Window should state Acctg Desktop -DA Maintenance
+,,,,,,3,Navigate to the “Journal Entry” tab,Journal Entry tab is launched 
+,,,,,,4,Under Journal Entry query select 4.4 – *** - FIN CAD Accruals , 4.4 – *** - FIN CAD Actuals  Monthly appears in the query box
+,,,,,,5,Click on the Run Task icon in the top left of the screen and select 'ACCT_JournalEntriesExtract R12'. ,Pop displayed with Yes/No options
+,,,,,,6,Click Yes,JE Processing Group Parameter Screen appears
+,,,,,,7,Select  JE Process Group '4.4 – *** - FIN CAD Actuals  from drop down,Parameter screen appears
+,,,,,,8,"Select:
+JE Posting Log Run: The Journal Entry Result Set.
+Extract Type: ROLL_UP_SINGLE_FILE
+Send to Oracle: User Dir",File will be saved in UserDir
+,,,,,,9,Extract file will be saved into your User Directory.  ,Extract file is created successfully  OListen will display the full file path
+,,,,,,10,Repeat steps 1 through 9 in pre and post environments and compare results,Results should match in both environments
+33,TC33_ACCT,TS_NGL_Accounting_Batch,,New,Manual,1,Login to Endur with accounting user security rights ,User able to logged in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then Document Center>Invoices,Doc Center opens
+,,,,,,3,Navigate to “Invoices” tab ,Extract process tab is displayed 
+,,,,,,4,"Run the task from the list ""DOC_SubLedgerReport""",Task should start run
+,,,,,,5,Run the list of items under TC CheckList worksheet,"DOC_SubLedgerReport Task is triggered, Task should be run successfully and report will pop-up to openlink screen"
+,,,,,,6,Popped up table extract should be used for comparison,table views are extracted and compared in both on-prem and cloud versions 
+,,,,,,7,Oracle Financial Team should import the files and send the status back to Endur for both posted and payment details,"Validate from DOC Center that Posted_Status, Posted Date,  Payment Status and Payment Date fields get populated correctly in endur"
+,,,,,,8,Repeat steps 1 through 7 in pre and post environments and compare results,Results  should match in both environments
+34,TC34_ACCT,TS_UDW_***_Desktop_Accounting,,New,Manual,1,Login to Endur with accounting user security rights.,User able to log in successfully. 
+,,,,,,2,Open Trading Manager and select the Desktops menu item.Select the Acctg Desktop – *** . This desktop will contain the customized desktop ,Once launched the top of the Window should state Acctg Desktop -***
+,,,,,,3,"Navigate to each UDW - LOB, CONT, CC, SUBACCT, INTER, ACCT_DESC, RECIPIIENT",All tabs will be displayed
+,,,,,,4,Click on LOB tab,LOB page will be displayed
+,,,,,,5,Click on reload page ,Data will be displayed
+,,,,,,6,Click on CONT tab,CONT page will be displayed
+,,,,,,7,Click on reload page ,Data will be displayed
+,,,,,,8,Click on CC tab,CC page will be displayed
+,,,,,,9,Click on reload page ,Data will be displayed
+,,,,,,10,Click on SUBACCT tab,SUBACCT page will be displayed
+,,,,,,11,Click on reload page ,Data will be displayed
+,,,,,,12,Click on INTER tab,INTER page will be displayed
+,,,,,,13,Click on reload page ,Data will be displayed
+,,,,,,14,Click on  ACCT_DESC tab,ACCT_DESC page will be displayed
+,,,,,,15,Click on reload page ,Data will be displayed
+,,,,,,16,Click on  RECIPIIENT tab,RECIPIIENT page will be displayed
+,,,,,,17,Click on reload page ,Data will be displayed
+,,,,,,18,Repeat steps 1 to step 17 in pre and post environments and compare results,Results  should match in both environments
+35,TC35_ACCT,TS_UDW_Maintenance_Desktop_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab -> Acctg Desktop -Maintenance,Once launched the top of the Window should state Acctg Desktop - Maintenance
+,,,,,,3,"Navigate to USER_ACCT_DIST,
+USER_ACCT_DIST_INS_CAT,
+USER_ACCT_DIST_INS_GROUP,
+USER_ACCT_DIST_PYMT_TYPE_CAT,
+USER_ACCT_DISTPYMT_TYPE_GROUP,
+USER_ACCTG_RULE_LABEL,USER_ACCTG_LABEL,USER_ACCT_XREF_BANK,USER_LOB_SWAP,USER_LOB_FX,USER_LOB_OPTION,USER_LOB_OTC,USER_ACCTG_LOB,USER_LOB_LOANDEP,USER_LE_LIMIT",All tabls should be displayed
+,,,,,,4,Click on USER_ACCT_DIST,USER_ACCT_DIST page will be displayed
+,,,,,,5,Click on reload page ,Data will be displayed
+,,,,,,6,Click on USER_ACCT_DIST_INS_CAT,USER_ACCT_DIST_INS_CAT page will be displayed
+,,,,,,7,Click on reload page ,Data will be displayed
+,,,,,,8,Click on USER_ACCT_DIST_INS_GROUP,USER_ACCT_DIST_INS_GROUP page will be displayed
+,,,,,,9,Click on reload page ,Data will be displayed
+,,,,,,10,Click on USER_ACCT_DIST_PYMT_TYPE_CAT,USER_ACCT_DIST_PYMT_TYPE_CAT page will be displayed
+,,,,,,11,Click on reload page ,Data will be displayed
+,,,,,,12,Click on USER_ACCTG_RULE_LABEL,USER_ACCTG_RULE_LABELL page will be displayed
+,,,,,,13,Click on reload page ,Data will be displayed
+,,,,,,14,Click on USER_LOB_FX,USER_LOB_FX page will be displayed
+,,,,,,15,Click on reload page ,Data will be displayed
+,,,,,,16,Click on USER_ACCTG_LABEL,USER_ACCTG_LABEL page will be displayed
+,,,,,,17,Click on reload page ,Data will be displayed
+,,,,,,18,Click on USER_ACCT_XREF_BANK,USER_ACCT_XREF_BANK page will be displayed
+,,,,,,19,Click on reload page ,Data will be displayed
+,,,,,,20,Click on USER_LOB_SWAP,USER_LOB_SWAP page will be displayed
+,,,,,,21,Click on reload page ,Data will be displayed
+,,,,,,22,Click on USER_LOB_OPTION,USER_LOB_OPTION page will be displayed
+,,,,,,23,Click on reload page ,Data will be displayed
+,,,,,,24,Click on USER_LOB_OTC,USER_LOB_OTCpage will be displayed
+,,,,,,25,Click on reload page ,Data will be displayed
+,,,,,,26,Click on USER_ACCTG_LOB,USER_ACCTG_LOB page will be displayed
+,,,,,,27,Click on reload page ,Data will be displayed
+,,,,,,28,Click on USER_LOB_LOANDEP,USER_LOB_LOANDEP page will be displayed
+,,,,,,29,Click on reload page ,Data will be displayed
+,,,,,,30,Click on USER_LE_LIMIT,USER_LE_LIMIT page will be displayed
+,,,,,,31,Click on reload page ,Data will be displayed
+,,,,,,32,Repeat pre and post environments and compare results,Results  should match in both environments
+36,TC36_ACCT,TS_Treasury- Treasury – Daily _Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab then the Acctg Desktop - Treasury,Once launched the top of the Window should state Acctg Desktop - Treasury
+,,,,,,3,Navigate to the Account Processing tab,Account processing tab is launched 
+,,,,,,4,Select the  appropriate “Processing Date” to process the G/L Postings.,Date should be selected from  Processing datecalendar
+,,,,,,5,Select  processing group as 1.1 – Treasury – Daily ,Tick mark should be there on selected processing group 
+,,,,,,6,Check mark - Update Posting date and Click “Start Processing”,"Accounting Desktop will begin to process and create the G/L Postings;
+ Note - Click Ok on the pop-up to start Accounting Processing. There are few other pop-up that is optional and may come up, select Yes/No appropriately "
+,,,,,,7,Click on OK (you will need to click OK 3 times post starting the process),Final OK should return a message that Account Processing succeeded
+,,,,,,8,Navigate to Processing monitor->Click on Show last completed Run,"Based on the Posting date, data will be displayed"
+,,,,,,9,"Validate Runs, Jobs, Rules and Queries",Proceessing details will be displayed
+,,,,,,10,Select the Journal Entry Query - 1.1 – Treasury – Daily + Monthly,"Based on the Posting date, data will be displayed"
+,,,,,,11,Under Saved Configuration select -1.1 – Treasury – Daily + Monthly,Data will be displayed based on saved configuration
+,,,,,,12,Repeat step-3 to step- 8 in pre and post environments and compare results,Results  should match in both environments
+37,TC37_ACCT,TS_UDW Treasury DesktopTabs_Accounting,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab -> Acctg Desktop - Treasury,Once launched the top of the Window should state Acctg Desktop - Treasury
+,,,,,,3,"Navigate  Acct Distribution,XREF Mapping,Rule Labels",Various UDW  will be displayed
+,,,,,,4,Click on Acct Distribution,Acct Distribution page will be displayed
+,,,,,,5,Click on reload page ,Data will be displayed
+,,,,,,6,Click on XREF Mapping,XREF Mapping page will be displayed
+,,,,,,7,Click on reload page ,Data will be displayed
+,,,,,,8,Click on Rule Labels,Rule Label page will be displayed
+,,,,,,9,Click on reload page,Newly added row should be displayed
+,,,,,,10,Repeat the steps 22 to step 9to  pre and post environments and compare results,Results  should match in both environments
+38,TC38_ACCT,TS_Maintenance_Accounting_Accrual JE View,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab -> Acctg Desktop - Treasury,Once launched the top of the Window should state Acctg Desktop - Treasury
+,,,,,,3,Navigate to HL Rule Maintenance,HL Rule Maintenance page will displayed
+,,,,,,4,select  By Process group->1.1 Treasury - Daily,In Right pane Rule details will be displayed
+,,,,,,5,Select any rule and check corresponding details,Corresponding details will be displayed
+,,,,,,6,Check the Rule query tabs,Correspoding details should display
+39,TC39_ACCT,TS_Acctg Desktop - ***_Accounting_Accrual JE View,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab -> Acctg Desktop - ***,Once launched the top of the Window should state Acctg Desktop - Treasury
+,,,,,,3,"Click on Acctg LOB,T**NG Xref Account,T**NG Xref Vendor AP",Various UDW is launched and able to display data in drop down list 
+,,,,,,4,Click on Acctg LOB,Acctg LOB page will be displayed
+,,,,,,5,Click on reload page ,Data will be displayed
+,,,,,,6,Click on TNG Xref Account,TNG Xref Account page will be displayed
+,,,,,,7,Click on reload page ,Data will be displayed
+,,,,,,8,Click on TNG Xref Vendor AP,TNG Xref Vendor APpage will be displayed
+,,,,,,9,Click on reload page,Data will be displayed
+,,,,,,10,Repeat the steps 4 to 9 in pre and post environments and compare results,Results  should match in both environments
+40,TC40_ACCT,TS_ DA Maintenance_Accounting_Accrual JE View,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab -> Acctg Desktop - DA Maintenance,Once launched the top of the Window should state Acctg Desktop - DA Maintenance
+,,,,,,3,Navigate to HL Rule Maintenance,HL Rule Maintenance page will displayed
+,,,,,,4,select  By Process group->4.4 – *** - FIN CAD Actuals,In Right pane Rule details will be displayed
+,,,,,,5,Select any rule and check corresponding details,Corresponding details will be displayed
+,,,,,,6,check the  Rule query and corresponding tabs,Correspoding details should display
+41,TC41_ACCT,TS_ DA Maintenance_Accounting_Accrual JE View,,New,Manual,1,Login to Endur with accounting user security rights ,User able to log in successfully. 
+,,,,,,2,On the Openlink Central Menu select the Back Office tab -> Acctg Desktop - DA Maintenance,Once launched the top of the Window should state Acctg Desktop - DA Maintenance
+,,,,,,3,"Click on DA LOB,DA LOB Mapping,Hedge Reference, Hedge strategy,Cook Strategy,Contribution Segment,Sub account,Adjustments,Rule Labels,Subaccount LE",Various UDW is launched and able to display data in drop down list 
+,,,,,,4,Click on Add row and enter values in few of the UDW ,changes are saved 
+,,,,,,5,Reload the table and ensure changes are reflected ,New current account based on currency is set 
+,,,,,,6,Repeat steps 1 through 4 in pre and post environments and compare results,Results  should match in both environments
+,,,,,,7,Click on DA LOB  tab,DA LOB page will be displyed
+,,,,,,8,Click on reload page ,Data will be displayed
+,,,,,,9,Click on DA LOB Mapping  tab,DA LOB Mapping page will be displyed
+,,,,,,10,Click on reload page ,Data will be displayed
+,,,,,,11,Click on Hedge Reference tab,Hedge Reference page will be displayed
+,,,,,,12,Click on reload page ,Data will be displayed
+,,,,,,13,Click on Hedge Strategy tab,Hedge Strategy page will be displayed
+,,,,,,14,Click on reload page ,Data will be displayed
+,,,,,,15,Click on Cook Strategy tab,Cook Strategy page will be displayed
+,,,,,,16,Click on reload page ,Data will be displayed
+,,,,,,17,Click on Contribution Segment tab,Contribution Segment page will be displayed
+,,,,,,18,Click on reload page ,Data will be displayed
+,,,,,,19,Click on Sub account tab,Sub account page will be displayed
+,,,,,,20,Click on reload page ,Data will be displayed
+,,,,,,21,Click on Adjustments tab,Adjustments page will be displayed
+,,,,,,22,Click on reload page ,Data will be displayed
+,,,,,,23,Click onRule Labels tab,Rule Labels page will be displayed
+,,,,,,24,Click on reload page ,Data will be displayed
+,,,,,,25,Click on Subaccount LE tab,Subaccount LE page will be displayed
+,,,,,,26,Click on reload page ,Data will be displayed
+,,,,,,27,Repeat steps 1 t0 26 in pre and post environments and compare results,Results  should match in both environments

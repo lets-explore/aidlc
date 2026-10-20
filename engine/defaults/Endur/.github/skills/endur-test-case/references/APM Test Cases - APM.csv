@@ -1,0 +1,93 @@
+﻿SI.No,Name,Description,Id,Status,Type,Test Step #,Test Step  Description,Test Step Expected Result,Test Case Complexity
+1,TC01_APM,TS_APM_Prerequisite,,New ,Manual,1,Login to Endur ,Login successfully,Low
+,,,,,,2,"Go to Service Manager and verify below APM services are online:
+APM_Exp
+APM_MtM",Service should be online.,
+,,,,,,3,"Launch the APM Desktop and look for following Pages:
+1. Cash Month Exp
+2. Fwd Month Exp
+3. MtM
+4. Mtm Change",The APM pages in APM tab should be present,
+,,,,,,4,Repeat steps 1 to 3 in pre and post environments and compare the results,Result should match,
+2,TC02_APM,TS_Cash_Months_Exposure,,New ,Manual,1,Login to Endur ,User is logged in,Low
+,,,,,,2,Search for APM Desktop,APM Desktop should open,
+,,,,,,3,Go to ***_Forward_Exp_cash_Mth_Daily_view,The APM page should display the forward daily exposure based on current system date (See the reference),
+,,,,,,4,Repeat steps 1 to 3 in pre and post environments and compare the results,Result should match,
+3,TC03_APM,TS_Fwd_Months_Exposure,,New ,Manual,1,Login to Endur,User is logged in,Low
+,,,,,,2,Search for APM Desktop,APM Desktop should open,
+,,,,,,3,Go to fwd_exp Tab,The APM page should display the future month exposure based on current system date (See the reference),
+,,,,,,4,"Book /Search a deal from trading manager  and come back and check the value for ""APM Forward Exposure""",The value in APM pages should be as per the deal book ,
+,,,,,,5,Repeat steps 1 to 4 in pre and post environments and compare the results,Data in both environment should be same,
+4,TC04_APM,TS_MTM,,New ,Manual,1,Login to Endur ,User is logged in,Low
+,,,,,,2,Search for APM Desktop,APM Desktop should open,
+,,,,,,3,Go to MTM Tab,The APM page should display the current MTM value ,
+,,,,,,4,Repeat steps 1 to 3 in pre and post environments and compare the results,Result should match,
+5,TC05_APM,TS_Mtm_Change,,New ,Manual,1,Login to Endur ,User is logged in,Low
+,,,,,,2,Search for APM Desktop,APM Desktop should open,
+,,,,,,3,Go to Mtm_Change,The APM page should display the current_MtM_Change value,
+,,,,,,4,Repeat steps 1 to 3 in pre and post environments and compare the results,Result should match,
+6,TC06_APM,TS_APM_Deal_Amendment_Volume,,New ,Manual,1,Login to Endur,User is logged in,Medium
+,,,,,,2,Search for APM Desktop,APM Desktop should open,
+,,,,,,3,Go to MTM Tab,The APM page should display the  MTM value as of now.,
+,,,,,,4,"
+Search for the existing physical deal from trading manager and change the volume which has future delivery date",Deal should be search and voume shlould be updated,
+,,,,,,5,Save the volume,Changes should get saved successfully,
+,,,,,,6,Change the action to one step amend,Deal status should be change,
+,,,,,,7,APM page should get auto refreshed,"APM Page ""MTM"" will display new MTM
+
+APM Page ""MTM Change"" whould reflect changed MTM value",
+,,,,,,8,Repeat steps 1 to 6 in pre and post environments and compare the results,Result should match,
+7,TC07_APM,TS_P&L_COMM-PHY,,New ,Manual,1,Login to Endur,User is logged in,Low
+,,,,,,2,Search for APM Desktop,APM Desktop should open,
+,,,,,,3,Go to MTM Tab,The APM page should display the current MTM value,
+,,,,,,4,Browse the COMM-PHY deal from trading manager with deal number in the group in left panel and check the Payment P&L column,COMM-PHY group should open,
+,,,,,,5,Run the simulation PNL Detail and compare the value,The value in APM pages is agregated value converted to USD (CAD->USD). Value should match,
+,,,,,,6,Repeat steps 1 to 5 in pre and post environments and compare the results,Result should match,
+8,TC08_APM,TS_APM_Financial Product,,New ,Manual,1,Login to Endur ,User is logged in,Low
+,,,,,,2,Search for APM Desktop,APM Desktop should open,
+,,,,,,3,Go to MTM Tab,The APM page should display the current MTM value,
+,,,,,,4,Browse the ENGY-SWAP from trading manager with deal number in the  group in left panel and check the Payment P&L column,ENGY-SWAP group should open,
+,,,,,,5,Run the simulation PNL Detail and compare the value,The value in APM pages is agregated value converted to USD (CAD->USD). Value should match,
+,,,,,,6,Repeat steps 1 to 5 in pre and post environments and compare the results,Result should match,
+9,TC09_APM,TS_APM_Deal_With_GJ Unit,,New ,Manual,1,Login to Endur ,User is logged in,Medium
+,,,,,,2,Search for APM Desktop,APM Desktop should open,
+,,,,,,3,Go to Cash Month Exp Tab,The APM page should display the exposure for the future date ,
+,,,,,,4,Search for an existing deal from the trading manager with deal number in left panel and verify the details in APM page,Deal specific volume details should be displayed,
+,,,,,,5,Open the deal and check the volume,Deal should be open,
+,,,,,,6,Second leg of the deal is in GJ unit.,Validate the second leg ,
+,,,,,,7,Open admin manager and click on unit conversion,The value in APM page should have value converted to MMBTU from GJ using unit conversion defined in the system,
+,,,,,,8,Check the conversion rate for GJ to MMBTU,Conversionrate should be MMBTU,
+,,,,,,9,Repeat steps 1 to 8 in pre and post environments and compare results,Results should match,
+10,TC10_APM,TS_APM_Deal_Amendment_Volume_COMM-PHY,,New ,Manual,1,Login to Endur ,User is logged in,Low
+,,,,,,2,Search for APM Desktop,APM Desktop should open,
+,,,,,,3,Go to Cash Month Exp Tab,The APM page should display the exposure for the future date,
+,,,,,,4,Search the existing deal from trading manager via deal number from the left panel and change the volume of a physical deal which has the future delivery date,Deal should be search and voume shlould be updated,
+,,,,,,5,Save the volume,Changes should get saved successfully,
+,,,,,,6,APM page should get auto refreshed,"APM Page ""Forward_Exp_Cash_MTH""_Daily will display changed value",
+,,,,,,7,Repeat steps 1 to 6 in pre and post environments and compare the results,Result should be same,
+11,TC11_APM,TS_APM_Financial Product_Amendment,,New ,Manual,1,Login to Endur,User is logged in,Low
+,,,,,,2,Search for APM Desktop,APM Desktop should open,
+,,,,,,3,Go to fwd_exp_cash_Mth_Daily_view,,
+,,,,,,4,Search for an existing  ENGY-B-SWAP deal from trading manager via deal number from the group in left panel.,The APM page should display the forward daily exposure based on current system date (See the screenshot),
+,,,,,,5,Change the volume in the deal and save,The APM page should refleect updated value,
+,,,,,,6,Repeat steps 1 to 5 in pre and post environments and compare the results,Result should be same,
+12,TC12_APM,TS_P&L_Financial product,,New ,Manual,1,Login to Endur ,User is logged in,Low
+,,,,,,2,Search for APM Desktop,APM Desktop should open,
+,,,,,,3,Go to APM_MTM Tab,The APM page should display the current MTM value,
+,,,,,,4,Search for an existing  ENGY-B-SWAP deal from trading manager via deal number from the group in left panel.,,
+,,,,,,5,Update the volume of the deal,The value in APM pages is agreegated value converted to USD (CAD->USD),
+,,,,,,,,Value should match,
+,,,,,,6,APM page should get auto refreshed,APM page should have updated value,
+,,,,,,7,Repeat steps 1 to 6 in pre and post environments and compare the results,Result should be same,
+13,TC13_APM,TS_APM_Deal_With_different Unit_Leg,,New ,Manual,1,Login to Endur,User is logged in,Medium
+,,,,,,2,Search for APM Desktop,APM Desktop should open,
+,,,,,,3,Go to Cash Month Exp Tab,The APM page should display the exposure for the future date .,
+,,,,,,4,"Search for an existing deal from trading manager via deal number in left panel, (the deal selected requires a different UOM in physical and financial leg)",The APM page should display value in MMBTU,
+,,,,,,5,Open the deal and update the volume,Volume should be updated,
+,,,,,,6,Open admin manager. Click on unit conversion.Check the conversion rate for GJ to MMBTU,The value in APM page should have value converted to MMBTU from GJ using unit conversion defined in the system,
+,,,,,,7,Go to MTM Tab,MTM tab should open,
+,,,,,,8,Check P&L value,The APM page should display the value after converting the value to USD,
+,,,,,,9,Repeat steps 1 to 8 in pre and post environments and compare results,Result should be same,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,

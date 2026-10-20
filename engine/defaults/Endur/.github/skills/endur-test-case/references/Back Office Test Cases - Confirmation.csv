@@ -1,0 +1,266 @@
+﻿Sl.No.,Name,Description,Status,Type,Test Step #,Test Step Description,Test Step Expected Result,Test Case Complexity
+1,TC01_Confirmations,TS_Confirmation_DOC_Confirms_Fin_eConfirms,New,Manual,1,"Pre-condition - Login to Endur as Contract User.
+Go to Launch Available Services-> Search for Document Center desktop ",Document Center desktop  should open,Medium
+,,,,,2,Go to Tab Confirms and select view- DOC_Confirms_Fin_eConfirms  ,The financial deals are displayed in the output pane ,
+,,,,,3,"In the left-side pane, select a Commodity Index",The corresponding deals will appear in the right-side pane within the selected Commodity Index group,
+,,,,,4,"In the right-side pane, select a transaction for processing by marking it with a check mark.
+The workflow status wil be New → Generated.
+Now, click the 'Process Documents' button.","The deal should  be processed , changing its status from Generated → Send.",
+,,,,,5,"After processing the document, the status will update from Generated → Send.
+A text file will then be generated",".The text file for e-confirm will be created in the following v22 paths-\\Client\MapDrive$\OLDData\Endur\Environments\Test1\outdir\\eConfirm
+
+path v25:\\Client\MapDrive$\OLDData\Endur\Environments\Test2\outdir\\eConfirm",
+,,,,,6,Select the above transaction and click on Process and output documents,Status should change from send->'Confirmed',
+,,,,,7,Repeat steps in pre and post environment and compare the exported document ,The document should be same in terms of data and format in both environments ,
+,,,,,8,Select View DOC_Confirms_Fin_eConfirms_Hist,The financial deals will be displayed in the output pane.,
+,,,,,9,All the deals that are confirmed/Deemed confirm  will be displayed here.,Deal folder with the status Confirmed and Deemed Confirmed should be visible in this section.,
+,,,,,10,"Select a deal with the status Deemed Confirm, then process it.",The selected folder should move from the History View and become visible in the Fin_eConfirm View with a Generated status,
+,,,,,11,Repeat the steps and compare in pre and post env,Both environments should match in terms of status and documents,
+2,TC02_Confirmations,TS_Confirmation_DOC_Confirms_Fin_ERM_*****,New,Manual,1,Pre-condition - Login to Endur as Contract User. Launch Document Center desktop ,The Document Center should open,Medium
+,,,,,2,"Go to Tab Confirms and select view- DOC_Confirms_Fin_ERM_*****
+and click on Search button",Financial deals will be  displayed in the output pane ,
+,,,,,3,"In the left-side pane,  select a Commodity Index",The corresponding deals will appear in the right-side pane within the selected Commodity Index group,
+,,,,,4,"In the right-side pane, select a transaction for processing by marking it with a check mark.
+The workflow status wil be New → Generated.
+Now, click the 'Process Documents' button.",The deal should then be processed to the selected status from Generated → Send.,
+,,,,,5,"Select the transaction above and
+ ->Click on 'Process Documents'","The deal should be processed to the selected status
+Generated->Waiting for Paper",
+,,,,,6,"Select the transaction above and
+->Click on 'Process Documents'","The deal should be processed to the selected status
+Waiting for Paper-> Waiting for Trader",
+,,,,,7,"Select the transaction above and
+ ->Click on 'Process Documents'","The deal should be processed to the selected status
+Waiting for Trader-> Waiting for Trade Ticket ",
+,,,,,8,"Select the transaction above and
+->Click on 'Process Documents' ","The deal should be processed to the selected status
+Waiting for Trade Ticket-> Waiting for Resolution ",
+,,,,,9,"Select the transaction above and
+ ->Click on 'Process Documents'","The deal should be processed to the selected status
+Waiting for Resolution-> Waiting for Signature ",
+,,,,,10,"Select the transaction above and
+ ->Click on 'Process Documents'","
+Waiting for Signature-> Verbal/E-mail The deal should be processed to the selected status ",
+,,,,,11,"Select the transaction above and
+ ->Click on 'Process Documents'","The processed deal will display under
+Verbal/E-mail-> Confirmed
+Doc_Confirms_Fin_His view",
+,,,,,12,Repeat steps in pre and post environment and compare workflow results,Workflow results should be the same,
+,,,,,13,Select one of the confirmed deals->Dispute. Click on Process documents,The selected deal should go from History view and It will appear in  DOC_Fin_ ERM_***** view with Dispute status,
+,,,,,14,Repeat the steps and compare in pre and post env,Both should match with status and documents,
+,,,,,15,Navigate to DOC_Fin_ ERM_***** ,The deals are displayed in the output pane ,
+,,,,,16,Validate the deal which is processed in Step 14,Status will be ->Dispute->Generated->,
+,,,,,17,"Select the deal and Click on process the document
+Status->Generated-> Waiting for paper",The deal should be processed to the selected status ,
+,,,,,18,Repeat the steps and compare in pre and post env,Both should match with status and documents,
+3,TC03_Confirmations,TS_Confirmation_DOC_Confirms_Fin_Risk_Assessment,New,Manual,1,Pre-condition - Login to Endur as Contract User.Launch Document Center Desktop ,The Document Center should open,Medium
+,,,,,2,Go to Tab Confirms and select view- DOC_Confirms_Fin_Risk_Assessment and click on Search button,The deals will be displayed in the output pane,
+,,,,,3,"In the left-side pane, select a Commodity Index.",The corresponding deals will appear in the right-side pane within the selected Commodity Index group,
+,,,,,4,"In the right-side pane, select a transaction for processing by marking it with a check mark.
+The workflow status wil be New → Generated.
+Now, click the 'Process Documents' button.","The deal should be processed, changing its status from Generated → Send.",
+,,,,,5,"Select the transaction above
+->Click on 'Process Documents'","The deal should be processed, changing its
+Generated->Waiting for Paper ",
+,,,,,6,"Select the transaction above and
+->Click on 'Process Documents'","The deal should be processed, changing its
+Waiting for Paper-> Waiting for Trader",
+,,,,,7,"Select the transaction above and
+->Click on 'Process Documents'","The deal should be processed, changing its
+Waiting for Trader-> Waiting for Trade Ticket  ",
+,,,,,8,"Select the transaction above and
+->Click on 'Process Documents' ","The deal should be processed, changing its
+Waiting for Trade Ticket-> Waiting for Resolution ",
+,,,,,9,"Select the transaction above and
+  ->Click on 'Process Documents'","The deal should be processed, changing its
+Waiting for Resolution-> Waiting for Signature",
+,,,,,10,"Select the transaction above and
+  ->Click on 'Process Documents'","The deal should be processed, changing its
+Waiting for Signature-> Verbal/E-mail",
+,,,,,11,"Select the transaction above and
+ ->Click on 'Process Documents'","The deal should be processed, changing its
+Verbal/E-mail-> Confirmed
+The processed deal will display under
+Doc_Confirms_Fin_His view",
+,,,,,12,Repeat steps in pre and post environment and compare workflow results,Workflow results should be the same,
+,,,,,13,Select View DOC_Confirms_Fin_Hist,The deals are displayed in the output pane ,
+,,,,,14,All financial deals with a status of Confirmed or Deemed Confirmed will be visible,Deals in status Confirmed and Deemed Confirm should be visible in right pane,
+,,,,,15,Select one of the confirmed deals->Dispute. Click on Process documents,The selected deal should go from History view and visible in ERM_***** view with Dispute status ,
+,,,,,16,Repeat the steps and compare in pre and post env,Both should match with status ,
+4,TC04_Confirmations,TS_Confirmation_DOC_Confirms_Phys_eConfirms,New,Manual,1,Pre-condition - Login to Endur as Contract User. Launch Document Center desktop ,The Document Center should open,Medium
+,,,,,2,Go to Tab Confirms and select view- DOC_Confirms_Phys_eConfirms ,The physical deals eligible for confirms are displayed in the output pane ,
+,,,,,3,"In the left-side pane, you can select a Commodity Index",The corresponding deals will appear in the right-side pane within the selected Commodity Index group,
+,,,,,4,"In the right-side pane, select a transaction for processing by marking it with a check mark.
+The workflow status wil be New → Generated.
+Now, click the 'Process Documents' button.",The deal should then be processed to the selected status from Generated → Send.,
+,,,,,5,Select the transaction above  and click on process document,"The deal should be processed to the selected status
+.Generated-> Send  .
+Text file for e-confirm gets generated in following path-\\Client\MapDrive$\OLDData\Endur\Environments\Test1\outdir\\eConfirm
+
+path v25:\\Client\MapDrive$\OLDData\Endur\Environments\Test2\outdir\\eConfirm",
+,,,,,6,"Select the transaction above and 
+
+Click on process and output","The processed deal will display under
+DOC_Confirms_Phys_eConfirms_Hist view",
+,,,,,7,Repeat steps in pre and post environment and compare the exported document ,The document should be same in terms of data and format in both environments ,
+,,,,,8,Select View DOC_Confirms_Phys_eConfirms_Hist,Deals in status Confirmed and Deemed Confirm should be visible here,
+,,,,,9,"On the right side pane, Select a transaction for processing with a check mark. Select deals for which status is Confirmed or Deemed Confirm are visible here.
+
+ Select one of the confirmed deals->Dispute. Click on Process documents",The selected deal should go from History view and visible in 'DOC_Confirms_Phys_eConfirms' view with Dispute status ,
+,,,,,10,Repeat the steps and compare in pre and post env,Both should match with status and documents,
+5,TC05_Confirmations,TS_Confirmation_DOC_Confirms_Phys_***,New,Manual,1,"Pre-condition - Login to Endur as Contract User.
+Go to Launch Available Services-> Search for Document Center desktop ",The Document Center should open,Medium
+,,,,,2,Go to Tab Confirms and select view- DOC_Confirms_Phys_*** and click on Search button,The physical *** deals will be displayed in the output pane ,
+,,,,,3,"In the left-side pane, select a Commodity Index",The corresponding deals will appear in the right-side pane within the selected Commodity Index group,
+,,,,,4,"In the right-side pane, select a transaction for processing by marking it with a check mark.
+The workflow status wil be New → Generated.
+Now, click the 'Process Documents' button.","The deal should be processed, changing its status from Generated → Send.",
+,,,,,5,"Select the transaction above and 
+> Click on 'Process Documents'",The deal should be processed to Generated->Reviewed,
+,,,,,6,"Select the transaction above and 
+> Click on 'Process Documents'",The deal should be processed Reviewed-> Send,
+,,,,,7,"Select the transaction above and 
+> Click on 'Process Documents'",The deal should be processed to Send>Confirmed,
+,,,,,8,"Select the transaction above  
+Send -> Confirm/Deemed Confirm -> Click on 'Process Documents'","The deal should be processed to Confirm/Deemed confirm status.
+The deal will no longer be visible in this view .",
+,,,,,9,"Select the value for the Doc-Info field to check the output generation method  (stldoc_info_type_20014)  value:
+1. Manual",1. Manual-> Confirm document will pop-up to screen,
+,,,,,10,2. Email,2. Email->The confirmation document will be sent via email to the person processing the document,
+,,,,,11,Check the document layout by clicking the Preview output icon ,Document layout should appear as expected ,
+,,,,,12,Repeat steps in pre and post environment and compare the exported document ,The document should be same in terms of data and format in both environments ,
+,,,,,13,Select View DOC_Confirms_Phys_Hist.,All the Physical deals for which status is Confirmed or Deemed Confirm are visible here.,
+,,,,,14,"Select a Step 8 confirmed deal, mark it as Dispute, and click 'Process Documents'", The selected deal should move from History View and appear in the Phys *** View with a Dispute status,
+,,,,,15,Repeat the steps and compare in pre and post env,Both should match with status and documents,
+6,TC06_Confirmations,TS_Confirmation_RPT_DOC_ConfirmationSummary_***,New,Manual,1,"Pre-condition - Login to Endur as Contract User.
+Go to Launch Available Services-> Search for Document Center desktop ",The Document Center should open,Medium
+,,,,,2,"Goto Document  Processing and select 'Run Task'.
+Select DOC_ConfirmationSummary from the tasks list ",The parameter window should open to enter the required input data,
+,,,,,3,"Enter the input data:
+1. First param window-
+Report Type: Select the Type of view for which report needs to be generated
+2. Second Param window-
+Internal Legal Entity: All
+External Legal Entity: All
+Trade start date:
+Trade End Date:
+Commodity: Default ",User should be able to select the input parameters in the param window,
+,,,,,4,Click on OK,"The task should succeed, and the results should be displayed in the selected output method, such as Crystal Reports.",
+,,,,,5,Repeat the above steps in pre and post and compare the results ,Both the reports should match. ,
+7,TC07_Confirmations,TS_Confirmation_DOC_Confirms_Fin_Power,New,Manual,1,"Pre-condition - Login to Endur as Contract User.
+Go to Launch Available Services-> Search for Document Center desktop ",The Document Center should open,Medium
+,,,,,2,Go to Tab Confirms and select view- DOC_Confirms_Fin_Pwr,The deals are displayed in the output pane ,
+,,,,,3,"In the left-side pane, select a Commodity Index",The corresponding deals will appear in the right-side pane within the selected Commodity Index group,
+,,,,,4,"In the right-side pane, select a transaction for processing by marking it with a check mark.
+The workflow status wil be New → Generated.
+Now, click the 'Process Documents' button.",The deal should then be processed to the selected status from  Generated->confirmed,
+,,,,,5,Select the transaction above workflow Generated-> Confirmed ,The deal should be processed to the selected status ,
+,,,,,8,Repeat steps in pre and post environments and compare output,Both environment produce the same results,
+,,,,,9,Select View DOC_Confirms_Fin_Pw_Hist.,All the Physical deals for which status is Confirmed or Deemed Confirm are visible here.,
+,,,,,10,Select one of the confirmed deals->Dispute. Click on Process documents ,The seleceted deal should go from History view and visible in DOC_Confirms_Fin_Pwr view with Dispute status ,
+,,,,,11,Repeat the steps and compare in pre and post env,Both should match with status ,
+8,TC08_Confirmations,TS_Confirmation_DOC_Confirms_Phys_Power,New,Manual,1,"Pre-condition - Login to Endur as Contract User.
+Go to Launch Available Services-> Search for Document Center desktop ",The Document Center should open,Medium
+,,,,,2,Go to Tab Confirms and select view- DOC_Confirms_Phys_Power and click on search button,The deals are displayed in the output pane ,
+,,,,,3,"In the left-side pane, select a Commodity",The corresponding deals will appear in the right-side pane within the selected Commodity Index group,
+,,,,,4,"In the right side pane, Select a transaction for processing with a check mark. Now select the 'Process Documents' button and move the workflow status to: New-> Generated ",The deal should be processed to the selected status ,
+,,,,,5,"Select the transaction above and 
+Generated->Reviewed ->Click on 'Process Documents'",The deal should be processed to the selected status ,
+,,,,,6,"Select the transaction above and 
+Reviewed ->Send->Click on 'Process Documents'",The deal should be processed to the selected status ,
+,,,,,7,"Select the transaction above and 
+Send ->Confirmed->Click on 'Process Documents'",The deal should be processed to the selected status ,
+,,,,,8,Repeat steps in pre and post environments and compare output,Both environment produce the same results,
+,,,,,9,Select View DOC_Confirms_Phys_Power_Hist.,All the Physical deals for which status is Confirmed or Deemed Confirm are visible here.,
+,,,,,10,Select one of the confirmed deals->Dispute. Click on Process documents ,The selected deal should go from History view and visible in DOC_Confirms_Phys_Power view with Dispute status ,
+,,,,,11,Repeat the steps in pre and post env,Both should match with status ,
+9,TC09_Confirmations,TS_Confirmation_DOC_Confirms_Phys_NGL,New,Manual,1,"Pre-condition - Login to Endur as Contract User.
+Go to Launch Available Services-> Search for Document Center desktop ",The Document Center should open,Medium
+,,,,,2,Goto Tab Confirms and select view- DOC_Confirms_Phys_NGL and click on search button,The physical NGL deals are displayed in the output pane ,
+,,,,,3,"In left side Pane ,you can select Commodity ",corresponding deals will  appear in right side  pane with selected commodity index group,
+,,,,,4,"In the right side pane, Select a transaction for processing with a check mark. Now select the 'Process Documents' button and move the workflow status to: New-> Generated ",The deal should be processed to the selected status ,
+,,,,,5,"Select the transaction above and 
+Generated->Reviewed ->Click on 'Process Documents'",The deal should be processed to Reviewed status ,
+,,,,,5,"Select the transaction above and 
+Reviewed-> Generated ->Click on 'Process Documents'",The deal should be processed back to Generated status ,
+,,,,,6,"Select the transaction above and 
+Generated-> Dispute ->Click on 'Process Documents'",The deal should be processed to Dispute status ,
+,,,,,7,"Select the transaction above and 
+Dispute-> Generated ->Click on 'Process Documents'",The deal should be processed back to Generated status ,
+,,,,,8,"Select the transaction above and 
+Generated-> Send ->Click on 'Process Documents'",The deal should be processed to Send status. ,
+,,,,,9,"Select the transaction above and 
+Send -> Confirm/Deemed Confirm ->Click on 'Process Documents'","The deal should be processed to Confirm/Deemed confirm status.
+The deal will no longer be visible in this view ",
+,,,,,10,Check the document layout by clicking the Preview output icon ,Document layout is as expected ,
+,,,,,11,Repeat steps in pre and post environments and compare the output document ,The document should be same in terms of data and format in both environments ,
+,,,,,12,Select View DOC_Confirms_Phys_NGL_Hist,Deals in status Confirmed and Deemed Confirm should be visible here,
+,,,,,13,Select one of the confirmed deals->Dispute. Click on Process documents ,The selected deal should go from History view and visible in DOC_Confirms_Phys_NGL_Hist view with Dispute status ,
+,,,,,14,Repeat the steps in pre and post environments and compare the results ,Results should match. ,
+10,TC10_Confirmations,TS_Confirmation_DOC_Confirms_Fin_***,New,Manual,1,"Pre-condition - Login to Endur as Contract User.
+Go to Launch Available Services-> Search for Document Center desktop ",The Document Center should open,Medium
+,,,,,2,Go to Tab Confirms and select view- DOC_Confirms_Fin_*** and click on search button,Financial deals will be  displayed in the output pane ,
+,,,,,3,"In the left-side pane, select a Commodity",corresponding deals will  appear in right side  pane with selected commodity index group,
+,,,,,4,"In the right side pane, Select a transaction for processing with a check mark. Now select the 'Process Documents' button and move the workflow status to: New-> Generated ",The deal should be processed to the selected status ,
+,,,,,5,"Select the transaction above and 
+Generated->Waiting for Paper ->Click on 'Process Documents'",The deal should be processed to the selected status ,
+,,,,,6,"Select the transaction above and 
+Waiting for Paper-> Waiting for Trader->Click on 'Process Documents'",The deal should be processed to the selected status ,
+,,,,,7,"Select the transaction above and 
+Waiting for Trader-> Waiting for Trade Signature  ->Click on 'Process Documents'",The deal should be processed to the selected status ,
+,,,,,8,"Select the transaction above and 
+Waiting for Signature->Confirmed  ->Click on 'Process Documents'",The deal should be processed to the selected status ,
+,,,,,9,Repeat steps in pre and post environment and compare workflow results,"The processed deal will display under
+DOC_Confirms_Fin_***_His",
+,,,,,10,Repeat steps in pre and post environment and compare workflow results,Workflow results should be the same,
+,,,,,11,"Select View DOC_Confirms_Fin_***_His
+to check whether all the Financial deals for which status is Confirmed or Deemed Confirm are displaying",Deals in status Confirmed and Deemed Confirm should be visible  in right pane,
+,,,,,12,Select one of the confirmed deals->Dispute. Click on Process documents ,The selected deal should go from History view and It will appear in  DOC_Confirms_Fin_*** view with Dispute status,
+,,,,,13,Repeat steps in pre and post environment and compare workflow results,Both should match with status and documents,
+11,TC011_Confirmations,TS_Confirmation_DOC_Confirms_Phys_***,New,Manual,1,"Pre-condition - Login to Endur as Contract User.
+Go to Launch Available Services-> Search for Document Center desktop ",The Document Center should open,Medium
+,,,,,2,Go to Tab Confirms and select view- DOC_Confirms_Phys_*** and click on search button,The physical deals eligible for confirms are displayed in the output pane ,
+,,,,,3,"In the left-side pane, select a Commodity",corresponding deals will  appear in right side  pane with selected commodity index group,
+,,,,,4,"In the right side pane, Select a transaction for processing with a check mark. Now select the 'Process Documents' button and move the workflow status to: New-> Generated ",The deal should be processed to the selected status ,
+,,,,,5,Select the transaction above and   Generated-> Reviewed  and click on process document,The deal should be processed to the selected status ,
+,,,,,,Select the transaction above and    Reviewed->Send  and click on process document,The deal should be processed to the selected status ,
+,,,,,5,"Select the transaction above and 
+Send -> Confirmed ->
+Click on process and output","The processed deal will display under
+DOC_Confirms_Phys_***_Hist view",
+,,,,,6,Repeat steps in pre and post environment and compare the exported document ,The document should be same in terms of data and format in both environments ,
+,,,,,7,Select View DOC_Confirms_Phys_***_Hist,Deals in status Confirmed and Deemed Confirm should be visible ,
+,,,,,8,"On the right side pane,Select a transaction for processing with a check mark. Select deals for which status is Confirmed or Deemed Confirm are visible here.
+
+ Select one of the confirmed deals->Dispute. Click on Process documents ",The selected deal should go from History view and visible in 'DOC_Confirms_Phys_***s' view with Dispute status ,
+,,,,,9,Repeat steps in pre and post environment and compare workflow results,Both should match with status ,
+12,TC012_Confirmations,TS_Confirmation_DOC_Confirms_Phys_***,New,Manual,1,"Pre-condition - Login to Endur as Contract User.
+Go to Launch Available Services-> Search for Document Center desktop ",The Document Center should open,Medium
+,,,,,2,Go to Tab Confirms and select view- DOC_Confirms_Phys_*** and click on search button,The physical deals eligible for confirms are displayed in the output pane ,
+,,,,,3,"In the left-side pane, select a Commodity",corresponding deals will  appear in right side  pane ,
+,,,,,4,"On the right side pane,Select a transaction for processing with a check mark. Now select the 'Process Documents' button and move the workflow status to: New-> Generated ",The deal should be processed to the selected status ,
+,,,,,,,,
+,,,,,5,Select the transaction above and   Generated-> Send  and click on process document,The deal should be processed to the selected status ,
+,,,,,6,"Select the transaction above and 
+reviewed ->Send->
+Click on process and output",The deal should be processed to the selected status ,
+,,,,,7,Repeat steps in pre and post environment and compare the exported document ,Both should match with status ,
+13,TC013_Confirmations,TS_Confirmation_DOC_Confirms_Phys_**NG,New,Manual,1,"Pre-condition - Login to Endur as Contract User.
+Go to Launch Available Services-> Search for Document Center desktop ",The Document Center should open,Medium
+,,,,,2,Go to Tab Confirms and select view- DOC_Confirms_Phys_**NG and click on search button,The physical deals eligible for eConfirms are displayed in the output pane ,
+,,,,,3,In left side Pane we can select Commodity ,corresponding deals will  appear in right side  pane ,
+,,,,,4,"In the right side pane, Select a transaction for processing with a check mark. Now select the 'Process Documents' button and move the workflow status to: New-> Generated ",The deal should be processed to the selected status ,
+,,,,,5,Select the transaction above and   Generated-> Reviewed  and click on process document,The deal should be processed to the selected status ,
+,,,,,6,"Select the transaction above and 
+Reviewed->Send
+Click on process and output",The deal should be processed to the selected status ,
+,,,,,7,"Select the transaction above and 
+Send->Confirmed
+Click on process and output",The deal should be processed to the selected status ,
+,,,,,8,Repeat steps in pre and post environment and compare the exported document ,The document should be same in terms of data and format in both environments ,
+,,,,,9,Select View DOC_Confirms_Phys_**NG_Hist,Deals in status Confirmed and Deemed Confirm should be visible ,
+,,,,,10,"On the right side pane, Select a transaction for processing with a check mark. Select deals for which status is Confirmed or Deemed Confirm are visible here.
+
+ Select one of the confirmed deals->Dispute. Click on Process documents",The selected deal should go from History view and visible in 'DOC_Confirms_Phys_**NG' view with Dispute status ,
+,,,,,11,Repeat steps in pre and post environment and compare workflow results,Both should match with status ,
+,,,,,,,,
