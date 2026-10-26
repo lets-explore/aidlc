@@ -49,7 +49,7 @@ Download-LatestToolArchive 'astral-sh/uv' 'uv-x86_64-pc-windows-msvc\.zip$' (Joi
 Push-Location $ui
 try {
   if (-not $SkipNpmInstallAndSbom) { npm ci }
-  npm run build
+  npm run build:engine
 } finally { Pop-Location }
 
 $public = Join-Path $engine 'public'

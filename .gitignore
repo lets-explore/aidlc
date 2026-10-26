@@ -165,3 +165,8 @@ engine/spadd-engine.exe
 /graphify-out
 engine/spadd-engine.exe
 engine/spadd-engine.exe
+
+# The GoDaddy app ships the compiled UI from engine/public.
+!/engine/public/
+!/engine/public/assets/
+!/engine/public/assets/**

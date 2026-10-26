@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { APP_NAME } from '../constants/branding';
 import AdaptMenuView from './AdaptMenuView';
 import BugFixMenuView from './BugFixMenuView';
 import BuildMenuView from './BuildMenuView';

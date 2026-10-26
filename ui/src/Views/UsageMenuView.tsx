@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { APP_NAME_TITLE_CASE } from '../constants/branding';
 import { useAvailableHeight } from '../hooks/useAvailableHeight';
 
 type TokenUsage = {

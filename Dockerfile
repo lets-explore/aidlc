@@ -16,7 +16,7 @@ COPY ui/package*.json ./
 # If you use yarn/pnpm, change accordingly (copy lockfile etc)
 RUN npm ci
 COPY ui/ .
-RUN npm run build
+RUN npm run build:engine
 
 ####################################
 # 2) Build server (install deps including dev, build, then prune)

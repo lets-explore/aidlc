@@ -46,7 +46,7 @@ jobs:
         working-directory: ui
         run: |
           npm ci
-          npm run build
+          npm run build:engine
 
       - name: Assemble engine public assets
         run: |
